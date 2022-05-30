@@ -58,16 +58,28 @@ public class SmsCodeManager {
         }else if("02".equals(withdrawalSmsReqDto.getType())){
             type="划转";
         }
-        return sendSmsCode(woopayUser.getPhone(),type,withdrawalSmsReqDto.getAmount());
+        return sendSmsCode(woopayUser.getPhone(),withdrawalSmsReqDto.getType(),withdrawalSmsReqDto.getAmount());
     }
 
 
     public Rresult sendSmsCode(String phoneNumber,String type,String amout){
         ApiRespContentDto respDto=new ApiRespContentDto();
-        //存放验证码的key
-        String redisKey="phone:smsCode:";
-        //存放手机号发送次数的key
-        String redisPhone="phone:life:";
+        String redisKey="";
+        String redisPhone="";
+        if("01".equals(type)){
+            type="提现";
+            //存放验证码的key
+            redisKey="phone:smsCode:withdraw:";
+            //存放手机号发送次数的key
+            redisPhone="phone:life:withdraw:";
+        }else if("02".equals(type)){
+            type="划转";
+            //存放验证码的key
+            redisKey="phone:smsCode:trans:";
+            //存放手机号发送次数的key
+            redisPhone="phone:life:trans:";
+        }
+
         //key=smsCode:seconds:xxxxx(12345678901)  value:phoneNumber
         //判断60s内是否重复发送验证码
         String flag=stringRedisTemplate.opsForValue().get(redisPhone+phoneNumber);

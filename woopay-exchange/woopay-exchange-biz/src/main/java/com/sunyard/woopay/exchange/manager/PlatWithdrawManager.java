@@ -78,7 +78,7 @@ public class PlatWithdrawManager {
         WoopayUser woopayUser= SecurityUtils.getUser();
         //校验验证码
         //存放验证码的key
-        String redisKey="phone:smsCode:";
+        String redisKey="phone:smsCode:withdraw:";
         String flag=stringRedisTemplate.opsForValue().get(redisKey+woopayUser.getPhone());
         if(StringUtils.isEmpty(flag)){
             log.info("验证码过期！请重新提现");
@@ -87,6 +87,7 @@ public class PlatWithdrawManager {
         if(!flag.equals(platWithdrawReqDto.getSmsCode())){
             return Rresult.failed("FAIL","验证码错误，提现失败！请输入正确验证码");
         }
+        stringRedisTemplate.delete(redisKey+woopayUser.getPhone());
         //校验信息源
         Map<String, Object> context=new HashMap<>();
         Rresult reqResult=bizValidate(platWithdrawReqDto,context);
@@ -191,6 +192,7 @@ public class PlatWithdrawManager {
         // 异步发送中金执行提现
         asynWithdrawService.execute(orderLogFund, bookQueryRespDto);
 //        AcctWithdrawRespDto result = new AcctWithdrawRespDto(orderLogFund.getOutOrderId(), orderLogFund.getOrderId(), orderLogFund.getActionAmt(), orderLogFund.getAcctStatus(), "提现申请已受理");
+
         return Rresult.ok(null,"提现申请已受理");
     }
 
