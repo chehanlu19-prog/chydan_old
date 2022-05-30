@@ -1,7 +1,5 @@
 package com.sunyard.woopay.service.account.manager;
 
-import com.alibaba.fastjson.JSON;
-import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.core.util.StringUtils;
@@ -9,7 +7,6 @@ import com.sunyard.woopay.data.entity.AcctInfoElecBook;
 import com.sunyard.woopay.data.entity.AcctInfoMain;
 import com.sunyard.woopay.data.entity.BankAcctBindInfo;
 import com.sunyard.woopay.service.account.dto.req.PayeeAndPayerReqDto;
-import com.sunyard.woopay.service.account.dto.resp.BookAndCardRespDto;
 import com.sunyard.woopay.service.account.dto.resp.PayeeAndPayeeRespDto;
 import com.sunyard.woopay.service.account.service.AcctInfoElecBookService;
 import com.sunyard.woopay.service.account.service.AcctInfoMainService;
@@ -52,7 +49,6 @@ public class PayerWithPayeeManager {
 
 		//定义返回的data格式
 		List<PayeeAndPayeeRespDto> payers = new ArrayList<>();
-		List<String> bookAndCards = new ArrayList<>();
 
 		//根据organId和通道号查账户信息表
 
@@ -72,18 +68,11 @@ public class PayerWithPayeeManager {
 		List<AcctInfoElecBook> acctInfoElecBooks = acctInfoElecBookService.list(acctInfoElecBookQueryWrapper);
 
 
-		for (int i = 0; i < acctInfoElecBooks.size(); i++) {
-			AcctInfoElecBook acctInfoElecBook = acctInfoElecBooks.get(i);
-			if ("b".equals(dto.getType()) && acctInfoElecBook.getBookNo().equals(dto.getId())) {
-				//说明该账簿已被选择
-				continue;
-			}
-			String no = "book" + i;
-			PayeeAndPayeeRespDto payeeAndPayeeRespDto = PayeeAndPayeeRespDto.build(acctInfoElecBook.getBookNo(), acctInfoElecBook.getBookName(), no, "b");
-			payers.add(payeeAndPayeeRespDto);
-			bookAndCards.add(acctInfoElecBook.getBookName());
-		}
+		for (AcctInfoElecBook acctInfoElecBook : acctInfoElecBooks) {
 
+			PayeeAndPayeeRespDto payeeAndPayeeRespDto = PayeeAndPayeeRespDto.build(acctInfoElecBook.getBookNo(), acctInfoElecBook.getBookName());
+			payers.add(payeeAndPayeeRespDto);
+		}
 
 		//根据organId查 bank_acct_bind_info银行卡
 
@@ -91,31 +80,19 @@ public class PayerWithPayeeManager {
 		bankAcctBindInfoQueryWrapper.eq("blng_src_id", dto.getOrganId());
 
 		List<BankAcctBindInfo> list = bankAcctBindInfoService.list(bankAcctBindInfoQueryWrapper);
-		for (int i = 0; i < list.size(); i++) {
-
-			BankAcctBindInfo bankAcctBindInfo = list.get(i);
-			if ("c".equals(dto.getType()) && bankAcctBindInfo.getBankAcctNo().equals(dto.getId())) {
-				continue;
-			}
-
+		for (BankAcctBindInfo bankAcctBindInfo : list) {
 			String bankName = bankAcctBindInfo.getBankName();
 			if (bankAcctBindInfo.getBankAcctNo().length() > 4) {
 
 				bankName += "(" + bankAcctBindInfo.getBankAcctNo().substring(bankAcctBindInfo.getBankAcctNo().length() - 4) + ")";
 			}
-			String no = "card" + i;
-			PayeeAndPayeeRespDto payeeAndPayeeRespDto = PayeeAndPayeeRespDto.build(bankAcctBindInfo.getBindLogId(), bankName, no, "c");
+			PayeeAndPayeeRespDto payeeAndPayeeRespDto = PayeeAndPayeeRespDto.build(bankAcctBindInfo.getBindLogId(), bankName);
 			payers.add(payeeAndPayeeRespDto);
-			bookAndCards.add(bankName);
 		}
-
 
 		log.info("根据机构号查询收付款方信息,结果为{}", payers);
 
-		BookAndCardRespDto bookAndCardRespDto = new BookAndCardRespDto();
-		bookAndCardRespDto.setBookAndCards(bookAndCards);
-		bookAndCardRespDto.setPayeeAndPayeeDto(payers);
 
-		return Rresult.ok(bookAndCardRespDto);
+		return Rresult.ok(payers);
 	}
 }

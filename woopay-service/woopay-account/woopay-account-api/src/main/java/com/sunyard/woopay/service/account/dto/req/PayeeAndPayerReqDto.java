@@ -18,10 +18,4 @@ public class PayeeAndPayerReqDto {
 
 	@ApiModelProperty("通道编号")
 	private String galleryId;
-
-	@ApiModelProperty("账簿类型还是卡号")
-	private String type;
-
-	@ApiModelProperty("id")
-	private String id;
 }
