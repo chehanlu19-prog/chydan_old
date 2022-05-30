@@ -33,6 +33,18 @@ public class QueryPayOrderRespOrderInfoDto {
 	private String orderPayAmt;
 
 	/**
+	 * 用户应付总金额
+	 */
+	@ApiModelProperty(value="用户应付总金额")
+	private String payableAmount;
+
+	/**
+	 * 订单调整总金额
+	 */
+	@ApiModelProperty(value = "订单调整总金额")
+	private String discountAmount;
+
+	/**
 	 * 收款账簿号
 	 */
 	@ApiModelProperty(value="收款账簿号")
@@ -55,6 +67,7 @@ public class QueryPayOrderRespOrderInfoDto {
 	 */
 	@ApiModelProperty(value="禁用分期标识")
 	private String disableStg;
+
 
 
 }
