@@ -17,7 +17,6 @@
 package com.sunyard.woopay.service.order.service.Impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -56,26 +55,25 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 	@Value("${contract.whiteList:}")
 	private String writeList;
 
-
-    @Override
-    public boolean saveInfo(OrderLogPay orderLogPay) {
-        java.time.LocalDateTime currentTime = LocalDateTime.now();
-        orderLogPay.setSplitStatus(SplitStatusEnum.WAIT_SPLIT.getCode());//待分账
-        orderLogPay.setFunderPayStatus(FunderPayStatusEnum.NO_FUNDER_PAY.getCode());//待垫资
-        orderLogPay.setRepayStatus(RepayStatusEnum.NO_REPAY.getCode());//0-不涉及 1-待还款 2-已完成 3-部分还款 4-已逾期
-        orderLogPay.setOrderStatus(OrderStatusEnum.WAIT_PAY.getCode());//已下单
-        orderLogPay.setChargeOffStatus(ChargeOffStatusEnum.WAIT_ACCT.getCode());//落账处理状态
-        orderLogPay.setOrderSumAjustAmt(BigDecimal.ZERO);
-        orderLogPay.setOrderPayAjustAmt(BigDecimal.ZERO);
-        orderLogPay.setDeletedFlag(DeletedFlagEnum.DEFAULT.getCode());//未删除标记
-        orderLogPay.setUpdatedTime(currentTime);
-        orderLogPay.setCreatedTime(currentTime);
-        // 未对账
-        orderLogPay.setReconStatus("0");
-        //增加贷中心更新借据及还款计划结果标志位初始状态
-        orderLogPay.setReserve1(RepaymentPlanUpdateFlagEnum.INIT.getCode());
-        return super.save(orderLogPay);
-    }
+	@Override
+	public boolean saveInfo(OrderLogPay orderLogPay) {
+		java.time.LocalDateTime currentTime = LocalDateTime.now();
+		orderLogPay.setSplitStatus(SplitStatusEnum.WAIT_SPLIT.getCode());//待分账
+		orderLogPay.setFunderPayStatus(FunderPayStatusEnum.NO_FUNDER_PAY.getCode());//待垫资
+		orderLogPay.setRepayStatus(RepayStatusEnum.NO_REPAY.getCode());//0-不涉及 1-待还款 2-已完成 3-部分还款 4-已逾期
+		orderLogPay.setOrderStatus(OrderStatusEnum.WAIT_PAY.getCode());//已下单
+		orderLogPay.setChargeOffStatus(ChargeOffStatusEnum.WAIT_ACCT.getCode());//落账处理状态
+		orderLogPay.setOrderSumAjustAmt(BigDecimal.ZERO);
+		orderLogPay.setOrderPayAjustAmt(BigDecimal.ZERO);
+		orderLogPay.setDeletedFlag(DeletedFlagEnum.DEFAULT.getCode());//未删除标记
+		orderLogPay.setUpdatedTime(currentTime);
+		orderLogPay.setCreatedTime(currentTime);
+		// 未对账
+		orderLogPay.setReconStatus("0");
+		//增加贷中心更新借据及还款计划结果标志位初始状态
+		orderLogPay.setReserve1(RepaymentPlanUpdateFlagEnum.INIT.getCode());
+		return super.save(orderLogPay);
+	}
 
     @Override
     public OrderLogPay queryByOrderId(String orderId, String outOrderId) {
