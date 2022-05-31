@@ -4,6 +4,7 @@ import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.data.entity.*;
 import com.sunyard.woopay.data.po.CustNameResultDto;
 import com.sunyard.woopay.data.po.PayMethResultDto;
@@ -126,4 +127,11 @@ public interface CoreFeign {
 	 */
 	@PostMapping(value = "/coreorganexpandinfo/getOrganExpandParamByName")
 	R<CoreOrganExpandInfo> getOrganExpandParamByName(@RequestBody OrganExpendInfoQueryDto dto, @RequestHeader(SecurityConstants.FROM) String from);
+
+	/**
+	 * 查询所有资方信息
+	 * @return
+	 */
+	@PostMapping("/coreorganinfo/funder/inner")
+	R<List<CoreOrganInfo>> getFundersInfoInner(@RequestHeader(SecurityConstants.FROM) String from);
 }

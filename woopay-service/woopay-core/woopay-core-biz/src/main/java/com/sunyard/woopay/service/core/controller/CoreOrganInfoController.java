@@ -36,6 +36,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 
 /**
  * 机构信息表
@@ -194,7 +196,7 @@ public class CoreOrganInfoController {
 	}
 
 	/**
-	 * 查询所有-有用的--资方的信息
+	 * 查询所有-有用的--资方的信息-对管理端
 	 *
 	 * @return
 	 */
@@ -203,6 +205,18 @@ public class CoreOrganInfoController {
 	@PreAuthorize("@pms.hasPermission('core_funderorganinfo_view')")
 	public Rresult getFundersInfo() {
 		return Rresult.ok(coreOrganInfoService.queryAllFunderInfo(), "查询成功");
+	}
+
+	/**
+	 * 查询所有-有用的--资方的信息-fegin调用
+	 *
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "分页查询", notes = "分页查询")
+	@PostMapping("/funder/inner")
+	public R<List<CoreOrganInfo>> getFundersInfoInner() {
+		return R.ok(coreOrganInfoService.queryAllFunderInfo(), "查询成功");
 	}
 
 	/**
