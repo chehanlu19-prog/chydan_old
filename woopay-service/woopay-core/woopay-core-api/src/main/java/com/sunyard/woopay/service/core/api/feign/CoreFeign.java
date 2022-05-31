@@ -127,11 +127,4 @@ public interface CoreFeign {
 	 */
 	@PostMapping(value = "/coreorganexpandinfo/getOrganExpandParamByName")
 	R<CoreOrganExpandInfo> getOrganExpandParamByName(@RequestBody OrganExpendInfoQueryDto dto, @RequestHeader(SecurityConstants.FROM) String from);
-
-	/**
-	 * 查询所有资方信息
-	 * @return
-	 */
-	@PostMapping("/coreorganinfo/funder/inner")
-	R<List<CoreOrganInfo>> getFundersInfoInner(@RequestHeader(SecurityConstants.FROM) String from);
 }

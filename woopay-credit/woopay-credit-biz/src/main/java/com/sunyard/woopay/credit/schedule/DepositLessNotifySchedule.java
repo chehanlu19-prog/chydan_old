@@ -2,7 +2,10 @@ package com.sunyard.woopay.credit.schedule;
 
 import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSONObject;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
+import com.sunyard.woopay.common.core.constant.enums.OrganTypeEnum;
 import com.sunyard.woopay.common.core.util.DateUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
@@ -35,8 +38,7 @@ import java.util.List;
 @Slf4j
 @Service
 public class DepositLessNotifySchedule {
-	//临时阈值 25000
-	public static Integer depositNum = 25000;
+
 
 	@Autowired(required = false)
 	private MessageNotifyFeign messageNotifyFeign;
@@ -51,71 +53,75 @@ public class DepositLessNotifySchedule {
 
 	@XxlJob("depositLessHandler")
 	public void sendDepositLessInfo() {
-		//1.查询cr_deposit_**表
-		List<CrDepositFunderInfo> crDepositFunderInfos = crDepositFunderInfoService.list();
 
-		//查询机构扩展表,拿到最少可用额度
-		OrganExpendInfoQueryDto expendInfoQueryDto = new OrganExpendInfoQueryDto();
 		//先查机构表资方的organId
-		R fundersInfoInner = coreFeign.getFundersInfoInner(SecurityConstants.FROM_IN);
-		if (fundersInfoInner != null){
-			if (fundersInfoInner.isSuccess()){
-				List<CoreOrganInfo> coreOrganInfoList = (List<CoreOrganInfo>) fundersInfoInner.getData();
-				for (CoreOrganInfo coreOrganInfo : coreOrganInfoList) {
-					expendInfoQueryDto.setOrganId(coreOrganInfo.getOrganId());
-					expendInfoQueryDto.setParamName(CreditConstants.DEPOSITRULE);
-					R<CoreOrganExpandInfo> r = coreFeign.getOrganExpandParamByName(expendInfoQueryDto, SecurityConstants.FROM_IN);
+		LambdaQueryWrapper<CrDepositFunderInfo> queryWrapper = new LambdaQueryWrapper<>();
+		queryWrapper.eq(CrDepositFunderInfo::getOperator, OrganTypeEnum.FUNDER.getType());
+		List<CrDepositFunderInfo> coreOrganInfoList = crDepositFunderInfoService.list(queryWrapper);
 
-					//从r的扩展信息拿最少可用额度
-					if (r != null){
-						if (r.isSuccess()){
-							CoreOrganExpandInfo organExpandInfo = r.getData();
-							log.info("根据资方id:{}获取到的出资信息：{}", expendInfoQueryDto.getOrganId(), JSONUtil.toJsonStr(r.getData().getParamValue()));
-							CrFunderCntFeeRuleDto ruleDto = JSONUtil.toBean(JSONUtil.toJsonStr(r.getData().getParamValue()), CrFunderCntFeeRuleDto.class);
-							BigDecimal minUsableAmt = ruleDto.getMinUsableAmt();
-							if (minUsableAmt.doubleValue() >= 0){
-								depositNum = minUsableAmt.intValue();
-							}
-						}
-					}
-					//封装消息参数
-					MessageNotifyRequestDto messageNotifyRequestDto = new MessageNotifyRequestDto();
 
-					//拿到保证金看板跳转链接地址
-					String url = env.getProperty("depositLess.url");
+		for (CrDepositFunderInfo var : coreOrganInfoList) {
+			log.info("资方:{},保证金可用金额:{}",var.getFunderName(),var.getUsableAmt());
 
-					String dateTime = DateUtils.getDateTime(); //20220502122334
-					JSONObject requestJson = new JSONObject();
-					EventParam eventParam = new EventParam();
+			if (checkUsableAmt(var)) {
 
-					requestJson.put("year", dateTime.substring(0, 4));
-					requestJson.put("month", dateTime.substring(4, 6));
-					requestJson.put("day", dateTime.substring(6, 8));
-					requestJson.put("url",url);
-					messageNotifyRequestDto.setEventId("EventId_00018");
-					//判断达到阈值
-					for (CrDepositFunderInfo crDepositFunderInfo : crDepositFunderInfos) {
-			/*- 当可取保证金余额 ＜ 可用金额下限 时
-			- 可取保证金金额 = 可用金额X - [ ∑单订单未偿金额AR * （1-拆蛋出资比例r%）]*/
-						//目前暂定我们可用金额少于阈值
-						if (crDepositFunderInfo.getUsableAmt().intValue() < depositNum) {
-							requestJson.put("funderName", crDepositFunderInfo.getFunderName());
-							//这个变量应该不叫这个名字
-							requestJson.put("usableAmt", crDepositFunderInfo.getUsableAmt().doubleValue());
-							log.info("保证金不足通知邮件参数:{}", requestJson);
-							eventParam.setTemplateParam(requestJson);
-							messageNotifyRequestDto.setEventContent(String.valueOf(requestJson));
-							messageNotifyRequestDto.setEventParam(eventParam);
-							//发送消息
-							messageNotifyFeign.sendNotify(messageNotifyRequestDto, SecurityConstants.FROM_IN);
-						}
-					}
-					log.info("保证金不足通知邮件结束");
+				//封装消息参数
+				MessageNotifyRequestDto messageNotifyRequestDto = new MessageNotifyRequestDto();
+
+				//拿到保证金看板跳转链接地址
+				String url = env.getProperty("depositLess.url");
+
+				String dateTime = DateUtils.getDateTime(); //20220502122334
+				JSONObject requestJson = new JSONObject();
+				EventParam eventParam = new EventParam();
+
+				requestJson.put("year", dateTime.substring(0, 4));
+				requestJson.put("month", dateTime.substring(4, 6));
+				requestJson.put("day", dateTime.substring(6, 8));
+				requestJson.put("url", url);
+				messageNotifyRequestDto.setEventId("EventId_00018");
+				requestJson.put("funderName", var.getFunderName());
+				requestJson.put("usableAmt", String.valueOf(var.getUsableAmt()));
+				log.info("保证金不足通知邮件参数:{}", requestJson);
+				eventParam.setTemplateParam(requestJson);
+				messageNotifyRequestDto.setEventContent(String.valueOf(requestJson));
+				messageNotifyRequestDto.setEventParam(eventParam);
+				//发送消息
+				messageNotifyFeign.sendNotify(messageNotifyRequestDto, SecurityConstants.FROM_IN);
+			}
+			log.info("保证金不足通知邮件结束");
+		}
+	}
+
+	/**
+	 * 当可取保证金余额 ＜ 可用金额下限 时
+	 * 可取保证金金额 = 可用金额X - [ ∑单订单未偿金额AR * （1-拆蛋出资比例r%）]
+	 * 目前暂定我们可用金额少于阈值
+	 *
+	 * @return
+	 */
+	private boolean checkUsableAmt(CrDepositFunderInfo var) {
+
+		//临时阈值 25000
+		BigDecimal depositNum = new BigDecimal(25000);
+
+		//从r的扩展信息拿最少可用额度
+		OrganExpendInfoQueryDto expendInfoQueryDto = new OrganExpendInfoQueryDto();
+		expendInfoQueryDto.setOrganId(var.getFunderId());
+		expendInfoQueryDto.setParamName(CreditConstants.DEPOSITRULE);
+		R<CoreOrganExpandInfo> r = coreFeign.getOrganExpandParamByName(expendInfoQueryDto, SecurityConstants.FROM_IN);
+		//从r的扩展信息拿最少可用额度
+		if (r != null) {
+			if (r.isSuccess()) {
+				log.info("根据资方id:{}获取到的出资信息：{}", expendInfoQueryDto.getOrganId(), JSONUtil.toJsonStr(r.getData().getParamValue()));
+				CrFunderCntFeeRuleDto ruleDto = JSONUtil.toBean(JSONUtil.toJsonStr(r.getData().getParamValue()), CrFunderCntFeeRuleDto.class);
+				BigDecimal minUsableAmt = ruleDto.getMinUsableAmt();
+				if ( minUsableAmt != null && minUsableAmt.compareTo(BigDecimal.ZERO) > 0) {
+					depositNum = minUsableAmt;
 				}
-
 			}
 		}
 
-
+		return var.getUsableAmt().compareTo(depositNum) <= 0;
 	}
 }
