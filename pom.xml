@@ -343,9 +343,9 @@
         <module>
             woopay-service
         </module>
-        <module>
-            woopay-test
-        </module>
+<!--        <module>-->
+<!--            woopay-test-->
+<!--        </module>-->
         <module>
             woopay-upms
         </module>
