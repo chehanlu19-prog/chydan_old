@@ -557,7 +557,7 @@ public class CompensateSchedule {
 				urlLinkReqDto.setPath(path);
 				urlLinkReqDto.setEnv_version(envVersion);
 				urlLinkReqDto.setExpire_type(1);
-				urlLinkReqDto.setExpire_time(30);
+				urlLinkReqDto.setExpire_interval("30");
 
 				log.info("获取用户Url_link入参{}", urlLinkReqDto);
 				url_link = wechatManager.getUrlLink(urlLinkReqDto);
