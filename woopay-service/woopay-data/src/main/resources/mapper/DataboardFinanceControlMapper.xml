@@ -185,8 +185,10 @@
 					today_ovd_order_num = today_ovd_order_num - #{dataFinanceControl.todayOvdOrderNum,jdbcType=INTEGER},
 				</if>
 			</if>
-			<if test="dataFinanceControl.todayOvdOrderNum!=null and dataFinanceControl.todayOvdOrderNum !=''">
-				today_ovd_order_num = #{dataFinanceControl.todayOvdOrderNum,jdbcType=INTEGER},
+		    <if test="dataFinanceControl.ovdRepayOrderNum == null">
+				<if test="dataFinanceControl.todayOvdOrderNum!=null and dataFinanceControl.todayOvdOrderNum !=''">
+					today_ovd_order_num = #{dataFinanceControl.todayOvdOrderNum,jdbcType=INTEGER},
+				</if>
 			</if>
 			<if test="dataFinanceControl.ovdRepayCustNum!=null and dataFinanceControl.ovdRepayCustNum !=''">
 				ovd_repay_cust_num = ovd_repay_cust_num + #{dataFinanceControl.ovdRepayCustNum,jdbcType=INTEGER},
