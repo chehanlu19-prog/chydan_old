@@ -21,6 +21,7 @@ import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
 import com.sunyard.woopay.credit.dto.req.DepositPageReqDto;
 import com.sunyard.woopay.credit.dto.resp.DepositDownLoadRespDto;
 import com.sunyard.woopay.credit.entity.CrDepositFunderFlow;
+import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -41,4 +42,6 @@ public interface CrDepositFunderFlowMapper extends WoopayBaseMapper<CrDepositFun
 	 * @return
 	 */
 	List<DepositDownLoadRespDto> queryList(@Param("query")DepositPageReqDto dto);
+
+	List<CrRepaymentPlan> getOverdue();
 }
