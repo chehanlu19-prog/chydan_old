@@ -98,8 +98,10 @@ public class DataboardFinanceControlServiceImpl extends ServiceImpl<DataboardFin
 				}
 				if(null != databoardFinanceControl.getOvdTotalAmt()){
 					databoardFinanceControl.setCusumOverdueAmt(ydayFinanceControl.getCusumOverdueAmt().add(databoardFinanceControl.getOvdTotalAmt()));//累计逾期总金额
+					databoardFinanceControl.setOverdueStatusAmt(ydayFinanceControl.getOverdueStatusAmt().add(databoardFinanceControl.getOvdTotalAmt()));//处于逾期状态总金额
 				}else{
 					databoardFinanceControl.setCusumOverdueAmt(ydayFinanceControl.getCusumOverdueAmt());
+					databoardFinanceControl.setOverdueStatusAmt(ydayFinanceControl.getOverdueStatusAmt());
 				}
 				if(null != ydayFinanceControl.getCusumEarlyclearNum()){
 					databoardFinanceControl.setCusumEarlyclearNum(ydayFinanceControl.getCusumEarlyclearNum());//累计提前清账数
@@ -107,14 +109,14 @@ public class DataboardFinanceControlServiceImpl extends ServiceImpl<DataboardFin
 				if(null != ydayFinanceControl.getCusumLoanAmt()){
 					databoardFinanceControl.setCusumLoanAmt(ydayFinanceControl.getCusumLoanAmt());//累计放款总金额
 				}
-				if(null != databoardFinanceControl.getOvdTotalAmt()){
-					databoardFinanceControl.setOverdueStatusAmt(ydayFinanceControl.getOverdueStatusAmt().add(databoardFinanceControl.getOvdTotalAmt()));//处于逾期状态总金额
-				}else{
-					databoardFinanceControl.setOverdueStatusAmt(ydayFinanceControl.getOverdueStatusAmt());
-				}
 			}
 			return baseMapper.insert(databoardFinanceControl);
 		} else {
+			if(null != databoardFinanceControl.getOvdTotalAmt()){
+				databoardFinanceControl.setCusumOverdueAmt(databoardFinanceControl.getOvdTotalAmt().add(financeControl.getCusumOverdueAmt()));
+				databoardFinanceControl.setOverdueStatusAmt(databoardFinanceControl.getOvdTotalAmt().add(financeControl.getOverdueStatusAmt()));
+			}
+
 			return baseMapper.updateFinanceControl(databoardFinanceControl, nowDate);
 		}
 	}
