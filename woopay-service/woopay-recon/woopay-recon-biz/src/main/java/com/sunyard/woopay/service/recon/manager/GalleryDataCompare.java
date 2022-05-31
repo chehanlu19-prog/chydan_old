@@ -184,9 +184,10 @@ public class GalleryDataCompare {
 			reGalleryPlatData.setReconStatus("02");//02 对账成功
 			galleryResultDetails.add(reGalleryPlatData);
 			// 批量处理对账结果明细数据
-			if(count >= 500){
+			if(count == 500){
 				reGalleryPlatDataService.updateBatchByGalleryId(galleryResultDetails);
 				galleryResultDetails.clear();
+				count = 0;
 			}
 		}
 		if(count > 0){
@@ -236,6 +237,7 @@ public class GalleryDataCompare {
 				reGalleryPlatDataMapper.updateBatchFaildByGalleryId(updateResultDetails);
 				updateResultDetails.clear();
 				galleryResultDetailsEr.clear();
+				count = 0;
 			}
 		}
 		if(count > 0){
@@ -350,6 +352,7 @@ public class GalleryDataCompare {
 					updateResultDetails.clear();
 				}
 				localBoaResultDetails2.clear();
+				count = 0;
 			}
 		}
 		if(count > 0){
