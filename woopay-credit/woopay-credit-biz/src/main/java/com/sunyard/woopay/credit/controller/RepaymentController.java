@@ -131,9 +131,10 @@ public class RepaymentController {
 	 * 前端查询逾期明细
 	 * @return
 	 */
+	@Inner(value = false)
 	@ApiOperation(value = "前端查询逾期明细", notes = "前端查询逾期明细")
 	@GetMapping(value = "/repayment/overdueDetail/query")
-	@PreAuthorize("@pms.hasPermission('overdueDetail_query_view')" )
+//	@PreAuthorize("@pms.hasPermission('overdueDetail_query_view')" )
 	public Rresult overdueDetailQuery(Page page, OverdueDetailQueryReqDto reqDto) {
 		log.info("前端查询逾期明细入参:{}", reqDto);
 		return Rresult.ok(crRepaymentPlanService.overdueDetail(page,reqDto));

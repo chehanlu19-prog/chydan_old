@@ -170,6 +170,11 @@
 			<if test="dataFinanceControl.cusumOverdueAmt!=null and dataFinanceControl.cusumOverdueAmt !=''">
 				cusum_overdue_amt =  #{dataFinanceControl.cusumOverdueAmt,jdbcType=DECIMAL},
 			</if>
+			<if test="dataFinanceControl.cusumOverdueAmt==null">
+				<if test="dataFinanceControl.ovdTotalAmt!=null and dataFinanceControl.ovdTotalAmt !=''">
+					cusum_overdue_amt =  cusum_overdue_amt+ =  #{dataFinanceControl.ovdTotalAmt,jdbcType=DECIMAL},
+				</if>
+			</if>
 			<if test="dataFinanceControl.cusumLoanAmt!=null and dataFinanceControl.cusumLoanAmt !=''">
 				cusum_loan_amt =  #{dataFinanceControl.cusumLoanAmt,jdbcType=DECIMAL},
 			</if>
@@ -190,6 +195,11 @@
 			</if>
 			<if test="dataFinanceControl.overdueStatusAmt!=null and dataFinanceControl.overdueStatusAmt !=''">
 				overdue_status_amt =  #{dataFinanceControl.overdueStatusAmt,jdbcType=DECIMAL},
+			</if>
+			<if test="dataFinanceControl.overdueStatusAmt == null">
+				<if test="dataFinanceControl.ovdTotalAmt!=null and dataFinanceControl.ovdTotalAmt !=''">
+					overdue_status_amt =  overdue_status_amt+ =  #{dataFinanceControl.ovdTotalAmt,jdbcType=DECIMAL},
+				</if>
 			</if>
 			<if test="dataFinanceControl.ovdRepayAmt!=null and dataFinanceControl.ovdRepayAmt !=''">
 				ovd_repay_amt = ovd_repay_amt + #{dataFinanceControl.ovdRepayAmt,jdbcType=DECIMAL},
