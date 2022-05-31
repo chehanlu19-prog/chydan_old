@@ -1,7 +1,10 @@
 package com.sunyard.woopay.service.order.manager;
 
+import com.alibaba.excel.EasyExcel;
+import com.alibaba.fastjson.JSON;
 import com.alibaba.nacos.common.utils.CollectionUtils;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.*;
 import com.sunyard.woopay.common.core.util.BeanUtils;
@@ -13,27 +16,32 @@ import com.sunyard.woopay.credit.dto.req.UserCreditQueryReqDto;
 import com.sunyard.woopay.credit.dto.resp.EarlyRepayRespDto;
 import com.sunyard.woopay.credit.dto.resp.UserCreditQueryRespDto;
 import com.sunyard.woopay.data.entity.*;
+import com.sunyard.woopay.data.po.TrxQueryReqDto;
+import com.sunyard.woopay.data.po.TrxQueryRespPo;
 import com.sunyard.woopay.service.calc.api.feign.TxnBaseFeign;
 import com.sunyard.woopay.service.calc.dto.QueryFeeReqDto;
 import com.sunyard.woopay.service.calc.dto.QueryFeeRespDto;
 import com.sunyard.woopay.service.core.api.feign.CoreFeign;
 import com.sunyard.woopay.service.core.dto.req.CoreOrganQueryDto;
 import com.sunyard.woopay.service.core.dto.resp.CoreOrganResultDto;
+import com.sunyard.woopay.service.order.dto.TrxExportRespDto;
 import com.sunyard.woopay.service.order.dto.req.DataboradUpdateReqDto;
 import com.sunyard.woopay.service.order.dto.req.MchDetailRespDto;
 import com.sunyard.woopay.service.order.dto.req.PayResultnNotifyReqDto;
+import com.sunyard.woopay.service.order.dto.resp.TrxQueryRespDto;
 import com.sunyard.woopay.service.order.service.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
 import java.math.BigDecimal;
+import java.net.URLEncoder;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -529,4 +537,63 @@ public class DataboardManager {
 		}
 		return flag;
 	}
+
+	/**
+	 * 交易看板导出
+	 * @param trxQueryReqDto
+	 * @param response
+	 */
+	public void trxExport(TrxQueryReqDto trxQueryReqDto, HttpServletResponse response){
+		try {
+			response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+			response.setCharacterEncoding("utf-8");
+
+			DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
+			LocalDateTime now = LocalDateTime.now();
+			String nowStr = formatter.format(now);
+			String tempfileName = "交易看板" + nowStr;
+			String fileName = URLEncoder.encode(tempfileName, "UTF-8").replaceAll("\\+", "%20");
+			response.setHeader("Content-disposition", "attachment;filename*=utf-8''" + fileName + ".xlsx");
+
+			//查询逾期明细信息
+			Page page = new Page();
+			page.setCurrent(1L);
+			page.setSize(1000L);
+			TrxQueryRespDto trxQueryRespDto = databoardTrxService.trxQuery(page, trxQueryReqDto);
+			log.info("交易看板导出结果,共{}条记录！", trxQueryRespDto.getTotal());
+
+			List<TrxExportRespDto> respDtos = new ArrayList<>();
+			if(trxQueryRespDto.getTotal()>0){
+				for (TrxQueryRespPo trxQueryRespPo :trxQueryRespDto.getList()){
+					TrxExportRespDto  trxExportRespDto = new TrxExportRespDto();
+					BeanUtils.copyProperties(trxQueryRespPo,trxExportRespDto);
+					trxExportRespDto.setTrxDate(trxQueryRespPo.getTrxDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
+					trxExportRespDto.setBalpmtRefundAmt(String.valueOf(trxQueryRespPo.getBalpmtRefundAmt()));
+					trxExportRespDto.setPayRefundAmt(String.valueOf(trxQueryRespPo.getPayRefundAmt()));
+					trxExportRespDto.setRefundTotalAmt(String.valueOf(trxQueryRespPo.getRefundTotalAmt()));
+					trxExportRespDto.setTrxTotalAmt(String.valueOf(trxQueryRespPo.getTrxTotalAmt()));
+					respDtos.add(trxExportRespDto);
+				}
+			}
+			EasyExcel.write(response.getOutputStream(), TrxExportRespDto.class).autoCloseStream(Boolean.TRUE).sheet("交易看板")
+					.doWrite(respDtos);
+		} catch (Exception e) {
+			// 重置response
+			log.error("交易看板导出异常报错！",e);
+			response.reset();
+			response.setContentType("application/json");
+			response.setCharacterEncoding("utf-8");
+			Map<String, String> map = new HashMap<>();
+			map.put("code", "FAIL");
+			map.put("msg", "导出文件失败" + e.getMessage());
+			map.put("data", "");
+			try {
+				response.getWriter().println(JSON.toJSONString(map));
+			} catch (IOException ioException) {
+				log.error("发生异常,{}", ioException.getMessage());
+			}
+		}
+	}
+
+
 }

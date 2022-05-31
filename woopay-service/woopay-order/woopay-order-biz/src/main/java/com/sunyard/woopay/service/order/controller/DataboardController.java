@@ -24,6 +24,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import javax.servlet.http.HttpServletResponse;
+
 /**
  * @description:数据看板管理
  * @author: ali.lv
@@ -95,6 +97,18 @@ public class DataboardController {
 	public Rresult cusumQuery(Page page, TrxQueryReqDto req) {
 		log.info("交易看板查询请求参数:{}", JSON.toJSON(req));
 		return Rresult.ok(databoardTrxService.trxQuery(page, req));
+	}
+
+	/**
+	 * 交易看板导出
+	 */
+	//@Inner(value = false)
+	@ApiOperation(value = "交易看板导出", notes = "交易看板导出")
+	@GetMapping(value = "/trx/export")
+	@PreAuthorize("@pms.hasPermission('trx_query_export')" )
+	public void cusumExport(TrxQueryReqDto req, HttpServletResponse response) {
+		log.info("交易看板导出请求参数:{}", JSON.toJSON(req));
+		databoardManager.trxExport(req,response);
 	}
 
 	/**
