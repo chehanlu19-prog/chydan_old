@@ -158,6 +158,7 @@ public class DepositPlatManager {
 	 *
 	 * @param dto
 	 */
+	@Transactional(rollbackFor = Exception.class)
 	public void borrowCancel(DepositDTO dto) {
 		// 查询上一个申请。
 		List<CrDepositFunderFlow> list = depositFunderFlowService.list(Wrappers.lambdaQuery(CrDepositFunderFlow.class)
@@ -359,6 +360,16 @@ public class DepositPlatManager {
 		repaymentPlanList = repaymentPlanList.stream().collect(Collectors.collectingAndThen
 				(Collectors.toCollection(() -> new TreeSet<>(Comparator.comparing(CrRepaymentPlan::getPayOrderId))), ArrayList::new));
 		log.info("查询逾期超过6天的订单条数：{}", repaymentPlanList.size());
+
+		// 查询一下资方名称，这样就不用对每个订单查询。
+		Map<String, String> funderMap = new HashMap<>();
+		List<String> funderList = repaymentPlanList.stream().map(CrRepaymentPlan::getFunderId).collect(Collectors.toList());
+		for (String var : funderList) {
+			CoreOrganInfo info = queryFunderInfo(var);
+			if (info != null) {
+				funderMap.put(var, info.getName());
+			}
+		}
 		for (CrRepaymentPlan item : repaymentPlanList) {
 			log.info("开始处理订单：{}的保证金逾期记录。", item.getPayOrderId());
 
@@ -374,6 +385,7 @@ public class DepositPlatManager {
 				DepositDTO dto = new DepositDTO();
 				dto.setOrderId(item.getPayOrderId());
 				dto.setFunderId(item.getFunderId());
+				dto.setFunderName(funderMap.get(item.getFunderId()));
 				dto.setRepaymentPlan(orderInfo.stream().map(CrRepaymentPlan::getRepayPlanId).collect(Collectors.toList()));
 				CrDepositFunderInfo depositFunderInfo = getCrDepositFunderInfo(dto);
 				if (depositFunderInfo == null) {
@@ -406,24 +418,17 @@ public class DepositPlatManager {
 	public void recon() {
 		log.info("开始查询平台保证金信息》》》");
 		try {
-			//查询所有的资方记录
-			List<CrDepositFunderInfo> funderList = depositFunderInfoService.list(new LambdaQueryWrapper<CrDepositFunderInfo>()
-					.eq(CrDepositFunderInfo::getOperator, OrganTypeEnum.FUNDER.getType()));
-			if (CollectionUtils.isEmpty(funderList)) {
-				log.info("保证金资方统计信息为空，不需要对账");
-				return;
-			}
-			// 记录未对平的资方id
-			List<String> noReconList = funderList.stream().map(CrDepositFunderInfo::getFunderId).collect(Collectors.toList());
 			// 对账异常记录
-			List<ReconData> reconDataList = new ArrayList<>(funderList.size());
+			List<ReconData> reconDataList = new ArrayList<>();
+			// 先执行一次。
+			doRecon(reconDataList);
 			int index = 0;
-			// 尝试三次，如果idnex小于3并且未对平的集合有值
-			do {
-				doRecon(noReconList, reconDataList);
+			// 尝试两次，如果idnex小于2并且未对平的集合有值
+			while (index < 2 && !reconDataList.isEmpty()) {
 				Thread.sleep(5000);
+				doRecon(reconDataList);
 				index++;
-			} while (index < 3 && !noReconList.isEmpty());
+			}
 			log.info("对账异常资方条数：{}", reconDataList.size());
 			if (CollectionUtils.isNotEmpty(reconDataList)) {
 				for (ReconData item : reconDataList) {
@@ -431,6 +436,9 @@ public class DepositPlatManager {
 					sendMsg(item);
 				}
 			}
+		} catch (InterruptedException e) {
+			log.error("对账异常：{}", e.getMessage());
+			Thread.currentThread().interrupt();
 		} catch (Exception e) {
 			log.error("对账异常：{}", e.getMessage());
 		}
@@ -438,11 +446,14 @@ public class DepositPlatManager {
 
 	}
 
-	private void doRecon(List<String> noReconList, List<ReconData> reconDataList) {
+	private void doRecon(List<ReconData> reconDataList) {
 		//查询未对平的资方
-		List<CrDepositFunderInfo> list = depositFunderInfoService.list(new LambdaQueryWrapper<CrDepositFunderInfo>()
-				.eq(CrDepositFunderInfo::getOperator, OrganTypeEnum.FUNDER.getType())
-				.in(CrDepositFunderInfo::getFunderId, noReconList));
+		LambdaQueryWrapper<CrDepositFunderInfo> wrapper = Wrappers.lambdaQuery(CrDepositFunderInfo.class)
+				.eq(CrDepositFunderInfo::getOperator, OrganTypeEnum.FUNDER.getType());
+		if (CollectionUtils.isNotEmpty(reconDataList)) {
+			wrapper.in(CrDepositFunderInfo::getFunderId, reconDataList.stream().map(ReconData::getFunderId).collect(Collectors.toList()));
+		}
+		List<CrDepositFunderInfo> list = depositFunderInfoService.list(wrapper);
 		if (CollectionUtils.isNotEmpty(list)) {
 			for (CrDepositFunderInfo var : list) {
 				// 根据资方id查询平台的保证金记录
@@ -451,14 +462,14 @@ public class DepositPlatManager {
 						.eq(CrDepositFunderInfo::getOperator, OrganTypeEnum.PLATFORM.getType())
 						.eq(CrDepositFunderInfo::getFunderId, var.getFunderId()).last(LIMIT));
 				if (pVar != null && var.getTotalAmt().compareTo(pVar.getTotalAmt()) == 0) {
-					// 如果对成功了，则从未对账的集合中去除，
-					noReconList.remove(var.getFunderId());
 					//如果有的话，从对账异常的集合中去除
-					Iterator<ReconData> iter = reconDataList.iterator();
-					while (iter.hasNext()) {
-						ReconData data = iter.next();
-						if (StringUtils.equals(data.getFunderId(), var.getFunderId())) {
-							iter.remove();
+					if (reconDataList.stream().map(ReconData::getFunderId).anyMatch(item -> var.getFunderId().equals(item))) {
+						Iterator<ReconData> iter = reconDataList.iterator();
+						while (iter.hasNext()) {
+							ReconData data = iter.next();
+							if (StringUtils.equals(data.getFunderId(), var.getFunderId())) {
+								iter.remove();
+							}
 						}
 					}
 				} else {

@@ -28,13 +28,19 @@ public class DepositReconSchedule {
 	public void depositReconHandler() {
 		// 先记录逾期。
 		// 在对账：只需要对总金额。
-		log.info("开始处理逾期订单保证金记账。。。");
-		depositPlatManager.overdue();
-
-		// 对账
-		log.info("开始处理保证金对账操作。。。");
-		depositPlatManager.recon();
-
+		try {
+			log.info("开始处理逾期订单保证金记账。。。");
+			depositPlatManager.overdue();
+		} catch (Exception e) {
+			log.error("逾期订单保证金记账异常：{}", e.getMessage());
+		}
+		try {
+			// 对账
+			log.info("开始处理保证金对账操作。。。");
+			depositPlatManager.recon();
+		} catch (Exception e) {
+			log.error("保证金对账异常：{}", e.getMessage());
+		}
 
 	}
 }
