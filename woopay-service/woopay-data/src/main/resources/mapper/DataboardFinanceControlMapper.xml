@@ -167,8 +167,13 @@
 			<if test="dataFinanceControl.ovdTotalAmt!=null and dataFinanceControl.ovdTotalAmt !=''">
 				ovd_total_amt =  #{dataFinanceControl.ovdTotalAmt,jdbcType=DECIMAL},
 			</if>
-			<if test="dataFinanceControl.ovdTotalAmt!=null and dataFinanceControl.ovdTotalAmt !=''">
-				cusum_overdue_amt =  #{dataFinanceControl.ovdTotalAmt,jdbcType=DECIMAL},
+			<if test="dataFinanceControl.cusumOverdueAmt!=null and dataFinanceControl.cusumOverdueAmt !=''">
+				<if test="dataFinanceControl.ovdTotalAmt!=null and dataFinanceControl.ovdTotalAmt !=''">
+					cusum_overdue_amt = #{dataFinanceControl.cusumOverdueAmt,jdbcType=DECIMAL} + #{dataFinanceControl.ovdTotalAmt,jdbcType=DECIMAL},
+				</if>
+		        <if  test="dataFinanceControl.ovdTotalAmt == null || dataFinanceControl.ovdTotalAmt ==''">
+					cusum_overdue_amt =  #{dataFinanceControl.cusumOverdueAmt,jdbcType=DECIMAL},
+			    </if>
 			</if>
 			<if test="dataFinanceControl.cusumLoanAmt!=null and dataFinanceControl.cusumLoanAmt !=''">
 				cusum_loan_amt =  #{dataFinanceControl.cusumLoanAmt,jdbcType=DECIMAL},
@@ -183,13 +188,18 @@
 				ovd_repay_order_num = ovd_repay_order_num + #{dataFinanceControl.ovdRepayOrderNum,jdbcType=INTEGER},
 			</if>
 			<if test="dataFinanceControl.todayOvdOrderNum!=null and dataFinanceControl.todayOvdOrderNum !=''">
-				today_ovd_order_num = today_ovd_order_num - #{dataFinanceControl.todayOvdOrderNum,jdbcType=INTEGER},
+				today_ovd_order_num = #{dataFinanceControl.todayOvdOrderNum,jdbcType=INTEGER},
 			</if>
 			<if test="dataFinanceControl.ovdRepayCustNum!=null and dataFinanceControl.ovdRepayCustNum !=''">
 				ovd_repay_cust_num = ovd_repay_cust_num + #{dataFinanceControl.ovdRepayCustNum,jdbcType=INTEGER},
 			</if>
 			<if test="dataFinanceControl.overdueStatusAmt!=null and dataFinanceControl.overdueStatusAmt !=''">
-				overdue_status_amt =  #{dataFinanceControl.overdueStatusAmt,jdbcType=DECIMAL},
+				<if test="dataFinanceControl.ovdTotalAmt!=null and dataFinanceControl.ovdTotalAmt !=''">
+					overdue_status_amt = #{dataFinanceControl.overdueStatusAmt,jdbcType=DECIMAL} + #{dataFinanceControl.ovdTotalAmt,jdbcType=DECIMAL},
+				</if>
+				<if  test="dataFinanceControl.ovdTotalAmt == null || dataFinanceControl.ovdTotalAmt ==''">
+					overdue_status_amt =  #{dataFinanceControl.overdueStatusAmt,jdbcType=DECIMAL},
+				</if>
 			</if>
 			<if test="dataFinanceControl.ovdRepayAmt!=null and dataFinanceControl.ovdRepayAmt !=''">
 				ovd_repay_amt = ovd_repay_amt + #{dataFinanceControl.ovdRepayAmt,jdbcType=DECIMAL},
