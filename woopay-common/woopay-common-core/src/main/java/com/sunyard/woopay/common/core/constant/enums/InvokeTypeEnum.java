@@ -19,6 +19,7 @@ public enum InvokeTypeEnum implements EnumAware {
     PHONE_UPD("06", "手机号修改"),
 
 	DEPOSIT_NOTIFY("05","保证金通知"),
+	LOAN_DENY("06","收买撤销通知"),
 
 
 	APPLET_TO_PAY("00","小程序调支付"),

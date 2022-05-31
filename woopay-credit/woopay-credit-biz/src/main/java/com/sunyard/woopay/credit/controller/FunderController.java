@@ -5,6 +5,7 @@ import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.sign.annotation.ApiSign;
+import com.sunyard.woopay.credit.dto.req.DepositCancelNotifyReqDto;
 import com.sunyard.woopay.credit.dto.req.DepositNotifyReqDto;
 import com.sunyard.woopay.credit.dto.req.MerchantIncome;
 import com.sunyard.woopay.credit.dto.resp.ResultRespDto;
@@ -14,6 +15,7 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.poi.ss.formula.functions.T;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -58,5 +60,14 @@ public class FunderController {
 	public R<ResultRespDto> depositChangeNotify(@RequestBody ApiReqDto<DepositNotifyReqDto> reqDto) {
 		log.info("资方保证金通知请求参数:{}", JSON.toJSON(reqDto));
 		return depositChangeNotifyManager.depositChange(reqDto);
+	}
+
+	@Inner(value = false)
+	@ApiOperation(value = "资金方取消收买通知", notes = "资金方取消收买通知")
+	@PostMapping(value = "/deposit/cancel/notify/inner")
+	public R<ResultRespDto> depositCancelNotify(@RequestBody ApiReqDto<DepositCancelNotifyReqDto> reqDto) {
+
+		log.info("资金方取消收买通知,入参:{}",reqDto);
+		return depositChangeNotifyManager.depositCancelLoan(reqDto);
 	}
 }
