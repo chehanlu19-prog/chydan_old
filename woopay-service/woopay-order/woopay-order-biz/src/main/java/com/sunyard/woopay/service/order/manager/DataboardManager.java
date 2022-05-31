@@ -405,6 +405,7 @@ public class DataboardManager {
 
 			financeControl.setReturnTotalAmt(refundAmt.subtract(repayAmt).subtract(databoardTrx.getPayRefundAmt()));//资方回款总金额
 			financeControl.setFinanceControlDate(LocalDateTime.now());
+			log.info("金融监控看板数据更新数据{}",financeControl);
 			financeControlService.saveOrUpdate(financeControl,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")),writeList);
 			databoardMchDetail.setMchDetailDate(LocalDateTime.now());
 			databoardMchDetail.setUsableQuota(refundAmt.subtract(repayAmt).subtract(databoardTrx.getPayRefundAmt()));//可用余额
