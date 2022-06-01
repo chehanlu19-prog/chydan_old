@@ -266,45 +266,46 @@ public class CompensateSchedule {
 			R<List<CoreOrganInfo>> r = coreFeign.queryOrgInfoListByCondition(SecurityConstants.FROM_IN, condition);
 			if (r.isFail() || CollectionUtils.isEmpty(r.getData())) {
 				log.info("查询资方信息失败");
+			}else{
+				List<DataboardFinanceControl> financeControlList = new ArrayList<>();
+				List<CoreOrganInfo> organList = r.getData();
+				for(CoreOrganInfo list:organList){
+					DataboardFinanceControl financeControl = new DataboardFinanceControl();
+					financeControl.setFunderId(list.getOrganId());//资方编号
+					financeControl.setFunderName(list.getName());//资方名称
+					//查询当日新增逾期订单数
+					String todayOvdOrder = crRepaymentPlanService.todayOvdOrder(list.getOrganId(),LocalDateTime.now().minusDays(1).format(DateTimeFormatter.ofPattern("yyyyMMdd")),whiteList);
+					if(StringUtils.isNotEmpty()){
+						financeControl.setOvdOrderNum(Integer.parseInt(todayOvdOrder));
+					}
+					//查询当日新增逾期订单人数
+					String todayOvdCust = crRepaymentPlanService.todayOvdCust(list.getOrganId(),LocalDateTime.now().minusDays(1).format(DateTimeFormatter.ofPattern("yyyyMMdd")),whiteList);
+					if(StringUtils.isNotEmpty(todayOvdCust)){
+						financeControl.setOvdCustNum(Integer.parseInt(todayOvdCust));
+					}
+					//查询当日新增逾期金额
+					String todayOvdAmt = crRepaymentPlanService.todayOvdAmt(list.getOrganId(),LocalDateTime.now().minusDays(1).format(DateTimeFormatter.ofPattern("yyyyMMdd")),whiteList);
+					if(StringUtils.isNotEmpty(todayOvdAmt)){
+						financeControl.setOvdTotalAmt(new BigDecimal(todayOvdAmt));
+					}
+					//查询当日需回购金额
+					String todayBuyBackAmt = crRepaymentPlanService.todayBuyBackAmt(list.getOrganId(),LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")),whiteList);
+					if(StringUtils.isNotEmpty(todayBuyBackAmt)){
+						financeControl.setTodayBuybackAmt(new BigDecimal(todayBuyBackAmt));
+					}
+					//查询当日在逾期状态订单数
+					Integer todayOvdOrderum = crRepaymentPlanService.todayOnOvdOrder(whiteList);
+					financeControl.setTodayOvdOrderNum(todayOvdOrderum);//当日在逾期状态订单数
+					//累计逾期回购总金额
+					String cusumBuybackAmt = crRepaymentPlanService.cusumBuybackAmt(list.getOrganId(),whiteList);
+					if(StringUtils.isNotEmpty(cusumBuybackAmt)){
+						financeControl.setCusumBuybackAmt(new BigDecimal(cusumBuybackAmt));
+					}
+					financeControl.setFinanceControlDate(LocalDateTime.now());
+					financeControlList.add(financeControl);
+				}
+				updateReqDto.setFinanceControlList(financeControlList);//金融监控看板
 			}
-			List<DataboardFinanceControl> financeControlList = new ArrayList<>();
-			List<CoreOrganInfo> organList = r.getData();
-			for(CoreOrganInfo list:organList){
-				DataboardFinanceControl financeControl = new DataboardFinanceControl();
-				financeControl.setFunderId(list.getOrganId());//资方编号
-				financeControl.setFunderName(list.getName());//资方名称
-				//查询当日新增逾期订单数
-				String todayOvdOrder = crRepaymentPlanService.todayOvdOrder(list.getOrganId(),LocalDateTime.now().minusDays(1).format(DateTimeFormatter.ofPattern("yyyyMMdd")),whiteList);
-				if(StringUtils.isNotEmpty()){
-					financeControl.setOvdOrderNum(Integer.parseInt(todayOvdOrder));
-				}
-				//查询当日新增逾期订单人数
-				String todayOvdCust = crRepaymentPlanService.todayOvdCust(list.getOrganId(),LocalDateTime.now().minusDays(1).format(DateTimeFormatter.ofPattern("yyyyMMdd")),whiteList);
-				if(StringUtils.isNotEmpty(todayOvdCust)){
-					financeControl.setOvdCustNum(Integer.parseInt(todayOvdCust));
-				}
-				//查询当日新增逾期金额
-				String todayOvdAmt = crRepaymentPlanService.todayOvdAmt(list.getOrganId(),LocalDateTime.now().minusDays(1).format(DateTimeFormatter.ofPattern("yyyyMMdd")),whiteList);
-				if(StringUtils.isNotEmpty(todayOvdAmt)){
-					financeControl.setOvdTotalAmt(new BigDecimal(todayOvdAmt));
-				}
-				//查询当日需回购金额
-				String todayBuyBackAmt = crRepaymentPlanService.todayBuyBackAmt(list.getOrganId(),LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")),whiteList);
-				if(StringUtils.isNotEmpty(todayBuyBackAmt)){
-					financeControl.setTodayBuybackAmt(new BigDecimal(todayBuyBackAmt));
-				}
-				//查询当日在逾期状态订单数
-				Integer todayOvdOrderum = crRepaymentPlanService.todayOnOvdOrder(whiteList);
-				financeControl.setTodayOvdOrderNum(todayOvdOrderum);//当日在逾期状态订单数
-				//累计逾期回购总金额
-				String cusumBuybackAmt = crRepaymentPlanService.cusumBuybackAmt(list.getOrganId(),whiteList);
-				if(StringUtils.isNotEmpty(cusumBuybackAmt)){
-					financeControl.setCusumBuybackAmt(new BigDecimal(cusumBuybackAmt));
-				}
-				financeControl.setFinanceControlDate(LocalDateTime.now());
-				financeControlList.add(financeControl);
-			}
-			updateReqDto.setFinanceControlList(financeControlList);//金融监控看板
 			//查询累计逾期订单数
 			CollectionPo cusumOvdOrder = crRepaymentPlanService.cusumOvdOrder(whiteList);
 			if (null == cusumOvdOrder) {
