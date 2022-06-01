@@ -28,6 +28,7 @@ import com.sunyard.woopay.service.order.dto.resp.TrxQueryRespDto;
 import com.sunyard.woopay.service.order.sendMerchant.util.StringUtil;
 import com.sunyard.woopay.service.order.service.DataboardTrxService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.time.format.DateTimeFormatter;
@@ -45,6 +46,9 @@ public class DataboardTrxServiceImpl extends ServiceImpl<DataboardTrxMapper, Dat
 
 	@Autowired
 	public OrderLogPayMapper orderLogPayMapper;
+
+	@Value("${contract.whiteList:}")
+	private String writeList;
 
 	@Override
 	public int saveOrUpdate(DataboardTrx databoardTrx, String nowDate) {
@@ -66,7 +70,7 @@ public class DataboardTrxServiceImpl extends ServiceImpl<DataboardTrxMapper, Dat
 		List<TrxQueryRespPo> list = listPage.getRecords();
 		for(TrxQueryRespPo po:list){
 			//查询七日动销商户数
-			String sevenMovePinNum = orderLogPayMapper.sevenMovePin(po.getTrxDate().minusDays(7).format(DateTimeFormatter.ofPattern ("yyyyMMdd")),po.getTrxDate().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+			String sevenMovePinNum = orderLogPayMapper.sevenMovePin(writeList,po.getTrxDate().minusDays(7).format(DateTimeFormatter.ofPattern ("yyyyMMdd")),po.getTrxDate().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
 			if(StringUtil.isNotEmpty(sevenMovePinNum)){
 				po.setSevenMovepinContractorNum(Integer.valueOf(sevenMovePinNum));
 			}

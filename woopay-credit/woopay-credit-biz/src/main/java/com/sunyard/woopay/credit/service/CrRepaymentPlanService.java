@@ -50,8 +50,22 @@ public interface CrRepaymentPlanService extends IService<CrRepaymentPlan> {
 
     Page<CrRepaymentPlanResDto> queryPage(Page page, CrRepaymentPlanReqDto crRepaymentPlanReqDto);
 
+	//查询在逾期状态订单数
+	Integer todayOnOvdOrder(String merchantId);
+
     //查询逾期订单
-	List<CollectionPo> todayOvdOrder(String merchantId,String nowDate);
+	String todayOvdOrder(String funderId,String merchantId,String nowDate);
+
+	//查询逾期用户
+	String todayOvdCust(String funderId,String merchantId,String nowDate);
+
+	//查询逾期金额
+	String todayOvdAmt(String funderId,String merchantId,String nowDate);
+	//当日需回购金额
+	String todayBuyBackAmt(String funderId,String merchantId,String nowDate);
+
+	//累计逾期回购金额
+	String cusumBuybackAmt(String funderId,String merchantId);
 
 	CollectionPo cusumOvdOrder(String merchantId);
 
@@ -60,6 +74,10 @@ public interface CrRepaymentPlanService extends IService<CrRepaymentPlan> {
 	String onLoanAmt(String funderId,String merchantId);
 
 	OverdueDetailRespDto overdueDetail(Page page, OverdueDetailQueryReqDto overdueDetailQueryReqDto);
+
+	List<CrRepaymentPlan> clear(String customerId,String nowDate,String merchantId);
+
+	List<CrRepaymentPlan> prePayCust(String customerId,String nowDate,String merchantId);
 
 
 }

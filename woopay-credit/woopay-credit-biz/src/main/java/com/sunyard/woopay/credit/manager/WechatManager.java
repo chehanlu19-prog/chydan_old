@@ -134,7 +134,7 @@ public class WechatManager {
 			urlLinkReqDto.setPath(path);
 			urlLinkReqDto.setEnv_version(env.getProperty("sendMsg.envVersion"));
 			urlLinkReqDto.setExpire_type(1);
-			urlLinkReqDto.setExpire_time(30);
+			urlLinkReqDto.setExpire_interval("30");
 			//获取链接地址
 			log.info("获取urlLink,请求参数:{}", urlLinkReqDto);
 			urlLink = getUrlLink(urlLinkReqDto);

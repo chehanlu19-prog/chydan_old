@@ -3,7 +3,7 @@ package com.sunyard.woopay.credit.manager;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.enums.CreditRepayStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.QuotaChangeEnum;
-import com.sunyard.woopay.common.core.constant.enums.RepayStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.credit.PlatDepositEnum;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.exception.CreditException;
@@ -17,6 +17,8 @@ import com.sunyard.woopay.credit.dto.resp.*;
 import com.sunyard.woopay.credit.entity.CrIouInfo;
 import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
 import com.sunyard.woopay.credit.enums.CreditError;
+import com.sunyard.woopay.credit.event.DepositDTO;
+import com.sunyard.woopay.credit.event.DepositPlatEventPublisher;
 import com.sunyard.woopay.credit.service.CrIouInfoService;
 import com.sunyard.woopay.credit.service.CrRepaymentPlanService;
 import lombok.extern.slf4j.Slf4j;
@@ -55,6 +57,9 @@ public class RepaymentPlanManage {
 	@Autowired
 	private final StageRuleManager stageRuleManager;
 
+	@Autowired
+	private DepositPlatEventPublisher depositPlatEventPublisher;
+
 	public RepaymentPlanManage(CrRepaymentPlanService crRepaymentPlanService, CrIouInfoService crIouInfoService, CreditQuotaManager creditQuotaManager, StageRuleManager stageRuleManager) {
 		this.crRepaymentPlanService = crRepaymentPlanService;
 		this.crIouInfoService = crIouInfoService;
@@ -63,6 +68,8 @@ public class RepaymentPlanManage {
 	}
 	@Value("${query.days}")
 	private String days;
+	@Value("${databoard.whiteList}")
+	private String whiteList;
 
 
 	/**
@@ -259,6 +266,13 @@ public class RepaymentPlanManage {
 			if(result.isFail()){
 				throw new CreditException(CreditError.RECOVERY_QUOTA_FAILD);
 			}
+
+			// 退款触发平台保证金事件
+			depositPlatEventPublisher.publish(DepositDTO.builder()
+					.orderId(iouInfo.getPayOrderNo())
+					.changeType(PlatDepositEnum.REFUND.getCode())
+					.amt(unRepayAmt).build());
+
 			return R.ok();
 		} catch (Exception e) {
 			log.info("退款成功通知", e);
@@ -409,6 +423,7 @@ public class RepaymentPlanManage {
 			EarlyRepayRespDto earlyRepayRespDto = new EarlyRepayRespDto();
 			earlyRepayRespDto.setIsPrepayOrder(true);//提前还款订单
 			earlyRepayRespDto.setIsAdvanceCleanOrder(true);//提前清账订单
+			earlyRepayRespDto.setIsAdvanceCleanCust(false);//提前清账人数
 			for(EarlyRepayReqDto.RepayPlanList repayPlan:reqDto.getRepayPlanList()){
 				repayPlan.validateParam();
 				CrRepaymentPlan crRepaymentPlan = crRepaymentPlanService.getById(repayPlan.getRepayPlanId());
@@ -443,13 +458,34 @@ public class RepaymentPlanManage {
 					}
 				}
 			}
+			int repaySize = 0;
+			if(earlyRepayRespDto.getIsAdvanceCleanOrder()){
+				//查询客户是否在当日首次清账
+				List<CrRepaymentPlan> list = crRepaymentPlanService.clear(customerId,LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")),whiteList);
+				if(list.size() == 1){
+					earlyRepayRespDto.setIsAdvanceCleanCust(true);//提前清账人数
+				}else{
+					for(CrRepaymentPlan repaymentPlan:list){
+						QueryWrapper wq = new QueryWrapper();
+						wq.eq("pay_order_id",repaymentPlan.getPayOrderId());
+						wq.gt("overdue_day",0);
+						List<CrRepaymentPlan> repayList = crRepaymentPlanService.list(wq);
+						if(repayList.isEmpty()){
+							repaySize = repaySize+1;
+						}
+					}
+				}
+				if(1 == repaySize){
+					earlyRepayRespDto.setIsAdvanceCleanCust(true);
+				}
+			}
 			if(null != earlyRepayRespDto.getIsPrepayOrder() && earlyRepayRespDto.getIsPrepayOrder()){
 				log.info("该订单为提前还款订单，查询该客户是否为当日首次提前还款");
-				QueryWrapper firstPerpayWq = new QueryWrapper();
-				firstPerpayWq.eq("customer_id",customerId);
-				firstPerpayWq.eq("actual_repay_date",LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
-				firstPerpayWq.select("DISTINCT pay_order_id","updated_time").orderByAsc("updated_time");
-				List<CrRepaymentPlan> crRepaymentPlans = crRepaymentPlanService.list(firstPerpayWq);
+//				QueryWrapper firstPerpayWq = new QueryWrapper();
+//				firstPerpayWq.eq("customer_id",customerId);
+//				firstPerpayWq.eq("actual_repay_date",LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+//				firstPerpayWq.select("DISTINCT pay_order_id").orderByAsc("updated_time");
+				List<CrRepaymentPlan> crRepaymentPlans = crRepaymentPlanService.prePayCust(customerId,LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")),whiteList);
 				if(crRepaymentPlans.size() == 1){
 					earlyRepayRespDto.setIsPrepayCust(true);
 				}

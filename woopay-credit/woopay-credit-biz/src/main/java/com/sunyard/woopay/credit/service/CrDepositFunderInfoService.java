@@ -33,6 +33,17 @@ public interface CrDepositFunderInfoService extends IService<CrDepositFunderInfo
 
 	int updateByFunderId(CrDepositFunderInfo crDepositFunderInfo);
 
+	/**
+	 * 这个也是查拆蛋计算的保证金流水
+	 * @return
+	 */
 	List<CrDepositFunderInfo> queryAll();
+
+	/**
+	 * 这个是平台操作的那条记录
+	 * @param funderId
+	 * @return
+	 */
+	CrDepositFunderInfo queryOne(String funderId,String funderName);
 
 }

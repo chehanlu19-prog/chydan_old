@@ -33,24 +33,97 @@
                         <result property="prepayOrderNum" column="prepay_order_num"/>
                         <result property="prepayCustNum" column="prepay_cust_num"/>
                         <result property="todayEarlyclearNum" column="today_earlyclear_num"/>
+	  					<result property="todayEarlyclearCustNum" column="today_earlyclear_cust_num"/>
+	  					<result property="cusumEarlyclearNum" column="cusum_earlyclear_num"/>
+	  					<result property="todayOvdOrderNum" column="today_ovd_order_num"/>
                         <result property="ovdOrderNum" column="ovd_order_num"/>
                         <result property="ovdCustNum" column="ovd_cust_num"/>
                         <result property="ovdTotalAmt" column="ovd_total_amt"/>
+	  					<result property="cusumOverdueAmt" column="cusum_overdue_amt"/>
                         <result property="ovdRepayOrderNum" column="ovd_repay_order_num"/>
                         <result property="ovdRepayCustNum" column="ovd_repay_cust_num"/>
                         <result property="ovdRepayAmt" column="ovd_repay_amt"/>
+	  					<result property="todayBuybackAmt" column="today_buyback_amt"/>
+	  					<result property="cusumBuybackAmt" column="cusum_buyback_amt"/>
+	  					<result property="cusumLoanAmt" column="cusum_loan_amt"/>
+	  					<result property="overdueStatusAmt" column="overdue_status_amt"/>
                         <result property="financeControlDate" column="finance_control_date"/>
                         <result property="createdTime" column="created_time"/>
                         <result property="updatedTime" column="updated_time"/>
             </resultMap>
 
-	<!--资方名称-->
-	<select id="funderName" resultType="java.lang.String">
-		select name from core_organ_info
+	<!--累计逾期总金额-->
+	<select id="cusumOvdAmt" resultType="java.lang.String">
+		select sum(r.plan_repay_amt) from cr_repayment_plan r,cr_iou_info c
 		<where>
-			type='F'
-			<if test="funderId!=null and funderId !=''">
-				and organ_id = #{funderId}
+			r.iou_id= c.iou_id and r.overdue_day>'0'
+			<if test="merchantId != null and !(merchantId).equals('')">
+				and c.merchant_id != #{merchantId}
+			</if>
+			<if test="funderId != null and !(funderId).equals('')">
+				and r.funder_id = #{funderId}
+			</if>
+		</where>
+	</select>
+
+	<!--在贷余额-->
+	<select id="onloanAmt" resultType="java.lang.String">
+		select sum(r.plan_repay_amt) from cr_repayment_plan r,cr_iou_info c
+		<where>
+			r.iou_id= c.iou_id and r.repay_status in('0','4')
+			<if test="merchantId != null and !(merchantId).equals('')">
+				and c.merchant_id != #{merchantId}
+			</if>
+			<if test="funderId != null and !(funderId).equals('')">
+				and r.funder_id = #{funderId}
+			</if>
+		</where>
+	</select>
+
+	<!--累计提前清账数-->
+	<resultMap id="earlyclearMap" type="com.sunyard.woopay.data.dto.resp.EarlyclearRespDto">
+		<result property="payOrderId" column="pay_order_id"/>
+		<result property="num" column="num"/>
+	</resultMap>
+	<select id="cusumEarlyclearNum" resultMap="earlyclearMap">
+		select count(r.pay_order_id) num,r.pay_order_id pay_order_id from cr_repayment_plan r, cr_iou_info c
+		<where>
+			r.iou_id = c.iou_id and r.PAY_ORDER_ID not in (select DISTINCT pay_order_id from cr_repayment_plan where OVERDUE_DAY>0)
+			and r.actual_repay_date is not null
+			<if test="merchantId != null and !(merchantId).equals('')">
+				and c.merchant_id != #{merchantId}
+			</if>
+			<if test="funderId != null and !(funderId).equals('')">
+				and r.funder_id = #{funderId}
+			</if>
+			group by r.pay_order_id having num=3
+		</where>
+	</select>
+
+	<!--累计放款金额-->
+	<select id="cusumLoanAmt" resultType="java.lang.String">
+		select sum(funder_pay_amt) from order_log_pay
+		<where>
+			order_status in('3','6') and biz_type='01'
+			<if test="merchantId != null and !(merchantId).equals('')">
+				and merchant_id != #{merchantId}
+			</if>
+			<if test="funderId != null and !(funderId).equals('')">
+				and funder_id = #{funderId}
+			</if>
+		</where>
+	</select>
+
+	<!--处于逾期状态总金额-->
+	<select id="overdueStatusAmt" resultType="java.lang.String">
+		select sum(c.plan_repay_amt) from cr_repayment_plan c,cr_iou_info i
+		<where>
+			c.iou_id = i.iou_id and c.repay_status='4'
+			<if test="funderId != null and !funderId.equals('')">
+				and c.funder_id = #{funderId}
+			</if>
+			<if test="merchantId != null and !(merchantId).equals('')">
+				and i.merchant_id != #{merchantId}
 			</if>
 		</where>
 	</select>
@@ -60,9 +133,12 @@
 		<set>
 			<if test="dataFinanceControl.loanTotalAmt!=null and dataFinanceControl.loanTotalAmt !=''">
 				loan_total_amt = loan_total_amt + #{dataFinanceControl.loanTotalAmt,jdbcType=DECIMAL},
+				cusum_loan_amt = cusum_loan_amt + #{dataFinanceControl.loanTotalAmt,jdbcType=DECIMAL},
+				onloan_total_amt = onloan_total_amt + #{dataFinanceControl.loanTotalAmt,jdbcType=DECIMAL},
 			</if>
 			<if test="dataFinanceControl.returnTotalAmt!=null and dataFinanceControl.returnTotalAmt !=''">
 				return_total_amt = return_total_amt + #{dataFinanceControl.returnTotalAmt,jdbcType=DECIMAL},
+				onloan_total_amt = onloan_total_amt - #{dataFinanceControl.returnTotalAmt,jdbcType=DECIMAL},
 			</if>
 			<if test="dataFinanceControl.onloanTotalAmt!=null and dataFinanceControl.onloanTotalAmt !=''">
 				onloan_total_amt = onloan_total_amt + #{dataFinanceControl.onloanTotalAmt,jdbcType=DECIMAL},
@@ -76,20 +152,55 @@
 			<if test="dataFinanceControl.todayEarlyclearNum!=null and dataFinanceControl.todayEarlyclearNum !=''">
 				today_earlyclear_num = today_earlyclear_num + #{dataFinanceControl.todayEarlyclearNum,jdbcType=INTEGER},
 			</if>
+			<if test="dataFinanceControl.todayEarlyclearCustNum!=null and dataFinanceControl.todayEarlyclearCustNum !=''">
+				today_earlyclear_cust_num = today_earlyclear_cust_num + #{dataFinanceControl.todayEarlyclearCustNum,jdbcType=INTEGER},
+			</if>
+			<if test="dataFinanceControl.cusumEarlyclearNum!=null and dataFinanceControl.cusumEarlyclearNum !=''">
+				cusum_earlyclear_num = cusum_earlyclear_num + #{dataFinanceControl.cusumEarlyclearNum,jdbcType=INTEGER},
+			</if>
 			<if test="dataFinanceControl.ovdOrderNum!=null and dataFinanceControl.ovdOrderNum !=''">
-				ovd_order_num = ovd_order_num + #{dataFinanceControl.ovdOrderNum,jdbcType=INTEGER},
+				ovd_order_num =  #{dataFinanceControl.ovdOrderNum,jdbcType=INTEGER},
 			</if>
 			<if test="dataFinanceControl.ovdCustNum!=null and dataFinanceControl.ovdCustNum !=''">
-				ovd_cust_num = ovd_cust_num + #{dataFinanceControl.ovdCustNum,jdbcType=INTEGER},
+				ovd_cust_num =  #{dataFinanceControl.ovdCustNum,jdbcType=INTEGER},
+			</if>
+			<if test="dataFinanceControl.ovdTotalAmt!=null and dataFinanceControl.ovdTotalAmt !=''">
+				ovd_total_amt =  #{dataFinanceControl.ovdTotalAmt,jdbcType=DECIMAL},
+			</if>
+			<if test="dataFinanceControl.cusumOverdueAmt!=null and dataFinanceControl.cusumOverdueAmt !=''">
+				cusum_overdue_amt =  #{dataFinanceControl.cusumOverdueAmt,jdbcType=DECIMAL},
+			</if>
+			<if test="dataFinanceControl.cusumLoanAmt!=null and dataFinanceControl.cusumLoanAmt !=''">
+				cusum_loan_amt =  #{dataFinanceControl.cusumLoanAmt,jdbcType=DECIMAL},
+			</if>
+			<if test="dataFinanceControl.todayBuybackAmt!=null and dataFinanceControl.todayBuybackAmt !=''">
+				today_buyback_amt =  #{dataFinanceControl.todayBuybackAmt,jdbcType=DECIMAL},
+			</if>
+			<if test="dataFinanceControl.cusumBuybackAmt!=null and dataFinanceControl.cusumBuybackAmt !=''">
+				cusum_buyback_amt =  #{dataFinanceControl.cusumBuybackAmt,jdbcType=DECIMAL},
 			</if>
 			<if test="dataFinanceControl.ovdRepayOrderNum!=null and dataFinanceControl.ovdRepayOrderNum !=''">
 				ovd_repay_order_num = ovd_repay_order_num + #{dataFinanceControl.ovdRepayOrderNum,jdbcType=INTEGER},
+				<if test="dataFinanceControl.todayOvdOrderNum!=null and dataFinanceControl.todayOvdOrderNum !=''">
+					today_ovd_order_num = today_ovd_order_num - #{dataFinanceControl.todayOvdOrderNum,jdbcType=INTEGER},
+				</if>
+			</if>
+		    <if test="dataFinanceControl.ovdRepayOrderNum == null">
+				<if test="dataFinanceControl.todayOvdOrderNum!=null and dataFinanceControl.todayOvdOrderNum !=''">
+					today_ovd_order_num = #{dataFinanceControl.todayOvdOrderNum,jdbcType=INTEGER},
+				</if>
 			</if>
 			<if test="dataFinanceControl.ovdRepayCustNum!=null and dataFinanceControl.ovdRepayCustNum !=''">
 				ovd_repay_cust_num = ovd_repay_cust_num + #{dataFinanceControl.ovdRepayCustNum,jdbcType=INTEGER},
 			</if>
+			<if test="dataFinanceControl.overdueStatusAmt!=null and dataFinanceControl.overdueStatusAmt !=''">
+				overdue_status_amt =  #{dataFinanceControl.overdueStatusAmt,jdbcType=DECIMAL},
+			</if>
+
 			<if test="dataFinanceControl.ovdRepayAmt!=null and dataFinanceControl.ovdRepayAmt !=''">
 				ovd_repay_amt = ovd_repay_amt + #{dataFinanceControl.ovdRepayAmt,jdbcType=DECIMAL},
+				cusum_overdue_amt = cusum_overdue_amt - #{dataFinanceControl.ovdRepayAmt,jdbcType=DECIMAL},
+				overdue_status_amt = overdue_status_amt - #{dataFinanceControl.ovdRepayAmt,jdbcType=DECIMAL},
 			</if>
 			UPDATED_TIME = now()
 		</set>
@@ -98,17 +209,15 @@
 	</update>
 
     <resultMap id="queryMap" type="com.sunyard.woopay.data.dto.resp.order.board.FinanceControlQueryListRespDto">
-        <result property="onLoanAmt" column="onLoanAmt"/>
-        <result property="earlyclearRate" column="earlyclearRate"/>
         <result property="cusumEarlyclearRate" column="cusumEarlyclearRate"/>
         <result property="financeControlDate" column="finance_control_date"/>
     </resultMap>
 	<select id="queryFinanceControl" resultMap="queryMap">
-		select var.*,ROUND(c.cusum_earlyclear_num/c.cusum_order_num,4) as cusumEarlyclearRate,ROUND(var.today_earlyclear_num/c.cusum_order_num,4) as earlyclearRate from(select
-		d.funder_id,d.funder_name,d.loan_total_amt,d.return_total_amt,d.onloan_total_amt
-		as onLoanAmt,d.prepay_order_num,d.prepay_cust_num,d.today_earlyclear_num,
-		d.ovd_order_num,d.ovd_cust_num,d.ovd_total_amt,d.ovd_repay_order_num,d.ovd_repay_cust_num,d.ovd_repay_amt,d.finance_control_date
-		from databoard_finance_control d LEFT JOIN databoard_trx t on d.finance_control_date = t.trx_date) var
+		select var.*,var.overdue_status_amt cusumOverdueAmt,var.onloan_total_amt onLoanAmt, IFNULL(ROUND(var.cusum_earlyclear_num/c.cusum_order_num,4),'0') as cusumEarlyclearRate,
+		IFNULL(ROUND(var.cusum_buyback_amt/var.cusum_loan_amt,4),'0') as riskInvestmentRate, var.prepay_order_num-var.today_earlyclear_num as prepayOrderNum,
+		IFNULL(ROUND(var.overdue_status_amt/var.onloan_total_amt,4),'0') as overdueRate,
+		IFNULL(ROUND(var.overdue_status_amt/c.cusum_gmv,4),'0') as overdueGmvRate from(select
+		d.* from databoard_finance_control d LEFT JOIN databoard_trx t on d.finance_control_date = t.trx_date) var
 		LEFT JOIN databoard_cusum c on var.finance_control_date = c.cusum_date
 		where 1 = 1
 		<if test="queryData.funderId != null and queryData.funderId !='' ">

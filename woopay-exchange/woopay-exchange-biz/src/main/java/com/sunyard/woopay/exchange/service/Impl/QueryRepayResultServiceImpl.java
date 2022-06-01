@@ -121,23 +121,22 @@ public class QueryRepayResultServiceImpl extends AbstractCommonReqService<QueryR
                 setOrder.add(orderSetData);
             }
         }
-
         for(OrderSetData  set:setOrder){
 //            if(!set.getOrderId().equals(orderId)){//判断为子单
-                //REPAY_ORI_ORDER_ID 查询关联的订单信息
-                //查询订单信息
-                PayOrderQueryReqDto payOrderQueryReqDto = new PayOrderQueryReqDto();
-                payOrderQueryReqDto.setOrderId(set.getRepayOriOrderId());
-                R orderQueryResault = woopayOrderFeign.payOrderQueryInfo(payOrderQueryReqDto);
-                if (orderQueryResault.isFail()) {
-                    //TODO 返回值处理
-                    return ResponseDto.failureResp(BizDealError.ORDER_SERVICE_ERROR.getCode(),BizDealError.ORDER_SERVICE_ERROR.getMsg());
-                }
-                PayOrderQueryInfoRespDto orderDto = ConvertUtils.convertData(orderQueryResault.getData(), PayOrderQueryInfoRespDto.class);
-                log.info("【处理单笔还款订单--成功】-------订单查询结果：{}", orderDto);
-                //组装返回dto
-                RepayOrderInfoDto repayOrderInfoDto=makeRepayOrderInfoDto(orderDto);
-                orderInfoList.add(repayOrderInfoDto);
+            //REPAY_ORI_ORDER_ID 查询关联的订单信息
+            //查询订单信息
+            PayOrderQueryReqDto payOrderQueryReqDto = new PayOrderQueryReqDto();
+            payOrderQueryReqDto.setOrderId(set.getRepayOriOrderId());
+            R orderQueryResault = woopayOrderFeign.payOrderQueryInfo(payOrderQueryReqDto);
+            if (orderQueryResault.isFail()) {
+                //TODO 返回值处理
+                return ResponseDto.failureResp(BizDealError.ORDER_SERVICE_ERROR.getCode(),BizDealError.ORDER_SERVICE_ERROR.getMsg());
+            }
+            PayOrderQueryInfoRespDto orderDto = ConvertUtils.convertData(orderQueryResault.getData(), PayOrderQueryInfoRespDto.class);
+            log.info("【处理单笔还款订单--成功】-------订单查询结果：{}", orderDto);
+            //组装返回dto
+            RepayOrderInfoDto repayOrderInfoDto=makeRepayOrderInfoDto(orderDto);
+            orderInfoList.add(repayOrderInfoDto);
 //            }
         }
         queryRepayResultRespDto.setOrderInfoList(orderInfoList);

@@ -533,7 +533,9 @@ public class GalleryOrderManager {
 		CalcuFeeReqDto platCalcuFee = new CalcuFeeReqDto();
 		platCalcuFee.setBlingSrcId(orderLogPay.getMerchantId());
 		platCalcuFee.setBlingSrcType("01");//01 平台 02 商户 03 资方
-		platCalcuFee.setCategory(reqContentDto.getPayMethId());//00 跳转支付
+		//TODO 根据使用场景计算费率
+//		platCalcuFee.setCategory(reqContentDto.getPayMethId());//00 跳转支付
+		platCalcuFee.setCategory(orderLogPay.getBizScenes());
 		platCalcuFee.setOrderPayAmt(orderLogPay.getOrderSumAmt().toString());
 		platCalcuFee.setType("01");//01-平台服务费 02-退款备付金 03-通道手续费 04-提现手续费
 		platCalcuFee.setBlngGalleryNo(orderLogPay.getGalleryId());//所属通道编号
@@ -554,7 +556,9 @@ public class GalleryOrderManager {
 		CalcuFeeReqDto refundCalcuFee = new CalcuFeeReqDto();
 		refundCalcuFee.setBlingSrcId(orderLogPay.getMerchantId());
 		refundCalcuFee.setBlingSrcType("01");//01 平台 02 商户 03 资方
-		refundCalcuFee.setCategory(reqContentDto.getPayMethId());//00 跳转支付
+		//TODO 根据使用场景计算费率
+		refundCalcuFee.setCategory(orderLogPay.getBizScenes());
+//		refundCalcuFee.setCategory(reqContentDto.getPayMethId());//00 跳转支付
 		refundCalcuFee.setOrderPayAmt(orderLogPay.getOrderSumAmt().toString());
 		refundCalcuFee.setType("02");//01-平台服务费 02-退款备付金 03-通道手续费 04-提现手续费
 		refundCalcuFee.setBlngGalleryNo(orderLogPay.getGalleryId());//所属通道编号

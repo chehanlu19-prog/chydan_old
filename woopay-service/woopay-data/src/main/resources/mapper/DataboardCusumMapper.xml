@@ -32,8 +32,6 @@
                         <result property="cusumContractorNum" column="cusum_contractor_num"/>
                         <result property="cusumOvdOrderNum" column="cusum_ovd_order_num"/>
                         <result property="cusumDefCustNum" column="cusum_def_cust_num"/>
-                        <result property="cusumEarlyclearNum" column="cusum_earlyclear_num"/>
-	  					<result property="todayOvdOrderNum" column="today_ovd_order_num"/>
 	  					<result property="cusumOverdueAmt" column="cusum_overdue_amt"/>
                         <result property="cusumServiceFee" column="cusum_service_fee"/>
                         <result property="cusumTotalOrderNum" column="cusum_total_order_num"/>
@@ -67,12 +65,6 @@
 			</if>
 			<if test="databoardCusum.cusumDefCustNum!=null and databoardCusum.cusumDefCustNum !=''">
 				cusum_def_cust_num = #{databoardCusum.cusumDefCustNum,jdbcType=INTEGER},
-			</if>
-			<if test="databoardCusum.cusumEarlyclearNum!=null and databoardCusum.cusumEarlyclearNum !=''">
-				cusum_earlyclear_num = cusum_earlyclear_num + #{databoardCusum.cusumEarlyclearNum,jdbcType=INTEGER},
-			</if>
-			<if test="databoardCusum.todayOvdOrderNum!=null and databoardCusum.todayOvdOrderNum !=''">
-				today_ovd_order_num = #{databoardCusum.todayOvdOrderNum,jdbcType=INTEGER},
 			</if>
 			<if test="databoardCusum.cusumServiceFee!=null and databoardCusum.cusumServiceFee !=''">
 				cusum_service_fee = cusum_service_fee + #{databoardCusum.cusumServiceFee,jdbcType=DECIMAL},
@@ -112,22 +104,23 @@
 	</resultMap>
 
 	<select id="cusumQuery" resultMap="CusumQueryMap" parameterType="map">
-		select * ,Round(cusum_ovd_order_num/cusum_order_num,4) as cusumDefaultRate,Round(today_ovd_order_num/cusum_order_num,4) as overdueOrderRate,
-			   Round(cusum_service_fee/cusum_gmv,4) as feeAverageRate
-		from databoard_cusum
+		select * ,Round(d.cusum_ovd_order_num/d.cusum_order_num,4) as cusumDefaultRate,Round(f.today_ovd_order_num/d.cusum_order_num,4) as overdueOrderRate,
+			   Round(d.cusum_service_fee/d.cusum_gmv,4) as feeAverageRate
+		from databoard_cusum d ,(select sum(today_ovd_order_num) today_ovd_order_num,finance_control_date from databoard_finance_control group by finance_control_date) f
 		    <where>
-				1=1
+				1=1 and d.cusum_date=f.finance_control_date
 				<if test="query.cusumDate!=null">
-					and cusum_date = #{query.cusumDate}
+					and d.cusum_date = #{query.cusumDate}
 				</if>
 			</where>
-			order by cusum_date desc,id desc
+			order by d.cusum_date desc,d.id desc
 	</select>
 
 	<select id="cusumQueryByDate" resultMap="CusumQueryMap" parameterType="map">
-		select * ,Round(cusum_ovd_order_num/cusum_order_num,4) as cusumDefaultRate,Round(today_ovd_order_num/cusum_order_num,4) as overdueOrderRate,
-		Round(cusum_service_fee/cusum_gmv,4) as feeAverageRate
-		from databoard_cusum where cusum_date = #{searchDate}
+		select * ,Round(d.cusum_ovd_order_num/d.cusum_order_num,4) as cusumDefaultRate,Round(f.today_ovd_order_num/d.cusum_order_num,4) as overdueOrderRate,
+		Round(d.cusum_service_fee/d.cusum_gmv,4) as feeAverageRate
+		from databoard_cusum d, (select sum(today_ovd_order_num) today_ovd_order_num,finance_control_date from databoard_finance_control group by finance_control_date) f
+		where d.cusum_date=f.finance_control_date and d.cusum_date = #{searchDate}
 	</select>
 
 </mapper>

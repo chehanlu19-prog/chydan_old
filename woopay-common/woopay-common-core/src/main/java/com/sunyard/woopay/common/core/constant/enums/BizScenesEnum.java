@@ -9,6 +9,7 @@ import java.util.Map;
  */
 public enum BizScenesEnum implements EnumAware {
 
+    All("10","默认(全部)"),
     ONLINE("00", "线上支付"),
     PASSIVE_SCAN("01", "客户被扫支付"),
     INITIATIVE_SCAN_DYNAMIC("02", "客户主扫-动态码"),

@@ -90,10 +90,44 @@ public class CrRepaymentPlanServiceImpl extends ServiceImpl<CrRepaymentPlanMappe
     }
 
 	@Override
-	public List<CollectionPo> todayOvdOrder(String nowDate,String merchantId) {
-		return baseMapper.todayOvdOrder(nowDate,merchantId);
+	public Integer todayOnOvdOrder(String merchantId) {
+		return baseMapper.todayOnOvdOrder(merchantId);
 	}
 
+	@Override
+	public String todayOvdOrder(String funderId,String nowDate,String merchantId) {
+		return baseMapper.todayOvdOrder(funderId,nowDate,merchantId);
+	}
+
+	@Override
+	public String todayOvdCust(String funderId,String nowDate,String merchantId) {
+		return baseMapper.todayOvdCust(funderId,nowDate,merchantId);
+	}
+
+	@Override
+	public String todayOvdAmt(String funderId,String nowDate,String merchantId) {
+		return baseMapper.todayOvdAmt(funderId,nowDate,merchantId);
+	}
+
+	@Override
+	public String todayBuyBackAmt(String funderId,String nowDate,String merchantId) {
+		return baseMapper.todayBuyBackAmt(funderId,nowDate,merchantId);
+	}
+
+	@Override
+	public String cusumBuybackAmt(String funderId,String merchantId) {
+		return baseMapper.cusumBuybackAmt(funderId,merchantId);
+	}
+
+	@Override
+	public List<CrRepaymentPlan> clear(String customerId,String nowDate,String merchantId) {
+		return baseMapper.clear(customerId,nowDate,merchantId);
+	}
+
+	@Override
+	public List<CrRepaymentPlan> prePayCust(String customerId,String nowDate,String merchantId) {
+		return baseMapper.prePayCust(customerId,nowDate,merchantId);
+	}
 
 	@Override
 	public CollectionPo cusumOvdOrder(String merchantId) {

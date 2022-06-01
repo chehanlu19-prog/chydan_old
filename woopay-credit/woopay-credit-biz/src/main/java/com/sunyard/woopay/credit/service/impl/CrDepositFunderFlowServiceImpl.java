@@ -17,11 +17,15 @@
 package com.sunyard.woopay.credit.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.util.StringUtils;
+import com.sunyard.woopay.common.core.util.enums.TradeStatus;
 import com.sunyard.woopay.credit.dto.req.DepositPageReqDto;
 import com.sunyard.woopay.credit.entity.CrDepositFunderFlow;
+import com.sunyard.woopay.credit.entity.CrDepositFunderInfo;
 import com.sunyard.woopay.credit.mapper.CrDepositFunderFlowMapper;
 import com.sunyard.woopay.credit.service.CrDepositFunderFlowService;
 import lombok.extern.slf4j.Slf4j;
@@ -44,11 +48,30 @@ public class CrDepositFunderFlowServiceImpl extends ServiceImpl<CrDepositFunderF
 	@Override
 	public Page<CrDepositFunderFlow> queryPageList(Page page, DepositPageReqDto dto) {
 
-
 		QueryWrapper<CrDepositFunderFlow> wrapper = new QueryWrapper<>();
-		wrapper.like(StringUtils.isNotEmpty(dto.getFunderName()), "funder_name", dto.getFunderName())
+		wrapper.select(
+				"id",
+				"funder_id",
+				"funder_name",
+				"changed_time",
+				" case when operator = 'P' then '系统' when operator = 'F' then '资方' else operator   end as operator",
+				"notice_type",
+				"deposit_ratio",
+				"usable_amt",
+				"frozen_amt",
+				"change_usable_amt",
+				"change_frozen_amt",
+				"order_id",
+				"repay_plan_list",
+				"remark",
+				"created_time",
+				"updated_time",
+				"DELETED_FLAG")
+				.like(StringUtils.isNotEmpty(dto.getFunderName()), "funder_name", dto.getFunderName())
 				.eq(StringUtils.isNotEmpty(dto.getNoticeType()), "notice_type", dto.getNoticeType())
-				.like(StringUtils.isNotEmpty(dto.getOrderId()),"order_id",dto.getOrderId())
+				.like(StringUtils.isNotEmpty(dto.getOrderId()), "order_id", dto.getOrderId())
+				.eq("DELETED_FLAG", "0")
+				.ne("operator", "F")
 				.orderByDesc("id");
 
 
@@ -67,4 +90,17 @@ public class CrDepositFunderFlowServiceImpl extends ServiceImpl<CrDepositFunderF
 
 		return baseMapper.selectPage(page, wrapper);
 	}
+
+	@Override
+	public int loginDelete(Long id) {
+
+		UpdateWrapper<CrDepositFunderFlow> wrapper = new UpdateWrapper<>();
+		wrapper.set("DELETED_FLAG", "1")
+				.set("updated_time",LocalDateTime.now())
+				.eq("id", id);
+		return baseMapper.update(null, wrapper);
+
+	}
+
+
 }

@@ -366,6 +366,26 @@ public class OrderLogFundBuilder extends OrderLogFund {
         return this;
     }
 
+    public OrderLogFundBuilder payerId(String payerId) {
+        this.setPayerId(payerId);
+        return this;
+    }
+
+    public OrderLogFundBuilder payerName(String payerName) {
+        this.setPayerName(payerName);
+        return this;
+    }
+
+    public OrderLogFundBuilder cashierId(String cashierId) {
+        this.setCashierId(cashierId);
+        return this;
+    }
+
+    public OrderLogFundBuilder cashierName(String cashierName) {
+        this.setCashierName(cashierName);
+        return this;
+    }
+
 
     /**
      * 构造函数

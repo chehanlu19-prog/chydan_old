@@ -6,6 +6,7 @@ import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.ParamValidateUtils;
+import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.common.security.annotation.Inner;
@@ -147,8 +148,17 @@ public class ExchangeApiController {
     @Qualifier(value = "releaseMktAcctService")
     private AbstractCommonReqService  releaseMktAcctService;
 
+	@Autowired
+	private PlatAcctTransManager  platAcctTransManager;
+
     @Autowired
     private CustomerPhoneManager customerPhoneManager;
+
+    @Autowired
+    private PlatWithdrawManager platWithdrawManager;
+
+    @Autowired
+    private NewAcctRechargeManager newAcctRechargeManager;
 
 	/**
 	 * 支付订单预创建
@@ -654,5 +664,37 @@ public class ExchangeApiController {
     public ApiRespDto<String> phoneUpd(@RequestBody ApiReqDto<CustomerPhoneUpdDto> reqDto) {
         log.info("手机号修改:{}", JSON.toJSON(reqDto));
         return customerPhoneManager.phoneUpd(reqDto.getContent());
+    }
+
+    /**
+     * 管理控制台提现_平台
+     *
+     * @param reqDto
+     * @return
+     */
+    @ApiOperation(value = "管理控制台提现_平台", notes = "管理控制台提现_平台")
+    @PostMapping(value = "/platform/withdraw")
+    public Rresult platWithdrawInner(@RequestBody PlatWithdrawReqDto reqDto) {
+        log.info("控制台提现请求参数:{}", JSON.toJSON(reqDto));
+        return platWithdrawManager.platWithdraw(reqDto);
+    }
+
+	/**
+	 * 管理控制台_平台账簿划转
+	 * @param reqDto
+	 * @return
+	 */
+	@ApiOperation(value = "管理控制台_平台账簿划转", notes = "管理控制台_平台账簿划转")
+	@PostMapping(value = "/platform/trans")
+	public Rresult platAcctTrans(@RequestBody PlatAcctTransReqDto reqDto) {
+		log.info("平台账簿划转请求参数:{}", JSON.toJSON(reqDto));
+		return platAcctTransManager.platAcctTrans(reqDto);
+	}
+
+    @ApiOperation(value = "管理控制台充值(新)", notes = "管理控制台充值(新)")
+    @PostMapping(value = "/acct/recharge")
+    public Rresult platAcctRecharge(@RequestBody AcctRechargeReqContent reqDto) {
+        log.info("管理控制台充值入参(新):{}", JSON.toJSON(reqDto));
+        return (newAcctRechargeManager.service(reqDto));
     }
 }

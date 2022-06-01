@@ -52,6 +52,8 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 
     @Value("${order.default.galleryId}")
     private String galleryId;
+	@Value("${contract.whiteList:}")
+	private String writeList;
 
     @Override
     public boolean saveInfo(OrderLogPay orderLogPay) {
@@ -438,6 +440,8 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 		}
 		if(StringUtils.isNotEmpty(merchantId)){
 			custWq.eq("merchant_id",merchantId);
+		}else{
+			custWq.ne("merchant_id",writeList);
 		}
 		if(StringUtils.isNotEmpty(orderStatus)){
 			custWq.eq("order_status", orderStatus);
@@ -452,6 +456,11 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 			custWq.eq("trading_date", nowDate);
 		}
 		return baseMapper.selectList(custWq);
+	}
+
+	@Override
+	public Integer custFirstRepay(String merchantId,String nowDate) {
+    	return baseMapper.custFirstRepay(merchantId,nowDate);
 	}
 
 	@Override
@@ -486,6 +495,26 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 		ovdWq.eq("repay_status",RepayStatusEnum.OVERDUE.getCode());
 		ovdWq.eq("order_status",OrderStatusEnum.PAY_SUCCESS.getCode());
 		return baseMapper.selectList(ovdWq);
+	}
+
+	/**
+	 * 查询原订单是否在当日首次还款
+	 * @return
+	 */
+	@Override
+	public List<OrderLogPay> firstRepayOrder(String orderId,String nowDate) {
+		QueryWrapper ovdWq = new QueryWrapper();
+		ovdWq.eq("order_status",OrderStatusEnum.PAY_SUCCESS.getCode());
+		ovdWq.eq("repay_ori_order_id",orderId);
+		if(StringUtils.isNotEmpty(nowDate)){
+			ovdWq.eq("trading_date", nowDate);
+		}
+		return baseMapper.selectList(ovdWq);
+	}
+
+	@Override
+	public List<OrderLogPay> ovdRepayOrderNum(String nowDate,String orderId) {
+		return baseMapper.ovdRepayOrderNum(nowDate,orderId);
 	}
 
 }

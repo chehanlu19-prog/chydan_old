@@ -56,15 +56,21 @@ public class FinanceControlQueryListRespDto {
 	private Integer prepayCustNum;
 
 	/**
-	 * 当日提前清账率
+	 * 当日提前清账数
 	 */
-	@ApiModelProperty(value="当日提前清账率")
-	private String earlyclearRate;
+	@ApiModelProperty(value="当日提前清账数")
+	private String todayEarlyclearNum;
 
 	/**
-	 * 累计提前清账率
+	 * 当日提前清账人数
 	 */
-	@ApiModelProperty(value="累计提前清账率")
+	@ApiModelProperty(value="当日提前清账人数")
+	private String todayEarlyclearCustNum;
+
+	/**
+	 * 累计提前清账比例
+	 */
+	@ApiModelProperty(value="累计提前清账比例")
 	private String cusumEarlyclearRate;
 
 	/**
@@ -83,7 +89,13 @@ public class FinanceControlQueryListRespDto {
 	 * 逾期总金额
 	 */
 	@ApiModelProperty(value="逾期总金额")
-	private String ovdTotalAmt;
+	private BigDecimal ovdTotalAmt;
+
+	/**
+	 * 累计逾期总金额
+	 */
+	@ApiModelProperty(value="累计逾期总金额")
+	private BigDecimal cusumOverdueAmt;
 
 	/**
 	 * 当日逾期还款订单数
@@ -102,6 +114,36 @@ public class FinanceControlQueryListRespDto {
 	 */
 	@ApiModelProperty(value="当日逾期还款金额")
 	private BigDecimal ovdRepayAmt;
+
+	/**
+	 * 当日需回购金额
+	 */
+	@ApiModelProperty(value="当日需回购金额")
+	private BigDecimal todayBuybackAmt;
+
+	/**
+	 * 累计逾期回购总金额
+	 */
+	@ApiModelProperty(value="累计逾期回购总金额")
+	private BigDecimal cusumBuybackAmt;
+
+	/**
+	 * 风险投资比率
+	 */
+	@ApiModelProperty(value="风险投资比率")
+	private BigDecimal riskInvestmentRate;
+
+	/**
+	 * 逾期率(金融口径)
+	 */
+	@ApiModelProperty(value="逾期率(金融口径)")
+	private BigDecimal overdueRate;
+
+	/**
+	 * 逾期率(gmv口径)
+	 */
+	@ApiModelProperty(value="逾期率(gmv口径)")
+	private BigDecimal overdueGmvRate;
 
 	/**
 	 * 金融监控日期

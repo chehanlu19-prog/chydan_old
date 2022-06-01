@@ -59,7 +59,7 @@
 				balpmt_order_num = balpmt_order_num + #{databoardTrx.balpmtOrderNum,jdbcType=INTEGER},
 			</if>
 			<if test="databoardTrx.balpmtCustNum!=null and databoardTrx.balpmtCustNum !=''">
-				balpmt_cust_num = balpmt_cust_num + #{databoardTrx.balpmtCustNum,jdbcType=INTEGER},
+				balpmt_cust_num = #{databoardTrx.balpmtCustNum,jdbcType=INTEGER},
 			</if>
 			<if test="databoardTrx.refundTotalAmt!=null and databoardTrx.refundTotalAmt !=''">
 				refund_total_amt = refund_total_amt + #{databoardTrx.refundTotalAmt,jdbcType=DECIMAL},
@@ -96,7 +96,7 @@
 	</resultMap>
 
 	<select id="trxQuery" resultMap="TrxQueryMap" parameterType="map">
-			select *,Round(trx_total_amt/pay_order_num ,4) as unitPrice, Round(trx_total_amt/pay_cust_num ,4) as custUnitPrice, Round(new_cust_order_num/pay_order_num,4) as newCustOrderRate
+			select *,IFNULL(Round(trx_total_amt/pay_order_num ,2),'0') as unitPrice, IFNULL(Round(trx_total_amt/pay_cust_num ,2),'0') as custUnitPrice, Round(new_cust_order_num/pay_order_num,4) as newCustOrderRate
 			from databoard_trx
 			<where>
 				1=1

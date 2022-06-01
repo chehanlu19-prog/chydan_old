@@ -74,9 +74,9 @@ public class DataboardFinanceControl extends Model<DataboardFinanceControl> {
     private BigDecimal returnTotalAmt;
 
     /**
-     * 实际放款资金规模
+     * 在贷余额
      */
-    @ApiModelProperty(value="退款总金额")
+    @ApiModelProperty(value="在贷余额")
     private BigDecimal onloanTotalAmt;
 
     /**
@@ -92,10 +92,22 @@ public class DataboardFinanceControl extends Model<DataboardFinanceControl> {
     private Integer prepayCustNum;
 
     /**
-     * 提前清账数
+     * 当日提前清账数
      */
-    @ApiModelProperty(value="提前清账数")
+    @ApiModelProperty(value="当日提前清账数")
     private Integer todayEarlyclearNum;
+
+	/**
+	 * 当日提前清账人数
+	 */
+	@ApiModelProperty(value="当日提前清账人数")
+	private Integer todayEarlyclearCustNum;
+
+	/**
+	 * 累计提前清账数
+	 */
+	@ApiModelProperty(value="累计提前清账数")
+	private Integer cusumEarlyclearNum;
 
     /**
      * 逾期订单数
@@ -113,7 +125,19 @@ public class DataboardFinanceControl extends Model<DataboardFinanceControl> {
      * 逾期总金额
      */
     @ApiModelProperty(value="逾期总金额")
-    private String ovdTotalAmt;
+    private BigDecimal ovdTotalAmt;
+
+	/**
+	 * 当日在逾期状态订单数
+	 */
+	@ApiModelProperty(value="当日在逾期状态订单数")
+	private Integer todayOvdOrderNum;
+
+	/**
+	 * 累计逾期总金额
+	 */
+	@ApiModelProperty(value="累计逾期总金额")
+	private BigDecimal cusumOverdueAmt;
 
     /**
      * 当日逾期还款订单数
@@ -132,6 +156,30 @@ public class DataboardFinanceControl extends Model<DataboardFinanceControl> {
      */
     @ApiModelProperty(value="当日逾期还款金额")
     private BigDecimal ovdRepayAmt;
+
+	/**
+	 * 当日需回购金额
+	 */
+	@ApiModelProperty(value="当日需回购金额")
+	private BigDecimal todayBuybackAmt;
+
+	/**
+	 * 累计逾期回购总金额
+	 */
+	@ApiModelProperty(value="累计逾期回购总金额")
+	private BigDecimal cusumBuybackAmt;
+
+	/**
+	 * 累计放款金额
+	 */
+	@ApiModelProperty(value="累计放款金额")
+	private BigDecimal cusumLoanAmt;
+
+	/**
+	 * 处于逾期状态总金额
+	 */
+	@ApiModelProperty(value="处于逾期状态总金额")
+	private BigDecimal overdueStatusAmt;
 
     /**
      * 金融监控日期

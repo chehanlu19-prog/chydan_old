@@ -2,6 +2,7 @@ package com.sunyard.woopay.service.account.service.impl;
 
 import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.core.constant.enums.AcctBookTypeEnum;
+import com.sunyard.woopay.common.core.constant.enums.AcctTrxScenesEnum;
 import com.sunyard.woopay.common.core.util.DateUtils;
 import com.sunyard.woopay.data.entity.AcctInfoElecBook;
 import com.sunyard.woopay.data.entity.AcctInfoMain;
@@ -49,9 +50,12 @@ public class AcctSplitServiceImpl implements AcctSplitService {
         acctInfoMainMapper.updateUsableAmtOut(outMainList);
 //        acctInfoElecBookMapper.updateUsableAmtIn(inBookList);
 //        acctInfoElecBookMapper.updateUsableAmtOut(outBookList);
-        //遍历区分营销账簿单独处理
+
+		String trxScenes = acctLogTradeList.get(0).getTrxScenes();
+        //遍历区分营销账簿单独处理 平台账簿划转出营销的可用余额里面出-xiangli
         for(int i=0;i<inBookList.size();i++){
-            if(AcctBookTypeEnum.MKT_BOOK.getCode().equals(inBookList.get(i).getBookType())){
+            if(AcctBookTypeEnum.MKT_BOOK.getCode().equals(inBookList.get(i).getBookType())
+					&& !AcctTrxScenesEnum.INNER_SPLIT.getCode().equals(trxScenes)){
                 acctInfoElecBookMapper.updateFreeAmtIn(inBookList.get(i));
                 inBookList.remove(i);
             }
@@ -59,8 +63,10 @@ public class AcctSplitServiceImpl implements AcctSplitService {
         if(inBookList.size()>0){
             acctInfoElecBookMapper.updateUsableAmtIn(inBookList);
         }
+        //遍历区分营销账簿单独处理 平台账簿划转出营销的可用余额里面出-xiangli
         for(int i=0;i<outBookList.size();i++){
-            if(AcctBookTypeEnum.MKT_BOOK.getCode().equals(outBookList.get(i).getBookType())){
+            if(AcctBookTypeEnum.MKT_BOOK.getCode().equals(outBookList.get(i).getBookType())
+					&& !AcctTrxScenesEnum.INNER_SPLIT.getCode().equals(trxScenes)){
                 acctInfoElecBookMapper.updateFreeAmtOut(outBookList.get(i));
                 outBookList.remove(i);
             }
