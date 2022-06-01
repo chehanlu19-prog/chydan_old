@@ -123,6 +123,18 @@ public class DataboardController {
 	}
 
 	/**
+	 * 商户明细看板列表导出
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "商户明细看板列表导出", notes = "商户明细看板列表导出")
+	@GetMapping("/mchDetail/export")
+	//@PreAuthorize("@pms.hasPermission('mchDetail_query_export')")
+	public void mchDetailExport(QueryDataBoardMchDetailReqDto req,HttpServletResponse response) {
+		log.info("商户明细看板列表导出:{}", JSON.toJSON(req));
+		databoardMchDetailManager.mchDetailExport(req,response);
+	}
+
+	/**
 	 * 商户资产看板
 	 */
 	@ApiOperation(value = "商户明细看板列表查询", notes = "商户明细看板列表查询")
@@ -132,7 +144,17 @@ public class DataboardController {
 		log.info("金融监控看板列表查询:{}", JSON.toJSON(req));
 		return Rresult.ok(databoardMchDetailManager.queryMchAssets(page, req));
 	}
-
+	/**
+	 * 商户资产看板导出
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "商户资产看板导出", notes = "商户资产看板导出")
+	@GetMapping("/mchAssets/export")
+	//@PreAuthorize("@pms.hasPermission('mchAssets_query_export')")
+	public void mchAssetsExport(QueryDataBoardMchDetailReqDto req,HttpServletResponse response) {
+		log.info("金融监控看板列表查询:{}", JSON.toJSON(req));
+		databoardMchDetailManager.mchAssetsExport(req,response);
+	}
 
 	/**
 	 * 金融监控看板列表查询
