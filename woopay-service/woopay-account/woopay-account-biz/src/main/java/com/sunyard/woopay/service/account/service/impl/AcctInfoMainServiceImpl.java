@@ -19,15 +19,20 @@ package com.sunyard.woopay.service.account.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.constant.enums.OrganTypeEnum;
+import com.sunyard.woopay.common.core.constant.errorCodeEnums.ReconBizDealError;
+import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
 import com.sunyard.woopay.common.core.exception.OrderPayDealException;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.security.service.WoopayUser;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.data.entity.AcctInfoMain;
+import com.sunyard.woopay.data.entity.CoreAcqGalleryInfo;
 import com.sunyard.woopay.data.mapper.AcctInfoElecBookMapper;
 import com.sunyard.woopay.data.mapper.AcctInfoMainMapper;
 import com.sunyard.woopay.data.uidto.AcctInfoMainBookDto;
@@ -38,6 +43,7 @@ import com.sunyard.woopay.service.account.service.AcctInfoMainService;
 import com.sunyard.woopay.service.channel.dto.request.UserInfoQueryDto;
 import com.sunyard.woopay.service.channel.dto.response.UserInfoQuerResDto;
 import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
+import com.sunyard.woopay.service.core.api.feign.CoreFeign;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -59,6 +65,9 @@ public class AcctInfoMainServiceImpl extends ServiceImpl<AcctInfoMainMapper, Acc
 
 	@Autowired
 	private CpcnServiceFeign cpcnServiceFeign;
+
+	@Autowired
+	private CoreFeign coreFeign;
 
     @Override
     public Boolean insert(AcctInfoMain acctInfoMain) {
@@ -142,5 +151,36 @@ public class AcctInfoMainServiceImpl extends ServiceImpl<AcctInfoMainMapper, Acc
 			return R.failed(e.getMessage());
 		}
 		return R.ok(acctInfoRespDto);
+	}
+
+	@Override
+	public Rresult getDetailPlat() {
+		AcctInfoMainBookDto acctInfoMainBookDto=new AcctInfoMainBookDto();
+		Page page=new Page();
+		WoopayUser woopayUser= SecurityUtils.getUser();
+		if(null==woopayUser){
+			acctInfoMainBookDto.setBlngSrcTp("P");
+		}else {
+			acctInfoMainBookDto.setBlngSrcId(woopayUser.getOrganId());
+			acctInfoMainBookDto.setBlngSrcTp(woopayUser.getOrganType());
+		}
+		//调核心接口查询有那些通道编号
+		R<List<CoreAcqGalleryInfo>> result = coreFeign.queryGalleryInfos(SecurityConstants.FROM_IN);
+		if(!result.isSuccess()){
+			throw new BusinessProcessFailException(ReconBizDealError.RE_ORDER_RECON_QUERY_DATA_FAILD);
+		}
+		List<CoreAcqGalleryInfo> listGallery = result.getData();
+		Page<AcctInfoMainBookDto> pageList=baseMapper.pageInfoMain(page,acctInfoMainBookDto);
+		List<AcctInfoMainBookDto> list=pageList.getRecords();
+		for(int i=0;i<list.size();i++){
+			for(CoreAcqGalleryInfo coreAcqGalleryInfo:listGallery){
+				if(coreAcqGalleryInfo.getGalleryId().equals(list.get(i).getGalleryId())){
+					list.get(i).setGalleryName(coreAcqGalleryInfo.getGalleryName());
+				}
+			}
+			List<AcctInfoMainBookDto> bookList=acctInfoElecBookMapper.pageInfoBook(list.get(i).getAcctNo());
+			list.get(i).setChildren(bookList);
+		}
+		return Rresult.ok(list);
 	}
 }

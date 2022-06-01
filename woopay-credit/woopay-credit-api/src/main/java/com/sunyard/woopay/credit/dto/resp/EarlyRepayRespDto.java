@@ -20,6 +20,9 @@ public class EarlyRepayRespDto {
 	@ApiModelProperty(value="是否是提前清账订单")
 	private Boolean isAdvanceCleanOrder;
 
+	@ApiModelProperty(value="是否是提前清账客户")
+	private Boolean isAdvanceCleanCust;
+
 	@ApiModelProperty(value="是否是逾期还款订单")
 	private Boolean isOvdRepayOrder;
 

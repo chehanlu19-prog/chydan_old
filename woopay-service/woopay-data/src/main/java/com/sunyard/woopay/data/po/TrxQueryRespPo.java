@@ -68,7 +68,7 @@ public class TrxQueryRespPo {
 	 * 客单价
 	 */
 	@ApiModelProperty(value="客单价")
-	private Integer custUnitPrice;
+	private String custUnitPrice;
 
 	/**
 	 * 交易退款总金额

@@ -289,7 +289,7 @@ public class CompensateSchedule {
 					financeControl.setOvdTotalAmt(new BigDecimal(todayOvdAmt));
 				}
 				//查询当日需回购金额
-				String todayBuyBackAmt = crRepaymentPlanService.todayBuyBackAmt(list.getOrganId(),LocalDateTime.now().minusDays(1).format(DateTimeFormatter.ofPattern("yyyyMMdd")),whiteList);
+				String todayBuyBackAmt = crRepaymentPlanService.todayBuyBackAmt(list.getOrganId(),LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")),whiteList);
 				if(StringUtils.isNotEmpty(todayBuyBackAmt)){
 					financeControl.setTodayBuybackAmt(new BigDecimal(todayBuyBackAmt));
 				}
@@ -557,7 +557,7 @@ public class CompensateSchedule {
 				urlLinkReqDto.setPath(path);
 				urlLinkReqDto.setEnv_version(envVersion);
 				urlLinkReqDto.setExpire_type(1);
-				urlLinkReqDto.setExpire_time(30);
+				urlLinkReqDto.setExpire_interval("30");
 
 				log.info("获取用户Url_link入参{}", urlLinkReqDto);
 				url_link = wechatManager.getUrlLink(urlLinkReqDto);

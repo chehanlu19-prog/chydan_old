@@ -45,30 +45,41 @@ public class SmsCodeManager {
     private final StringRedisTemplate stringRedisTemplate;
 
     public Rresult phoneSmsCode(WithdrawalSmsReqDto withdrawalSmsReqDto){
-        ApiRespContentDto respDto=new ApiRespContentDto();
         WoopayUser woopayUser= SecurityUtils.getUser();
         if(StringUtils.isEmpty(woopayUser.getPhone())){
             return Rresult.failed("USER_PHONE_FAIL","发送失败！先绑定手机号");
         }
-        if(!withdrawalSmsReqDto.getPhoneNumber().equals(woopayUser.getPhone())){
-            return Rresult.failed("USER_PHONE_ERROR","发送失败，请使用本人绑定的手机号");
-        }
+//        if(!withdrawalSmsReqDto.getPhoneNumber().equals(woopayUser.getPhone())){
+//            return Rresult.failed("USER_PHONE_ERROR","发送失败，请使用本人绑定的手机号");
+//        }
         String type="";
         if("01".equals(withdrawalSmsReqDto.getType())){
             type="提现";
         }else if("02".equals(withdrawalSmsReqDto.getType())){
             type="划转";
         }
-        return sendSmsCode(withdrawalSmsReqDto.getPhoneNumber(),type,withdrawalSmsReqDto.getAmount());
+        return sendSmsCode(woopayUser.getPhone(),withdrawalSmsReqDto.getType(),withdrawalSmsReqDto.getAmount());
     }
 
 
     public Rresult sendSmsCode(String phoneNumber,String type,String amout){
         ApiRespContentDto respDto=new ApiRespContentDto();
-        //存放验证码的key
-        String redisKey="phone:smsCode:";
-        //存放手机号发送次数的key
-        String redisPhone="phone:life:";
+        String redisKey="";
+        String redisPhone="";
+        if("01".equals(type)){
+            type="提现";
+            //存放验证码的key
+            redisKey="phone:smsCode:withdraw:";
+            //存放手机号发送次数的key
+            redisPhone="phone:life:withdraw:";
+        }else if("02".equals(type)){
+            type="划转";
+            //存放验证码的key
+            redisKey="phone:smsCode:trans:";
+            //存放手机号发送次数的key
+            redisPhone="phone:life:trans:";
+        }
+
         //key=smsCode:seconds:xxxxx(12345678901)  value:phoneNumber
         //判断60s内是否重复发送验证码
         String flag=stringRedisTemplate.opsForValue().get(redisPhone+phoneNumber);
@@ -81,7 +92,7 @@ public class SmsCodeManager {
         log.info("发送手机短信验证码，手机号:{},验证码:{}",phoneNumber,code);
 
         MessageNotifyRequestDto sendMessageNotifyReqDto = new MessageNotifyRequestDto();
-        sendMessageNotifyReqDto.setEventId("EventId_00019");
+        sendMessageNotifyReqDto.setEventId("EventId_00025");
         EventParam eventParam = new EventParam();
 
         eventParam.setAddress(phoneNumber);
@@ -89,8 +100,6 @@ public class SmsCodeManager {
         map.put("smsCode",code);
         map.put("type",type);
         map.put("amount",amout);
-        log.info("短信验证码发送模版入参{}", JSONUtil.toJsonStr(sendMessageNotifyReqDto));
-
         eventParam.setTemplateParam(map);
         sendMessageNotifyReqDto.setEventParam(eventParam);
         log.info("调消息中心入参,{}",sendMessageNotifyReqDto);

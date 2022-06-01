@@ -51,8 +51,10 @@ import java.util.List;
 @Service
 public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, OrderLogPay> implements OrderLogPayService {
 
-	@Value("${order.default.galleryId}")
-	private String galleryId;
+    @Value("${order.default.galleryId}")
+    private String galleryId;
+	@Value("${contract.whiteList:}")
+	private String writeList;
 
 	@Override
 	public boolean saveInfo(OrderLogPay orderLogPay) {
@@ -437,8 +439,10 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 		if (StringUtils.isNotEmpty(customerId)) {
 			custWq.eq("customer_id", customerId);
 		}
-		if (StringUtils.isNotEmpty(merchantId)) {
-			custWq.eq("merchant_id", merchantId);
+		if(StringUtils.isNotEmpty(merchantId)){
+			custWq.eq("merchant_id",merchantId);
+		}else{
+			custWq.ne("merchant_id",writeList);
 		}
 		if (StringUtils.isNotEmpty(orderStatus)) {
 			custWq.eq("order_status", orderStatus);
@@ -453,6 +457,11 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 			custWq.eq("trading_date", nowDate);
 		}
 		return baseMapper.selectList(custWq);
+	}
+
+	@Override
+	public Integer custFirstRepay(String merchantId,String nowDate) {
+    	return baseMapper.custFirstRepay(merchantId,nowDate);
 	}
 
 	@Override

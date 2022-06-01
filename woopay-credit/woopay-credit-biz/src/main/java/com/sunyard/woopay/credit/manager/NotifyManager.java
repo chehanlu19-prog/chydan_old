@@ -380,13 +380,6 @@ public class NotifyManager {
 		}else{
 			mchRefundNotify.setRepayAmt(crIouInfo.getRepayAmt().toString());
 		}
-//		if(!CreditBillStatusEnum.PART_REPAY.getCode().equals(crIouInfo.getBillStatus()) || !CreditBillStatusEnum.REPAID.getCode().equals(crIouInfo.getBillStatus()) ){
-//			mchRefundNotify.setRepayNum("0");
-//			mchRefundNotify.setRepayAmt("0.00");
-//		}
-		if(null == crIouInfo.getOverdueTotalAmt()){
-			mchRefundNotify.setOverdueAmt("0.00");
-		}
 		mchRefundNotify.setRefundTime(DateUtils.format(new Date(),"yyyyMMddHHmmss"));
 		log.info("商户退款通知入参：{}",mchRefundNotify);
 		FunderInterDto funderInterDto = new FunderInterDto();

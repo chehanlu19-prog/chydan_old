@@ -13,8 +13,8 @@ import lombok.Data;
 @Data
 public class WithdrawalSmsReqDto {
 
-    @ApiModelProperty("手机号")
-    private String PhoneNumber;
+//    @ApiModelProperty("手机号")
+//    private String PhoneNumber;
 
     @ApiModelProperty("金额")
     private String amount;
@@ -22,7 +22,7 @@ public class WithdrawalSmsReqDto {
     @ApiModelProperty("类型：01-提现 02-划转")
     private String type;
 
-    @ApiModelProperty("操作人id")
-    private String userId;
+//    @ApiModelProperty("操作人id")
+//    private String userId;
 
 }

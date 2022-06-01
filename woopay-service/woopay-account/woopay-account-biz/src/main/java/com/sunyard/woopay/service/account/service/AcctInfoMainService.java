@@ -20,6 +20,7 @@ package com.sunyard.woopay.service.account.service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.data.entity.AcctInfoMain;
 import com.sunyard.woopay.data.uidto.AcctInfoMainBookDto;
 import com.sunyard.woopay.service.account.dto.resp.AcctInfoRespDto;
@@ -46,4 +47,6 @@ public interface AcctInfoMainService extends IService<AcctInfoMain> {
     AcctInfoMain findOne(String blngSrcId, String blngSrcTp, String galleryId);
 
 	R<AcctInfoRespDto> queryAcctBanlance(String outUserId);
+
+    Rresult getDetailPlat();
 }

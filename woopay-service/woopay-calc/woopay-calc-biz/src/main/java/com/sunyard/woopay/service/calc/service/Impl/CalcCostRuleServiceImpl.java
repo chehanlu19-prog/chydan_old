@@ -57,6 +57,7 @@ public class CalcCostRuleServiceImpl extends ServiceImpl<CalcCostRuleMapper, Cal
 		QueryWrapper<CalcCostRule> queryWrapper = new QueryWrapper<>();
 		// 校验规则名称是否重复
 		queryWrapper.eq("RULE_NAME", calcCostRule.getRuleName());
+		queryWrapper.eq("DELETED_FLAG","0");
 		Integer ruleNameCount = baseMapper.selectCount(queryWrapper);
 		if (ruleNameCount > 0) {
 			return R.failed("规则名称已存在，不允许重复");
@@ -153,7 +154,7 @@ public class CalcCostRuleServiceImpl extends ServiceImpl<CalcCostRuleMapper, Cal
 	public Boolean checkRuleName(CalcCostRule calcCostRule) {
 		QueryWrapper queryWrapper=new QueryWrapper();
 		queryWrapper.eq("RULE_NAME",calcCostRule.getRuleName());
-
+		queryWrapper.eq("DELETED_FLAG","0");
 		return SqlHelper.retBool(baseMapper.selectCount(queryWrapper));
 	}
 
