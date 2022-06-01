@@ -320,32 +320,37 @@ public class CompensateSchedule {
 				updateReqDto.setDataboardCusum(databoardCusum);//累计看板
 			}
 			List<DataboardMchDetail> mchDetailList = new ArrayList<>();
+			QueryWrapper creditWq = new QueryWrapper();
+			creditWq.eq("type", "M");
+			creditWq.ne("merchant_id",whiteList);
+			creditWq.eq("credit_status",CreditStatusEnum.CREDIT_FUNDER_SUCC.getCode());
+			List<CrUserCreditInfo> crUserCreditInfoList = crUserCreditInfoService.list(creditWq);
+			if (crUserCreditInfoList.isEmpty()) {
+				log.info("查询商户授信额度失败");
+			} else {
+				for(CrUserCreditInfo creditInfo:crUserCreditInfoList){
+					DataboardMchDetail databoardMchDetail = new DataboardMchDetail();
+					databoardMchDetail.setMerchantId(creditInfo.getMerchantId());
+					databoardMchDetail.setUsableQuota(creditInfo.getUsableQuota());//可用额度
+					databoardMchDetail.setDefaultQuota(creditInfo.getDefaultQuota());//默认额度
+					databoardMchDetail.setInvalidTime(creditInfo.getInvalidTime());//额度有效期
+					mchDetailList.add(databoardMchDetail);
+				}
+			}
 			//查询商户超6天未还款订单金额
 			List<CollectionPo> ovd6Days = crRepaymentPlanService.ovd6days(whiteList);
 			if (ovd6Days.isEmpty()) {
-				log.info("查询商户超6天逾期未还款金额失败");
+				log.info("商户无超6天逾期未还款金额");
 			} else {
 				for (CollectionPo collectionPo : ovd6Days) {
-					DataboardMchDetail databoardMchDetail = new DataboardMchDetail();
-					databoardMchDetail.setMerchantId(collectionPo.getMerchantId());
-					if(StringUtils.isNotEmpty(collectionPo.getPlanRepayAmt()) && !"0".equals(collectionPo.getPlanRepayAmt())){
-						databoardMchDetail.setMchOvdOrderAmt(new BigDecimal(collectionPo.getPlanRepayAmt()));
-						QueryWrapper creditWq = new QueryWrapper();
-						creditWq.eq("type", "M");
-						creditWq.eq("merchant_id", collectionPo.getMerchantId());
-						CrUserCreditInfo crUserCreditInfo = crUserCreditInfoService.getOne(creditWq);
-						if (null == crUserCreditInfo) {
-							log.info("查询商户授信额度失败");
-						} else {
-							databoardMchDetail.setUsableQuota(crUserCreditInfo.getUsableQuota());//可用额度
-							databoardMchDetail.setDefaultQuota(crUserCreditInfo.getDefaultQuota());//默认额度
-							databoardMchDetail.setInvalidTime(crUserCreditInfo.getInvalidTime());//额度有效期
+					for(DataboardMchDetail mchDetail:mchDetailList){
+						if(mchDetail.getMerchantId().equals(collectionPo.getMerchantId())){
+							mchDetail.setMchOvdOrderAmt(new BigDecimal(collectionPo.getPlanRepayAmt()));
 						}
-						mchDetailList.add(databoardMchDetail);
 					}
 				}
-				updateReqDto.setDataboardMchDetail(mchDetailList);
 			}
+			updateReqDto.setDataboardMchDetail(mchDetailList);
 			//更新看板数据
 			log.info("更新看板数据入参{}", updateReqDto);
 			woopayOrderFeign.saveDataBoard(updateReqDto, SecurityConstants.FROM_IN);
@@ -557,7 +562,7 @@ public class CompensateSchedule {
 				urlLinkReqDto.setPath(path);
 				urlLinkReqDto.setEnv_version(envVersion);
 				urlLinkReqDto.setExpire_type(1);
-				urlLinkReqDto.setExpire_interval("30");
+				urlLinkReqDto.setExpire_time(30);
 
 				log.info("获取用户Url_link入参{}", urlLinkReqDto);
 				url_link = wechatManager.getUrlLink(urlLinkReqDto);

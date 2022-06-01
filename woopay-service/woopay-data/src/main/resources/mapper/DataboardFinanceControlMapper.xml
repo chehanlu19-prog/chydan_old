@@ -213,7 +213,7 @@
         <result property="financeControlDate" column="finance_control_date"/>
     </resultMap>
 	<select id="queryFinanceControl" resultMap="queryMap">
-		select var.*,var.overdue_status_amt cusumOverdueAmt,var.onloan_total_amt onLoanAmt, IFNULL(ROUND(var.cusum_earlyclear_num/c.cusum_order_num,4),'0') as cusumEarlyclearRate,
+		select var.*,IFNULL(var.overdue_status_amt,'0') cusumOverdueAmt,var.onloan_total_amt onLoanAmt, IFNULL(ROUND(var.cusum_earlyclear_num/c.cusum_order_num,4),'0') as cusumEarlyclearRate,
 		IFNULL(ROUND(var.cusum_buyback_amt/var.cusum_loan_amt,4),'0') as riskInvestmentRate, var.prepay_order_num-var.today_earlyclear_num as prepayOrderNum,
 		IFNULL(ROUND(var.overdue_status_amt/var.onloan_total_amt,4),'0') as overdueRate,
 		IFNULL(ROUND(var.overdue_status_amt/c.cusum_gmv,4),'0') as overdueGmvRate from(select

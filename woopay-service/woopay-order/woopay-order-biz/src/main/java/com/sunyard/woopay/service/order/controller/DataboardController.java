@@ -123,10 +123,10 @@ public class DataboardController {
 	/**
 	 * 金融监控看板列表查询
 	 */
-	@Inner(value = false)
+//	@Inner(value = false)
 	@ApiOperation(value = "金融监控看板列表查询", notes = "金融监控看板列表查询")
 	@GetMapping("/financeControl/query")
-//	@PreAuthorize("@pms.hasPermission('financeControl_query_view')")
+	@PreAuthorize("@pms.hasPermission('financeControl_query_view')")
 	public Rresult queryFinanceControl(Page page, QueryDataBoardFinanceReqDto req) {
 		log.info("金融监控看板列表查询:{}", JSON.toJSON(req));
 		return Rresult.ok(financeControlManager.queryFinanceControl(page, req));
