@@ -90,7 +90,7 @@ public class CompensateSchedule {
 	@Value("${sendMsg.path}")
 	private String path;
 
-	@Value("${databoard.whiteList}")
+	@Value("${riskPass.merchantId}")
 	private String whiteList;
 
 	public CompensateSchedule(CrIouInfoService crIouInfoService, CrRepaymentPlanService crRepaymentPlanService, CrReissueInfoService crReissueInfoService, FunderManager funderManager, NotifyManager notifyManager, WechatManager wechatManager, CrSubscribeRegInfoService crSubscribeRegInfoService, CrUserCreditInfoService crUserCreditInfoService) {
