@@ -56,7 +56,6 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 	@Value("${contract.whiteList:}")
 	private String writeList;
 
-
     @Override
     public boolean saveInfo(OrderLogPay orderLogPay) {
         java.time.LocalDateTime currentTime = LocalDateTime.now();
