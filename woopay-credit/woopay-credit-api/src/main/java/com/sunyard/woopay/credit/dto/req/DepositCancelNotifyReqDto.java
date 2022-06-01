@@ -27,7 +27,6 @@ public class DepositCancelNotifyReqDto implements ApiReqContentDto {
 	/**
 	 * 客户id
 	 */
-	@NotNull
 	@ApiModelProperty(value = "客户id")
 	private String customerId;
 

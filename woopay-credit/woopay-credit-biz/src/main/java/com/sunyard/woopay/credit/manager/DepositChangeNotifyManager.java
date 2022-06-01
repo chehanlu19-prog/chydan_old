@@ -327,62 +327,48 @@ public class DepositChangeNotifyManager {
 			, ResultRespDto respInfo, String invokeStatus, String respCode, String respMsg) {
 		//添加资方接口对接日志
 		CrCustomerOperateLog crCustomerOperateLog = new CrCustomerOperateLog();
-		if (reqDto != null){
-
-			crCustomerOperateLog.setCustomerId(reqDto.getSourceId());
-		}else if (dto!= null){
-			crCustomerOperateLog.setCustomerId(dto.getSourceId());
-		}
 		crCustomerOperateLog.setOperateId(sequence.nextNo());
 		crCustomerOperateLog.setInvokeType(InvokeTypeEnum.DEPOSIT_NOTIFY.getCode());
-		if (reqDto!= null) {
-			if (StringUtils.isNotEmpty(reqDto.getContent().getOrderId())) {
-				crCustomerOperateLog.setOrderId(reqDto.getContent().getOrderId());
-			} else {
-				crCustomerOperateLog.setOrderId("null");
-			}
-		} else if (dto != null){
-			if (StringUtils.isNotEmpty(dto.getContent().getOrderId())) {
-				crCustomerOperateLog.setOrderId(dto.getContent().getOrderId());
-			} else {
-				crCustomerOperateLog.setOrderId("null");
-			}
-		}
-		if (reqDto!= null){
-
-			crCustomerOperateLog.setHeadInfo(reqDto.getSourceId());
-		}else if (dto!= null){
-			crCustomerOperateLog.setHeadInfo(dto.getSourceId());
-		}
-		if (reqDto != null){
-
-			R<CoreOrganInfo> coreOrganResultDtoR = queryFunderInfo(reqDto.getSourceId());
-		}
 		//这里暂时可以先写固定值,资方一旦多了，这里就可能有bug
 		crCustomerOperateLog.setInvokeDrctn(InvokeTypeEnum.FUSHEN_TO_CHYDAN.getCode());
-		if (reqDto != null){
-
-			DepositNotifyReqDto content = reqDto.getContent();
-			JSONObject reqInfo = (JSONObject) JSON.toJSON(content);
-			crCustomerOperateLog.setReqInfo(reqInfo);
-		}else if (dto != null){
-			DepositCancelNotifyReqDto content = dto.getContent();
-			JSONObject reqInfo = (JSONObject) JSON.toJSON(content);
-			crCustomerOperateLog.setReqInfo(reqInfo);
-		}
 		JSONObject respInfoJson = (JSONObject) JSONObject.toJSON(respInfo);
 		crCustomerOperateLog.setRespInfo(respInfoJson);
 		crCustomerOperateLog.setInvokeStatus(invokeStatus);
 		crCustomerOperateLog.setRespCode(respCode);
 		crCustomerOperateLog.setRespMsg(respMsg);
+		if (reqDto!= null) {
+			DepositNotifyReqDto content = reqDto.getContent();
+			JSONObject reqJson = (JSONObject) JSON.toJSON(content);
+			crCustomerOperateLog.setReqInfo(reqJson);
+			crCustomerOperateLog.setHeadInfo(reqDto.getSourceId());
+			crCustomerOperateLog.setCustomerId(reqDto.getSourceId());
+			if (StringUtils.isNotEmpty(reqDto.getContent().getOrderId())) {
+				crCustomerOperateLog.setOrderId(reqDto.getContent().getOrderId());
+			}
+		} else if (dto != null){
+			DepositCancelNotifyReqDto content = dto.getContent();
+			JSONObject reqInfo = (JSONObject) JSON.toJSON(content);
+			crCustomerOperateLog.setReqInfo(reqInfo);
+			crCustomerOperateLog.setHeadInfo(dto.getSourceId());
+			crCustomerOperateLog.setCustomerId(dto.getSourceId());
+			if (StringUtils.isNotEmpty(dto.getContent().getOrderId())) {
+				crCustomerOperateLog.setOrderId(dto.getContent().getOrderId());
+			}
+		}
+
 		boolean save = crCustomerOperateLogService.save(crCustomerOperateLog);
 		if (save) {
-			log.info("保证金通知,保存crCustomerOperateLog日志成功,{}", crCustomerOperateLog);
+			log.info("保存日志成功,{}", crCustomerOperateLog);
 		} else {
-			log.info("保证金通知,保存crCustomerOperateLog日志失败,{}", crCustomerOperateLog);
+			log.info("保存日志失败,{}", crCustomerOperateLog);
 		}
 		return save;
 	}
+
+	/**
+	 * 资方充值到账邮件通知
+	 * @param flow
+	 */
 
 	public void sendEmail(CrDepositFunderFlow flow) {
 		/**
@@ -428,6 +414,7 @@ public class DepositChangeNotifyManager {
 		ResultRespDto resultRespDto = new ResultRespDto();
 		if (null != reqDto.getSourceId()) {
 
+			//查询资方基本信息
 			R<CoreOrganInfo> coreOrganInfoR = queryFunderInfo(reqDto.getSourceId());
 			if (coreOrganInfoR == null || coreOrganInfoR.isFail()) {
 
@@ -436,7 +423,7 @@ public class DepositChangeNotifyManager {
 				addLogInfo(null, reqDto, resultRespDto, InvokeTypeEnum.INVOKE_FAILD.getCode(), RespCode.FAIL.getCode(), RespCode.FAIL.getMsg());
 				return R.failed(resultRespDto);
 			}
-			//成功拿到了资方信息
+			//成功拿到了资方信息，更新订单表
 			DepositCancelNotifyReqDto content = reqDto.getContent();
 			if (content.getOrderId() != null) {
 				try {

@@ -3,7 +3,7 @@ package com.sunyard.woopay.common.core.constant.enums;
 /**
  * @author taoye
  * @version 1.0
- * @desc
+ * @desc 保证金放款状态
  * @date 2022/5/30 19:54
  */
 public enum DepositLoanStatusEnum  implements EnumAware{
@@ -15,12 +15,12 @@ public enum DepositLoanStatusEnum  implements EnumAware{
 
 	@Override
 	public String getCode() {
-		return null;
+		return code;
 	}
 
 	@Override
 	public String getMsg() {
-		return null;
+		return msg;
 	}
 
 	DepositLoanStatusEnum(String code, String msg) {
