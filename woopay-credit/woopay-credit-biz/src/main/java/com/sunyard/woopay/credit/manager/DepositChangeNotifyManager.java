@@ -358,9 +358,9 @@ public class DepositChangeNotifyManager {
 
 		boolean save = crCustomerOperateLogService.save(crCustomerOperateLog);
 		if (save) {
-			log.info("保证金通知,保存crCustomerOperateLog日志成功,{}", crCustomerOperateLog);
+			log.info("保存日志成功,{}", crCustomerOperateLog);
 		} else {
-			log.info("保证金通知,保存crCustomerOperateLog日志失败,{}", crCustomerOperateLog);
+			log.info("保存日志失败,{}", crCustomerOperateLog);
 		}
 		return save;
 	}
