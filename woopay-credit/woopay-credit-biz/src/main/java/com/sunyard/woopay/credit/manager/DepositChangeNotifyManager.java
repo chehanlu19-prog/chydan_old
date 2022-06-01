@@ -328,7 +328,7 @@ public class DepositChangeNotifyManager {
 		//添加资方接口对接日志
 		CrCustomerOperateLog crCustomerOperateLog = new CrCustomerOperateLog();
 		crCustomerOperateLog.setOperateId(sequence.nextNo());
-		crCustomerOperateLog.setInvokeType(InvokeTypeEnum.DEPOSIT_NOTIFY.getCode());
+
 		//这里暂时可以先写固定值,资方一旦多了，这里就可能有bug
 		crCustomerOperateLog.setInvokeDrctn(InvokeTypeEnum.FUSHEN_TO_CHYDAN.getCode());
 		JSONObject respInfoJson = (JSONObject) JSONObject.toJSON(respInfo);
@@ -337,6 +337,8 @@ public class DepositChangeNotifyManager {
 		crCustomerOperateLog.setRespCode(respCode);
 		crCustomerOperateLog.setRespMsg(respMsg);
 		if (reqDto!= null) {
+			//保证金通知
+			crCustomerOperateLog.setInvokeType(InvokeTypeEnum.DEPOSIT_NOTIFY.getCode());
 			DepositNotifyReqDto content = reqDto.getContent();
 			JSONObject reqJson = (JSONObject) JSON.toJSON(content);
 			crCustomerOperateLog.setReqInfo(reqJson);
@@ -346,6 +348,7 @@ public class DepositChangeNotifyManager {
 				crCustomerOperateLog.setOrderId(reqDto.getContent().getOrderId());
 			}
 		} else if (dto != null){
+			crCustomerOperateLog.setInvokeType(InvokeTypeEnum.LOAN_DENY.getCode());
 			DepositCancelNotifyReqDto content = dto.getContent();
 			JSONObject reqInfo = (JSONObject) JSON.toJSON(content);
 			crCustomerOperateLog.setReqInfo(reqInfo);
