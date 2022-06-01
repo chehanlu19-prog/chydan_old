@@ -2,6 +2,7 @@ package com.sunyard.woopay.service.account.service.impl;
 
 import com.sunyard.woopay.common.core.constant.enums.AcctAmtTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.AcctDrctnEnum;
+import com.sunyard.woopay.common.core.constant.enums.AcctTrxScenesEnum;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.data.entity.AcctInfoElecBook;
 import com.sunyard.woopay.data.entity.AcctInfoMain;
@@ -59,7 +60,11 @@ public class AcctTradeServiceImpl implements AcctTradeService {
             // 电子账簿出账
             acctInfoElecBook.setUsableAmt(acctLogTrade.getAcctAmt());
             acctInfoElecBookList.add(acctInfoElecBook);
-            acctInfoElecBookMapper.updateUsableAmtOut(acctInfoElecBookList);
+            if(AcctTrxScenesEnum.WITHDRAWAL.getCode().equals(acctLogTrade.getTrxScenes())){
+                acctInfoElecBookMapper.updateFreeAmtOut(acctInfoElecBook);
+            }else {
+                acctInfoElecBookMapper.updateUsableAmtOut(acctInfoElecBookList);
+            }
             acctLogTrade.setAcctDrctn(AcctDrctnEnum.OUT.getCode());
         }
         LocalDateTime currentTime = LocalDateTime.now();
