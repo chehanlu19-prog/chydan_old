@@ -47,11 +47,8 @@ public class RepayOrderManager {
 	@Qualifier("snowflakeSequence")
 	private Sequence sequence;
 
-	private IntoFeign intoFeign;
-
 	/**
 	 * 查询还款订单信息
-	 *
 	 * @param reqDto
 	 * @return
 	 */
@@ -106,11 +103,11 @@ public class RepayOrderManager {
 				adjustDto.validateParam();
 			}
 
-			//根据订单号，查询该笔订单是否已被调整过
+		/*	//根据订单号，查询该笔订单是否已被调整过
 			List<OrderLogAdjust> list = orderLogAdjustService.queryByOrderId(reqDto.getOrderId());
 			if (list.size() != 0) {
 				return R.failed("该笔订单已进行营销调整，不能重复发起！");
-			}
+			}*/
 
 			//查询支付订单信息
 			OrderLogPay orderLogPay = orderLogPayService.getById(reqDto.getOrderId());
@@ -119,7 +116,7 @@ public class RepayOrderManager {
 			OrderLogPay subOrder = new OrderLogPay();
 			List<OrderLogPay> subList = orderLogPayService.querySubList(reqDto.getOrderId());
 			if(subList.size()==0){
-				return R.failed("还款订单生成异常！");
+				return R.failed("未查询到还款子订单信息！");
 			}
 			if(subList.size()>1){
 				return R.failed("合单还款不支持营销调整！");
@@ -135,14 +132,14 @@ public class RepayOrderManager {
 
 			log.info("开始处理支付订单调整");
 			for (AdjustDto adjustDto : reqDto.getAdjustList()) {
-				List<OrderLogAdjust> adjustList = orderLogAdjustService.getByAdjustMktId(adjustDto.getAdjustMktId());
+				/*List<OrderLogAdjust> adjustList = orderLogAdjustService.getByAdjustMktId(adjustDto.getAdjustMktId());
 				if (adjustList.size() != 0) {
 					log.info("该调整流水已被使用，删除订单调整表里的数据");
 					for(OrderLogAdjust orderLogAdjust : orderLogAdjustList){
 						orderLogAdjustService.removeById(orderLogAdjust.getAdjustId());
 					}
 					return R.failed("该调整流水已被使用！");
-				}
+				}*/
 				//登记订单调整表
 				String id = sequence.nextNo();
 				OrderLogAdjust orderLogAdjust = new OrderLogAdjust();
@@ -151,15 +148,15 @@ public class RepayOrderManager {
 				orderLogAdjust.setOrderId(reqDto.getOrderId());
 				orderLogAdjustService.saveInfo(orderLogAdjust);
 				orderLogAdjustList.add(orderLogAdjust);
-
-				//更新还款订单金额
+				adjustAllAmtSum = adjustAllAmtSum.add(adjustDto.getAdjustAmt());
+			/*	//更新还款订单金额
 				orderLogPay.setOrderPayAjustAmt(orderLogPay.getOrderPayAjustAmt().add(adjustDto.getAdjustAmt()));
-				orderLogPay.setPayAmt(orderLogPay.getPayAmt().subtract(adjustDto.getAdjustAmt()));
+				orderLogPay.setPayAmt(orderLogPay.getPayAmt().subtract(adjustDto.getAdjustAmt()));*/
 
 			}
 
 			//判断营销后的实付金额
-			if(orderLogPay.getPayAmt().compareTo(BigDecimal.ZERO)<=0){
+			if(orderLogPay.getPayAmt().compareTo(adjustAllAmtSum)<=0){
 				log.info("计算营销后的实付金额过小，删除订单调整表里的数据");
 				for(OrderLogAdjust orderLogAdjust : orderLogAdjustList){
 					orderLogAdjustService.removeById(orderLogAdjust.getAdjustId());
@@ -170,20 +167,22 @@ public class RepayOrderManager {
 			//更新支付订单表状态
 			OrderLogPay orderLogPayUpdate = new OrderLogPay();
 			orderLogPayUpdate.setOrderId(orderLogPay.getOrderId());
-			orderLogPayUpdate.setPayAmt(orderLogPay.getPayAmt());
-			orderLogPayUpdate.setOrderPayAjustAmt(orderLogPay.getOrderPayAjustAmt());
+			orderLogPayUpdate.setPayAmt(orderLogPay.getPayAmt().subtract(adjustAllAmtSum));
+			orderLogPayUpdate.setOrderSumAjustAmt(adjustAllAmtSum);
+			orderLogPayUpdate.setOrderPayAjustAmt(adjustAllAmtSum);
 			orderLogPayService.updateById(orderLogPayUpdate);
 
 			//还款订单时，同时更新还款子订单信息
 			OrderLogPay subOrderLogPayUpdate = new OrderLogPay();
 			subOrderLogPayUpdate.setOrderId(subOrder.getOrderId());
-			subOrderLogPayUpdate.setPayAmt(orderLogPay.getPayAmt());
-			subOrderLogPayUpdate.setOrderPayAjustAmt(orderLogPay.getOrderPayAjustAmt());
+			subOrderLogPayUpdate.setPayAmt(orderLogPay.getPayAmt().subtract(adjustAllAmtSum));
+			subOrderLogPayUpdate.setOrderSumAjustAmt(adjustAllAmtSum);
+			subOrderLogPayUpdate.setOrderPayAjustAmt(adjustAllAmtSum);
 			orderLogPayService.updateById(subOrderLogPayUpdate);
 
 			AdjustCreateRespDto adjustCreateRespDto = new AdjustCreateRespDto();
 			adjustCreateRespDto.setOrderId(orderLogPay.getOrderId());
-			adjustCreateRespDto.setOrderPayAmt(orderLogPay.getOrderPayAmt());
+			adjustCreateRespDto.setOrderPayAmt(orderLogPay.getPayAmt().subtract(adjustAllAmtSum));
 			return R.ok(adjustCreateRespDto);
 		} catch (Exception e) {
 			log.error("登记订单调整表失败！", e);

@@ -67,7 +67,7 @@ public class OrderRepayAdjustServiceImpl extends AbstractCommonReqService<OrderA
 		}
 		OrderLogPay orderLogPayDto = (OrderLogPay)result.getData();
 		//校验订单调整信息
-		reqContentDto.setOrderId(orderLogPayDto.getOrderId());
+		//reqContentDto.setOrderId(orderLogPayDto.getOrderId());
 		ResponseDto responseDto=adjustManage.execute(reqContentDto);
 		if(responseDto.getCode().equals(RespCode.SUCCESS.code())){
 			MkAdjustRespDto mkAdjustRespDto=(MkAdjustRespDto) responseDto.getBizContent();
