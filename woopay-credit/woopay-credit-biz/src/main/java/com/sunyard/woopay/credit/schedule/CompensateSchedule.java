@@ -90,7 +90,7 @@ public class CompensateSchedule {
 	@Value("${sendMsg.path}")
 	private String path;
 
-	@Value("${databoard.whiteList}")
+	@Value("${riskPass.merchantId}")
 	private String whiteList;
 
 	public CompensateSchedule(CrIouInfoService crIouInfoService, CrRepaymentPlanService crRepaymentPlanService, CrReissueInfoService crReissueInfoService, FunderManager funderManager, NotifyManager notifyManager, WechatManager wechatManager, CrSubscribeRegInfoService crSubscribeRegInfoService, CrUserCreditInfoService crUserCreditInfoService) {
@@ -266,45 +266,46 @@ public class CompensateSchedule {
 			R<List<CoreOrganInfo>> r = coreFeign.queryOrgInfoListByCondition(SecurityConstants.FROM_IN, condition);
 			if (r.isFail() || CollectionUtils.isEmpty(r.getData())) {
 				log.info("查询资方信息失败");
+			}else{
+				List<DataboardFinanceControl> financeControlList = new ArrayList<>();
+				List<CoreOrganInfo> organList = r.getData();
+				for(CoreOrganInfo list:organList){
+					DataboardFinanceControl financeControl = new DataboardFinanceControl();
+					financeControl.setFunderId(list.getOrganId());//资方编号
+					financeControl.setFunderName(list.getName());//资方名称
+					//查询当日新增逾期订单数
+					String todayOvdOrder = crRepaymentPlanService.todayOvdOrder(list.getOrganId(),LocalDateTime.now().minusDays(1).format(DateTimeFormatter.ofPattern("yyyyMMdd")),whiteList);
+					if(StringUtils.isNotEmpty()){
+						financeControl.setOvdOrderNum(Integer.parseInt(todayOvdOrder));
+					}
+					//查询当日新增逾期订单人数
+					String todayOvdCust = crRepaymentPlanService.todayOvdCust(list.getOrganId(),LocalDateTime.now().minusDays(1).format(DateTimeFormatter.ofPattern("yyyyMMdd")),whiteList);
+					if(StringUtils.isNotEmpty(todayOvdCust)){
+						financeControl.setOvdCustNum(Integer.parseInt(todayOvdCust));
+					}
+					//查询当日新增逾期金额
+					String todayOvdAmt = crRepaymentPlanService.todayOvdAmt(list.getOrganId(),LocalDateTime.now().minusDays(1).format(DateTimeFormatter.ofPattern("yyyyMMdd")),whiteList);
+					if(StringUtils.isNotEmpty(todayOvdAmt)){
+						financeControl.setOvdTotalAmt(new BigDecimal(todayOvdAmt));
+					}
+					//查询当日需回购金额
+					String todayBuyBackAmt = crRepaymentPlanService.todayBuyBackAmt(list.getOrganId(),LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")),whiteList);
+					if(StringUtils.isNotEmpty(todayBuyBackAmt)){
+						financeControl.setTodayBuybackAmt(new BigDecimal(todayBuyBackAmt));
+					}
+					//查询当日在逾期状态订单数
+					Integer todayOvdOrderum = crRepaymentPlanService.todayOnOvdOrder(whiteList);
+					financeControl.setTodayOvdOrderNum(todayOvdOrderum);//当日在逾期状态订单数
+					//累计逾期回购总金额
+					String cusumBuybackAmt = crRepaymentPlanService.cusumBuybackAmt(list.getOrganId(),whiteList);
+					if(StringUtils.isNotEmpty(cusumBuybackAmt)){
+						financeControl.setCusumBuybackAmt(new BigDecimal(cusumBuybackAmt));
+					}
+					financeControl.setFinanceControlDate(LocalDateTime.now());
+					financeControlList.add(financeControl);
+				}
+				updateReqDto.setFinanceControlList(financeControlList);//金融监控看板
 			}
-			List<DataboardFinanceControl> financeControlList = new ArrayList<>();
-			List<CoreOrganInfo> organList = r.getData();
-			for(CoreOrganInfo list:organList){
-				DataboardFinanceControl financeControl = new DataboardFinanceControl();
-				financeControl.setFunderId(list.getOrganId());//资方编号
-				financeControl.setFunderName(list.getName());//资方名称
-				//查询当日新增逾期订单数
-				String todayOvdOrder = crRepaymentPlanService.todayOvdOrder(list.getOrganId(),LocalDateTime.now().minusDays(1).format(DateTimeFormatter.ofPattern("yyyyMMdd")),whiteList);
-				if(StringUtils.isNotEmpty()){
-					financeControl.setOvdOrderNum(Integer.parseInt(todayOvdOrder));
-				}
-				//查询当日新增逾期订单人数
-				String todayOvdCust = crRepaymentPlanService.todayOvdCust(list.getOrganId(),LocalDateTime.now().minusDays(1).format(DateTimeFormatter.ofPattern("yyyyMMdd")),whiteList);
-				if(StringUtils.isNotEmpty(todayOvdCust)){
-					financeControl.setOvdCustNum(Integer.parseInt(todayOvdCust));
-				}
-				//查询当日新增逾期金额
-				String todayOvdAmt = crRepaymentPlanService.todayOvdAmt(list.getOrganId(),LocalDateTime.now().minusDays(1).format(DateTimeFormatter.ofPattern("yyyyMMdd")),whiteList);
-				if(StringUtils.isNotEmpty(todayOvdAmt)){
-					financeControl.setOvdTotalAmt(new BigDecimal(todayOvdAmt));
-				}
-				//查询当日需回购金额
-				String todayBuyBackAmt = crRepaymentPlanService.todayBuyBackAmt(list.getOrganId(),LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")),whiteList);
-				if(StringUtils.isNotEmpty(todayBuyBackAmt)){
-					financeControl.setTodayBuybackAmt(new BigDecimal(todayBuyBackAmt));
-				}
-				//查询当日在逾期状态订单数
-				Integer todayOvdOrderum = crRepaymentPlanService.todayOnOvdOrder(whiteList);
-				financeControl.setTodayOvdOrderNum(todayOvdOrderum);//当日在逾期状态订单数
-				//累计逾期回购总金额
-				String cusumBuybackAmt = crRepaymentPlanService.cusumBuybackAmt(list.getOrganId(),whiteList);
-				if(StringUtils.isNotEmpty(cusumBuybackAmt)){
-					financeControl.setCusumBuybackAmt(new BigDecimal(cusumBuybackAmt));
-				}
-				financeControl.setFinanceControlDate(LocalDateTime.now());
-				financeControlList.add(financeControl);
-			}
-			updateReqDto.setFinanceControlList(financeControlList);//金融监控看板
 			//查询累计逾期订单数
 			CollectionPo cusumOvdOrder = crRepaymentPlanService.cusumOvdOrder(whiteList);
 			if (null == cusumOvdOrder) {
@@ -320,32 +321,37 @@ public class CompensateSchedule {
 				updateReqDto.setDataboardCusum(databoardCusum);//累计看板
 			}
 			List<DataboardMchDetail> mchDetailList = new ArrayList<>();
+			QueryWrapper creditWq = new QueryWrapper();
+			creditWq.eq("type", "M");
+			creditWq.ne("merchant_id",whiteList);
+			creditWq.eq("credit_status",CreditStatusEnum.CREDIT_FUNDER_SUCC.getCode());
+			List<CrUserCreditInfo> crUserCreditInfoList = crUserCreditInfoService.list(creditWq);
+			if (crUserCreditInfoList.isEmpty()) {
+				log.info("查询商户授信额度失败");
+			} else {
+				for(CrUserCreditInfo creditInfo:crUserCreditInfoList){
+					DataboardMchDetail databoardMchDetail = new DataboardMchDetail();
+					databoardMchDetail.setMerchantId(creditInfo.getMerchantId());
+					databoardMchDetail.setUsableQuota(creditInfo.getUsableQuota());//可用额度
+					databoardMchDetail.setDefaultQuota(creditInfo.getDefaultQuota());//默认额度
+					databoardMchDetail.setInvalidTime(creditInfo.getInvalidTime());//额度有效期
+					mchDetailList.add(databoardMchDetail);
+				}
+			}
 			//查询商户超6天未还款订单金额
 			List<CollectionPo> ovd6Days = crRepaymentPlanService.ovd6days(whiteList);
 			if (ovd6Days.isEmpty()) {
-				log.info("查询商户超6天逾期未还款金额失败");
+				log.info("商户无超6天逾期未还款金额");
 			} else {
 				for (CollectionPo collectionPo : ovd6Days) {
-					DataboardMchDetail databoardMchDetail = new DataboardMchDetail();
-					databoardMchDetail.setMerchantId(collectionPo.getMerchantId());
-					if(StringUtils.isNotEmpty(collectionPo.getPlanRepayAmt()) && !"0".equals(collectionPo.getPlanRepayAmt())){
-						databoardMchDetail.setMchOvdOrderAmt(new BigDecimal(collectionPo.getPlanRepayAmt()));
-						QueryWrapper creditWq = new QueryWrapper();
-						creditWq.eq("type", "M");
-						creditWq.eq("merchant_id", collectionPo.getMerchantId());
-						CrUserCreditInfo crUserCreditInfo = crUserCreditInfoService.getOne(creditWq);
-						if (null == crUserCreditInfo) {
-							log.info("查询商户授信额度失败");
-						} else {
-							databoardMchDetail.setUsableQuota(crUserCreditInfo.getUsableQuota());//可用额度
-							databoardMchDetail.setDefaultQuota(crUserCreditInfo.getDefaultQuota());//默认额度
-							databoardMchDetail.setInvalidTime(crUserCreditInfo.getInvalidTime());//额度有效期
+					for(DataboardMchDetail mchDetail:mchDetailList){
+						if(mchDetail.getMerchantId().equals(collectionPo.getMerchantId())){
+							mchDetail.setMchOvdOrderAmt(new BigDecimal(collectionPo.getPlanRepayAmt()));
 						}
-						mchDetailList.add(databoardMchDetail);
 					}
 				}
-				updateReqDto.setDataboardMchDetail(mchDetailList);
 			}
+			updateReqDto.setDataboardMchDetail(mchDetailList);
 			//更新看板数据
 			log.info("更新看板数据入参{}", updateReqDto);
 			woopayOrderFeign.saveDataBoard(updateReqDto, SecurityConstants.FROM_IN);
@@ -557,7 +563,7 @@ public class CompensateSchedule {
 				urlLinkReqDto.setPath(path);
 				urlLinkReqDto.setEnv_version(envVersion);
 				urlLinkReqDto.setExpire_type(1);
-				urlLinkReqDto.setExpire_interval("30");
+				urlLinkReqDto.setExpire_time(30);
 
 				log.info("获取用户Url_link入参{}", urlLinkReqDto);
 				url_link = wechatManager.getUrlLink(urlLinkReqDto);
