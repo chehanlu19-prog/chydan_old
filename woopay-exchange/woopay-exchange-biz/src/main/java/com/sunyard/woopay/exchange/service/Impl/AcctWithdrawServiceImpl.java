@@ -153,7 +153,7 @@ public class AcctWithdrawServiceImpl extends AbstractCommonReqService<AcctWithdr
         }
 //        AmtTradeAcctReqDto amtTradeAcctReqDto = pack(orderLogFund, bookQueryRespDto);
 //        // 下单成功后先去账户中心扣除提现金额
-//        R<AmtTradeAcctRespDto> rr = accountServiceFeign.tradeAcctRecord(amtTradeAcctReqDto, SecurityConstants.FROM_IN);
+//        R<AmtTradeAcctRespDto> rr = accountServiceFeign.tradeAcctRecord(amtTradeAcctReqDto, SecurityCon   stants.FROM_IN);
 //        if (rr.isFail() || rr.getData() == null || StringUtils.equals("F", rr.getData().getResult())) {
 //            throw new BusinessProcessFailException(SystemError.UNKNOWN_ERROR.getCode(), rr.getMsg());
 //        }
