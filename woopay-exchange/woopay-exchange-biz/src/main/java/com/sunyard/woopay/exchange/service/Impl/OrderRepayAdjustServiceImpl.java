@@ -65,7 +65,7 @@ public class OrderRepayAdjustServiceImpl extends AbstractCommonReqService<OrderA
 		if(result.isFail()){
 			return ApiRespDto.fail("F",result.getMsg());
 		}
-		PayOrderQueryInfoRespDto orderLogPayDto = (PayOrderQueryInfoRespDto)result.getData();
+		OrderLogPay orderLogPayDto = (OrderLogPay)result.getData();
 		//校验订单调整信息
 		reqContentDto.setOrderId(orderLogPayDto.getOrderId());
 		ResponseDto responseDto=adjustManage.execute(reqContentDto);
