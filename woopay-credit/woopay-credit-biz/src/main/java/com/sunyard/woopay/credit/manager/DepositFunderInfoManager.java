@@ -179,11 +179,11 @@ public class DepositFunderInfoManager {
 				}
 			} else {
 				//本地用下面这行
-				crDepositFunderFlow.setOperator("t");
-				//todo 上线用下面这行
-				//return Rresult.failed(ResultCode.FAIL.getCode(),"无操作人信息,无法添加");
+				//crDepositFunderFlow.setOperator("t");
+				// 上线用下面这行
+				return Rresult.failed(ResultCode.FAIL.getCode(),"无操作人信息,无法添加");
 			}
-			//出资比例,没有就设置为1 todo
+			//出资比例,没有就设置为1
 			BigDecimal rate = new BigDecimal("1");
 			OrganExpendInfoQueryDto dto = new OrganExpendInfoQueryDto();
 			dto.setOrganId(funderInfo.getFunderId());
