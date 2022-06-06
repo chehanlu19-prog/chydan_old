@@ -56,7 +56,7 @@ public class DepositLessNotifySchedule {
 
 		//先查机构表资方的organId
 		LambdaQueryWrapper<CrDepositFunderInfo> queryWrapper = new LambdaQueryWrapper<>();
-		queryWrapper.eq(CrDepositFunderInfo::getOperator, OrganTypeEnum.FUNDER.getType());
+		queryWrapper.eq(CrDepositFunderInfo::getOperator, OrganTypeEnum.PLATFORM.getType());
 		List<CrDepositFunderInfo> coreOrganInfoList = crDepositFunderInfoService.list(queryWrapper);
 
 
