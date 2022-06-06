@@ -4,7 +4,7 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
-import java.util.Date;
+import java.time.LocalDate;
 
 /**
  * @description:逾期明细导出
@@ -37,5 +37,5 @@ public class OverdueDetailExportReqDto {
 	 * 应还日期
 	 */
 	@ApiModelProperty(value="应还日期")
-	private Date planRepayDate;
+	private LocalDate planRepayDate;
 }

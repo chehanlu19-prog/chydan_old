@@ -76,7 +76,6 @@ public class DataboardController {
 	/**
 	 * 累计看板导出
 	 */
-//	@Inner(value = false)
 	@ApiOperation(value = "累计看板导出", notes = "累计看板导出")
 	@GetMapping(value = "/cusum/export")
 	@PreAuthorize("@pms.hasPermission('cusum_query_export')" )
@@ -88,7 +87,6 @@ public class DataboardController {
 	/**
 	 * 累计看板环比数据查询
 	 */
-//	@Inner(value = false)
 	@ApiOperation(value = "累计看板环比数据查询", notes = "累计看板环比数据查询")
 	@GetMapping(value = "/cusum/compare")
 	@PreAuthorize("@pms.hasPermission('cusum_compare_view')" )
@@ -114,7 +112,6 @@ public class DataboardController {
 	/**
 	 * 交易看板导出
 	 */
-	@Inner(value = false)
 	@ApiOperation(value = "交易看板导出", notes = "交易看板导出")
 	@GetMapping(value = "/trx/export")
 	@PreAuthorize("@pms.hasPermission('trx_query_export')" )
@@ -137,7 +134,6 @@ public class DataboardController {
 	/**
 	 * 商户明细看板列表导出
 	 */
-//	@Inner(value = false)
 	@ApiOperation(value = "商户明细看板列表导出", notes = "商户明细看板列表导出")
 	@GetMapping("/mchDetail/export")
 	@PreAuthorize("@pms.hasPermission('mchDetail_query_export')")
@@ -149,29 +145,27 @@ public class DataboardController {
 	/**
 	 * 商户资产看板
 	 */
-	@ApiOperation(value = "商户明细看板列表查询", notes = "商户明细看板列表查询")
+	@ApiOperation(value = "商户资产看板列表查询", notes = "商户资产看板列表查询")
 	@GetMapping("/mchAssets/query")
 	@PreAuthorize("@pms.hasPermission('mchAssets_query_view')")
 	public Rresult queryMchAssets(Page page, QueryDataBoardMchDetailReqDto req) {
-		log.info("金融监控看板列表查询:{}", JSON.toJSON(req));
+		log.info("商户资产看板列表查询:{}", JSON.toJSON(req));
 		return Rresult.ok(databoardMchDetailManager.queryMchAssets(page, req));
 	}
 	/**
 	 * 商户资产看板导出
 	 */
-//	@Inner(value = false)
 	@ApiOperation(value = "商户资产看板导出", notes = "商户资产看板导出")
 	@GetMapping("/mchAssets/export")
 	@PreAuthorize("@pms.hasPermission('mchAssets_query_export')")
 	public void mchAssetsExport(QueryDataBoardMchDetailReqDto req,HttpServletResponse response) {
-		log.info("金融监控看板列表查询:{}", JSON.toJSON(req));
+		log.info("商户资产看板列表查询:{}", JSON.toJSON(req));
 		databoardMchDetailManager.mchAssetsExport(req,response);
 	}
 
 	/**
 	 * 金融监控看板列表查询
 	 */
-//	@Inner(value = false)
 	@ApiOperation(value = "金融监控看板列表查询", notes = "金融监控看板列表查询")
 	@GetMapping("/financeControl/query")
 	@PreAuthorize("@pms.hasPermission('financeControl_query_view')")
@@ -183,7 +177,6 @@ public class DataboardController {
 	/**
 	 * 金融监控看板列表导出
 	 */
-//	@Inner(value = false)
 	@ApiOperation(value = "金融监控看板列表导出", notes = "金融监控看板列表导出")
 	@GetMapping("/financeControl/export")
 	@PreAuthorize("@pms.hasPermission('financeControl_query_export')")
