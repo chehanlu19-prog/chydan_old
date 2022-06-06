@@ -221,8 +221,11 @@
 		<if test="queryData.funderName != null and queryData.funderName !='' ">
 			and var.funder_name = #{queryData.funderName}
 		</if>
-		<if test="queryData.financeControlDate != null and queryData.financeControlDate !='' ">
-			and DATE_FORMAT(var.finance_control_date, '%Y-%m-%d') = #{queryData.financeControlDate}
+		<if test="queryData.financeControlStartDate != null and queryData.financeControlStartDate !='' ">
+			and DATE_FORMAT(var.finance_control_date, '%Y-%m-%d') >= #{queryData.financeControlStartDate}
+		</if>
+		<if test="queryData.financeControlEndDate != null and queryData.financeControlEndDate !='' ">
+			and DATE_FORMAT(var.finance_control_date, '%Y-%m-%d') &lt;= #{queryData.financeControlEndDate}
 		</if>
         order by finance_control_date DESC,id DESC
 	</select>
