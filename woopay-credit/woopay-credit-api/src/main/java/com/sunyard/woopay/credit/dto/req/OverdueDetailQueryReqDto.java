@@ -4,7 +4,7 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
-import java.util.Date;
+import java.time.LocalDate;
 
 /**
  * @description:逾期明细查询
@@ -32,7 +32,7 @@ public class OverdueDetailQueryReqDto {
 	 * 应还日期
 	 */
 	@ApiModelProperty(value="应还日期")
-	private Date planRepayDate;
+	private LocalDate planRepayDate;
 
 	/**
 	 * 手机号码

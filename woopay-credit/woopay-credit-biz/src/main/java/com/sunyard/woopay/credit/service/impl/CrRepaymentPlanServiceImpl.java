@@ -37,8 +37,8 @@ import com.sunyard.woopay.credit.service.CrRepaymentPlanService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 /**
@@ -159,9 +159,7 @@ public class CrRepaymentPlanServiceImpl extends ServiceImpl<CrRepaymentPlanMappe
 		OverdueDetailQuery overdueDetailQuery = new OverdueDetailQuery();
 		BeanUtils.copyProperties(overdueDetailQueryReqDto,overdueDetailQuery);
 		if(overdueDetailQueryReqDto.getPlanRepayDate() !=null){
-			SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy-MM-dd");
-			String date = simpleDateFormat.format(overdueDetailQueryReqDto.getPlanRepayDate());
-			overdueDetailQuery.setPlanRepayDate(date);
+			overdueDetailQuery.setPlanRepayDate(overdueDetailQueryReqDto.getPlanRepayDate().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
 		}
 		Page<OverdueDetailQueryRespDto> listPage = baseMapper.overdueDetail(page,overdueDetailQuery);
 		List<OverdueDetailQueryRespDto> list = listPage.getRecords();

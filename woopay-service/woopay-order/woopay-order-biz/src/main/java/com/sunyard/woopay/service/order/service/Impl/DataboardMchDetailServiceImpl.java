@@ -70,10 +70,10 @@ public class DataboardMchDetailServiceImpl extends ServiceImpl<DataboardMchDetai
 		QueryDataBoardMchDetailPo po = new QueryDataBoardMchDetailPo();
 		BeanUtils.copyProperties(reqDto, po);
 		if (reqDto.getMchDetailStartDate() != null) {
-			po.setMchDetailDate(reqDto.getMchDetailStartDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
+			po.setMchDetailStartDate(reqDto.getMchDetailStartDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
 		}
 		if (reqDto.getMchDetailEndDate() != null) {
-			po.setMchDetailDate(reqDto.getMchDetailEndDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
+			po.setMchDetailEndDate(reqDto.getMchDetailEndDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
 		}
 		Page<QueryMchDetailListRespDto> dtoList = databoardMchDetailMapper.queryMchDetail(page, po);
 
@@ -93,10 +93,10 @@ public class DataboardMchDetailServiceImpl extends ServiceImpl<DataboardMchDetai
 		QueryDataBoardMchDetailPo po = new QueryDataBoardMchDetailPo();
 		BeanUtils.copyProperties(reqDto, po);
 		if (reqDto.getMchDetailStartDate() != null) {
-			po.setMchDetailDate(reqDto.getMchDetailStartDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
+			po.setMchDetailStartDate(reqDto.getMchDetailStartDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
 		}
 		if (reqDto.getMchDetailEndDate() != null) {
-			po.setMchDetailDate(reqDto.getMchDetailEndDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
+			po.setMchDetailEndDate(reqDto.getMchDetailEndDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
 		}
 		Page<QueryMchAssetsListRespDto> dtoList = databoardMchDetailMapper.queryMchAssets(page, po);
 

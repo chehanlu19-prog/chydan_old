@@ -126,10 +126,10 @@ public class DataboardFinanceControlServiceImpl extends ServiceImpl<DataboardFin
 		QueryDataBoardFinancePo po = new QueryDataBoardFinancePo();
 		BeanUtils.copyProperties(reqDto, po);
 		if (reqDto.getFinanceControlStartDate() != null) {
-			po.setFinanceControlDate(reqDto.getFinanceControlStartDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
+			po.setFinanceControlStartDate(reqDto.getFinanceControlStartDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
 		}
 		if (reqDto.getFinanceControlEndDate() != null) {
-			po.setFinanceControlDate(reqDto.getFinanceControlEndDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
+			po.setFinanceControlEndDate(reqDto.getFinanceControlEndDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
 		}
 		Page<FinanceControlQueryListRespDto> list = databoardFinanceControlMapper.queryFinanceControl(page, po);
 
