@@ -32,7 +32,7 @@ public class CusumExportRespDto {
 	 * 累计订单数
 	 */
 	@ApiModelProperty(value="累计订单数")
-	@ExcelProperty("日期")
+	@ExcelProperty("累计订单数")
 	private Integer cusumOrderNum;
 
 	/**

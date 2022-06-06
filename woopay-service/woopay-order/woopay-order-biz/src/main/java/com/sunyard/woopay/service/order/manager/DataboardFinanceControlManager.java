@@ -85,7 +85,7 @@ public class DataboardFinanceControlManager {
 					exportRespDto.setCusumBuybackAmt(String.valueOf(financeResp.getCusumBuybackAmt()));
 					exportRespDto.setRiskInvestmentRate(String.valueOf(financeResp.getRiskInvestmentRate()));
 					exportRespDto.setOverdueRate(String.valueOf(financeResp.getOverdueRate()));
-					exportRespDto.setOverdueGmvRate(String.format("%%", financeResp.getOverdueGmvRate().multiply(BigDecimal.valueOf(100))));
+					exportRespDto.setOverdueGmvRate(financeResp.getOverdueGmvRate().multiply(BigDecimal.valueOf(100)).setScale(2,BigDecimal.ROUND_CEILING)+"%");
 					exportRespDto.setFinanceControlDate(financeResp.getFinanceControlDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
 					respDtos.add(exportRespDto);
 				}

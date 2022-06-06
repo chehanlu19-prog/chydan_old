@@ -631,12 +631,9 @@ public class DataboardManager {
 					cusumExportRespDto.setCusumGmv(String.valueOf(cusumQueryRespPo.getCusumGmv()));
 					cusumExportRespDto.setCusumTotalGmv(String.valueOf(cusumQueryRespPo.getCusumTotalGmv()));
 					cusumExportRespDto.setCusumServiceFee(String.valueOf(cusumQueryRespPo.getCusumServiceFee()));
-//					cusumExportRespDto.setCusumDefaultRate(new BigDecimal(cusumQueryRespPo.getCusumDefaultRate()).multiply(BigDecimal.valueOf(100))+"%");
-//					cusumExportRespDto.setFeeAverageRate(new BigDecimal(cusumQueryRespPo.getFeeAverageRate()).multiply(BigDecimal.valueOf(100))+"%");
-//					cusumExportRespDto.setOverdueOrderRate(new BigDecimal(cusumQueryRespPo.getOverdueOrderRate()).multiply(BigDecimal.valueOf(100))+"%");
-					cusumExportRespDto.setCusumDefaultRate(cusumQueryRespPo.getCusumDefaultRate()+"%");
-					cusumExportRespDto.setFeeAverageRate(cusumQueryRespPo.getFeeAverageRate()+"%");
-					cusumExportRespDto.setOverdueOrderRate(cusumQueryRespPo.getOverdueOrderRate()+"%");
+					cusumExportRespDto.setCusumDefaultRate(new BigDecimal(cusumQueryRespPo.getCusumDefaultRate()).multiply(BigDecimal.valueOf(100)).setScale(2,BigDecimal.ROUND_CEILING)+"%");
+					cusumExportRespDto.setFeeAverageRate(new BigDecimal(cusumQueryRespPo.getFeeAverageRate()).multiply(BigDecimal.valueOf(100)).setScale(2,BigDecimal.ROUND_CEILING)+"%");
+					cusumExportRespDto.setOverdueOrderRate(new BigDecimal(cusumQueryRespPo.getOverdueOrderRate()).multiply(BigDecimal.valueOf(100)).setScale(2,BigDecimal.ROUND_CEILING)+"%");
 					respDtos.add(cusumExportRespDto);
 				}
 			}

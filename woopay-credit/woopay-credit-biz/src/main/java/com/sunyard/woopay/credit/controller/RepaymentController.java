@@ -18,6 +18,7 @@ import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import javax.servlet.http.HttpServletResponse;
@@ -132,10 +133,10 @@ public class RepaymentController {
 	 * 前端查询逾期明细
 	 * @return
 	 */
-	@Inner(value = false)
+//	@Inner(value = false)
 	@ApiOperation(value = "前端查询逾期明细", notes = "前端查询逾期明细")
 	@GetMapping(value = "/repayment/overdueDetail/query")
-//	@PreAuthorize("@pms.hasPermission('overdueDetail_query_view')" )
+	@PreAuthorize("@pms.hasPermission('overdueDetail_query_view')" )
 	public Rresult overdueDetailQuery(Page page, OverdueDetailQueryReqDto reqDto) {
 		log.info("前端查询逾期明细入参:{}", reqDto);
 		return Rresult.ok(crRepaymentPlanService.overdueDetail(page,reqDto));
@@ -145,10 +146,10 @@ public class RepaymentController {
 	 * 前端逾期明细导出功能
 	 * @return
 	 */
-	//@Inner(value = false)
+//	@Inner(value = false)
 	@ApiOperation(value = "前端逾期明细导出", notes = "前端逾期明细导出")
 	@GetMapping(value = "/repayment/overdueDetail/export")
-	//@PreAuthorize("@pms.hasPermission('overdueDetail_query_export')" )
+	@PreAuthorize("@pms.hasPermission('overdueDetail_query_export')" )
 	public void overdueDetailExport(OverdueDetailExportReqDto reqDto, HttpServletResponse response) {
 		log.info("前端逾期明细导出入参:{}", reqDto);
 		repaymentManage.overdueDetailExport(reqDto,response);
