@@ -444,6 +444,10 @@ public class DataboardManager {
 					financeControlService.saveOrUpdate(financeControl,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")),writeList);
 				}
 			}
+			//更新交易看板
+			DataboardTrx databoardTrx = new DataboardTrx();
+			databoardTrx.setTrxDate(LocalDateTime.now());
+			databoardTrxService.saveOrUpdate(databoardTrx,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
 			return R.ok();
 		} catch (Exception e) {
 			log.info("逾期跑批后更新看板数据异常{}",e);
