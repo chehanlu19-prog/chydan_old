@@ -536,7 +536,7 @@ public class NotifyManager {
 				repayPlanListDto.setCurrentDay(crRepaymentPlanQuery.getCurrentDay().toString());
 				repayPlanListDto.setOverdueDay(crRepaymentPlanQuery.getOverdueDay().toString());
 				repayPlanListDto.setActualRepayDate(crRepaymentPlanQuery.getActualRepayDate().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
-				repayPlanListDto.setActualRepayAmt(crRepaymentPlanQuery.getActualRepayAmt().toString());
+				repayPlanListDto.setActualRepayAmt(crRepaymentPlanQuery.getPlanRepayAmt().toString());
 				repayPlanList.add(repayPlanListDto);
 			}
 			repaymentNotify.setRepayTotalAmt(repayTotalAmt.toString());
