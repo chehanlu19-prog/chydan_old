@@ -83,8 +83,9 @@ public class DataboardFinanceControlManager {
 					exportRespDto.setOvdRepayAmt(String.valueOf(financeResp.getOvdRepayAmt()));
 					exportRespDto.setTodayBuybackAmt(String.valueOf(financeResp.getTodayBuybackAmt()));
 					exportRespDto.setCusumBuybackAmt(String.valueOf(financeResp.getCusumBuybackAmt()));
-					exportRespDto.setRiskInvestmentRate(String.valueOf(financeResp.getRiskInvestmentRate()));
-					exportRespDto.setOverdueRate(String.valueOf(financeResp.getOverdueRate()));
+					exportRespDto.setCusumEarlyclearRate(new BigDecimal(financeResp.getCusumEarlyclearRate()).multiply(BigDecimal.valueOf(100)).setScale(2,BigDecimal.ROUND_CEILING)+"%");
+					exportRespDto.setRiskInvestmentRate(financeResp.getRiskInvestmentRate().multiply(BigDecimal.valueOf(100)).setScale(2,BigDecimal.ROUND_CEILING)+"%");
+					exportRespDto.setOverdueRate(financeResp.getOverdueRate().multiply(BigDecimal.valueOf(100)).setScale(2,BigDecimal.ROUND_CEILING)+"%");
 					exportRespDto.setOverdueGmvRate(financeResp.getOverdueGmvRate().multiply(BigDecimal.valueOf(100)).setScale(2,BigDecimal.ROUND_CEILING)+"%");
 					exportRespDto.setFinanceControlDate(financeResp.getFinanceControlDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
 					respDtos.add(exportRespDto);

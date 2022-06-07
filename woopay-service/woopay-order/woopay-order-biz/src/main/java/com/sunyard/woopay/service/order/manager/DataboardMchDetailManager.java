@@ -87,6 +87,9 @@ public class DataboardMchDetailManager {
 				for (QueryMchDetailListRespDto mchDetailRespPo :respDto.getList()){
 					MchDetailExportRespDto  mchDetailExportRespDto = new MchDetailExportRespDto();
 					BeanUtils.copyProperties(mchDetailRespPo,mchDetailExportRespDto);
+					if(null == mchDetailRespPo.getServiceFeeIncome()){
+						mchDetailExportRespDto.setServiceFeeIncome("0");
+					}
 					mchDetailExportRespDto.setMchDetailDate(mchDetailRespPo.getMchDetailDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
 					mchDetailExportRespDto.setPayTotalAmt(String.valueOf(mchDetailRespPo.getPayTotalAmt()));
 					mchDetailExportRespDto.setRefundTotalAmt(String.valueOf(mchDetailRespPo.getRefundTotalAmt()));
