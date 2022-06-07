@@ -21,9 +21,11 @@ import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.common.core.constant.enums.DepositLoanStatusEnum;
+import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.credit.dto.CollectionPo;
+import com.sunyard.woopay.credit.dto.OverdueDetailQuery;
 import com.sunyard.woopay.credit.dto.req.CrRepaymentPlanReqDto;
 import com.sunyard.woopay.credit.dto.req.OverdueDetailQueryReqDto;
 import com.sunyard.woopay.credit.dto.resp.CrRepaymentPlanResDto;
@@ -36,6 +38,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 /**
@@ -153,7 +156,12 @@ public class CrRepaymentPlanServiceImpl extends ServiceImpl<CrRepaymentPlanMappe
 	@Override
 	public OverdueDetailRespDto overdueDetail(Page page, OverdueDetailQueryReqDto overdueDetailQueryReqDto) {
 		OverdueDetailRespDto overdueDetailRespDto = new OverdueDetailRespDto();
-		Page<OverdueDetailQueryRespDto> listPage = baseMapper.overdueDetail(page, overdueDetailQueryReqDto);
+		OverdueDetailQuery overdueDetailQuery = new OverdueDetailQuery();
+		BeanUtils.copyProperties(overdueDetailQueryReqDto,overdueDetailQuery);
+		if(overdueDetailQueryReqDto.getPlanRepayDate() !=null){
+			overdueDetailQuery.setPlanRepayDate(overdueDetailQueryReqDto.getPlanRepayDate().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
+		}
+		Page<OverdueDetailQueryRespDto> listPage = baseMapper.overdueDetail(page,overdueDetailQuery);
 		List<OverdueDetailQueryRespDto> list = listPage.getRecords();
 		overdueDetailRespDto.setList(list);
 		overdueDetailRespDto.setTotal(listPage.getTotal());
