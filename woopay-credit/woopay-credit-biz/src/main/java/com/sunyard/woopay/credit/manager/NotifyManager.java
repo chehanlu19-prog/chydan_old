@@ -256,7 +256,7 @@ public class NotifyManager {
 					return R.ok("还有退款中的还款订单");
 				}*/
 				if(CreditRepayStatusEnum.REFUND_SUCCESS.getCode().equals(list.getRepayStatus())){
-					refundAmt = refundAmt.add(list.getActualRepayAmt());
+					refundAmt = refundAmt.add(list.getPlanRepayAmt());
 				}else{
 					return R.ok("还有退款中的还款订单");
 				}
