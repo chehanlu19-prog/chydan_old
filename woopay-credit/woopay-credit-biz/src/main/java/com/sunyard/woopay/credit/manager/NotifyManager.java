@@ -256,7 +256,7 @@ public class NotifyManager {
 					return R.ok("还有退款中的还款订单");
 				}*/
 				if(CreditRepayStatusEnum.REFUND_SUCCESS.getCode().equals(list.getRepayStatus())){
-					refundAmt = refundAmt.add(list.getActualRepayAmt());
+					refundAmt = refundAmt.add(list.getPlanRepayAmt());
 				}else{
 					return R.ok("还有退款中的还款订单");
 				}
@@ -536,7 +536,7 @@ public class NotifyManager {
 				repayPlanListDto.setCurrentDay(crRepaymentPlanQuery.getCurrentDay().toString());
 				repayPlanListDto.setOverdueDay(crRepaymentPlanQuery.getOverdueDay().toString());
 				repayPlanListDto.setActualRepayDate(crRepaymentPlanQuery.getActualRepayDate().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
-				repayPlanListDto.setActualRepayAmt(crRepaymentPlanQuery.getActualRepayAmt().toString());
+				repayPlanListDto.setActualRepayAmt(crRepaymentPlanQuery.getPlanRepayAmt().toString());
 				repayPlanList.add(repayPlanListDto);
 			}
 			repaymentNotify.setRepayTotalAmt(repayTotalAmt.toString());

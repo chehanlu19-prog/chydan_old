@@ -21,6 +21,7 @@ import com.sunyard.woopay.credit.entity.CrDepositFunderFlow;
 import com.sunyard.woopay.credit.entity.CrDepositFunderInfo;
 import com.sunyard.woopay.credit.event.CreditConstants;
 import com.sunyard.woopay.credit.mapper.CrDepositFunderFlowMapper;
+import com.sunyard.woopay.credit.sendFunder.enums.DepositNotifyEnum;
 import com.sunyard.woopay.credit.service.CrDepositFunderFlowService;
 import com.sunyard.woopay.credit.service.CrDepositFunderInfoService;
 import com.sunyard.woopay.data.entity.CoreOrganExpandInfo;
@@ -211,7 +212,9 @@ public class DepositFunderInfoManager {
 				if (b) {
 					log.info("管理端保证金流水新增成功");
 					//如果通知类型为5:充值,发充值到账的邮件
-					depositChangeNotifyManager.sendEmail(crDepositFunderFlow);
+					if(DepositNotifyEnum.RECHARGE.getCode().equals(crDepositFunderFlow.getNoticeType())){
+						depositChangeNotifyManager.sendEmail(crDepositFunderFlow);
+					}
 					return Rresult.ok();
 				}
 			}
