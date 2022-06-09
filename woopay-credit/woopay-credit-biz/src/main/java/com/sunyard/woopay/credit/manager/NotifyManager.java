@@ -523,7 +523,8 @@ public class NotifyManager {
 				wrapper.eq("pay_order_no",crRepaymentPlanQuery.getPayOrderId());
 				CrIouInfo iouInfo = crIouInfoService.getOne(wrapper);
 
-				repayTotalAmt = repayTotalAmt.add(new BigDecimal(repayPlan.getRepayAmt()));
+//				repayTotalAmt = repayTotalAmt.add(new BigDecimal(repayPlan.getRepayAmt()));
+				repayTotalAmt = repayTotalAmt.add(crRepaymentPlanQuery.getPlanRepayAmt());
 				repaymentNotify.setCustomerId(iouInfo.getCustomerId());
 
 				RepaymentPlanListDto repayPlanListDto = new RepaymentPlanListDto();
