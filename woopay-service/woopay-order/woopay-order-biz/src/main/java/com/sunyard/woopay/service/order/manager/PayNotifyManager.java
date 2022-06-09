@@ -422,7 +422,7 @@ public class PayNotifyManager {
 		R result = intoFeign.quotaChange(changeReqDto, SecurityConstants.FROM_IN);
 		if(result.isFail()){
 			log.info("调信贷中心解除冻结服务失败原因：【{}】",result.getMsg());
-			throw new OrderException("调信贷中心解除冻结服务失败原因"+result.getMsg());
+			//throw new OrderException("调信贷中心解除冻结服务失败原因"+result.getMsg());
 		}
 	}
 
