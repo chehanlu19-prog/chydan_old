@@ -94,8 +94,11 @@ public class OrderCloseSchedule {
 	 */
 	@Klock(keys = {"#orderLogPay.orderId"})
 	public void payOrderClose(OrderLogPay orderLogPay){
-		//中金关单
-		galleryOrderColse(orderLogPay);
+		//支付中
+		if(OrderStatusEnum.PAYING.getCode().equals(orderLogPay.getOrderStatus())){
+			//中金关单
+			galleryOrderColse(orderLogPay);
+		}
 		OrderLogPay ordPay = new OrderLogPay();
 		//分期付订单
 		if(BizTypeEnum.STAGE.getCode().equals(orderLogPay.getBizType())){
@@ -147,8 +150,11 @@ public class OrderCloseSchedule {
 	 */
 	@Klock(keys = {"#orderLogPay.orderId"})
 	public void repayOrderClose(OrderLogPay orderLogPay){
-		//中金关单
-		galleryOrderColse(orderLogPay);
+		//支付中
+		if(OrderStatusEnum.PAYING.getCode().equals(orderLogPay.getOrderStatus())){
+			//中金关单
+			galleryOrderColse(orderLogPay);
+		}
 		OrderLogPay updOrderPay = new OrderLogPay();
 		//关闭还款订单营销
 		payNotifyManager.updateAdjustOrder(orderLogPay);
@@ -170,21 +176,19 @@ public class OrderCloseSchedule {
 	 */
 	private void galleryOrderColse(OrderLogPay orderLogPay) {
 		OrderLogGallery logGallery = new OrderLogGallery();
-		//支付中
-		if(OrderStatusEnum.PAYING.getCode().equals(orderLogPay.getOrderStatus())){
-			//中金通道关单
-			OrderColseResDto orderColseResDto = ciccOrderClose(orderLogPay);
-			logGallery.setRespCode(orderColseResDto.getResponseCode());
-			logGallery.setRespMsg(orderColseResDto.getResponseMessage());
-		}
+		//中金通道关单
+		OrderColseResDto orderColseResDto = ciccOrderClose(orderLogPay);
+		logGallery.setRespCode(orderColseResDto.getResponseCode());
+		logGallery.setRespMsg(orderColseResDto.getResponseMessage());
 		//更新通道流水表状态为支付失败
 		logGallery.setTrxStatus(GalleryOrderStatusEnum.PAY_CLOSE.getCode());
 		logGallery.setUpdatedTime(LocalDateTime.now());
 		QueryWrapper queryWrapper1 = new QueryWrapper();
 		queryWrapper1.eq("order_id",orderLogPay.getOrderId());
 		if(!orderLogGalleryService.update(logGallery,queryWrapper1)){
-			log.error("更新通道流水【"+logGallery.getGalleryOrderId()+"】状态为:流水关闭时失败！");
+			log.error("更新通道流水【{}】状态为:流水关闭时失败！",orderLogPay.getOrderId());
 		}
+
 	}
 
 	/**
@@ -208,7 +212,7 @@ public class OrderCloseSchedule {
 		orderColseDto.setPaymentTxSN(orderLogGallery.getGalleryOrderId());
 		orderColseDto.setTxSN(sequence.nextNo());
 		log.info("订单关闭入参：【{}】", orderColseDto);
-		R r = cpcnServiceFeign.orderColse(orderColseDto);
+		R r = cpcnServiceFeign.orderColse(orderColseDto, SecurityConstants.FROM_IN);
 		log.info("订单关闭出参：{}",r);
 		if(r.isFail() || r.getData()==null){
 			throw new OrderPayDealException(OrderPayDealError.ORDER_CLOSE_ERROR);
