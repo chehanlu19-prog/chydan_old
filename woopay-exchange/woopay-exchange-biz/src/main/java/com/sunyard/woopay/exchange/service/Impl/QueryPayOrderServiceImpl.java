@@ -104,8 +104,6 @@ public class QueryPayOrderServiceImpl extends AbstractCommonReqService<QueryPayO
 		queryPayOrderRespOrderInfoDto.setSubject(orderLogPay.getSubject());//订单标题
 		queryPayOrderRespOrderInfoDto.setSumAmt(String.valueOf(orderLogPay.getOrderSumAmt()));//订单总金额
 		queryPayOrderRespOrderInfoDto.setOrderPayAmt(String.valueOf(orderLogPay.getPayAmt()));//订单应付金额
-		// 订单用户应付总金额
-		queryPayOrderRespOrderInfoDto.setPayableAmount(String.valueOf(orderLogPay.getOrderSumAmt().subtract(orderLogPay.getOrderSumAjustAmt())));
 
 		queryPayOrderRespOrderInfoDto.setMerchantId(orderLogPay.getMerchantId());//商户编号
 		queryPayOrderRespOrderInfoDto.setMerchantName(orderLogPay.getMerchantName());//商户名称
@@ -170,6 +168,9 @@ public class QueryPayOrderServiceImpl extends AbstractCommonReqService<QueryPayO
 			}
 			discountAmt = discountAmt.add(repayDiscountAmt);
 		}
+
+		// 订单用户应付总金额
+		queryPayOrderRespOrderInfoDto.setPayableAmount(String.valueOf(orderLogPay.getOrderSumAmt().subtract(discountAmt)));
 		// 订单调整总金额:首付营销+还款营销
 		queryPayOrderRespOrderInfoDto.setDiscountAmount(String.valueOf(discountAmt));
 		// 设置订单
