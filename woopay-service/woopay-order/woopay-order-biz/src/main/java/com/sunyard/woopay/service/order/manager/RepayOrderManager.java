@@ -181,7 +181,7 @@ public class RepayOrderManager {
 			orderLogPayService.updateById(subOrderLogPayUpdate);
 
 			AdjustCreateRespDto adjustCreateRespDto = new AdjustCreateRespDto();
-			adjustCreateRespDto.setOrderId(orderLogPay.getOrderId());
+			adjustCreateRespDto.setOrderId(subOrder.getOrderId());
 			adjustCreateRespDto.setOrderPayAmt(orderLogPay.getPayAmt().subtract(adjustAllAmtSum));
 			return R.ok(adjustCreateRespDto);
 		} catch (Exception e) {

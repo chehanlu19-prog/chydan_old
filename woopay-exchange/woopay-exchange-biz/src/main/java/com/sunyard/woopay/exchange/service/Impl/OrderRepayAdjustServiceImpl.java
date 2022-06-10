@@ -67,7 +67,8 @@ public class OrderRepayAdjustServiceImpl extends AbstractCommonReqService<OrderA
 		}
 		OrderLogPay orderLogPayDto = (OrderLogPay)result.getData();
 		//校验订单调整信息
-		//reqContentDto.setOrderId(orderLogPayDto.getOrderId());
+		String prntRepayOrderId = reqContentDto.getOrderId();
+		reqContentDto.setOrderId(orderLogPayDto.getOrderId());
 		ResponseDto responseDto=adjustManage.execute(reqContentDto);
 		if(responseDto.getCode().equals(RespCode.SUCCESS.code())){
 			MkAdjustRespDto mkAdjustRespDto=(MkAdjustRespDto) responseDto.getBizContent();
@@ -79,7 +80,8 @@ public class OrderRepayAdjustServiceImpl extends AbstractCommonReqService<OrderA
 			responseDto.setSubMsg("还款营销处理异常");
 			return ApiRespDto.success(responseDto);
 		}
-
+		//还原请求参数的父还款订单号
+		reqContentDto.setOrderId(prntRepayOrderId);
 		Map<String,BigDecimal> map = new HashMap<>();//构建一个<机构号、营销总金额>的map，检查营销账户是否充足
 		List<OrderAdjustDto> orderAdjustList = reqContentDto.getAdjustList();
 		List<ActualAdjustDto> actualAdjustDtoList = new ArrayList<>();
