@@ -5,9 +5,11 @@ import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.credit.dto.req.CustomerInCome;
+import com.sunyard.woopay.credit.dto.req.DepositQueryReqDto;
 import com.sunyard.woopay.credit.dto.req.FunderInterDto;
 import com.sunyard.woopay.credit.dto.req.MerchantIncome;
 import com.sunyard.woopay.credit.dto.resp.CustInComeRespDto;
+import com.sunyard.woopay.credit.dto.resp.DepositQueryRespDto;
 import com.sunyard.woopay.credit.dto.resp.ResultRespDto;
 import com.sunyard.woopay.credit.sendFunder.FunderClient;
 import com.sunyard.woopay.credit.sendFunder.FunderResponse;
@@ -115,4 +117,24 @@ public class FunderManager {
 			return R.failed(RespCode.FAIL.value(),e.getMessage());
 		}
 	}
+
+	/**
+	 * 4015-查询资方保证金信息
+	 * @param
+	 * @return
+	 */
+	public FunderResponse<DepositQueryRespDto> requestFunder( FunderInterDto funderInter){
+		FunderResponse<DepositQueryRespDto> response = null;
+		if (funderInter.getDepositQueryReqDto() != null){
+			log.info("查询资方保证金信息接口");
+			try {
+				response = funderClient.funderExecute(funderInter.getDepositQueryReqDto());
+			} catch (Exception e) {
+				log.error("查询资方保证金信息接口,调资方接口失败,{}",e.getMessage());
+			}
+
+		}
+		return response;
+	}
+
 }

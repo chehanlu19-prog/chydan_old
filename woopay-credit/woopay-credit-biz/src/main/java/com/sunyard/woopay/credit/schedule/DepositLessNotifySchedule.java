@@ -11,7 +11,9 @@ import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.credit.dto.req.CrFunderCntFeeRuleDto;
 import com.sunyard.woopay.credit.entity.CrDepositFunderInfo;
+import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
 import com.sunyard.woopay.credit.event.CreditConstants;
+import com.sunyard.woopay.credit.service.CrDepositFunderFlowService;
 import com.sunyard.woopay.credit.service.CrDepositFunderInfoService;
 import com.sunyard.woopay.data.entity.CoreOrganExpandInfo;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
@@ -50,6 +52,9 @@ public class DepositLessNotifySchedule {
 
 	@Autowired(required = false)
 	private CoreFeign coreFeign;
+
+	@Autowired
+	private CrDepositFunderFlowService funderFlowService;
 
 	@XxlJob("depositLessHandler")
 	public void sendDepositLessInfo() {
@@ -123,5 +128,20 @@ public class DepositLessNotifySchedule {
 		}
 
 		return var.getUsableAmt().compareTo(depositNum) <= 0;
+	}
+
+	/**
+	 * 该方法计算所有逾期的富盛出资的
+	 * [ ∑单订单未偿金额AR * （1-拆蛋出资比例r%）]
+	 * @return
+	 */
+	public List<CrRepaymentPlan> queryDue(){
+		//先查询所有资方和对应的逾期数据   (资方Id)523900339468894208	（总的逾期金额）67.10
+		List<CrRepaymentPlan> crRepaymentPlans = funderFlowService.queryDue();
+		for (CrRepaymentPlan crRepaymentPlan : crRepaymentPlans) {
+
+		}
+		return null;
+
 	}
 }

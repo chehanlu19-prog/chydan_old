@@ -4,6 +4,7 @@ import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.CreditRepayStatusEnum;
@@ -12,11 +13,16 @@ import com.sunyard.woopay.common.core.constant.enums.credit.PlatDepositEnum;
 import com.sunyard.woopay.common.core.util.*;
 import com.sunyard.woopay.credit.dto.command.CrDepositFunderFlowCommand;
 import com.sunyard.woopay.credit.dto.req.CrFunderCntFeeRuleDto;
+import com.sunyard.woopay.credit.dto.req.DepositQueryReqDto;
+import com.sunyard.woopay.credit.dto.req.FunderInterDto;
+import com.sunyard.woopay.credit.dto.resp.DepositQueryRespDto;
+import com.sunyard.woopay.credit.dto.resp.ResultRespDto;
 import com.sunyard.woopay.credit.entity.CrDepositFunderFlow;
 import com.sunyard.woopay.credit.entity.CrDepositFunderInfo;
 import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
 import com.sunyard.woopay.credit.event.CreditConstants;
 import com.sunyard.woopay.credit.event.DepositDTO;
+import com.sunyard.woopay.credit.sendFunder.FunderResponse;
 import com.sunyard.woopay.credit.service.CrDepositFunderFlowService;
 import com.sunyard.woopay.credit.service.CrDepositFunderInfoService;
 import com.sunyard.woopay.credit.service.CrRepaymentPlanService;
@@ -38,6 +44,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -69,6 +76,8 @@ public class DepositPlatManager {
 	@Autowired(required = false)
 	private MessageNotifyFeign messageNotifyFeign;
 
+	@Autowired
+	private FunderManager funderManager;
 
 	/**
 	 * 增加平台保证金变动信息
@@ -448,6 +457,11 @@ public class DepositPlatManager {
 	}
 
 	private void doRecon(List<ReconData> reconDataList) {
+		try {
+			queryFunderDeposit();
+		}catch (Exception e){
+			log.error("保证金对账，查询富盛保证金信息异常,{}",e.getMessage());
+		}
 		//查询未对平的资方
 		LambdaQueryWrapper<CrDepositFunderInfo> wrapper = Wrappers.lambdaQuery(CrDepositFunderInfo.class)
 				.eq(CrDepositFunderInfo::getOperator, OrganTypeEnum.FUNDER.getType());
@@ -517,4 +531,25 @@ public class DepositPlatManager {
 		private BigDecimal pTotalAmt;
 	}
 
+	/**
+	 * 查询资方保证金信息--目前仅适用于富盛单资方
+	 * @param
+	 */
+	private void queryFunderDeposit(){
+		//查富盛
+		FunderInterDto interDto = new FunderInterDto();
+		interDto.setDepositQueryReqDto(new DepositQueryReqDto());
+		FunderResponse<DepositQueryRespDto> response = funderManager.requestFunder(interDto);
+		if ("10000".equals(response.getCode())){
+			DepositQueryRespDto respDto = response.getData();
+			//查询成功，更新cr_deposit_info表资方统计的信息
+			UpdateWrapper<CrDepositFunderInfo> wrapper = new UpdateWrapper<>();
+			wrapper.set("total_amt",new BigDecimal(respDto.getFrozenAmt()).add(new BigDecimal(respDto.getUsableAmt())))
+					.set("usable_amt",new BigDecimal(respDto.getUsableAmt()))
+					.set("frozen_amt",new BigDecimal(respDto.getFrozenAmt()))
+					.set("updated_time", LocalDateTime.now())
+					.eq("operator","F");
+			depositFunderInfoService.update(wrapper);
+		}
+	}
 }
