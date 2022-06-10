@@ -82,7 +82,8 @@ public class DepositPlatManager {
 		log.info("资方通知平台保证金变动记录入参:{}", JSONObject.toJSONString(dto));
 
 		if (!PlatDepositEnum.PURCHASE.getCode().equals(dto.getNoticeType())
-				&& !PlatDepositEnum.RECHARGE.getCode().equals(dto.getNoticeType())) {
+				&& !PlatDepositEnum.RECHARGE.getCode().equals(dto.getNoticeType())
+				&& !PlatDepositEnum.UNFREEZE.getCode().equals(dto.getNoticeType())) {
 			log.info("记录资方：{}保证金变动类型：{}错误：平台不记录。", dto.getFunderId(), dto.getNoticeType());
 			return;
 		}
