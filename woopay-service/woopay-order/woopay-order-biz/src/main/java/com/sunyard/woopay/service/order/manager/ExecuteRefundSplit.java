@@ -182,19 +182,22 @@ public class ExecuteRefundSplit {
 		}
 
 		BookQueryRespDto pyerElecBook  = new BookQueryRespDto();
+		//查询营销付款账户
+		BookQueryReqDto bookQueryReqDto = new BookQueryReqDto();
 		if(RefundTypeEnum.PAY.getCode().equals(orderLogRefund.getRefundType())){
-			//查询营销付款账户
-			BookQueryReqDto bookQueryReqDto = new BookQueryReqDto();
 			bookQueryReqDto.setBlngSrcId(orderLogRefund.getMerchantId());
 			bookQueryReqDto.setBookType(AcctBookTypeEnum.REFUND_PRE_BOOK.getCode());
-			log.info("营销查询付款账户信息入参：{}",bookQueryReqDto);
-			R<BookQueryRespDto> mchResult = accountFeign.findElecBook(bookQueryReqDto, SecurityConstants.FROM_IN);
-			log.info("营销查询付款账户信息出参：{}",mchResult);
-			if(mchResult.isFail()){
-				throw new OrderException(mchResult.getMsg());
-			}
-			pyerElecBook = mchResult.getData();
+		}else if(RefundTypeEnum.REFUND.getCode().equals(orderLogRefund.getRefundType())){
+			bookQueryReqDto.setBlngSrcId(orderLogRefund.getFunderId());
+			bookQueryReqDto.setBookType(AcctBookTypeEnum.FUNDER_BOOK.getCode());
 		}
+		log.info("营销查询付款账户信息入参：{}",bookQueryReqDto);
+		R<BookQueryRespDto> mchResult = accountFeign.findElecBook(bookQueryReqDto, SecurityConstants.FROM_IN);
+		log.info("营销查询付款账户信息出参：{}",mchResult);
+		if(mchResult.isFail()){
+			throw new OrderException(mchResult.getMsg());
+		}
+		pyerElecBook = mchResult.getData();
 		for (OrderLogAdjust orderLogAdjust: list){
 			//查询原分账流水
 			QueryWrapper splitWrapper = new QueryWrapper();
