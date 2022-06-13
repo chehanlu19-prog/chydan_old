@@ -145,7 +145,7 @@ public class RepayOrderManager {
 				OrderLogAdjust orderLogAdjust = new OrderLogAdjust();
 				BeanUtils.copyProperties(adjustDto, orderLogAdjust);
 				orderLogAdjust.setAdjustId(id);
-				orderLogAdjust.setOrderId(reqDto.getOrderId());
+				orderLogAdjust.setOrderId(subOrder.getOrderId());
 				orderLogAdjustService.saveInfo(orderLogAdjust);
 				orderLogAdjustList.add(orderLogAdjust);
 				adjustAllAmtSum = adjustAllAmtSum.add(adjustDto.getAdjustAmt());
