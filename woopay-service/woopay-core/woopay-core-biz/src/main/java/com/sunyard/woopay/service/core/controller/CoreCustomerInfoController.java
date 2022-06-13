@@ -13,6 +13,7 @@ import com.sunyard.woopay.data.entity.CoreCustomerInf;
 import com.sunyard.woopay.data.po.CustResultDto;
 import com.sunyard.woopay.service.core.dto.*;
 import com.sunyard.woopay.service.core.dto.req.CustomerLoginDto;
+import com.sunyard.woopay.service.core.manager.CustomerManager;
 import com.sunyard.woopay.service.core.service.CoreCustomerInfService;
 import com.sunyard.woopay.service.core.service.CustomerService;
 import io.swagger.annotations.Api;
