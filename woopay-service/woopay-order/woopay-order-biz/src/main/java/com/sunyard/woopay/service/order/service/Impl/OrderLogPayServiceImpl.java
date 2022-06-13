@@ -16,22 +16,28 @@
  */
 package com.sunyard.woopay.service.order.service.Impl;
 
+import cn.hutool.core.date.DateTime;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.common.core.constant.enums.*;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.security.service.WoopayUser;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.data.entity.OrderLogPay;
+import com.sunyard.woopay.data.entity.OrderLogRefund;
 import com.sunyard.woopay.data.entity.RepayPlan;
 import com.sunyard.woopay.data.mapper.OrderLogPayMapper;
+import com.sunyard.woopay.data.mapper.OrderLogRefundMapper;
+import com.sunyard.woopay.service.order.dto.QueryPendFundDto;
 import com.sunyard.woopay.service.order.dto.req.OrderReconQueryReqDto;
 import com.sunyard.woopay.service.order.dto.req.QueryOrderLogPayReqDto;
 import com.sunyard.woopay.service.order.dto.resp.QueryOrderLogPayRespDto;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -54,6 +60,9 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
     private String galleryId;
 	@Value("${contract.whiteList:}")
 	private String writeList;
+
+    @Autowired
+    private OrderLogRefundMapper orderLogRefundMapper;
 
     @Override
     public boolean saveInfo(OrderLogPay orderLogPay) {
@@ -516,5 +525,43 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 	public List<OrderLogPay> ovdRepayOrderNum(String nowDate,String orderId) {
 		return baseMapper.ovdRepayOrderNum(nowDate,orderId);
 	}
+
+    @Override
+    public Rresult queryPendFund(OrderLogPay orderLogPay) {
+        WoopayUser woopayUser=SecurityUtils.getUser();
+        QueryPendFundDto queryPendFundDto=new QueryPendFundDto();
+        if(StringUtils.isEmpty(orderLogPay.getMerchantId())){
+            return Rresult.failed("FAIL","无权查看");
+        }
+        if(!orderLogPay.getMerchantId().equals(woopayUser.getOrganId())){
+            return Rresult.failed("FAIL","无权查看");
+        }
+        //当日交易金额，交易笔数
+        QueryWrapper queryWrapperPay=new QueryWrapper<>();
+        queryWrapperPay.eq("MERCHANT_ID",orderLogPay.getMerchantId());
+        queryWrapperPay.eq("order_status",OrderStatusEnum.PAY_SUCCESS.getCode());
+        queryWrapperPay.eq("CREATED_TIME", LocalDateTime.now());
+        List<OrderLogPay> listPay=this.baseMapper.selectList(queryWrapperPay);
+        BigDecimal tradAmount=BigDecimal.ZERO;
+        for(OrderLogPay pay:listPay){
+            tradAmount=tradAmount.add(pay.getOrderSumAmt());
+        }
+        queryPendFundDto.setTradNum(String.valueOf(listPay.size()));
+        queryPendFundDto.setTradAmount(tradAmount);
+        //当日退款金额，退款笔数
+        //当日交易金额，交易笔数
+        QueryWrapper queryWrapperRefund=new QueryWrapper<>();
+        queryWrapperPay.eq("MERCHANT_ID",orderLogPay.getMerchantId());
+        queryWrapperPay.eq("refund_status",RefundStatusEnum.REFUND_SUCCESS.getCode());
+        queryWrapperPay.eq("CREATED_TIME", LocalDateTime.now());
+        List<OrderLogRefund> listRefund=orderLogRefundMapper.selectList(queryWrapperRefund);
+        BigDecimal refundAmount=BigDecimal.ZERO;
+        for(OrderLogRefund pay:listRefund){
+            refundAmount=refundAmount.add(pay.getOrderSumAmt());
+        }
+        queryPendFundDto.setRefundNum(String.valueOf(listRefund.size()));
+        queryPendFundDto.setRefundAmount(refundAmount);
+        return Rresult.ok(queryPendFundDto);
+    }
 
 }

@@ -19,6 +19,7 @@ package com.sunyard.woopay.service.account.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.constant.enums.OrganTypeEnum;
@@ -113,8 +114,16 @@ public class AcctInfoMainServiceImpl extends ServiceImpl<AcctInfoMainMapper, Acc
 		Page<AcctInfoMainBookDto> pageList=baseMapper.pageInfoMain(page,acctInfoMainBookDto);
 		List<AcctInfoMainBookDto> list=pageList.getRecords();
 		for(int i=0;i<list.size();i++){
-
 			List<AcctInfoMainBookDto> bookList=acctInfoElecBookMapper.pageInfoBook(list.get(i).getAcctNo());
+			//计算账户总的冻结余额
+			BigDecimal freezAmount=BigDecimal.ZERO;
+			for(AcctInfoMainBookDto dto:bookList){
+				freezAmount=freezAmount.add(dto.getFreezeAmt());
+			}
+			BigDecimal freezMain=list.get(i).getUsableAmt().subtract(freezAmount);
+			list.get(i).setUsableAmt(freezMain);
+			list.get(i).setFreezeAmt(freezAmount);
+
 			list.get(i).setChildren(bookList);
 		}
 		return pageList.setRecords(list);
@@ -182,5 +191,18 @@ public class AcctInfoMainServiceImpl extends ServiceImpl<AcctInfoMainMapper, Acc
 			list.get(i).setChildren(bookList);
 		}
 		return Rresult.ok(list);
+	}
+
+	@Override
+	public Rresult nonWithdraw(AcctInfoMain acctInfoMain) {
+		if(StringUtils.isEmpty(acctInfoMain.getAcctNo())){
+			return Rresult.failed("FAIL","账户号不能为空");
+		}
+		int flag=this.baseMapper.updateById(acctInfoMain);
+		if(SqlHelper.retBool(flag)){
+			return Rresult.ok();
+		}else {
+			return Rresult.failed("FAIL","修改失败");
+		}
 	}
 }
