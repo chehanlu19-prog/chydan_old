@@ -543,9 +543,11 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
         queryWrapperPay.eq("CREATED_TIME", LocalDateTime.now());
         List<OrderLogPay> listPay=this.baseMapper.selectList(queryWrapperPay);
         BigDecimal tradAmount=BigDecimal.ZERO;
-        for(OrderLogPay pay:listPay){
-            tradAmount=tradAmount.add(pay.getOrderSumAmt());
-        }
+        if(listPay.size()>0){
+			for(OrderLogPay pay:listPay){
+				tradAmount=tradAmount.add(pay.getOrderSumAmt());
+			}
+		}
         queryPendFundDto.setTradNum(String.valueOf(listPay.size()));
         queryPendFundDto.setTradAmount(tradAmount);
         //当日退款金额，退款笔数
@@ -556,9 +558,11 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
         queryWrapperPay.eq("CREATED_TIME", LocalDateTime.now());
         List<OrderLogRefund> listRefund=orderLogRefundMapper.selectList(queryWrapperRefund);
         BigDecimal refundAmount=BigDecimal.ZERO;
-        for(OrderLogRefund pay:listRefund){
-            refundAmount=refundAmount.add(pay.getOrderSumAmt());
-        }
+        if(listRefund.size()>0){
+			for(OrderLogRefund pay:listRefund){
+				refundAmount=refundAmount.add(pay.getOrderSumAmt());
+			}
+		}
         queryPendFundDto.setRefundNum(String.valueOf(listRefund.size()));
         queryPendFundDto.setRefundAmount(refundAmount);
         return Rresult.ok(queryPendFundDto);
