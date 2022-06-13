@@ -17,15 +17,22 @@
 
 package com.sunyard.woopay.service.order.controller;
 
+import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
+import com.sunyard.woopay.common.security.annotation.Inner;
+import com.sunyard.woopay.common.security.annotation.ParamVerify;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.service.order.dto.req.QueryOrderLogPayReqDto;
+import com.sunyard.woopay.service.order.dto.req.order.OrderLinkCustomerReqDto;
+import com.sunyard.woopay.service.order.manager.PayOrderManager;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -40,6 +47,7 @@ import org.springframework.web.bind.annotation.*;
 @AllArgsConstructor
 @RequestMapping("/orderlogpay" )
 @Api(value = "orderlogpay", tags = "支付订单流水表管理")
+@Slf4j
 public class OrderLogPayController {
 
     private final  OrderLogPayService orderLogPayService;
@@ -123,4 +131,21 @@ public class OrderLogPayController {
     }
 
 
+
+    @Autowired
+    private PayOrderManager payOrderManager;
+
+	/**
+	 * 订单设置用户信息
+	 * @param req
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "订单设置用户信息", notes = "订单设置用户信息")
+	@PostMapping( value = "/setCusotmer" )
+	@ParamVerify
+	public R customerOrder(@RequestBody OrderLinkCustomerReqDto req) {
+		log.info("支付订单设置用户请求参数:{}", JSON.toJSON(req));
+		return payOrderManager.setCusotmer(req);
+	}
 }

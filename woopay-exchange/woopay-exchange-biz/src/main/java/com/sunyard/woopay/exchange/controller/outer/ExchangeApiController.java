@@ -160,6 +160,9 @@ public class ExchangeApiController {
     @Autowired
     private NewAcctRechargeManager newAcctRechargeManager;
 
+	@Autowired
+	private CustomerLoginManager customerLoginManager;
+
 	/**
 	 * 支付订单预创建
 	 *
@@ -697,4 +700,12 @@ public class ExchangeApiController {
         log.info("管理控制台充值入参(新):{}", JSON.toJSON(reqDto));
         return (newAcctRechargeManager.service(reqDto));
     }
+
+	@ApiOperation(value = "用户登录", notes = "小程序同步用户信息")
+	@PostMapping(value = "/core/customer/login")
+	public Rresult customerLogin(@RequestBody CustomerLoginReqDto reqDto) {
+		log.info("用户登录请求:{}", JSON.toJSON(reqDto));
+		return (customerLoginManager.service(reqDto));
+	}
+
 }

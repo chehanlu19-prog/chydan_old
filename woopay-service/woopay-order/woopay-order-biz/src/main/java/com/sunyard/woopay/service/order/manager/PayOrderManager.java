@@ -2,6 +2,7 @@ package com.sunyard.woopay.service.order.manager;
 
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.codingapi.tx.annotation.TxTransaction;
 import com.sunyard.woopay.common.core.constant.enums.BizTypeEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
@@ -17,6 +18,7 @@ import com.sunyard.woopay.credit.dto.resp.PaymentPlanRespDto;
 import com.sunyard.woopay.credit.dto.resp.RepayPlanListRespDto;
 import com.sunyard.woopay.data.entity.*;
 import com.sunyard.woopay.service.order.dto.req.*;
+import com.sunyard.woopay.service.order.dto.req.order.OrderLinkCustomerReqDto;
 import com.sunyard.woopay.service.order.dto.resp.*;
 import com.sunyard.woopay.service.order.exception.OrderException;
 import com.sunyard.woopay.service.order.service.OrderLogAdjustService;
@@ -525,5 +527,24 @@ public class PayOrderManager {
             return R.failed(RespCode.FAIL.value(), e.getMessage());
         }
 
-    }
+	}
+
+	/**
+	 * 设置用户信息
+	 *
+	 * @param req
+	 * @return
+	 */
+	public R setCusotmer(OrderLinkCustomerReqDto req) {
+
+		OrderLogPay pay = orderLogPayService.queryByOrderId(null, req.getOutOrderId());
+		if (pay != null) {
+			// 更新订单用户
+			log.info("订单：{}设置用户id:{}", pay.getOrderId(), req.getCustomerId());
+			Wrappers.lambdaUpdate(OrderLogPay.class)
+					.set(OrderLogPay::getCustomerId, req.getCustomerId())
+					.eq(OrderLogPay::getOutOrderId, req.getOutOrderId());
+		}
+		return R.ok();
+	}
 }
