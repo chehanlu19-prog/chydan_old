@@ -22,6 +22,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
+import com.sunyard.woopay.common.core.constant.enums.AcctBookTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.constant.enums.OrganTypeEnum;
 import com.sunyard.woopay.common.core.constant.errorCodeEnums.ReconBizDealError;
@@ -143,7 +144,11 @@ public class AcctInfoMainServiceImpl extends ServiceImpl<AcctInfoMainMapper, Acc
 			//计算账户总的冻结余额
 			BigDecimal freezAmount=BigDecimal.ZERO;
 			for(AcctInfoMainBookDto dto:bookList){
-				freezAmount=freezAmount.add(dto.getFreezeAmt());
+				if(dto.getBookType().equals(AcctBookTypeEnum.FREE_BOOK.getCode())){
+					freezAmount=freezAmount.add(dto.getUsableAmt());
+				}else {
+					freezAmount=freezAmount.add(dto.getFreezeAmt());
+				}
 			}
 			BigDecimal freezMain=list.get(i).getUsableAmt().subtract(freezAmount);
 			list.get(i).setUsableAmt(freezMain);
