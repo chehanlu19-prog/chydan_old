@@ -6,12 +6,16 @@ import com.sunyard.woopay.common.core.constant.enums.InvokeTypeEnum;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.BeanUtils;
+import com.sunyard.woopay.common.core.util.ParamValidateUtils;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.enums.ApiRespCode;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.credit.dto.req.CustOperateLogReqDto;
 import com.sunyard.woopay.exchange.dto.core.customer.CustomerLoginReqDto;
 import com.sunyard.woopay.service.core.api.feign.CoreFeign;
 import com.sunyard.woopay.service.core.dto.req.CustomerLoginDto;
+import com.sunyard.woopay.service.core.dto.req.DevcInfo;
+import com.sunyard.woopay.service.core.dto.req.LoginInfo;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -42,34 +46,47 @@ public class CustomerLoginManager {
 		//此处只做简单的参数检查，其他的业务逻辑交给具体的模块处理
 		ApiRespDto apiRespDto;
 		try {
-			reqDto.validateParam();
+			// 为了捕获异常。
+			ParamValidateUtils.validate(reqDto);
 			reqDto.getDevcInfo().validateParam();
 			reqDto.getLoginInfo().validateParam();
 			CustomerLoginDto customerLoginDto = new CustomerLoginDto();
 			BeanUtils.copyProperties(reqDto, customerLoginDto);
+			DevcInfo devcInfo = new DevcInfo();
+			BeanUtils.copyProperties(reqDto.getDevcInfo(), devcInfo);
+			LoginInfo loginInfo = new LoginInfo();
+			BeanUtils.copyProperties(reqDto.getLoginInfo(), loginInfo);
+			customerLoginDto.setDevcInfo(devcInfo);
+			customerLoginDto.setLoginInfo(loginInfo);
 			log.info("调用核心用户登录入参：{}", customerLoginDto);
 			R result = coreFeign.customerLogin(customerLoginDto, SecurityConstants.FROM);
 			log.info("响应结果：{}", result);
-			if (result == null) {
-				apiRespDto = ApiRespDto.fail(ResponseDto.failureResp(null, null));
+			if (result != null && result.isSuccess()) {
+				apiRespDto = ApiRespDto.success();
+			} else {
+				String subMsg = result == null ? null : result.getMsg();
+				apiRespDto = ApiRespDto.fail(ResponseDto.failureResp(null, subMsg));
 			}
-			if (result.isFail()) {
-				apiRespDto = ApiRespDto.fail(ResponseDto.failureResp(null, result.getMsg()));
-			}
-			apiRespDto = ApiRespDto.success();
 		} catch (Exception e) {
 			log.error("用户登录异常：{}", e.getMessage());
-			apiRespDto = ApiRespDto.fail(null, e.getMessage());
+			apiRespDto = ApiRespDto.fail(ApiRespCode.MISS_PARAM.getCode(), ApiRespCode.MISS_PARAM.getMsg(), null, e.getMessage(), null);
 		}
 		saveLog(reqDto, apiRespDto);
 		return apiRespDto;
 	}
 
+	/**
+	 * 保存日志：有个问题就是如果customerId为空，那用户操作流水就插入不进去，只能默认给个0。
+	 *
+	 * @param dto
+	 * @param result
+	 */
 	public void saveLog(CustomerLoginReqDto dto, ApiRespDto result) {
 		CustOperateLogReqDto reqDto = new CustOperateLogReqDto();
+		reqDto.setCustomerId(dto.getCustomerId() == null ? "0" : dto.getCustomerId());
 		reqDto.setInvokeDrctn(InvokeTypeEnum.APPLET_TO_PAY.getCode());
 		reqDto.setInvokeType(InvokeTypeEnum.USER_LOGIN.getCode());
-		reqDto.setCustomerId(dto.getCustomerId());
+		reqDto.setInvokeStatus(ApiRespCode.SUCCESS.equals(result.getCode()) ? "00" : "01");
 		reqDto.setReqInfo(JSONUtil.toJsonStr(dto));
 		reqDto.setRespInfo(JSONUtil.toJsonStr(result));
 		log.info("用户登录》》》记录客户操作流水：{}", JSONUtil.toJsonStr(reqDto));

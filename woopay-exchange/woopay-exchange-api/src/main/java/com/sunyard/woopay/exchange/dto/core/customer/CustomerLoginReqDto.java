@@ -3,7 +3,6 @@ package com.sunyard.woopay.exchange.dto.core.customer;
 import com.sunyard.woopay.common.core.annotation.MaxLength;
 import com.sunyard.woopay.common.core.annotation.NotNull;
 import com.sunyard.woopay.common.core.dto.ApiReqContentDto;
-import com.sunyard.woopay.common.core.util.ParamValidateUtils;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -54,6 +53,5 @@ public class CustomerLoginReqDto implements ApiReqContentDto {
 
 	@Override
 	public void validateParam() {
-		ParamValidateUtils.validate(this);
 	}
 }

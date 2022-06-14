@@ -1,10 +1,10 @@
 package com.sunyard.woopay.exchange.dto.core.customer;
 
 import com.sunyard.woopay.common.core.annotation.NotContainChinese;
+import com.sunyard.woopay.common.core.annotation.NotNull;
 import com.sunyard.woopay.common.core.annotation.RangeValues;
 import com.sunyard.woopay.common.core.dto.ApiReqContentDto;
-import com.sunyard.woopay.common.core.exception.ParamValidateMissException;
-import com.sunyard.woopay.common.core.util.StringUtils;
+import com.sunyard.woopay.common.core.util.ParamValidateUtils;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
@@ -33,6 +33,7 @@ public class DevcInfo implements ApiReqContentDto {
     /**
      * 用户IP地址
      */
+	@NotNull
     @NotContainChinese
     @ApiModelProperty(value = "用户IP地址")
     private String ip;
@@ -91,8 +92,6 @@ public class DevcInfo implements ApiReqContentDto {
 
 	@Override
 	public void validateParam() {
-		if (StringUtils.isEmpty(this.ip)) {
-			throw new ParamValidateMissException("MISSING PARAM IP ","ip信息不能为空");
-		}
+		ParamValidateUtils.validate(this);
 	}
 }

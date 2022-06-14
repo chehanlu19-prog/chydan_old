@@ -4,6 +4,7 @@ import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.codingapi.tx.annotation.TxTransaction;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
+import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
@@ -73,6 +74,10 @@ public class CustomerManager {
 				customerInf.setUnionId(dto.getUnionId());
 				customerInf.setCreatedTime(LocalDateTime.now());
 				customerInf.setUpdatedTime(LocalDateTime.now());
+				customerInf.setFaceRecognition("01");
+				customerInf.setRealNameStatus("01");
+				customerInf.setCustomerStatus("01");
+				customerInf.setDeletedFlag(DeletedFlagEnum.DEFAULT.getCode());
 				coreCustomerInfService.save(customerInf);
 			}
 			if (StringUtils.isNotEmpty(dto.getOutOrderId())) {
