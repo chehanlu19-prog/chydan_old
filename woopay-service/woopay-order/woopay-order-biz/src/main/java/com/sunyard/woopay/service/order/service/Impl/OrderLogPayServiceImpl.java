@@ -318,18 +318,14 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
     }
 
     @Override
-    public List<OrderLogPay> queryByQuotaStatus(String orderStatus, String quotaUpdateStatus, long queryNum) {
-        QueryWrapper queryWrapper = new QueryWrapper();
-        if (StringUtils.isNotEmpty(orderStatus)) {
-            queryWrapper.eq("order_status", orderStatus);
-        }
-        if (StringUtils.isNotEmpty(quotaUpdateStatus)) {
-            queryWrapper.eq("QUOTA_UPDATE_STATUS", quotaUpdateStatus);
-        }
+    public List<OrderLogPay> queryTimeOutOrderClose() {
+  /*      QueryWrapper queryWrapper = new QueryWrapper();
+		queryWrapper.in("order_status", OrderStatusEnum.WAIT_PAY.getCode(),OrderStatusEnum.PAYING.getCode());
         queryWrapper.le("DATE_FORMAT(PAY_ORDER_OVERTIME,'%Y%m%d%H%i%s')", LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss")));
-        //queryWrapper.orderByDesc("created_time");
-        IPage<OrderLogPay> orderInfo = super.page(new Page(0, queryNum), queryWrapper);
-        return orderInfo.getRecords();
+        queryWrapper.orderByDesc("order_id");
+        IPage<OrderLogPay> orderInfo = super.page(new Page(0, 100L), queryWrapper);*/
+        //return orderInfo.getRecords();
+        return baseMapper.timeOutOrderClose();
     }
 
     @Override
