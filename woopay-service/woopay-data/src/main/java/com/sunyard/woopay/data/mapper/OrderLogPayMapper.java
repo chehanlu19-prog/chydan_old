@@ -59,6 +59,8 @@ public interface OrderLogPayMapper extends WoopayBaseMapper<OrderLogPay> {
 	List<OrderLogPay> ovdRepayOrderNum(@Param("nowDate")String nowDate,@Param("orderId")String orderId);
 
 	Integer custFirstRepay(@Param("merchantId")String merchantId,@Param("nowDate")String nowDate);
+
+	List<OrderLogPay> timeOutOrderClose();
 }
 
 

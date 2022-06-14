@@ -221,7 +221,7 @@ public class GalleryOrderManager {
 		OrderColseDto.setPaymentTxSN(galleryId);
 		OrderColseDto.setTxSN(sequence.nextNo());
 		log.info("订单关闭输入信息：【{}】", OrderColseDto);
-		R r = cpcnServiceFeign.orderColse(OrderColseDto);
+		R r = cpcnServiceFeign.orderColse(OrderColseDto, SecurityConstants.FROM_IN);
 		log.info("订单关闭返回结果：{}",r);
 		if(r.isFail() || r.getData()==null){
 			throw new OrderPayDealException(OrderPayDealError.ORDER_CLOSE_ERROR);

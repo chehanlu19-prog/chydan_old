@@ -101,7 +101,7 @@ public interface CpcnServiceFeign {
      * @Description: 订单关闭
      */
     @PostMapping("/orderColse")
-    R<OrderColseResDto> orderColse(@RequestBody OrderColseDto orderColseDto);
+    R<OrderColseResDto> orderColse(@RequestBody OrderColseDto orderColseDto,@RequestHeader(SecurityConstants.FROM) String from);
 
     /**
      * @Method: quickPaymentConf
