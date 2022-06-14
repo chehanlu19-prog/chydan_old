@@ -123,7 +123,7 @@ public class CoreCustomerInfoController {
 	@ApiOperation("用户登录-2014")
 	@PostMapping(value = "/login")
 	public Rresult customerLogin(@RequestBody CustomerLoginDto dto) {
-		log.info("用户登录请求入参：{}", JSONUtil.toJsonStr(coreCustomerInfService));
+		log.info("用户登录请求入参：{}", JSONUtil.toJsonStr(dto));
 		return Rresult.ok(customerManager.customerLogin(dto));
 	}
 }

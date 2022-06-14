@@ -41,7 +41,8 @@ public class CustomerLoginDto{
 	@ApiModelProperty(value = "登录信息")
 	private LoginInfo loginInfo;
 
-	class DevcInfo{
+	@Data
+	public class DevcInfo{
 		/**
 		 * IMEI设备识别码
 		 */
@@ -103,7 +104,9 @@ public class CustomerLoginDto{
 		private String wifiName;
 	}
 
-	class LoginInfo{
+	@Data
+	public class LoginInfo{
+
 		@ApiModelProperty("登录时间 格式: YYYY-MM-DD hh24:mm:ss")
 		private String loginTime;
 	}

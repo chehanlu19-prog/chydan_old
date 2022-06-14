@@ -1,6 +1,7 @@
 package com.sunyard.woopay.exchange.manager;
 
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
+import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.core.util.enums.ResultCode;
@@ -30,18 +31,17 @@ public class CustomerLoginManager {
 	 *
 	 * @param reqDto
 	 */
-	public Rresult service(CustomerLoginReqDto reqDto) {
+	public ApiRespDto service(CustomerLoginReqDto reqDto) {
 		//此处只做简单的参数检查，其他的业务逻辑交给具体的模块处理
 		CustomerLoginDto customerLoginDto = new CustomerLoginDto();
 		BeanUtils.copyProperties(reqDto, customerLoginDto);
-		customerLoginDto.setOutOrderId(reqDto.getOrderId());
 		log.info("调用核心用户登录入参：{}", customerLoginDto);
 		Rresult result = coreFeign.customerLogin(customerLoginDto, SecurityConstants.FROM);
 		log.info("响应结果：{}", result);
 		if (result == null) {
-			return Rresult.failed(ResultCode.FAIL.getCode(), ResultCode.FAIL.getMsg());
+			return ApiRespDto.fail(ResultCode.FAIL.getCode(), ResultCode.FAIL.getMsg());
 		}
-		return result;
+		return ApiRespDto.success();
 	}
 
 }

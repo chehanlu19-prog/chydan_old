@@ -7,6 +7,7 @@ import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.core.util.StringUtils;
+import com.sunyard.woopay.common.core.util.enums.ResultCode;
 import com.sunyard.woopay.data.entity.CoreCustomerInf;
 import com.sunyard.woopay.data.entity.CoreCustomerLoginInfo;
 import com.sunyard.woopay.service.core.dto.req.CustomerLoginDto;
@@ -20,6 +21,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 /**
  * @version 1.0
@@ -53,34 +55,40 @@ public class CustomerManager {
 	@TxTransaction
 	@Transactional(rollbackFor = Exception.class)
 	public Rresult customerLogin(CustomerLoginDto dto) {
-		CoreCustomerLoginInfo info = new CoreCustomerLoginInfo();
-		BeanUtils.copyProperties(dto, info);
-		info.setDevcinfo(JSONObject.toJSONString(dto.getDevcInfo()));
-		customerService.save(info);
+		try {
+			CoreCustomerLoginInfo info = new CoreCustomerLoginInfo();
+			BeanUtils.copyProperties(dto, info);
+			info.setDevcinfo(JSONObject.toJSONString(dto.getDevcInfo()));
+			info.setLoginTime(LocalDateTime.parse(dto.getLoginInfo().getLoginTime(), DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
+			customerService.save(info);
 
-		// 查询客户信息
-		CoreCustomerInf customerInf = coreCustomerInfService.getById(dto.getCustomerId());
-		if (customerInf == null) {
-			log.info("新用户登录，保存用户的基本信息：{}", JSONUtil.toJsonStr(dto));
-			customerInf = new CoreCustomerInf();
-			customerInf.setCustomerId(dto.getCustomerId());
-			customerInf.setCustomerName(dto.getCustomerName());
-			customerInf.setPhoneNumber(dto.getPhoneNumber());
-			customerInf.setUnionId(dto.getUnionId());
-			customerInf.setCreatedTime(LocalDateTime.now());
-			customerInf.setUpdatedTime(LocalDateTime.now());
-			coreCustomerInfService.save(customerInf);
-		}
-		if (StringUtils.isNotEmpty(dto.getOutOrderId())) {
-			// 如果有订单信息
-			OrderLinkCustomerReqDto orderReqDto = new OrderLinkCustomerReqDto();
-			orderReqDto.setOutOrderId(dto.getOutOrderId());
-			orderReqDto.setCustomerId(dto.getCustomerId());
-			log.info("订单设置用户id入参：{}", JSONUtil.toJsonStr(orderReqDto));
-			woopayOrderFeign.customerOrder(orderReqDto, SecurityConstants.FROM);
-		}
+			// 查询客户信息
+			CoreCustomerInf customerInf = coreCustomerInfService.getById(dto.getCustomerId());
+			if (customerInf == null) {
+				log.info("新用户登录，保存用户的基本信息：{}", JSONUtil.toJsonStr(dto));
+				customerInf = new CoreCustomerInf();
+				customerInf.setCustomerId(dto.getCustomerId());
+				customerInf.setCustomerName(dto.getCustomerName());
+				customerInf.setPhoneNumber(dto.getPhoneNumber());
+				customerInf.setUnionId(dto.getUnionId());
+				customerInf.setCreatedTime(LocalDateTime.now());
+				customerInf.setUpdatedTime(LocalDateTime.now());
+				coreCustomerInfService.save(customerInf);
+			}
+			if (StringUtils.isNotEmpty(dto.getOutOrderId())) {
+				// 如果有订单信息
+				OrderLinkCustomerReqDto orderReqDto = new OrderLinkCustomerReqDto();
+				orderReqDto.setOutOrderId(dto.getOutOrderId());
+				orderReqDto.setCustomerId(dto.getCustomerId());
+				log.info("订单设置用户id入参：{}", JSONUtil.toJsonStr(orderReqDto));
+				woopayOrderFeign.customerOrder(orderReqDto, SecurityConstants.FROM);
+			}
 
-		return Rresult.ok();
+			return Rresult.ok();
+		} catch (Exception e) {
+			log.error("订单用户关联关系异常：{}", e.getMessage());
+			return Rresult.failed(ResultCode.FAIL.getCode(), ResultCode.FAIL.getMsg());
+		}
 	}
 
 }

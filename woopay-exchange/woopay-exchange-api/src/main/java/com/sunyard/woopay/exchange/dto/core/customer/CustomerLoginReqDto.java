@@ -21,7 +21,7 @@ public class CustomerLoginReqDto implements ApiReqContentDto {
 
 	@MaxLength(64)
 	@ApiModelProperty(value = "外部订单号")
-	private String orderId;
+	private String outOrderId;
 
 	@NotNull
 	@MaxLength(64)
