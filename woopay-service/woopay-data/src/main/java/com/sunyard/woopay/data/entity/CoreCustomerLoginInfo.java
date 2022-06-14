@@ -59,7 +59,7 @@ public class CoreCustomerLoginInfo extends Model<CoreCustomerLoginInfo> {
      * 微信的openId
      */
     @ApiModelProperty(value="微信的openId")
-    private String openid;
+    private String openId;
 
     /**
      * 外部订单号
