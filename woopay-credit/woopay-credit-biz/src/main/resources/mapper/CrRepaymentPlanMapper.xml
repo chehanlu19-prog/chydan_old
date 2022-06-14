@@ -250,6 +250,9 @@
 			<if test="query.phoneNumber!=null and !(query.phoneNumber).equals('')">
 				and o.phone_number  = #{query.phoneNumber}
 			</if>
+			<if test="query.planRepayDate!=null and !(query.planRepayDate).equals('')">
+				and c.plan_repay_date = #{query.planRepayDate}
+			</if>
 		</where>
 		order by c.plan_repay_date desc
 	</select>

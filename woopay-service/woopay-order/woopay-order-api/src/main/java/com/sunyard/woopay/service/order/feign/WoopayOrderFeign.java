@@ -2,10 +2,8 @@ package com.sunyard.woopay.service.order.feign;
 
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.util.R;
-import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.data.entity.*;
 import com.sunyard.woopay.service.order.dto.req.*;
-import com.sunyard.woopay.service.order.dto.req.order.OrderLinkCustomerReqDto;
 import com.sunyard.woopay.service.order.dto.resp.GalleryCreateRespDto;
 import com.sunyard.woopay.service.order.dto.resp.PayOrderQueryInfoRespDto;
 import org.springframework.cloud.openfeign.FeignClient;
@@ -365,6 +363,25 @@ public interface WoopayOrderFeign {
 	 */
 	@PostMapping("/databoard/saveOrUpdate")
 	R saveDataBoard(@RequestBody DataboradUpdateReqDto reqDto, @RequestHeader(SecurityConstants.FROM) String from);
+
+	/**
+	 * 根据id修改订单表放款状态
+	 * @param
+	 * @return
+	 */
+	@PostMapping("/orderlogpay/update/deposit/loan/status")
+	 R updateDepositStatusById(@RequestBody PayOrderQueryReqDto dto,@RequestHeader(SecurityConstants.FROM) String from);
+
+
+	/**
+	 *根据订单号查询订单信息
+	 * @param
+	 * @param from
+	 * @return
+	 */
+
+	@PostMapping("/orderlogpay/query/order/totalAmt")
+	R<OrderLogPay> queryTotalAmtById(@RequestBody PayOrderQueryReqDto dto,@RequestHeader(SecurityConstants.FROM) String from);
 
 	@PostMapping("/orderlogpay/setCusotmer")
 	Rresult customerOrder(@RequestBody OrderLinkCustomerReqDto reqDto, @RequestHeader(SecurityConstants.FROM) String from);

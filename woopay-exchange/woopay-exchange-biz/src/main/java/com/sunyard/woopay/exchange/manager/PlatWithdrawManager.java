@@ -28,6 +28,7 @@ import com.sunyard.woopay.exchange.service.Impl.AsynWithdrawService;
 import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
 import com.sunyard.woopay.service.account.dto.req.AmtTradeAcctReqDto;
 import com.sunyard.woopay.service.account.dto.req.BookQueryReqDto;
+import com.sunyard.woopay.service.account.dto.req.TransElecDto;
 import com.sunyard.woopay.service.account.dto.resp.AmtTradeAcctRespDto;
 import com.sunyard.woopay.service.account.dto.resp.BookQueryRespDto;
 import com.sunyard.woopay.service.core.api.feign.CoreFeign;
@@ -179,16 +180,20 @@ public class PlatWithdrawManager {
             log.info("订单服务下单-(提现)失败:{}", r.getMsg());
             return Rresult.failed(SystemError.UNKNOWN_ERROR.getCode(), r.getMsg());
         }
-        AmtTradeAcctReqDto amtTradeAcctReqDto = pack(orderLogFund, bookQueryRespDto);
-        log.info("组装的资金记账参数:[{}]",amtTradeAcctReqDto);
-        // 下单成功后先去账户中心扣除提现金额
-        R<AmtTradeAcctRespDto> rr = accountServiceFeign.tradeAcctRecord(amtTradeAcctReqDto, SecurityConstants.FROM_IN);
-        if (rr.isFail() || rr.getData() == null || StringUtils.equals("F", rr.getData().getResult())) {
-            throw new BusinessProcessFailException(SystemError.UNKNOWN_ERROR.getCode(), rr.getMsg());
+//        AmtTradeAcctReqDto amtTradeAcctReqDto = pack(orderLogFund, bookQueryRespDto);
+//        log.info("组装的资金记账参数:[{}]",amtTradeAcctReqDto);
+//        // 下单成功后先去账户中心扣除提现金额
+//        R<AmtTradeAcctRespDto> rr = accountServiceFeign.tradeAcctRecord(amtTradeAcctReqDto, SecurityConstants.FROM_IN);
+        //TODO 修改为 先从账簿内做资金划转，可用转冻结
+        TransElecDto transElecDto=pack(orderLogFund,bookQueryRespDto);
+        R rr=accountServiceFeign.transElecBook(transElecDto,SecurityConstants.FROM_IN);
+        if (rr.isFail()) {
+            log.info("调账户中心可用余额转冻结-失败");
+            return Rresult.failed(SystemError.UNKNOWN_ERROR.getCode(), "系统异常");
         }
         // 记账成功更新提现状态
-        orderLogFund.setAcctStatus("1");
-        woopayOrderFeign.updateWithdraw(orderLogFund);
+//        orderLogFund.setAcctStatus("1");
+//        woopayOrderFeign.updateWithdraw(orderLogFund);
         // 异步发送中金执行提现
         asynWithdrawService.execute(orderLogFund, bookQueryRespDto);
 //        AcctWithdrawRespDto result = new AcctWithdrawRespDto(orderLogFund.getOutOrderId(), orderLogFund.getOrderId(), orderLogFund.getActionAmt(), orderLogFund.getAcctStatus(), "提现申请已受理");
@@ -196,17 +201,17 @@ public class PlatWithdrawManager {
         return Rresult.ok(null,"提现申请已受理");
     }
 
-    private AmtTradeAcctReqDto pack(OrderLogFund orderLogFund, BookQueryRespDto bookQueryRespDto) {
-        AmtTradeAcctReqDto condition = new AmtTradeAcctReqDto();
-        condition.setBlngSrcTp(orderLogFund.getBlngSrcTp());
-        condition.setBlngSrcId(orderLogFund.getBlngSrcId());
-        condition.setGalleryId(bookQueryRespDto.getGalleryId());
-        condition.setBookType(orderLogFund.getBookType());
-        condition.setTrxScenes(AcctTrxScenesEnum.WITHDRAWAL.getCode());
-        condition.setOrderId(orderLogFund.getOrderId());
-        condition.setAcctAmt(orderLogFund.getActionAmt().toString());
-        return condition;
-    }
+//    private AmtTradeAcctReqDto pack(OrderLogFund orderLogFund, BookQueryRespDto bookQueryRespDto) {
+//        AmtTradeAcctReqDto condition = new AmtTradeAcctReqDto();
+//        condition.setBlngSrcTp(orderLogFund.getBlngSrcTp());
+//        condition.setBlngSrcId(orderLogFund.getBlngSrcId());
+//        condition.setGalleryId(bookQueryRespDto.getGalleryId());
+//        condition.setBookType(orderLogFund.getBookType());
+//        condition.setTrxScenes(AcctTrxScenesEnum.WITHDRAWAL.getCode());
+//        condition.setOrderId(orderLogFund.getOrderId());
+//        condition.setAcctAmt(orderLogFund.getActionAmt().toString());
+//        return condition;
+//    }
 
     private OrderLogFund pack(PlatWithdrawReqDto reqContentDto, BookQueryRespDto bookQueryRespDto, CoreOrganInfo coreOrganInfo, BankAcctBindInfo bankAcctBindInfo) {
         String orderId = sequence.nextNo();
@@ -268,5 +273,16 @@ public class PlatWithdrawManager {
                 .bankId(bankAcctBindInfo.getBankId())
                 .reserve1(reqContentDto.getWithdrawType())
                 .build();
+    }
+
+    private TransElecDto pack(OrderLogFund orderLogFund, BookQueryRespDto bookQueryRespDto) {
+        TransElecDto condition = new TransElecDto();
+        condition.setBlngSrcTp(orderLogFund.getBlngSrcTp());
+        condition.setBlngSrcId(orderLogFund.getBlngSrcId());
+        condition.setGalleryId(bookQueryRespDto.getGalleryId());
+        condition.setBookType(orderLogFund.getBookType());
+        condition.setTransType("0");//划转类型 可用转冻结
+        condition.setTransAmt(orderLogFund.getActionAmt().toString());
+        return condition;
     }
 }

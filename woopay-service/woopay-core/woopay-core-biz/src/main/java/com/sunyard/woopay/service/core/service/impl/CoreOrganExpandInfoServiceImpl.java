@@ -359,8 +359,19 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
         return this.getOne(queryWrapper);
     }
 
+	@Override
+	public CoreOrganExpandInfo findOneNotDel(String organId, String paramName) {
+		QueryWrapper queryWrapper = new QueryWrapper();
+		queryWrapper.eq("organ_id", organId);
+		queryWrapper.eq("param_name", paramName);
+		queryWrapper.eq("deleted_flag","0");
+		CoreOrganExpandInfo one = this.baseMapper.selectOne(queryWrapper);
 
-    //影印件上传-组装数据
+		return one;
+	}
+
+
+	//影印件上传-组装数据
     public ImageFileCollectReqDto buildImageDto(PhotoCopyPo photoCopyPo, CoreOrganInfo coreOrganInfo) {
         log.info("开始组装影印件上传数据========================");
         //组装影印上传数据

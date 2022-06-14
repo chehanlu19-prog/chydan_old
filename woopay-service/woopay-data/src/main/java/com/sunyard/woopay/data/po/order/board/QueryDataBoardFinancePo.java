@@ -14,7 +14,8 @@ public class QueryDataBoardFinancePo {
 
 	private String funderId;
 	private String funderName;
-	private String financeControlDate;
+	private String financeControlStartDate;
+	private String financeControlEndDate;
 
 
 }

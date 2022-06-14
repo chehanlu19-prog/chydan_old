@@ -20,14 +20,18 @@ package com.sunyard.woopay.credit.controller;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
+import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.credit.dto.req.CrRepaymentPlanReqDto;
 import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
 import com.sunyard.woopay.credit.service.CrRepaymentPlanService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 
 /**
@@ -36,6 +40,7 @@ import org.springframework.web.bind.annotation.*;
  * @author pigx code generator
  * @date 2021-11-19 16:52:21
  */
+@Slf4j
 @RestController
 @AllArgsConstructor
 @RequestMapping("/crrepaymentplan" )
@@ -47,7 +52,7 @@ public class CrRepaymentPlanController {
     /**
      * 分页查询
      * @param page 分页对象
-     * @param crRepaymentPlan 还款计划表
+     * @param
      * @return
      */
     @ApiOperation(value = "分页查询", notes = "分页查询")
@@ -123,5 +128,13 @@ public class CrRepaymentPlanController {
 			return R.failed("删除失败");
 		}
     }
+
+    @Inner(value = false)
+	@PostMapping("/update/depositStatusbyId")
+	public R updDepositStatusById(List id){
+
+    	log.info("根据id：{}更新收买撤销状态",id);
+    	return crRepaymentPlanService.updDepositStatusById(id);
+	}
 
 }

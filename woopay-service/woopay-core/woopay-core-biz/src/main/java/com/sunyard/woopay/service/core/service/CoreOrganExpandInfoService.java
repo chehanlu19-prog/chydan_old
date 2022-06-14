@@ -82,5 +82,13 @@ public interface CoreOrganExpandInfoService extends IService<CoreOrganExpandInfo
 
     CoreOrganExpandInfo find(String organId, String paramName);
 
+	/**
+	 * 扩展表根据条件和逻辑未删除查询
+	 * @param organId
+	 * @param paramName
+	 * @return
+	 */
+	CoreOrganExpandInfo findOneNotDel(String organId, String paramName);
+
 
 }
