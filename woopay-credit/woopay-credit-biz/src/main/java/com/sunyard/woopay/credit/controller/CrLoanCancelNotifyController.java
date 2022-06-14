@@ -20,14 +20,18 @@ package com.sunyard.woopay.credit.controller;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.Rresult;
+import com.sunyard.woopay.common.excel.annotation.ResponseExcel;
 import com.sunyard.woopay.common.log.annotation.SysLog;
+import com.sunyard.woopay.common.security.annotation.Inner;
+import com.sunyard.woopay.credit.dto.req.LoanCancelNotifyReqDto;
 import com.sunyard.woopay.credit.entity.CrLoanCancelNotify;
 import com.sunyard.woopay.credit.service.CrLoanCancelNotifyService;
-import org.springframework.security.access.prepost.PreAuthorize;
-import com.sunyard.woopay.common.excel.annotation.ResponseExcel;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -38,6 +42,7 @@ import java.util.List;
  * @author pigx code generator
  * @date 2022-05-30 17:14:31
  */
+@Slf4j
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/crloancancelnotify" )
@@ -48,15 +53,15 @@ public class CrLoanCancelNotifyController {
 
     /**
      * 分页查询
-     * @param page 分页对象
-     * @param crLoanCancelNotify 资方放款取消通知表
      * @return
      */
+    @Inner(value = false)
     @ApiOperation(value = "分页查询", notes = "分页查询")
-    @GetMapping("/page" )
-    @PreAuthorize("@pms.hasPermission('generator_crloancancelnotify_view')" )
-    public R getCrLoanCancelNotifyPage(Page page, CrLoanCancelNotify crLoanCancelNotify) {
-        return R.ok(crLoanCancelNotifyService.page(page, Wrappers.query(crLoanCancelNotify)));
+    @PostMapping("/page" )
+   // @PreAuthorize("@pms.hasPermission('credit_loancancelnotify_view')" )
+    public Rresult getCrLoanCancelNotifyPage(@RequestBody LoanCancelNotifyReqDto reqDto) {
+		log.info("资方放款取消分页查询,请求参数:{}",reqDto);
+        return Rresult.ok(crLoanCancelNotifyService.queryPage(new Page(Long.parseLong(reqDto.getCurrent()),Long.parseLong(reqDto.getSize())),reqDto));
     }
 
 
