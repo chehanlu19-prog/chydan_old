@@ -11,6 +11,7 @@ import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
 import com.sunyard.woopay.common.core.exception.OrderPayDealException;
 import com.sunyard.woopay.common.core.util.ParamValidateUtils;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.OrderPayDealError;
 import com.sunyard.woopay.common.core.util.enums.SystemError;
@@ -27,6 +28,7 @@ import com.sunyard.woopay.exchange.service.AbstractCommonReqService;
 import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
 import com.sunyard.woopay.service.account.dto.req.AmtTradeAcctReqDto;
 import com.sunyard.woopay.service.account.dto.req.BookQueryReqDto;
+import com.sunyard.woopay.service.account.dto.req.TransElecDto;
 import com.sunyard.woopay.service.account.dto.resp.AmtTradeAcctRespDto;
 import com.sunyard.woopay.service.account.dto.resp.BookQueryRespDto;
 import com.sunyard.woopay.service.core.api.feign.CoreFeign;
@@ -149,15 +151,23 @@ public class AcctWithdrawServiceImpl extends AbstractCommonReqService<AcctWithdr
             log.error("订单服务下单-(提现)失败:{}", r.getMsg());
             throw new BusinessProcessFailException(SystemError.UNKNOWN_ERROR.getCode(), r.getMsg());
         }
-        AmtTradeAcctReqDto amtTradeAcctReqDto = pack(orderLogFund, bookQueryRespDto);
-        // 下单成功后先去账户中心扣除提现金额
-        R<AmtTradeAcctRespDto> rr = accountServiceFeign.tradeAcctRecord(amtTradeAcctReqDto, SecurityConstants.FROM_IN);
-        if (rr.isFail() || rr.getData() == null || StringUtils.equals("F", rr.getData().getResult())) {
-            throw new BusinessProcessFailException(SystemError.UNKNOWN_ERROR.getCode(), rr.getMsg());
+//        AmtTradeAcctReqDto amtTradeAcctReqDto = pack(orderLogFund, bookQueryRespDto);
+//        // 下单成功后先去账户中心扣除提现金额
+//        R<AmtTradeAcctRespDto> rr = accountServiceFeign.tradeAcctRecord(amtTradeAcctReqDto, SecurityCon   stants.FROM_IN);
+//        if (rr.isFail() || rr.getData() == null || StringUtils.equals("F", rr.getData().getResult())) {
+//            throw new BusinessProcessFailException(SystemError.UNKNOWN_ERROR.getCode(), rr.getMsg());
+//        }
+//        // 记账成功更新提现状态
+//        orderLogFund.setAcctStatus("1");
+//        woopayOrderFeign.updateWithdraw(orderLogFund);
+
+        //TODO 修改为 先从账簿内做资金划转，可用转冻结
+        TransElecDto transElecDto=packElec(orderLogFund,bookQueryRespDto);
+        R rr=accountServiceFeign.transElecBook(transElecDto,SecurityConstants.FROM_IN);
+        if (rr.isFail()) {
+            log.info("调账户中心可用余额转冻结-失败");
+            throw new BusinessProcessFailException(SystemError.UNKNOWN_ERROR.getCode(), r.getMsg());
         }
-        // 记账成功更新提现状态
-        orderLogFund.setAcctStatus("1");
-        woopayOrderFeign.updateWithdraw(orderLogFund);
         // 异步发送中金执行提现
         asynWithdrawService.execute(orderLogFund, bookQueryRespDto);
         AcctWithdrawRespDto result = new AcctWithdrawRespDto(orderLogFund.getOutOrderId(), orderLogFund.getOrderId(), orderLogFund.getActionAmt(), orderLogFund.getAcctStatus(), "提现申请已受理");
@@ -228,6 +238,17 @@ public class AcctWithdrawServiceImpl extends AbstractCommonReqService<AcctWithdr
                 .bankId(bankAcctBindInfo.getBankId())
                 .reserve1(reqContentDto.getWithdrawType())
                 .build();
+    }
+
+    private TransElecDto packElec(OrderLogFund orderLogFund, BookQueryRespDto bookQueryRespDto) {
+        TransElecDto condition = new TransElecDto();
+        condition.setBlngSrcTp(orderLogFund.getBlngSrcTp());
+        condition.setBlngSrcId(orderLogFund.getBlngSrcId());
+        condition.setGalleryId(bookQueryRespDto.getGalleryId());
+        condition.setBookType(orderLogFund.getBookType());
+        condition.setTransType("0");//划转类型 可用转冻结
+        condition.setTransAmt(orderLogFund.getActionAmt().toString());
+        return condition;
     }
 
 }
