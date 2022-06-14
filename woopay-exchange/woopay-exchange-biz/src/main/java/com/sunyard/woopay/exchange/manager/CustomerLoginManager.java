@@ -48,8 +48,6 @@ public class CustomerLoginManager {
 		try {
 			// 为了捕获异常。
 			ParamValidateUtils.validate(reqDto);
-			reqDto.getDevcInfo().validateParam();
-			reqDto.getLoginInfo().validateParam();
 			CustomerLoginDto customerLoginDto = new CustomerLoginDto();
 			BeanUtils.copyProperties(reqDto, customerLoginDto);
 			DevcInfo devcInfo = new DevcInfo();

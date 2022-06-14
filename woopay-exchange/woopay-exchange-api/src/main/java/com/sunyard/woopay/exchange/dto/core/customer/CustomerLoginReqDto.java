@@ -2,6 +2,7 @@ package com.sunyard.woopay.exchange.dto.core.customer;
 
 import com.sunyard.woopay.common.core.annotation.MaxLength;
 import com.sunyard.woopay.common.core.annotation.NotNull;
+import com.sunyard.woopay.common.core.annotation.Validated;
 import com.sunyard.woopay.common.core.dto.ApiReqContentDto;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
@@ -40,14 +41,16 @@ public class CustomerLoginReqDto implements ApiReqContentDto {
 	@ApiModelProperty(value = "识别号")
 	private String unionId;
 
+	@NotNull
 	@MaxLength(64)
 	@ApiModelProperty(value = "openId")
 	private String openId;
 
+	@Validated
 	@ApiModelProperty(value = "设备信息")
 	private DevcInfo devcInfo;
 
-
+	@Validated
 	@ApiModelProperty(value = "登录信息")
 	private LoginInfo loginInfo;
 
