@@ -8,11 +8,11 @@ package com.sunyard.woopay.credit.sendFunder.enums;
  */
 public enum DepositNotifyEnum implements EnumAware {
 	FORZEN("1", "冻结"),
-	OVERDUE_DEDUCTION("2", "逾期抵扣"),
-	BUY_OFF_DEDUCTION("3", "收买撤销抵扣"),
+	OVERDUE_DEDUCTION("2", "回购（逾期抵扣）"),
+	BUY_OFF_DEDUCTION("3", "撤销放款（收买撤销抵扣）"),
 	UNFROZEN("4", "解冻"),
 	RECHARGE("5", "充值"),
-	BUY_OFF_UNFROZEN("6", "收买撤销解冻");
+	BUY_OFF_UNFROZEN("6", "撤销放款退回（收买撤销解冻）");
 	private String code;
 	private String msg;
 

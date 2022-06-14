@@ -19,8 +19,12 @@ import java.util.Date;
 public class TrxQueryReqDto implements BaseReqContentDto {
 
 	@DateTimeFormat(pattern = "yyyy-MM-dd")
-	@ApiModelProperty(value = "交易日期")
-	private LocalDate trxDate;
+	@ApiModelProperty(value = "交易开始日期")
+	private LocalDate trxStartDate;
+
+	@DateTimeFormat(pattern = "yyyy-MM-dd")
+	@ApiModelProperty(value = "交易结束日期")
+	private LocalDate trxEndDate;
 
 	@Override
 	public void validateParam() {

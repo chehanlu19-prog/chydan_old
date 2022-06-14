@@ -22,7 +22,10 @@ public class QueryDataBoardMchDetailReqDto implements BaseReqContentDto {
 	private String merchantName;
 
 	@DateTimeFormat(pattern = "yyyy-MM-dd")
-	private LocalDate mchDetailDate;
+	private LocalDate mchDetailStartDate;
+
+	@DateTimeFormat(pattern = "yyyy-MM-dd")
+	private LocalDate mchDetailEndDate;
 
 	@Override
 	public void validateParam() {

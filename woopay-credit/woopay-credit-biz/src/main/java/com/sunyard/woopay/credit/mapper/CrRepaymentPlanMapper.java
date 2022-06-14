@@ -20,8 +20,8 @@ package com.sunyard.woopay.credit.mapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
 import com.sunyard.woopay.credit.dto.CollectionPo;
+import com.sunyard.woopay.credit.dto.OverdueDetailQuery;
 import com.sunyard.woopay.credit.dto.req.CrRepaymentPlanReqDto;
-import com.sunyard.woopay.credit.dto.req.OverdueDetailQueryReqDto;
 import com.sunyard.woopay.credit.dto.resp.CrRepaymentPlanResDto;
 import com.sunyard.woopay.credit.dto.resp.OverdueDetailQueryRespDto;
 import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
@@ -54,7 +54,7 @@ public interface CrRepaymentPlanMapper extends WoopayBaseMapper<CrRepaymentPlan>
 
 	List<CollectionPo> ovd6days(@Param("merchantId") String merchantId);
 
-	Page<OverdueDetailQueryRespDto> overdueDetail(@Param("page") Page page, @Param("query") OverdueDetailQueryReqDto overdueDetailQueryReqDto);
+	Page<OverdueDetailQueryRespDto> overdueDetail(@Param("page") Page page, @Param("query") OverdueDetailQuery overdueDetailQuery);
 
 	String onLoanAmt(@Param("funderId") String funderId,@Param("merchantId") String merchantId);
 	String cusumBuybackAmt(@Param("funderId") String funderId,@Param("merchantId") String merchantId);

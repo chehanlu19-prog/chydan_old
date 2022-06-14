@@ -20,20 +20,20 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.util.StringUtils;
-import com.sunyard.woopay.common.core.util.enums.TradeStatus;
 import com.sunyard.woopay.credit.dto.req.DepositPageReqDto;
 import com.sunyard.woopay.credit.entity.CrDepositFunderFlow;
-import com.sunyard.woopay.credit.entity.CrDepositFunderInfo;
+import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
 import com.sunyard.woopay.credit.mapper.CrDepositFunderFlowMapper;
 import com.sunyard.woopay.credit.service.CrDepositFunderFlowService;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.List;
 
 /**
  * 保证金资方流水表
@@ -44,6 +44,9 @@ import java.time.LocalTime;
 @Slf4j
 @Service
 public class CrDepositFunderFlowServiceImpl extends ServiceImpl<CrDepositFunderFlowMapper, CrDepositFunderFlow> implements CrDepositFunderFlowService {
+
+	@Autowired
+	private CrDepositFunderFlowMapper crDepositFunderFlowMapper;
 
 	@Override
 	public Page<CrDepositFunderFlow> queryPageList(Page page, DepositPageReqDto dto) {
@@ -100,6 +103,16 @@ public class CrDepositFunderFlowServiceImpl extends ServiceImpl<CrDepositFunderF
 				.eq("id", id);
 		return baseMapper.update(null, wrapper);
 
+	}
+
+	/**
+	 * 获取没有记录的逾期还款计划。
+	 * @return
+	 */
+	@Override
+	public List<CrRepaymentPlan> getOverdue() {
+
+		return crDepositFunderFlowMapper.getOverdue();
 	}
 
 

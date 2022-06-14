@@ -21,12 +21,16 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.log.annotation.SysLog;
+import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.data.entity.OrderLogPay;
+import com.sunyard.woopay.service.order.dto.req.PayOrderQueryReqDto;
+import com.sunyard.woopay.service.order.dto.req.PayOrderQueryReqDto;
 import com.sunyard.woopay.service.order.dto.req.QueryOrderLogPayReqDto;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -37,6 +41,7 @@ import org.springframework.web.bind.annotation.*;
  * @author pigx code order
  * @date 2021-11-19 17:12:56
  */
+@Slf4j
 @RestController
 @AllArgsConstructor
 @RequestMapping("/orderlogpay" )
@@ -122,6 +127,35 @@ public class OrderLogPayController {
     public R removeById(@PathVariable String orderId) {
         return R.ok(orderLogPayService.removeById(orderId));
     }
+
+	/**
+	 * 资方通知收买撤销
+	 * 根据order_id修改deposit_loan_status
+	 * @return
+	 */
+	@Inner(value = false)
+	@PostMapping("/update/deposit/loan/status")
+    public R updateDepositStatusById(@RequestBody PayOrderQueryReqDto dto){
+		log.info("根据orderId:{}修改订单表的deposit_loan_status",dto.getOrderId());
+		return orderLogPayService.updateDepositStatusById(dto.getOrderId());
+	}
+
+
+	/**
+	 * 根据订单号,外部订单查询订单信息
+	 * @param
+	 * @return
+	 */
+	@Inner(value = false)
+	@PostMapping("/query/order/totalAmt")
+	public R<OrderLogPay> queryTotalAmtById(@RequestBody PayOrderQueryReqDto dto){
+		log.info("根据订单号{}查询订单信息",dto.getOrderId());
+		OrderLogPay orderLogPay = orderLogPayService.queryByOrderId(dto.getOrderId(), null);
+		if (orderLogPay != null){
+			return R.ok(orderLogPay);
+		}
+		return R.failed();
+	}
 
     @ApiOperation(value = "商户账户管理-交易退款累计", notes = "商户账户管理-交易退款累计")
     @GetMapping("/queryPendFund" )

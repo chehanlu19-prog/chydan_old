@@ -154,4 +154,11 @@ private static final long serialVersionUID = 1L;
      */
     @ApiModelProperty(value="修改时间")
     private LocalDateTime updatedTime;
-    }
+
+	/**
+	 * 撤销放款(收买撤销)  00:放款成功 01:撤销放款
+	 */
+	@ApiModelProperty(value="撤销放款(收买撤销)  00:放款成功 01:撤销放款")
+	private String depositLoanStatus;
+
+}

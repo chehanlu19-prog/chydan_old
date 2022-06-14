@@ -18,8 +18,12 @@ import java.time.LocalDate;
 public class CusumQueryReqDto implements BaseReqContentDto {
 
 	@DateTimeFormat(pattern = "yyyy-MM-dd")
-	@ApiModelProperty(value = "累计日期")
-	private LocalDate cusumDate;
+	@ApiModelProperty(value = "累计开始日期")
+	private LocalDate cusumStartDate;
+
+	@DateTimeFormat(pattern = "yyyy-MM-dd")
+	@ApiModelProperty(value = "累计结束日期")
+	private LocalDate cusumEndDate;
 
 	@Override
 	public void validateParam() {

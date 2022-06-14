@@ -100,8 +100,11 @@
 			from databoard_trx
 			<where>
 				1=1
-				<if test="query.trxDate!=null">
-					and trx_date=#{query.trxDate,jdbcType=DATE}
+				<if test="query.trxStartDate!=null">
+					and trx_date >= #{query.trxStartDate,jdbcType=DATE}
+				</if>
+				<if test="query.trxEndDate!=null">
+					and trx_date &lt;= #{query.trxEndDate,jdbcType=DATE}
 				</if>
 			</where>
 			order by trx_date desc,id desc
