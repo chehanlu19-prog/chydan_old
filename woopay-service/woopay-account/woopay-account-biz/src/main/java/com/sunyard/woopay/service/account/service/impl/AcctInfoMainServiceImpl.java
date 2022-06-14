@@ -239,7 +239,7 @@ public class AcctInfoMainServiceImpl extends ServiceImpl<AcctInfoMainMapper, Acc
 			if(actionAmt.compareTo(new BigDecimal(warnAmt))<1){
 				//调低的时候/调整到某一风险值，配置保存后，邮件预警，通知到相关责任人。
 				log.info("调低的时候/调整到某一风险值，配置保存后，邮件预警，通知到相关责任人。");
-				sendWarnNonWithd(actionAmt,coreOrganInfo,acctInfoMain.getNonWithdrawAmt(),woopayUser.getUsername());
+				sendWarnNonWithd(info.getNonWithdrawAmt(),coreOrganInfo,acctInfoMain.getNonWithdrawAmt(),woopayUser.getUsername());
 			}
 			return Rresult.ok();
 		}else {
