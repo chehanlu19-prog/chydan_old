@@ -5,7 +5,6 @@ import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.util.R;
-import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.sign.annotation.ApiSign;
@@ -122,8 +121,8 @@ public class CoreCustomerInfoController {
 	@Inner(value = false)
 	@ApiOperation("用户登录-2014")
 	@PostMapping(value = "/login")
-	public Rresult customerLogin(@RequestBody CustomerLoginDto dto) {
+	public R customerLogin(@RequestBody CustomerLoginDto dto) {
 		log.info("用户登录请求入参：{}", JSONUtil.toJsonStr(dto));
-		return Rresult.ok(customerManager.customerLogin(dto));
+		return customerManager.customerLogin(dto);
 	}
 }

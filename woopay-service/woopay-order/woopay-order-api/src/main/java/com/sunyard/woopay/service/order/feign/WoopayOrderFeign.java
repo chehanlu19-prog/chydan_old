@@ -4,6 +4,7 @@ import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.*;
 import com.sunyard.woopay.service.order.dto.req.*;
+import com.sunyard.woopay.service.order.dto.req.order.OrderLinkCustomerReqDto;
 import com.sunyard.woopay.service.order.dto.resp.GalleryCreateRespDto;
 import com.sunyard.woopay.service.order.dto.resp.PayOrderQueryInfoRespDto;
 import org.springframework.cloud.openfeign.FeignClient;
@@ -384,5 +385,5 @@ public interface WoopayOrderFeign {
 	R<OrderLogPay> queryTotalAmtById(@RequestBody PayOrderQueryReqDto dto,@RequestHeader(SecurityConstants.FROM) String from);
 
 	@PostMapping("/orderlogpay/setCusotmer")
-	Rresult customerOrder(@RequestBody OrderLinkCustomerReqDto reqDto, @RequestHeader(SecurityConstants.FROM) String from);
+	R customerOrder(@RequestBody OrderLinkCustomerReqDto reqDto, @RequestHeader(SecurityConstants.FROM) String from);
 }

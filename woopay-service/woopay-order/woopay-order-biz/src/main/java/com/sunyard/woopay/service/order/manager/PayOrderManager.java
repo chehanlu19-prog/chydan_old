@@ -536,15 +536,12 @@ public class PayOrderManager {
 	 * @return
 	 */
 	public R setCusotmer(OrderLinkCustomerReqDto req) {
+		// 更新订单用户
+		log.info("订单：{}设置用户id:{}", req.getOutOrderId(), req.getCustomerId());
+		Wrappers.lambdaUpdate(OrderLogPay.class)
+				.set(OrderLogPay::getCustomerId, req.getCustomerId())
+				.eq(OrderLogPay::getOutOrderId, req.getOutOrderId());
 
-		OrderLogPay pay = orderLogPayService.queryByOrderId(null, req.getOutOrderId());
-		if (pay != null) {
-			// 更新订单用户
-			log.info("订单：{}设置用户id:{}", pay.getOrderId(), req.getCustomerId());
-			Wrappers.lambdaUpdate(OrderLogPay.class)
-					.set(OrderLogPay::getCustomerId, req.getCustomerId())
-					.eq(OrderLogPay::getOutOrderId, req.getOutOrderId());
-		}
 		return R.ok();
 	}
 }

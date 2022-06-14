@@ -702,12 +702,11 @@ public class ExchangeApiController {
 	}
 
 	@ApiSign
-	@SysLog("用户登录")
 	@Inner(value = false)
 	@PostMapping(value = "/core/customer/login")
 	public ApiRespDto customerLogin(@RequestBody ApiReqDto<CustomerLoginReqDto> reqDto) {
 		log.info("用户登录请求:{}", JSON.toJSON(reqDto));
-		return (customerLoginManager.service(reqDto.getContent()));
+		return customerLoginManager.service(reqDto.getContent());
 	}
 
 }

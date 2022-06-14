@@ -5,7 +5,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.codingapi.tx.annotation.TxTransaction;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.util.BeanUtils;
-import com.sunyard.woopay.common.core.util.Rresult;
+import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.ResultCode;
 import com.sunyard.woopay.data.entity.CoreCustomerInf;
@@ -54,7 +54,7 @@ public class CustomerManager {
 	 */
 	@TxTransaction
 	@Transactional(rollbackFor = Exception.class)
-	public Rresult customerLogin(CustomerLoginDto dto) {
+	public R customerLogin(CustomerLoginDto dto) {
 		try {
 			CoreCustomerLoginInfo info = new CoreCustomerLoginInfo();
 			BeanUtils.copyProperties(dto, info);
@@ -83,11 +83,10 @@ public class CustomerManager {
 				log.info("订单设置用户id入参：{}", JSONUtil.toJsonStr(orderReqDto));
 				woopayOrderFeign.customerOrder(orderReqDto, SecurityConstants.FROM);
 			}
-
-			return Rresult.ok();
+			return R.ok();
 		} catch (Exception e) {
 			log.error("订单用户关联关系异常：{}", e.getMessage());
-			return Rresult.failed(ResultCode.FAIL.getCode(), ResultCode.FAIL.getMsg());
+			return R.failed(ResultCode.FAIL.getCode(), ResultCode.FAIL.getMsg());
 		}
 	}
 
