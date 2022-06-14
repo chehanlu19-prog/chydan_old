@@ -20,6 +20,7 @@ package com.sunyard.woopay.data.mapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
+import com.sunyard.woopay.data.po.OrgAndExpandQueryDto;
 import com.sunyard.woopay.data.po.OrgNameResultDto;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -40,4 +41,11 @@ public interface CoreOrganInfoMapper extends WoopayBaseMapper<CoreOrganInfo> {
     OrgNameResultDto queryOrgNameById(String organId);
 
     List<CoreOrganInfo> queryStatisticalOrderId(String type);
+
+	/**
+	 * 根据organId查询资方的基本信息和息费规则扩展信息
+	 * @param organId
+	 * @return
+	 */
+	OrgAndExpandQueryDto queryOrganAndExpandInfo(String organId);
 }

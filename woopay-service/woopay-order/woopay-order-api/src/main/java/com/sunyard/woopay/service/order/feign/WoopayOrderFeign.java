@@ -364,4 +364,23 @@ public interface WoopayOrderFeign {
 	@PostMapping("/databoard/saveOrUpdate")
 	R saveDataBoard(@RequestBody DataboradUpdateReqDto reqDto, @RequestHeader(SecurityConstants.FROM) String from);
 
+	/**
+	 * 根据id修改订单表放款状态
+	 * @param
+	 * @return
+	 */
+	@PostMapping("/orderlogpay/update/deposit/loan/status")
+	 R updateDepositStatusById(@RequestBody PayOrderQueryReqDto dto,@RequestHeader(SecurityConstants.FROM) String from);
+
+
+	/**
+	 *根据订单号查询订单信息
+	 * @param
+	 * @param from
+	 * @return
+	 */
+
+	@PostMapping("/orderlogpay/query/order/totalAmt")
+	R<OrderLogPay> queryTotalAmtById(@RequestBody PayOrderQueryReqDto dto,@RequestHeader(SecurityConstants.FROM) String from);
+
 }

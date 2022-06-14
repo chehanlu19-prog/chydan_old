@@ -70,4 +70,37 @@
 			</if>
 		</where>
 	</select>
+    <select id="queryOrganAndExpandInfo" resultType="com.sunyard.woopay.data.po.OrgAndExpandQueryDto">
+		SELECT
+			c.ORGAN_ID,
+			c.TYPE,
+			c.NAME,
+			c.LEVEL,
+			c.STAR_LEVEL,
+			c.UNIQUE_ID,
+			c.CONTACT_PERSON,
+			c.CONTACT_PERSON_PHONE,
+			c.STATUS,
+			c.ACCT_STATUS,
+			c.DELETED_FLAG,
+			c.CREATED_TIME,
+			c.UPDATED_TIME,
+			c.USER_TYPE ,
+			e.PARAM_NAME,
+			e.PARAM_VALUE
+		FROM
+			core_organ_info c,
+			core_organ_expand_info e
+
+		<where>
+			c.DELETED_FLAG ='0'
+			and e.DELETED_FLAG = '0'
+			and c.organ_id = e.ORGAN_ID
+			and e.PARAM_NAME = 'DepositRule'
+			<if test=" organId != null and organId != ''">
+				and c.ORGAN_ID = #{organId}
+			</if>
+		</where>
+
+	</select>
 </mapper>

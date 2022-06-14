@@ -39,6 +39,11 @@ public class RepayOrderInfoDto {
      */
     private BigDecimal paySumAmt;
 
+	/**
+	 * 订单实付金额
+	 */
+	private BigDecimal actualPayAmt;
+
     /**
      * 订单第一次支付金额
      */

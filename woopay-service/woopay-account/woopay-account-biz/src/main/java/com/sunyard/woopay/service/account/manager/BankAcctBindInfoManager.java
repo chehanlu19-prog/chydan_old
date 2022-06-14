@@ -47,7 +47,7 @@ public class BankAcctBindInfoManager {
             String cardNo = bankAcctBindInfo.getBankAcctNo();
             cardNo = cardNo.substring(cardNo.length() - 4);
             String payMethodName = bankAcctBindInfo.getBankName() + "(" + cardNo + ")";
-            respDtoList.add(new BankAcctBindRespDto(bindLogId, payMethodName));
+            respDtoList.add(new BankAcctBindRespDto(bindLogId, payMethodName,bankAcctBindInfo.getBankId()));
         }
         return respDtoList;
     }

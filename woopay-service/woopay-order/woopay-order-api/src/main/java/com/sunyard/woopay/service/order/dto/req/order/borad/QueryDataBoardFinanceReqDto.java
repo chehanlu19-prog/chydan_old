@@ -22,7 +22,10 @@ public class QueryDataBoardFinanceReqDto implements BaseReqContentDto {
 	private String funderName;
 
 	@DateTimeFormat(pattern = "yyyy-MM-dd")
-	private LocalDate financeControlDate;
+	private LocalDate financeControlStartDate;
+
+	@DateTimeFormat(pattern = "yyyy-MM-dd")
+	private LocalDate financeControlEndDate;
 
 	@Override
 	public void validateParam() {

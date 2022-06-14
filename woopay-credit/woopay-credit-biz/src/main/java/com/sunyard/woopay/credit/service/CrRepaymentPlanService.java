@@ -19,6 +19,7 @@ package com.sunyard.woopay.credit.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.credit.dto.CollectionPo;
 import com.sunyard.woopay.credit.dto.req.CrRepaymentPlanReqDto;
 import com.sunyard.woopay.credit.dto.req.OverdueDetailQueryReqDto;
@@ -80,4 +81,5 @@ public interface CrRepaymentPlanService extends IService<CrRepaymentPlan> {
 	List<CrRepaymentPlan> prePayCust(String customerId,String nowDate,String merchantId);
 
 
+	R updDepositStatusById(List<String> id);
 }

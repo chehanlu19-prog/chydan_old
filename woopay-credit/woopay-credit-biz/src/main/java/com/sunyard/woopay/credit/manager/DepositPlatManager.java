@@ -3,8 +3,10 @@ package com.sunyard.woopay.credit.manager;
 import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
+import com.sunyard.woopay.common.core.constant.enums.CreditRepayStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.OrganTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.credit.PlatDepositEnum;
 import com.sunyard.woopay.common.core.util.*;
@@ -12,25 +14,32 @@ import com.sunyard.woopay.credit.dto.command.CrDepositFunderFlowCommand;
 import com.sunyard.woopay.credit.dto.req.CrFunderCntFeeRuleDto;
 import com.sunyard.woopay.credit.entity.CrDepositFunderFlow;
 import com.sunyard.woopay.credit.entity.CrDepositFunderInfo;
+import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
 import com.sunyard.woopay.credit.event.CreditConstants;
 import com.sunyard.woopay.credit.event.DepositDTO;
 import com.sunyard.woopay.credit.service.CrDepositFunderFlowService;
 import com.sunyard.woopay.credit.service.CrDepositFunderInfoService;
+import com.sunyard.woopay.credit.service.CrRepaymentPlanService;
 import com.sunyard.woopay.data.entity.CoreOrganExpandInfo;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.service.core.api.feign.CoreFeign;
 import com.sunyard.woopay.service.core.dto.req.OrganExpendInfoQueryDto;
 import com.sunyard.woopay.service.core.dto.req.OrganInfoQueryDto;
+import com.sunyard.woopay.service.message.api.feign.MessageNotifyFeign;
+import com.sunyard.woopay.service.message.dto.EventParam;
+import com.sunyard.woopay.service.message.dto.MessageNotifyRequestDto;
 import com.sunyard.woopay.service.order.dto.req.PayOrderQueryReqDto;
 import com.sunyard.woopay.service.order.dto.resp.PayOrderQueryInfoRespDto;
 import com.sunyard.woopay.service.order.feign.WoopayOrderFeign;
+import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.util.List;
+import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * @version 1.0
@@ -54,7 +63,11 @@ public class DepositPlatManager {
 	@Autowired(required = false)
 	private CoreFeign coreFeign;
 
+	@Autowired
+	private CrRepaymentPlanService crRepaymentPlanService;
 
+	@Autowired(required = false)
+	private MessageNotifyFeign messageNotifyFeign;
 
 
 	/**
@@ -67,6 +80,13 @@ public class DepositPlatManager {
 	@Transactional(rollbackFor = Exception.class)
 	public void saveDepositPlat(DepositDTO dto) {
 		log.info("资方通知平台保证金变动记录入参:{}", JSONObject.toJSONString(dto));
+
+		if (!PlatDepositEnum.PURCHASE.getCode().equals(dto.getNoticeType())
+				&& !PlatDepositEnum.RECHARGE.getCode().equals(dto.getNoticeType())
+				&& !PlatDepositEnum.UNFREEZE.getCode().equals(dto.getNoticeType())) {
+			log.info("记录资方：{}保证金变动类型：{}错误：平台不记录。", dto.getFunderId(), dto.getNoticeType());
+			return;
+		}
 
 		// 先查询出平台的可用余额和冻结余额。
 		CrDepositFunderInfo depositFunderInfo = getCrDepositFunderInfo(dto);
@@ -139,6 +159,7 @@ public class DepositPlatManager {
 	 *
 	 * @param dto
 	 */
+	@Transactional(rollbackFor = Exception.class)
 	public void borrowCancel(DepositDTO dto) {
 		// 查询上一个申请。
 		List<CrDepositFunderFlow> list = depositFunderFlowService.list(Wrappers.lambdaQuery(CrDepositFunderFlow.class)
@@ -221,6 +242,8 @@ public class DepositPlatManager {
 			}
 			depositFunderInfo = new CrDepositFunderInfo();
 			BeanUtils.copyProperties(depositPlat, depositFunderInfo);
+			log.info("获取平台在资方：{}保证金总金额：{}，可用余额：{}，冻结余额：{}", depositFunderInfo.getFunderName(),
+					depositFunderInfo.getTotalAmt(), depositFunderInfo.getUsableAmt(), depositFunderInfo.getFrozenAmt());
 		}
 		return depositFunderInfo;
 	}
@@ -315,5 +338,183 @@ public class DepositPlatManager {
 		return null;
 	}
 
+
+	/**
+	 * 记录逾期抵扣:
+	 * 查询出逾期大于等于6天的数据
+	 * 找到订单还未出还款计划
+	 * 根据  逾期抵扣： 未出账余额：等于逾期后用户订单未还款金额
+	 * 出资比例：a
+	 * 可用金额-（1-a）*未出账金额
+	 * 冻结金额-a*未出账金额
+	 * 记录保证金变动信息
+	 */
+	@Transactional(rollbackFor = Exception.class)
+	public void overdue() {
+		log.info("查询逾期超过6天的订单。");
+		List<CrRepaymentPlan> repaymentPlanList = depositFunderFlowService.getOverdue();
+		if (CollectionUtils.isEmpty(repaymentPlanList)) {
+			log.info("没有逾期未记录保证金变动的订单。");
+			return;
+		}
+		// 对订单去重一下
+		repaymentPlanList = repaymentPlanList.stream().collect(Collectors.collectingAndThen
+				(Collectors.toCollection(() -> new TreeSet<>(Comparator.comparing(CrRepaymentPlan::getPayOrderId))), ArrayList::new));
+		log.info("查询逾期超过6天的订单条数：{}", repaymentPlanList.size());
+
+		// 查询一下资方名称，这样就不用对每个订单查询。
+		Map<String, String> funderMap = new HashMap<>();
+		List<String> funderList = repaymentPlanList.stream().map(CrRepaymentPlan::getFunderId).collect(Collectors.toList());
+		for (String var : funderList) {
+			CoreOrganInfo info = queryFunderInfo(var);
+			if (info != null) {
+				funderMap.put(var, info.getName());
+			}
+		}
+		for (CrRepaymentPlan item : repaymentPlanList) {
+			log.info("开始处理订单：{}的保证金逾期记录。", item.getPayOrderId());
+
+			// 获取该订单剩余未还金额
+			QueryWrapper wrapper = new QueryWrapper();
+			wrapper.in("repay_status", CreditRepayStatusEnum.NO_REPAY.getCode(), CreditRepayStatusEnum.OVERDUE.getCode());
+			wrapper.eq("PAY_ORDER_ID", item.getPayOrderId());
+			List<CrRepaymentPlan> orderInfo = crRepaymentPlanService.list(wrapper);
+
+			if (CollectionUtils.isNotEmpty(orderInfo)) {
+				BigDecimal overdueAmt = orderInfo.stream().map(CrRepaymentPlan::getPlanRepayAmt).reduce(BigDecimal.ZERO, BigDecimal::add);
+				// 先查询出平台的可用余额和冻结余额。
+				DepositDTO dto = new DepositDTO();
+				dto.setOrderId(item.getPayOrderId());
+				dto.setFunderId(item.getFunderId());
+				dto.setFunderName(funderMap.get(item.getFunderId()));
+				dto.setRepaymentPlan(orderInfo.stream().map(CrRepaymentPlan::getRepayPlanId).collect(Collectors.toList()));
+				CrDepositFunderInfo depositFunderInfo = getCrDepositFunderInfo(dto);
+				if (depositFunderInfo == null) {
+					log.info("平台保证金信息为空，结束流程。");
+					continue;
+				}
+				// 获取出资比例
+				dto.setNoticeType(PlatDepositEnum.OVERTIME.getCode());
+				CrDepositFunderFlowCommand command = getCrDepositFunderFlowCommand(dto, depositFunderInfo);
+
+				/**
+				 * 可用变动金额：（1-出资比例）* 逾期金额; 冻结变动金额：出资比例*逾期金额
+				 * 可用余额： 原可用余额-可用变动金额; 冻结余额：原冻结余额-冻结变动金额
+				 */
+				command.setChangeUsableAmt(BigDecimal.ZERO.subtract(BigDecimal.ONE.subtract(command.getDepositRatio()).multiply(overdueAmt)));
+				command.setChangeFrozenAmt(BigDecimal.ZERO.subtract(command.getDepositRatio().multiply(overdueAmt)));
+				command.setUsableAmt(command.getUsableAmt().add(command.getChangeUsableAmt()));
+				command.setFrozenAmt(command.getFrozenAmt().add(command.getChangeFrozenAmt()));
+
+				dealData(dto, command);
+			}
+		}
+		log.info("设置逾期订单结束...");
+	}
+
+
+	/**
+	 * 保证金对账：对总账
+	 */
+	public void recon() {
+		log.info("开始查询平台保证金信息》》》");
+		try {
+			// 对账异常记录
+			List<ReconData> reconDataList = new ArrayList<>();
+			// 先执行一次。
+			doRecon(reconDataList);
+			int index = 0;
+			// 尝试两次，如果idnex小于2并且未对平的集合有值
+			while (index < 2 && !reconDataList.isEmpty()) {
+				Thread.sleep(5000);
+				doRecon(reconDataList);
+				index++;
+			}
+			log.info("对账异常资方条数：{}", reconDataList.size());
+			if (CollectionUtils.isNotEmpty(reconDataList)) {
+				for (ReconData item : reconDataList) {
+					log.info("资方：{} 对账异常，资方保证金余额：{},拆蛋记录保证金余额:{}", item.getFunderId(), item.getFTotalAmt(), item.getPTotalAmt());
+					sendMsg(item);
+				}
+			}
+		} catch (InterruptedException e) {
+			log.error("对账异常：{}", e.getMessage());
+			Thread.currentThread().interrupt();
+		} catch (Exception e) {
+			log.error("对账异常：{}", e.getMessage());
+		}
+		log.info("保证金对账结束》》》");
+
+	}
+
+	private void doRecon(List<ReconData> reconDataList) {
+		//查询未对平的资方
+		LambdaQueryWrapper<CrDepositFunderInfo> wrapper = Wrappers.lambdaQuery(CrDepositFunderInfo.class)
+				.eq(CrDepositFunderInfo::getOperator, OrganTypeEnum.FUNDER.getType());
+		if (CollectionUtils.isNotEmpty(reconDataList)) {
+			wrapper.in(CrDepositFunderInfo::getFunderId, reconDataList.stream().map(ReconData::getFunderId).collect(Collectors.toList()));
+		}
+		List<CrDepositFunderInfo> list = depositFunderInfoService.list(wrapper);
+		if (CollectionUtils.isNotEmpty(list)) {
+			for (CrDepositFunderInfo var : list) {
+				// 根据资方id查询平台的保证金记录
+				log.info("开始资方：{}执行对账。", var.getFunderId());
+				CrDepositFunderInfo pVar = depositFunderInfoService.getOne(new LambdaQueryWrapper<CrDepositFunderInfo>()
+						.eq(CrDepositFunderInfo::getOperator, OrganTypeEnum.PLATFORM.getType())
+						.eq(CrDepositFunderInfo::getFunderId, var.getFunderId()).last(LIMIT));
+				if (pVar != null && var.getTotalAmt().compareTo(pVar.getTotalAmt()) == 0) {
+					//如果有的话，从对账异常的集合中去除
+					if (reconDataList.stream().map(ReconData::getFunderId).anyMatch(item -> var.getFunderId().equals(item))) {
+						Iterator<ReconData> iter = reconDataList.iterator();
+						while (iter.hasNext()) {
+							ReconData data = iter.next();
+							if (StringUtils.equals(data.getFunderId(), var.getFunderId())) {
+								iter.remove();
+							}
+						}
+					}
+				} else {
+					// 如果对账异常集合不存在，则添加进去。
+					if (reconDataList.stream().map(ReconData::getFunderId).noneMatch(item -> var.getFunderId().equals(item))) {
+						ReconData reconData = new ReconData();
+						reconData.setFunderId(var.getFunderId());
+						reconData.setFunderName(var.getFunderName());
+						reconData.setFTotalAmt(var.getTotalAmt());
+						reconData.setPTotalAmt(pVar == null ? BigDecimal.ZERO : pVar.getTotalAmt());
+						reconDataList.add(reconData);
+					}
+				}
+			}
+		}
+	}
+
+	private void sendMsg(ReconData reconData) {
+		MessageNotifyRequestDto messageNotifyRequestDto = new MessageNotifyRequestDto();
+
+		messageNotifyRequestDto.setEventId("EventId_00021");
+		String dateTime = DateUtils.getDateTime();
+		JSONObject requestJson = new JSONObject();
+		EventParam eventParam = new EventParam();
+		requestJson.put("year", dateTime.substring(0, 4));
+		requestJson.put("month", dateTime.substring(4, 6));
+		requestJson.put("day", dateTime.substring(6, 8));
+		requestJson.put("fTotalAmt", String.valueOf(reconData.getFTotalAmt()));
+		requestJson.put("pTotalAmt", String.valueOf(reconData.getPTotalAmt()));
+		log.info("保证金对账异常邮件参数:{}", requestJson);
+		eventParam.setTemplateParam(requestJson);
+		messageNotifyRequestDto.setEventContent(String.valueOf(requestJson));
+		messageNotifyRequestDto.setEventParam(eventParam);
+		//发送消息
+		messageNotifyFeign.sendNotify(messageNotifyRequestDto, SecurityConstants.FROM_IN);
+
+	}
+
+	@Data
+	public class ReconData {
+		private String funderId;
+		private String funderName;
+		private BigDecimal fTotalAmt;
+		private BigDecimal pTotalAmt;
+	}
 
 }

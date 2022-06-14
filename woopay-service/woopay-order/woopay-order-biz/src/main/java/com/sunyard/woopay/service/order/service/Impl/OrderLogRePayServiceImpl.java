@@ -197,6 +197,9 @@ public class OrderLogRePayServiceImpl extends ServiceImpl<OrderLogPayMapper, Ord
 		if(StringUtils.isNotEmpty(queryOrderLogRePayReqDto.getOrderStatus())){
 			queryWrapper.eq("order_status",queryOrderLogRePayReqDto.getOrderStatus());
 		}
+		if(StringUtils.isNotEmpty(queryOrderLogRePayReqDto.getRepayPlanId())){
+			queryWrapper.eq("repay_plan_id",queryOrderLogRePayReqDto.getRepayPlanId());
+		}
 		queryWrapper.eq("biz_type",BizTypeEnum.REPAY.getCode());
 		queryWrapper.eq("biz_scenes","04");
 		queryWrapper.orderByDesc("order_id");

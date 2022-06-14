@@ -4,6 +4,8 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
+import java.time.LocalDate;
+
 /**
  * @description:逾期明细查询
  * @author: ali.lv
@@ -24,6 +26,13 @@ public class OverdueDetailQueryReqDto {
 	 */
 	@ApiModelProperty(value="用户名称")
 	private String customerName;
+
+
+	/**
+	 * 应还日期
+	 */
+	@ApiModelProperty(value="应还日期")
+	private LocalDate planRepayDate;
 
 	/**
 	 * 手机号码
