@@ -258,7 +258,7 @@ public class AcctInfoMainServiceImpl extends ServiceImpl<AcctInfoMainMapper, Acc
 		EventParam eventParam = new EventParam();
 
 		requestJson.put("oriAmt", oriNonWithdrawAmt);
-		requestJson.put("newAmt",actionAmt);
+		requestJson.put("newAmt",String.valueOf(actionAmt));
 		requestJson.put("merchantName",coreOrganInfo.getName());
 		requestJson.put("operatorName",actionName);
 
