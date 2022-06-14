@@ -24,6 +24,7 @@ import com.sunyard.woopay.service.account.dto.req.*;
 import com.sunyard.woopay.service.account.dto.resp.BookQueryRespDto;
 import com.sunyard.woopay.service.account.manager.MktpoolManager;
 import com.sunyard.woopay.service.account.manager.OpenElecBookManager;
+import com.sunyard.woopay.service.account.service.AcctInfoElecBookService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
@@ -49,6 +50,9 @@ public class ElecAcctBookController {
 
     @Autowired
     private MktpoolManager mktpoolManager;
+
+    @Autowired
+    private AcctInfoElecBookService acctInfoElecBookService;
 
     /**
      * 电子账簿批量查询
@@ -162,6 +166,18 @@ public class ElecAcctBookController {
     @PostMapping("/book/releaseElecBook")
     public R releaseElecBook(@RequestBody MktPoolReqDto mktPoolReqDto) {
         return mktpoolManager.releaseMkt(mktPoolReqDto);
+    }
+
+    /**
+     * 电子账簿内资金划转
+     * @param transElecDto
+     * @return
+     */
+    @Inner(value = false)
+    @ApiOperation(value = "电子账簿内资金划转", notes = "电子账簿内资金划转")
+    @PostMapping("/book/transElecBook")
+    public R transElecBook(@RequestBody TransElecDto transElecDto) {
+        return acctInfoElecBookService.transElecBook(transElecDto);
     }
 
 }

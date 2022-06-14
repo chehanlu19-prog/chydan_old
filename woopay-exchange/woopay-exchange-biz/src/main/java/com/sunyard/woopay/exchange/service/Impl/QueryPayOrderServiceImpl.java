@@ -24,6 +24,7 @@ import org.apache.commons.lang.StringEscapeUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -103,10 +104,10 @@ public class QueryPayOrderServiceImpl extends AbstractCommonReqService<QueryPayO
 		queryPayOrderRespOrderInfoDto.setSubject(orderLogPay.getSubject());//订单标题
 		queryPayOrderRespOrderInfoDto.setSumAmt(String.valueOf(orderLogPay.getOrderSumAmt()));//订单总金额
 		queryPayOrderRespOrderInfoDto.setOrderPayAmt(String.valueOf(orderLogPay.getPayAmt()));//订单应付金额
+
 		queryPayOrderRespOrderInfoDto.setMerchantId(orderLogPay.getMerchantId());//商户编号
 		queryPayOrderRespOrderInfoDto.setMerchantName(orderLogPay.getMerchantName());//商户名称
 		queryPayOrderRespOrderInfoDto.setDisableStg(orderLogPay.getDisableStg());//禁用分期标识
-		queryPayOrderRespDto.setOrderInfoDto(queryPayOrderRespOrderInfoDto);
 
 		//场景信息
 		ScenesInfoDto scenesInfoDto = new ScenesInfoDto();
@@ -153,11 +154,27 @@ public class QueryPayOrderServiceImpl extends AbstractCommonReqService<QueryPayO
 			queryPayOrderRespDto.setMerchantRemark(merchantRemark);
 		}
 
+		BigDecimal discountAmt = orderLogPay.getOrderSumAjustAmt();
 		//如果有还款计划
 		if(StringUtils.isNotEmpty(orderLogPay.getIouId())){
 			List<QueryPayOrderRespDto.RepayPlanDtoList> repayPlanDtos = queryRepayPlanList(orderLogPay.getOrderId());
 			queryPayOrderRespDto.setRepayPlanList(repayPlanDtos);
+			// 设置还款营销金额
+			BigDecimal repayDiscountAmt = BigDecimal.ZERO;
+			for (QueryPayOrderRespDto.RepayPlanDtoList item : repayPlanDtos) {
+				if (item != null && RepayStatusEnum.REPAY_SUCCESS.getCode().equals(item.getRepayStatus())) {
+					repayDiscountAmt = repayDiscountAmt.add(new BigDecimal(item.getPlanRepayAmt()).subtract(new BigDecimal(item.getActualRepayAmt())));
+				}
+			}
+			discountAmt = discountAmt.add(repayDiscountAmt);
 		}
+
+		// 订单用户应付总金额
+		queryPayOrderRespOrderInfoDto.setPayableAmount(String.valueOf(orderLogPay.getOrderSumAmt().subtract(discountAmt)));
+		// 订单调整总金额:首付营销+还款营销
+		queryPayOrderRespOrderInfoDto.setDiscountAmount(String.valueOf(discountAmt));
+		// 设置订单
+		queryPayOrderRespDto.setOrderInfoDto(queryPayOrderRespOrderInfoDto);
 
 		return queryPayOrderRespDto;
 	}

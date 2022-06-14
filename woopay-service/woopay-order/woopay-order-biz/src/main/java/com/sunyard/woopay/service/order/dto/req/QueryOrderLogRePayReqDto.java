@@ -62,4 +62,9 @@ public class QueryOrderLogRePayReqDto {
 	private String orderStatus;
 
 
+	/**
+	 * 还款计划编号
+	 */
+	@ApiModelProperty(value = "还款计划编号")
+	private String repayPlanId;
 }

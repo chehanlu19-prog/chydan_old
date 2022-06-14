@@ -46,11 +46,11 @@
 		CASE
 		notice_type
 		WHEN '1' THEN '冻结'
-		WHEN '2' THEN '逾期抵扣'
-		WHEN '3' THEN '收买撤销抵扣'
+		WHEN '2' THEN '回购（逾期抵扣）'
+		WHEN '3' THEN '撤销放款（收买撤销抵扣）'
 		WHEN '4' THEN '解冻'
 		WHEN '5' THEN '充值'
-		WHEN '6' THEN '收买撤销解冻'
+		WHEN '6' THEN '撤销放款退回（收买撤销解冻）'
 		ELSE '未知类型'
 		END AS notice_type ,
 		c.funder_id,
@@ -95,4 +95,12 @@
 		ORDER BY
 		c.id DESC
 	</select>
+
+    <select id="getOverdue" resultType="com.sunyard.woopay.credit.entity.CrRepaymentPlan">
+        select r.* from cr_repayment_plan r where r.repay_status = 4 and r.overdue_day >=6
+        and  not exists
+        (select order_id FROM cr_deposit_funder_flow f
+        where f.notice_type = 2 and f.operator= 'P' and f.order_id =r.PAY_ORDER_ID)
+    </select>
+
 </mapper>

@@ -63,7 +63,7 @@ public interface OrderLogPayService extends IService<OrderLogPay> {
 
 	List<OrderLogPay> pageQueryRecon(OrderReconQueryReqDto orderReconQueryReqDto);
 
-	List<OrderLogPay> queryByQuotaStatus(String orderStatus, String quotaUpdateStatus,long queryNum);
+	List<OrderLogPay> queryTimeOutOrderClose();
 
 	OrderLogPay payOrderQueryByPlanId(String repayPlanId);
 
@@ -88,6 +88,8 @@ public interface OrderLogPayService extends IService<OrderLogPay> {
 	List<OrderLogPay> firstRepayOrder(String orderId,String nowDate);
 
 	List<OrderLogPay> ovdRepayOrderNum(String nowDate,String orderId);
+
+	R updateDepositStatusById(String orderId);
 
 	Rresult queryPendFund(OrderLogPay orderLogPay);
 

@@ -13,7 +13,8 @@ public enum GalleryOrderStatusEnum implements EnumAware {
     WAIT_PAY("1", "待支付"),
 	PAYTING("2", "支付中"),
 	PAY_SUCCESS("3", "已支付"),
-	PAY_FAILD("4", "支付失败");
+	PAY_FAILD("4", "支付失败"),
+	PAY_CLOSE("5", "订单关闭");
 
     private String code;
     private String msg;

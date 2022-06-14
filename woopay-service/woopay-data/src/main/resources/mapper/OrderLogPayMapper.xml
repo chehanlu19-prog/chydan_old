@@ -168,4 +168,8 @@
 		</where>
 	</select>
 
+	<select id="timeOutOrderClose" resultType="com.sunyard.woopay.data.entity.OrderLogPay">
+		select * from order_log_pay where order_status in ('1','2') and (biz_type!='02' or (biz_type='02' and order_id = prnt_order_id)) and now() >= PAY_ORDER_OVERTIME LIMIT 0,100
+	</select>
+
 </mapper>

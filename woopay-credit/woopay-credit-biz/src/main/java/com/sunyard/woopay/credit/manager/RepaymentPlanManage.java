@@ -1,6 +1,9 @@
 package com.sunyard.woopay.credit.manager;
 
+import com.alibaba.excel.EasyExcel;
+import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.constant.enums.CreditRepayStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.QuotaChangeEnum;
 import com.sunyard.woopay.common.core.constant.enums.credit.PlatDepositEnum;
@@ -29,14 +32,15 @@ import org.springframework.boot.autoconfigure.klock.annotation.Klock;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
 import java.math.BigDecimal;
+import java.net.URLEncoder;
 import java.text.SimpleDateFormat;
 import java.time.*;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
+import java.util.*;
 
 /**
  * @description: 还款计划
@@ -494,6 +498,51 @@ public class RepaymentPlanManage {
 		}catch (Exception e){
 			log.info("查询订单/还款计划是否提前还款异常", e);
 			return R.failed("查询订单/还款计划是否提前还款异常");
+		}
+	}
+
+	/**
+	 * 逾期明细导出功能
+	 * @param reqDto
+	 */
+	public void overdueDetailExport(OverdueDetailExportReqDto reqDto, HttpServletResponse response){
+		// 这里注意 有同学反应使用swagger 会导致各种问题，请直接用浏览器或者用postman
+		try {
+			response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+			response.setCharacterEncoding("utf-8");
+
+			DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
+			LocalDateTime now = LocalDateTime.now();
+			String nowStr = formatter.format(now);
+			String tempfileName = "逾期明细" + nowStr;
+			String fileName = URLEncoder.encode(tempfileName, "UTF-8").replaceAll("\\+", "%20");
+			response.setHeader("Content-disposition", "attachment;filename*=utf-8''" + fileName + ".xlsx");
+
+			//查询逾期明细信息
+			OverdueDetailQueryReqDto queryReqDto = new OverdueDetailQueryReqDto();
+			BeanUtils.copyProperties(reqDto,queryReqDto);
+			Page page = new Page();
+			page.setCurrent(1L);
+			page.setSize(10000L);
+			OverdueDetailRespDto overdueDetailRespDto = crRepaymentPlanService.overdueDetail(page,queryReqDto);
+			log.info("逾期明细导出结果,共{}条记录！", overdueDetailRespDto.getSize());
+			EasyExcel.write(response.getOutputStream(), OverdueDetailQueryRespDto.class).autoCloseStream(Boolean.TRUE).sheet("逾期明细")
+					.doWrite(overdueDetailRespDto.getList());
+		} catch (Exception e) {
+			// 重置response
+			log.error("逾期订单导出异常报错！",e);
+			response.reset();
+			response.setContentType("application/json");
+			response.setCharacterEncoding("utf-8");
+			Map<String, String> map = new HashMap<>();
+			map.put("code", "FAIL");
+			map.put("msg", "导出文件失败" + e.getMessage());
+			map.put("data", "");
+			try {
+				response.getWriter().println(JSON.toJSONString(map));
+			} catch (IOException ioException) {
+				log.error("发生异常,{}", ioException.getMessage());
+			}
 		}
 	}
 
