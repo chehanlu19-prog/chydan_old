@@ -996,9 +996,10 @@ public class CoreCustomerServiceImpl implements CustomerService {
         //修改客户信息
         log.info("三要素-人脸均认证通过，可更换手机号，新手机号【{}】，曾用手机号【{}】",customerPhoneUpdDto.getPhoneNumber(),coreCustomerInf.getPhoneNumber());
         String oldPhone=coreCustomerInf.getPhoneNumber();
-        coreCustomerInf.setOldPhoneNumber(oldPhone);
-        coreCustomerInf.setPhoneNumber(customerPhoneUpdDto.getPhoneNumber());
-        coreCustomerInfMapper.updateById(coreCustomerInf);
+        CoreCustomerInf customerInfUpdate = new CoreCustomerInf();
+		customerInfUpdate.setOldPhoneNumber(oldPhone);
+		customerInfUpdate.setPhoneNumber(customerPhoneUpdDto.getPhoneNumber());
+        coreCustomerInfMapper.updateById(customerInfUpdate);
         return new ApiRespContentDto("S", "修改手机号成功");
     }
 

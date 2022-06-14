@@ -131,7 +131,12 @@ public class QueryOrderRepayPlanServiceImpl extends AbstractCommonReqService<Que
 		QueryPayOrderRespOrderInfoDto queryPayOrderRespOrderInfoDto = new QueryPayOrderRespOrderInfoDto();
 		queryPayOrderRespOrderInfoDto.setSubject(orderLogPay.getSubject());//订单标题
 		queryPayOrderRespOrderInfoDto.setSumAmt(String.valueOf(orderLogPay.getOrderSumAmt()));//订单总金额
-		queryPayOrderRespOrderInfoDto.setOrderPayAmt(String.valueOf(orderLogPay.getPayAmt()));//订单应付金额
+		// 订单首付金额
+		queryPayOrderRespOrderInfoDto.setOrderPayAmt(String.valueOf(orderLogPay.getPayAmt()));
+		// 订单用户应付总金额
+		queryPayOrderRespOrderInfoDto.setPayableAmount(String.valueOf(orderLogPay.getOrderSumAmt().subtract(orderLogPay.getOrderSumAjustAmt())));
+		// 订单调整总金额
+		queryPayOrderRespOrderInfoDto.setDiscountAmount(String.valueOf(orderLogPay.getOrderSumAjustAmt()));
 		queryPayOrderRespOrderInfoDto.setMerchantId(orderLogPay.getMerchantId());//商户编号
 		queryPayOrderRespOrderInfoDto.setMerchantName(orderLogPay.getMerchantName());//商户名称
 		queryPayOrderRespOrderInfoDto.setDisableStg(orderLogPay.getDisableStg());//禁用分期标识

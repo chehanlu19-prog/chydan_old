@@ -167,7 +167,7 @@ public class TradeRecodExecute {
         if(null != acctLogTrade){
             return;
         }
-        if(new BigDecimal(reqDto.getAcctAmt()).compareTo(acctInfoElecBook.getUsableAmt()) == 1){
+        if(new BigDecimal(reqDto.getAcctAmt()).compareTo(acctInfoElecBook.getFreezeAmt()) == 1){
             // 校验提现金额，是否大于电子账簿可用余额
             throw new RuntimeException("电子账簿可用余额资金不足，无法进行提现记账！【"+acctInfoElecBook.getBookNo()+"】");
         }

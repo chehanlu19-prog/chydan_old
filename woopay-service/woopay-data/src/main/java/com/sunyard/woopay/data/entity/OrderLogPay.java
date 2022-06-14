@@ -425,4 +425,10 @@ public class OrderLogPay extends Model<OrderLogPay> {
 
 	@ApiModelProperty("商品数量")
 	private String quantity;
+
+	/**
+	 * 撤销放款(收买撤销)  00:放款成功 01:撤销放款
+	 */
+	@ApiModelProperty(value="撤销放款(收买撤销)  00:放款成功 01:撤销放款")
+	private String depositLoanStatus;
 }
