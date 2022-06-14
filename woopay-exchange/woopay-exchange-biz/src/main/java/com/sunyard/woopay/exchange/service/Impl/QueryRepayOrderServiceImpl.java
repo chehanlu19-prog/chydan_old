@@ -59,8 +59,8 @@ public class QueryRepayOrderServiceImpl extends AbstractCommonReqService<QueryRe
 		RePayOrderQueryInfoRespDto orderLogPay  = ConvertUtils.convertData(r.getData(),RePayOrderQueryInfoRespDto.class);
 		log.info("收到订单服务返回的还款订单信息：【{}】", orderLogPay);
 		BeanUtils.copyProperties(orderLogPay,queryRepayOrderInfoRespDto);
-		queryRepayOrderInfoRespDto.setOrderPayAmt(orderLogPay.getOrderPayAmt().toString());
-		queryRepayOrderInfoRespDto.setOrderMktAmt(orderLogPay.getOrderPayAjustAmt().toString());
+		queryRepayOrderInfoRespDto.setOrderPayAmt(String.valueOf(orderLogPay.getPayAmt()));
+		queryRepayOrderInfoRespDto.setOrderMktAmt(String.valueOf(orderLogPay.getOrderPayAjustAmt()));
 		if(null !=orderLogPay.getOrderSumAmt()){
 			queryRepayOrderInfoRespDto.setSumAmt(orderLogPay.getOrderSumAmt().toString());
 		}
