@@ -121,4 +121,16 @@
         select * from order_log_refund where REFUND_ID = #{orderId}
     </select>
 
+	<select id="getWaitRefundSplitOrder" resultType="com.sunyard.woopay.data.entity.OrderLogRefund">
+		select * from order_log_refund where refund_status = '1' and split_status = '1' and refund_id != prnt_refund_id
+		<if test="startDate!=null and !startDate.equals('')">
+			and DATE_FORMAT(CREATED_TIME,'%Y%m%d') &lt;= #{startDate}
+		</if>
+		<if test="endDate!=null and !endDate.equals('')">
+			and DATE_FORMAT(CREATED_TIME,'%Y%m%d') &gt;= #{endDate}
+		</if>
+
+    </select>
+
+
 </mapper>
