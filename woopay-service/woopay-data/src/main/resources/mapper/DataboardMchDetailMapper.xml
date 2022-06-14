@@ -132,8 +132,11 @@
 		<if test="mchReq.merchantName != null and mchReq.merchantName !='' ">
 			and merchant_name = #{mchReq.merchantName}
 		</if>
-		<if test="mchReq.mchDetailDate != null and mchReq.mchDetailDate !='' ">
-			and DATE_FORMAT(mch_detail_date, '%Y-%m-%d') = #{mchReq.mchDetailDate}
+		<if test="mchReq.mchDetailStartDate != null and mchReq.mchDetailStartDate !='' ">
+			and DATE_FORMAT(mch_detail_date, '%Y-%m-%d') >= #{mchReq.mchDetailStartDate}
+		</if>
+		<if test="mchReq.mchDetailEndDate != null and mchReq.mchDetailEndDate !='' ">
+			and DATE_FORMAT(mch_detail_date, '%Y-%m-%d') &lt;= #{mchReq.mchDetailEndDate}
 		</if>
 		order by mch_detail_date DESC,id DESC
 	</select>
@@ -156,9 +159,12 @@
         <if test="mchReq.merchantName != null and mchReq.merchantName !='' ">
             and merchant_name = #{mchReq.merchantName}
         </if>
-        <if test="mchReq.mchDetailDate != null and mchReq.mchDetailDate !='' ">
-            and DATE_FORMAT(mch_detail_date, '%Y-%m-%d') = #{mchReq.mchDetailDate}
-        </if>
+		<if test="mchReq.mchDetailStartDate != null and mchReq.mchDetailStartDate !='' ">
+			and DATE_FORMAT(mch_detail_date, '%Y-%m-%d') >= #{mchReq.mchDetailStartDate}
+		</if>
+		<if test="mchReq.mchDetailEndDate != null and mchReq.mchDetailEndDate !='' ">
+			and DATE_FORMAT(mch_detail_date, '%Y-%m-%d') &lt;= #{mchReq.mchDetailEndDate}
+		</if>
         order by mch_detail_date DESC,id DESC
     </select>
 

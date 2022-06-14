@@ -254,4 +254,12 @@ public interface AccountServiceFeign {
     @PostMapping("/elec/book/releaseElecBook")
     R releaseElecBook(@RequestBody MktPoolReqDto mktPoolReqDto);
 
+    /**
+     * 释放营销资金
+     * @param transElecDto
+     * @return
+     */
+    @PostMapping("/elec/book/transElecBook")
+    R transElecBook(@RequestBody TransElecDto transElecDto,@RequestHeader(SecurityConstants.FROM) String from);
+
 }

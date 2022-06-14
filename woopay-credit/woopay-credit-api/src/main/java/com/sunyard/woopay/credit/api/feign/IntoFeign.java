@@ -284,4 +284,15 @@ public interface IntoFeign {
 	@PostMapping(value = "/funder/deposit/notify/inner")
 	R<ResultRespDto> depositChangeNotify(@RequestBody ApiReqDto<DepositNotifyReqDto> reqDto,
 										 @RequestHeader(SecurityConstants.FROM) String from);
+
+
+	/**
+	 * 保证金-资方收买撤销通知
+	 *
+	 * @param reqDto
+	 * @return
+	 */
+	@PostMapping(value = "/funder/deposit/cancel/notify/inner")
+	R<ResultRespDto> depositCancelNotify(@RequestBody ApiReqDto<DepositCancelNotifyReqDto> reqDto,
+										 @RequestHeader(SecurityConstants.FROM) String from);
 }

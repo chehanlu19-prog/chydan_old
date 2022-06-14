@@ -49,4 +49,7 @@ public class BankAcctBindRespDto {
      */
     @ApiModelProperty(value = "卡显示名称")
     private String cardName;
+
+    @ApiModelProperty(value = "银行编号")
+    private String bankId;
 }

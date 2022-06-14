@@ -1,0 +1,253 @@
+package com.sunyard.woopay.service.core.manager;
+
+import com.alibaba.fastjson.JSON;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
+import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
+import com.sunyard.woopay.common.core.util.BeanUtils;
+import com.sunyard.woopay.common.core.util.Rresult;
+import com.sunyard.woopay.common.core.util.StringUtils;
+import com.sunyard.woopay.common.core.util.enums.ResultCode;
+import com.sunyard.woopay.common.security.service.WoopayUser;
+import com.sunyard.woopay.common.security.util.SecurityUtils;
+import com.sunyard.woopay.common.sequence.sequence.Sequence;
+import com.sunyard.woopay.data.entity.CoreOrganExpandInfo;
+import com.sunyard.woopay.data.entity.CoreOrganInfo;
+import com.sunyard.woopay.data.po.OrgExpandResultDto;
+import com.sunyard.woopay.service.core.enums.CreditConstants;
+import com.sunyard.woopay.service.core.service.CoreOrganExpandInfoService;
+import com.sunyard.woopay.service.core.service.CoreOrganInfoService;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * @author taoye
+ * @version 1.0
+ * @desc 机构信息以及扩展信息，新增，修改
+ * @date 2022/5/29 20:08
+ */
+@Service
+@Slf4j
+public class OrganAndExpandManager {
+
+	@Autowired
+	@Qualifier("snowflakeSequence")
+	private Sequence sequence;
+
+	@Autowired
+	private CoreOrganInfoService coreOrganInfoService;
+
+	@Autowired
+	private CoreOrganExpandInfoService coreOrganExpandInfoService;
+
+	/**
+	 * 修改机构信息和关联的扩展信息，目前适用于富盛
+	 *
+	 * @param orgExpandResultDto
+	 * @return
+	 */
+	@Transactional(rollbackFor = Exception.class)
+	public Rresult updateOrganAndExpand(OrgExpandResultDto orgExpandResultDto) {
+		CoreOrganInfo coreOrganInfo = new CoreOrganInfo();
+		BeanUtils.copyProperties(orgExpandResultDto, coreOrganInfo);
+		if (StringUtils.isNotEmpty(coreOrganInfo.getOrganId())) {
+			//更新基本信息
+			Boolean info = coreOrganInfoService.updateById(coreOrganInfo);
+			if (info) {
+				/**
+				 * 修改计费规则，要记录历史的计费规则
+				 * 就是将原paramValue这个json里面放一个list,这个list里面每次修改就将历史的add进去
+				 */
+
+				//先将原记录查询出来
+				QueryWrapper<CoreOrganExpandInfo> queryWrapper = new QueryWrapper<>();
+				queryWrapper.eq("ORGAN_ID", coreOrganInfo.getOrganId())
+						.eq("PARAM_NAME", CreditConstants.DEPOSITRULE); //查询资方计费规则
+				CoreOrganExpandInfo expandInfo = coreOrganExpandInfoService.getOne(queryWrapper);
+				Object paramValue1 = expandInfo.getParamValue();
+
+				log.info("查到原扩展信息:{}", paramValue1);
+				Map<String, Object> valueMap = JSON.parseObject(String.valueOf(expandInfo.getParamValue()), Map.class);
+
+				//记录原拓展信息和操作人，原创建时间，现在做更新的时间
+				WoopayUser woopayUser = SecurityUtils.getUser();
+				valueMap.put("updatedTime", LocalDateTime.now());
+				valueMap.put("createdTime", expandInfo.getCreatedTime());
+				//上线放开下面这行
+				valueMap.put("operator", woopayUser.getUsername());
+
+				List<Object> changedLogInfo = (List<Object>) valueMap.get("changedLogInfo");
+
+				changedLogInfo.add(valueMap);
+
+				UpdateWrapper<CoreOrganExpandInfo> updateWrapper = new UpdateWrapper<>();
+				updateWrapper.set("UPDATED_TIME", LocalDateTime.now())
+						.eq("ORGAN_ID", coreOrganInfo.getOrganId())
+						.eq("PARAM_NAME", CreditConstants.DEPOSITRULE);//资方计费规则
+
+				Map<String, Object> map = new HashMap<String, Object>();
+
+				BigDecimal depositRatio = new BigDecimal(orgExpandResultDto.getDepositRatio());
+				if (depositRatio.doubleValue() >= 0 && depositRatio.doubleValue() <= 1) {
+
+					map.put("depositRatio", orgExpandResultDto.getDepositRatio());
+				} else {
+					return Rresult.failed(ResultCode.FAIL.getCode(), "保证金比例必须大于等于0且小于等于1");
+				}
+				BigDecimal minUsableAmt = new BigDecimal(orgExpandResultDto.getMinUsableAmt());
+				if (minUsableAmt.doubleValue() > 0 && minUsableAmt.doubleValue() <= 99999999999999L) {
+
+					map.put("minUsableAmt", orgExpandResultDto.getMinUsableAmt());
+				} else {
+					return Rresult.failed(ResultCode.FAIL.getCode(), "可用金额预警必须大于0且小于等于99999999999999");
+				}
+				BigDecimal interestRatio = new BigDecimal(orgExpandResultDto.getInterestRatio());
+				if (interestRatio.doubleValue() >= 0 && interestRatio.doubleValue() <= 1) {
+
+					map.put("interestRatio", orgExpandResultDto.getInterestRatio());
+				} else {
+					return Rresult.failed(ResultCode.FAIL.getCode(), "息费费率必须大于等于0且小于等于1");
+				}
+				BigDecimal depositPrerevRatio = new BigDecimal(orgExpandResultDto.getDepositPrerevRatio());
+				if (depositPrerevRatio.doubleValue() >= 0 && depositPrerevRatio.doubleValue() <= 1) {
+
+					map.put("depositPrerevRatio", orgExpandResultDto.getDepositPrerevRatio());
+				} else {
+					return Rresult.failed(ResultCode.FAIL.getCode(), "息费折扣系数必须大于等于0且小于等于1");
+				}
+				BigDecimal depositAdequateRatio = new BigDecimal(orgExpandResultDto.getDepositAdequateRatio());
+				if (depositAdequateRatio.doubleValue() >= 0 && depositAdequateRatio.doubleValue() <= 1) {
+
+					map.put("depositAdequateRatio", orgExpandResultDto.getDepositAdequateRatio());
+				} else {
+					return Rresult.failed(ResultCode.FAIL.getCode(), "资金充足率必须大于等于0且小于等于1");
+				}
+
+				//记录历史信息
+				map.put("changedLogInfo", changedLogInfo);
+				String paramValue = JSON.toJSONString(map);
+				updateWrapper.set("PARAM_VALUE", paramValue);
+				boolean save = coreOrganExpandInfoService.update(null, updateWrapper);
+				if (save) {
+					log.info("修改资方信息及计费规则完成");
+					return Rresult.ok();
+				}
+
+			}
+		}
+		return Rresult.failed(ResultCode.FAIL.getCode(), ResultCode.FAIL.getMsg());
+	}
+
+	@Transactional(rollbackFor = Exception.class)
+	public Rresult addOrganAndExpandInfo(OrgExpandResultDto orgExpandResultDto) {
+		CoreOrganInfo coreOrganInfo = new CoreOrganInfo();
+		BeanUtils.copyProperties(orgExpandResultDto, coreOrganInfo);
+		Boolean saveInfo = coreOrganInfoService.saveInfo(coreOrganInfo);
+		if (saveInfo) {
+			//资方基本信息保存成功
+			QueryWrapper<CoreOrganInfo> coreOrganInfoQueryWrapper = new QueryWrapper<>();
+			coreOrganInfoQueryWrapper.eq("CONTACT_PERSON_PHONE", orgExpandResultDto.getContactPersonPhone())
+					.eq("CONTACT_PERSON", orgExpandResultDto.getContactPerson())
+					.eq("name", coreOrganInfo.getName())
+					.eq("UNIQUE_ID", coreOrganInfo.getUniqueId())
+					.eq("DELETED_FLAG", DeletedFlagEnum.DEFAULT.getCode());
+			CoreOrganInfo coreOrganInfo1 = coreOrganInfoService.getOne(coreOrganInfoQueryWrapper);
+			//记录拓展信息和操作人
+			WoopayUser woopayUser = SecurityUtils.getUser();
+			Map map = new HashMap<String, String>();
+			BigDecimal depositRatio = new BigDecimal(orgExpandResultDto.getDepositRatio());
+			if (depositRatio.doubleValue() >= 0 && depositRatio.doubleValue() <= 1) {
+
+				map.put("depositRatio", orgExpandResultDto.getDepositRatio());
+			} else {
+				return Rresult.failed(ResultCode.FAIL.getCode(), "保证金比例必须大于等于0且小于等于1");
+			}
+
+			BigDecimal minUsableAmt = new BigDecimal(orgExpandResultDto.getMinUsableAmt());
+			if (minUsableAmt.doubleValue() > 0 && minUsableAmt.doubleValue() <= 99999999999999L) {
+
+				map.put("minUsableAmt", orgExpandResultDto.getMinUsableAmt());
+			} else {
+				return Rresult.failed(ResultCode.FAIL.getCode(), "可用金额预警必须大于0且小于等于99999999999999");
+			}
+
+			BigDecimal interestRatio = new BigDecimal(orgExpandResultDto.getInterestRatio());
+			if (interestRatio.doubleValue() >= 0 && interestRatio.doubleValue() <= 1) {
+
+				map.put("interestRatio", orgExpandResultDto.getInterestRatio());
+			} else {
+				return Rresult.failed(ResultCode.FAIL.getCode(), "息费费率必须大于等于0且小于等于1");
+			}
+
+			BigDecimal depositPrerevRatio = new BigDecimal(orgExpandResultDto.getDepositPrerevRatio());
+			if (depositPrerevRatio.doubleValue() >= 0 && depositPrerevRatio.doubleValue() <= 1) {
+
+				map.put("depositPrerevRatio", orgExpandResultDto.getDepositPrerevRatio());
+			} else {
+				return Rresult.failed(ResultCode.FAIL.getCode(), "息费折扣系数必须大于等于0且小于等于1");
+			}
+
+			BigDecimal depositAdequateRatio = new BigDecimal(orgExpandResultDto.getDepositAdequateRatio());
+			if (depositAdequateRatio.doubleValue() >= 0 && depositAdequateRatio.doubleValue() <= 1) {
+
+				map.put("depositAdequateRatio", orgExpandResultDto.getDepositAdequateRatio());
+			} else {
+				return Rresult.failed(ResultCode.FAIL.getCode(), "资金充足率必须大于等于0且小于等于1");
+			}
+
+			//添加历史修改记录
+			map.put("changedLogInfo", new ArrayList<Object>());
+
+			//上线放开这一行
+			map.put("operator", woopayUser.getUsername());
+			String paramValue = JSON.toJSONString(map);
+			//拿到organId
+			CoreOrganExpandInfo coreOrganExpandInfo = new CoreOrganExpandInfo();
+			coreOrganExpandInfo.setOrganId(coreOrganInfo1.getOrganId());
+			coreOrganExpandInfo.setOrganExpandId(sequence.nextNo());
+			//这个新增只适合于资方计费规则
+			//上线放开这一行
+			coreOrganExpandInfo.setParamName(CreditConstants.DEPOSITRULE);
+			coreOrganExpandInfo.setParamValue(paramValue);
+			coreOrganExpandInfo.setDeletedFlag(DeletedFlagEnum.DEFAULT.getCode());
+			coreOrganExpandInfo.setCreatedTime(LocalDateTime.now());
+			coreOrganExpandInfo.setUpdatedTime(LocalDateTime.now());
+			boolean save = coreOrganExpandInfoService.save(coreOrganExpandInfo);
+			if (save) {
+				return Rresult.ok();
+			}
+		}
+		return Rresult.failed(ResultCode.FAIL.getCode(), ResultCode.FAIL.getMsg());
+	}
+
+	@Transactional(rollbackFor = Exception.class)
+	public Rresult deleteFunderInfoAndExpand(String organId) {
+		//先删除扩展信息，目前只适合于资方
+		QueryWrapper<CoreOrganExpandInfo> queryWrapper = new QueryWrapper<>();
+		queryWrapper.eq("ORGAN_ID", organId);
+		boolean remove = coreOrganExpandInfoService.remove(queryWrapper);
+		if (remove) {
+			//再逻辑删除资方基本信息
+			UpdateWrapper<CoreOrganInfo> coreOrganInfoUpdateWrapper = new UpdateWrapper<>();
+
+			coreOrganInfoUpdateWrapper.set("DELETED_FLAG", DeletedFlagEnum.DELETED.getCode())
+					.eq("ORGAN_ID", organId);
+			boolean update = coreOrganInfoService.update(null, coreOrganInfoUpdateWrapper);
+			if (update) {
+				return Rresult.ok();
+			}
+		}
+		return Rresult.failed(ResultCode.FAIL.getCode(), ResultCode.FAIL.getMsg());
+	}
+
+}
