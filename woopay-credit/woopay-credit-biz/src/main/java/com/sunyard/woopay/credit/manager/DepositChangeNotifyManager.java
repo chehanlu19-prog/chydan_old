@@ -2,6 +2,7 @@ package com.sunyard.woopay.credit.manager;
 
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.InvokeTypeEnum;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
@@ -96,10 +97,12 @@ public class DepositChangeNotifyManager {
 	 * 1. 根据4012接口校验通知类型是否在枚举值中。如果不在返回通知类型有误，否则进入2
 	 * 2. 根据通知类型校验字段是否填写，如果没有填写，返回对应字段必填，否则进入3
 	 * 3. 根据sourceId查询到资方信息，如果没有，返回错误信息查无该资方信息，否则进入4
-	 * 4. 通知类型为3，5通知平台记账
-	 * 5. 封装保证金流水对象，准备存表cr_deposit_funder_flow
-	 * 6. 修改保证金资方统计表cr_deposit_funder_info的资方统计的数据
-	 * 7. 保存日志，流程结束
+	 * 4. 通知类型为3，到cr_loan_cancel_notify根据orderId拿到撤销放款的原因
+	 * 5. 通知类型为3，5通知平台记账
+	 * 6.通知类型为5，发送充值邮件
+	 * 7. 封装保证金流水对象，准备存表cr_deposit_funder_flow
+	 * 8. 修改保证金资方统计表cr_deposit_funder_info的资方统计的数据
+	 * 9. 保存日志，流程结束
 	 * @param reqDto
 	 * @return
 	 */
@@ -155,7 +158,21 @@ public class DepositChangeNotifyManager {
 			log.info("保证金通知失败,错误原因为:{},流程结束", respDto.getResultMsg());
 			return R.failed(respDto);
 		}
-		//到此说明资方信息成功拿到,如果通知类型为3，5通知平台记账
+		//到此说明资方信息成功拿到,如果是撤销放款，通知类型为3，到cr_loan_cancel_notify表中查对应orderId的原因
+		String remark = "";
+		if (DepositNotifyEnum.BUY_OFF_DEDUCTION.getCode().equals(reqDto.getContent().getNoticeType())){
+			QueryWrapper<CrLoanCancelNotify> queryWrapper = new QueryWrapper<>();
+			queryWrapper.eq("order_id",reqDto.getContent().getOrderId());
+			CrLoanCancelNotify cancelNotify = crLoanCancelNotifyService.getOne(queryWrapper);
+			if (cancelNotify == null){
+				respDto.setResultMsg("通知类型为3时,请先通知4014");
+				addLogInfo(reqDto, null, respDto, InvokeTypeEnum.INVOKE_FAILD.getCode(), RespCode.FAIL.getCode(), RespCode.FAIL.getMsg());
+				log.info("保证金通知失败,错误原因为:{},流程结束", respDto.getResultMsg());
+				return R.failed(respDto);
+			}
+			remark = cancelNotify.getReason();
+		}
+		// 如果通知类型为3，5通知平台记账
 		if (DepositNotifyEnum.notifyPlat(reqDto.getContent().getNoticeType())){
 			notifyPlatDeposit(reqDto.getContent(),organInfoR.getData().getOrganId(),organInfoR.getData().getName());
 		}
@@ -171,11 +188,16 @@ public class DepositChangeNotifyManager {
 		crDepositFunderFlow.setChangeFrozenAmt(new BigDecimal(reqDto.getContent().getDepositAmtChgInfo().getChangeFrozenAmt()));
 		crDepositFunderFlow.setChangeUsableAmt(new BigDecimal(reqDto.getContent().getDepositAmtChgInfo().getChangeUsableAmt()));
 		crDepositFunderFlow.setOrderId(reqDto.getContent().getOrderId());
+		crDepositFunderFlow.setRemark(remark);
 		if (reqDto.getContent().getRepayPlanList().size() > 0) {
 			crDepositFunderFlow.setRepayPlanList(reqDto.getContent().getRepayPlanList());
 		}
 		//资方通知统一设置为F
 		crDepositFunderFlow.setOperator("F");
+		//通知类型为5 发送充值到账邮件
+		if (DepositNotifyEnum.RECHARGE.getCode().equals(reqDto.getContent().getNoticeType())){
+			sendEmail(crDepositFunderFlow);
+		}
 		//保存到流水表中
 		boolean save = crDepositFunderFlowService.save(crDepositFunderFlow);
 		if (save){

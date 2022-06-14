@@ -1,6 +1,7 @@
 package com.sunyard.woopay.credit.manager;
 
 import cn.hutool.json.JSONUtil;
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -535,13 +536,13 @@ public class DepositPlatManager {
 	 * 查询资方保证金信息--目前仅适用于富盛单资方
 	 * @param
 	 */
-	private void queryFunderDeposit(){
+	public void queryFunderDeposit(){
 		//查富盛
 		FunderInterDto interDto = new FunderInterDto();
 		interDto.setDepositQueryReqDto(new DepositQueryReqDto());
 		FunderResponse<DepositQueryRespDto> response = funderManager.requestFunder(interDto);
 		if ("10000".equals(response.getCode())){
-			DepositQueryRespDto respDto = response.getData();
+			DepositQueryRespDto respDto = JSON.parseObject(String.valueOf(response.getData()), DepositQueryRespDto.class);
 			//查询成功，更新cr_deposit_info表资方统计的信息
 			UpdateWrapper<CrDepositFunderInfo> wrapper = new UpdateWrapper<>();
 			wrapper.set("total_amt",new BigDecimal(respDto.getFrozenAmt()).add(new BigDecimal(respDto.getUsableAmt())))

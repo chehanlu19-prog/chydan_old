@@ -22,4 +22,10 @@ public class DepositQueryRespDto extends FunderResponseContent {
 
 	@ApiModelProperty(value = "冻结额度")
 	private String frozenAmt;
+
+	@ApiModelProperty(value = "响应描述")
+	private String resultMsg;
+
+	@ApiModelProperty(value = "响应结果")
+	private String result;
 }
