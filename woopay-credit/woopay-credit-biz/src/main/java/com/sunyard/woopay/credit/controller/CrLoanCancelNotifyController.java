@@ -55,10 +55,10 @@ public class CrLoanCancelNotifyController {
      * 分页查询
      * @return
      */
-    @Inner(value = false)
+    //@Inner(value = false)
     @ApiOperation(value = "分页查询", notes = "分页查询")
     @PostMapping("/page" )
-   // @PreAuthorize("@pms.hasPermission('credit_loancancelnotify_view')" )
+    @PreAuthorize("@pms.hasPermission('credit_loancancelnotify_view')" )
     public Rresult getCrLoanCancelNotifyPage(@RequestBody LoanCancelNotifyReqDto reqDto) {
 		log.info("资方放款取消分页查询,请求参数:{}",reqDto);
         return Rresult.ok(crLoanCancelNotifyService.queryPage(new Page(Long.parseLong(reqDto.getCurrent()),Long.parseLong(reqDto.getSize())),reqDto));
