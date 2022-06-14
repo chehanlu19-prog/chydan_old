@@ -113,11 +113,11 @@ public class AccountManage {
 			}
 			Map coreOrganInfo = (Map) coreResult.getData();
 			//商户账簿信息 01-收款账簿，02-退款备付金账簿，03-营销账簿，04-服务费账簿，05-资金账簿 06 冻结账簿 07 在途账簿
-			elecBookList.add(new BookBatchQueryReqDto.ElecBookReqDto(BlngSrcTpEnum.MERCHANT.getCode(),orderLogPay.getMerchantId(),orderLogPay.getGalleryId(),AcctBookTypeEnum.REFUND_PRE_BOOK.getCode()));
+			//elecBookList.add(new BookBatchQueryReqDto.ElecBookReqDto(BlngSrcTpEnum.MERCHANT.getCode(),orderLogPay.getMerchantId(),orderLogPay.getGalleryId(),AcctBookTypeEnum.REFUND_PRE_BOOK.getCode()));
 			elecBookList.add(new BookBatchQueryReqDto.ElecBookReqDto(BlngSrcTpEnum.PLATFORM.getCode(),coreOrganInfo.get("organId").toString(),orderLogPay.getGalleryId(),AcctBookTypeEnum.PLAT_BOOK.getCode()));
 			elecBookList.add(new BookBatchQueryReqDto.ElecBookReqDto(BlngSrcTpEnum.MERCHANT.getCode(),orderLogPay.getMerchantId(),orderLogPay.getGalleryId(), AcctBookTypeEnum.PEND_BOOK.getCode()));
 		}else if(orderType.equals(OrderTypeEnum.REFUND.getCode())){ //01-退款 资方
-			elecBookList.add(new BookBatchQueryReqDto.ElecBookReqDto(BlngSrcTpEnum.MERCHANT.getCode(),orderLogPay.getMerchantId(),orderLogPay.getGalleryId(),AcctBookTypeEnum.REFUND_PRE_BOOK.getCode()));
+			elecBookList.add(new BookBatchQueryReqDto.ElecBookReqDto(BlngSrcTpEnum.MERCHANT.getCode(),orderLogPay.getMerchantId(),orderLogPay.getGalleryId(),AcctBookTypeEnum.PEND_BOOK.getCode()));
 			elecBookList.add(new BookBatchQueryReqDto.ElecBookReqDto(BlngSrcTpEnum.MERCHANT.getCode(),orderLogPay.getMerchantId(),orderLogPay.getGalleryId(), AcctBookTypeEnum.FREE_BOOK.getCode()));
 			//资方已放款完成
 			if (BizTypeEnum.STAGE.getCode().equals(orderLogPay.getBizType())

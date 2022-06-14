@@ -16,9 +16,11 @@
  */
 package com.sunyard.woopay.service.account.service.impl;
 
+import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.constant.enums.OrganTypeEnum;
@@ -33,6 +35,7 @@ import com.sunyard.woopay.common.security.service.WoopayUser;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.data.entity.AcctInfoMain;
 import com.sunyard.woopay.data.entity.CoreAcqGalleryInfo;
+import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.data.mapper.AcctInfoElecBookMapper;
 import com.sunyard.woopay.data.mapper.AcctInfoMainMapper;
 import com.sunyard.woopay.data.uidto.AcctInfoMainBookDto;
@@ -44,7 +47,13 @@ import com.sunyard.woopay.service.channel.dto.request.UserInfoQueryDto;
 import com.sunyard.woopay.service.channel.dto.response.UserInfoQuerResDto;
 import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
 import com.sunyard.woopay.service.core.api.feign.CoreFeign;
+import com.sunyard.woopay.service.core.dto.req.OrganInfoQueryDto;
+import com.sunyard.woopay.service.message.api.feign.MessageNotifyFeign;
+import com.sunyard.woopay.service.message.dto.EventParam;
+import com.sunyard.woopay.service.message.dto.MessageNotifyRequestDto;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -58,6 +67,7 @@ import java.util.List;
  * @date 2021-11-23 21:25:41
  */
 @Service
+@Slf4j
 public class AcctInfoMainServiceImpl extends ServiceImpl<AcctInfoMainMapper, AcctInfoMain> implements AcctInfoMainService {
 
 	@Autowired
@@ -68,6 +78,21 @@ public class AcctInfoMainServiceImpl extends ServiceImpl<AcctInfoMainMapper, Acc
 
 	@Autowired
 	private CoreFeign coreFeign;
+
+	@Autowired
+	private MessageNotifyFeign messageNotifyFeign;
+
+	/**
+	 * 不可提现余额--默认值
+	 */
+	@Value("${nonWithd.defaultAmt}")
+	private String defaultAmt;
+
+	/**
+	 * 更改不可提现余额--预警值
+	 */
+	@Value("${nonWithd.warnAmt}")
+	private String warnAmt;
 
     @Override
     public Boolean insert(AcctInfoMain acctInfoMain) {
@@ -82,6 +107,7 @@ public class AcctInfoMainServiceImpl extends ServiceImpl<AcctInfoMainMapper, Acc
         LocalDateTime currentTime = LocalDateTime.now();
         acctInfoMain.setCreatedTime(currentTime);
         acctInfoMain.setUpdatedTime(currentTime);
+		acctInfoMain.setNonWithdrawAmt(new BigDecimal(defaultAmt));
         return super.save(acctInfoMain);
     }
 
@@ -113,8 +139,16 @@ public class AcctInfoMainServiceImpl extends ServiceImpl<AcctInfoMainMapper, Acc
 		Page<AcctInfoMainBookDto> pageList=baseMapper.pageInfoMain(page,acctInfoMainBookDto);
 		List<AcctInfoMainBookDto> list=pageList.getRecords();
 		for(int i=0;i<list.size();i++){
-
 			List<AcctInfoMainBookDto> bookList=acctInfoElecBookMapper.pageInfoBook(list.get(i).getAcctNo());
+			//计算账户总的冻结余额
+			BigDecimal freezAmount=BigDecimal.ZERO;
+			for(AcctInfoMainBookDto dto:bookList){
+				freezAmount=freezAmount.add(dto.getFreezeAmt());
+			}
+			BigDecimal freezMain=list.get(i).getUsableAmt().subtract(freezAmount);
+			list.get(i).setUsableAmt(freezMain);
+			list.get(i).setFreezeAmt(freezAmount);
+
 			list.get(i).setChildren(bookList);
 		}
 		return pageList.setRecords(list);
@@ -182,5 +216,59 @@ public class AcctInfoMainServiceImpl extends ServiceImpl<AcctInfoMainMapper, Acc
 			list.get(i).setChildren(bookList);
 		}
 		return Rresult.ok(list);
+	}
+
+	@Override
+	public Rresult nonWithdraw(AcctInfoMain acctInfoMain) {
+		log.info("商户更改不可提现余额：",acctInfoMain.getNonWithdrawAmt());
+		if(StringUtils.isEmpty(acctInfoMain.getAcctNo())){
+			return Rresult.failed("FAIL","账户号不能为空");
+		}
+		//获取操作人信息
+		WoopayUser woopayUser=SecurityUtils.getUser();
+		//查询账户信息
+		AcctInfoMain info=baseMapper.selectById(acctInfoMain);
+		//更改的不可提现余额值
+		BigDecimal actionAmt=acctInfoMain.getNonWithdrawAmt();
+		int flag=this.baseMapper.updateById(acctInfoMain);
+		if(SqlHelper.retBool(flag)){
+			//查询商户信息
+			R<CoreOrganInfo> r=coreFeign.queryOrgInfoByCondition(new OrganInfoQueryDto(info.getBlngSrcTp(),info.getBlngSrcId()));
+			log.info("查询商户信息出参{}",r.getData());
+			CoreOrganInfo coreOrganInfo = r.getData();
+			if(actionAmt.compareTo(new BigDecimal(warnAmt))<1){
+				//调低的时候/调整到某一风险值，配置保存后，邮件预警，通知到相关责任人。
+				log.info("调低的时候/调整到某一风险值，配置保存后，邮件预警，通知到相关责任人。");
+				sendWarnNonWithd(actionAmt,coreOrganInfo,acctInfoMain.getNonWithdrawAmt(),woopayUser.getUsername());
+			}
+			return Rresult.ok();
+		}else {
+			return Rresult.failed("FAIL","修改失败");
+		}
+	}
+
+	private Rresult sendWarnNonWithd(BigDecimal oldAmt,CoreOrganInfo coreOrganInfo,BigDecimal actionAmt,String actionName){
+		//原设定的不可提现值
+		String oriNonWithdrawAmt = String.valueOf(oldAmt);
+		//封装参数,准备发送邮件
+
+		//封装消息参数
+		MessageNotifyRequestDto messageNotifyRequestDto = new MessageNotifyRequestDto();
+		JSONObject requestJson = new JSONObject();
+		EventParam eventParam = new EventParam();
+
+		requestJson.put("oriAmt", oriNonWithdrawAmt);
+		requestJson.put("newAmt",actionAmt);
+		requestJson.put("merchantName",coreOrganInfo.getName());
+		requestJson.put("operatorName",actionName);
+
+		messageNotifyRequestDto.setEventId("EventId_00026");
+		eventParam.setTemplateParam(requestJson);
+		messageNotifyRequestDto.setEventContent(String.valueOf(requestJson));
+		messageNotifyRequestDto.setEventParam(eventParam);
+		//发送消息
+		messageNotifyFeign.sendNotify(messageNotifyRequestDto, SecurityConstants.FROM_IN);
+
+		return Rresult.ok();
 	}
 }
