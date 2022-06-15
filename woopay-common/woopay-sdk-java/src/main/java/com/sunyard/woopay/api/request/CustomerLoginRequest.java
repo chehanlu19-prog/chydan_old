@@ -2,6 +2,7 @@ package com.sunyard.woopay.api.request;
 
 import com.sunyard.woopay.api.WoopayRequestContent;
 import com.sunyard.woopay.api.response.CustomerLoginResponse;
+import lombok.Data;
 
 /**
  * @version 1.0
@@ -9,6 +10,7 @@ import com.sunyard.woopay.api.response.CustomerLoginResponse;
  * @Author: lvzhen
  * @Date: 2022/6/14 20:23
  */
+@Data
 public class CustomerLoginRequest implements WoopayRequestContent<CustomerLoginResponse> {
 
 
@@ -46,6 +48,7 @@ public class CustomerLoginRequest implements WoopayRequestContent<CustomerLoginR
 		return CustomerLoginResponse.class;
 	}
 
+	@Data
 	public static class DevcInfo {
 
 		/**
@@ -108,6 +111,7 @@ public class CustomerLoginRequest implements WoopayRequestContent<CustomerLoginR
 
 	}
 
+	@Data
 	public static class LoginInfo {
 		private String loginTime;
 	}
