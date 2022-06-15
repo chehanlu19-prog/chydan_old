@@ -24,6 +24,8 @@ import com.sunyard.woopay.data.po.QueryRefundReqDto;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import java.util.List;
+
 /**
  * 退款订单流水表
  *
@@ -39,4 +41,6 @@ public interface OrderLogRefundMapper extends WoopayBaseMapper<OrderLogRefund> {
 	Page<OrderLogRefund> queryPage(@Param("page") Page page, @Param("query") QueryRefundReqDto queryRefundReqDto);
 
 	String getSumRefRepayAmt(@Param("prntRefundId") String prntRefundId ,@Param("refundType") String refundType);
+
+	List<OrderLogRefund> getWaitRefundSplitOrder(@Param("startDate") String startTime , @Param("endDate") String endTime);
 }
