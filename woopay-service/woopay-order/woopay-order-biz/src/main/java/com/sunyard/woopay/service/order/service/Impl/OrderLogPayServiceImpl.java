@@ -550,7 +550,7 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
         //当日交易金额，交易笔数
         QueryWrapper queryWrapperPay=new QueryWrapper<>();
         queryWrapperPay.eq("MERCHANT_ID",orderLogPay.getMerchantId());
-        queryWrapperPay.eq("order_status",OrderStatusEnum.PAY_SUCCESS.getCode());
+        queryWrapperPay.in("order_status",OrderStatusEnum.PAY_SUCCESS.getCode(),OrderStatusEnum.REFUND_SUCCESS.getCode(),OrderStatusEnum.REFUNDING.getCode());
 		queryWrapperPay.le("DATE_FORMAT(CREATED_TIME,'%Y%m%d')", LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
 		queryWrapperPay.ge("DATE_FORMAT(CREATED_TIME,'%Y%m%d')", LocalDateTime.now().minus(5, ChronoUnit.DAYS).format(DateTimeFormatter.ofPattern("yyyyMMdd")));
 		List<OrderLogPay> listPay=this.baseMapper.selectList(queryWrapperPay);
