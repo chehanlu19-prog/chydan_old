@@ -12,6 +12,7 @@ import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.sign.annotation.ApiSign;
 import com.sunyard.woopay.exchange.dto.*;
 import com.sunyard.woopay.exchange.dto.core.customer.CustomerLoginReqDto;
+import com.sunyard.woopay.exchange.dto.core.customer.CustomerLoginResDto;
 import com.sunyard.woopay.exchange.dto.staticdto.PrecreatePayOrderStaticReqDto;
 import com.sunyard.woopay.exchange.manager.*;
 import com.sunyard.woopay.exchange.service.AbstractCommonReqService;
@@ -704,7 +705,7 @@ public class ExchangeApiController {
 	@ApiSign
 	@Inner(value = false)
 	@PostMapping(value = "/core/customer/login")
-	public ApiRespDto customerLogin(@RequestBody ApiReqDto<CustomerLoginReqDto> reqDto) {
+	public ApiRespDto<CustomerLoginResDto> customerLogin(@RequestBody ApiReqDto<CustomerLoginReqDto> reqDto) {
 		log.info("用户登录请求:{}", JSON.toJSON(reqDto));
 		return customerLoginManager.service(reqDto.getContent());
 	}

@@ -12,6 +12,7 @@ import com.sunyard.woopay.common.core.util.enums.ApiRespCode;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.credit.dto.req.CustOperateLogReqDto;
 import com.sunyard.woopay.exchange.dto.core.customer.CustomerLoginReqDto;
+import com.sunyard.woopay.exchange.dto.core.customer.CustomerLoginResDto;
 import com.sunyard.woopay.service.core.api.feign.CoreFeign;
 import com.sunyard.woopay.service.core.dto.req.CustomerLoginDto;
 import com.sunyard.woopay.service.core.dto.req.DevcInfo;
@@ -42,9 +43,10 @@ public class CustomerLoginManager {
 	 *
 	 * @param reqDto
 	 */
-	public ApiRespDto service(CustomerLoginReqDto reqDto) {
+	public ApiRespDto<CustomerLoginResDto> service(CustomerLoginReqDto reqDto) {
 		//此处只做简单的参数检查，其他的业务逻辑交给具体的模块处理
-		ApiRespDto apiRespDto;
+		ApiRespDto<CustomerLoginResDto> apiRespDto;
+		CustomerLoginResDto customerLoginResDto = new CustomerLoginResDto();
 		try {
 			// 为了捕获异常。
 			ParamValidateUtils.validate(reqDto);
@@ -60,16 +62,27 @@ public class CustomerLoginManager {
 			R result = coreFeign.customerLogin(customerLoginDto, SecurityConstants.FROM);
 			log.info("响应结果：{}", result);
 			if (result != null && result.isSuccess()) {
+				customerLoginResDto.setResult("S");
+				customerLoginResDto.setResultMsg("成功");
 				apiRespDto = ApiRespDto.success();
+				apiRespDto.build(customerLoginResDto);
 			} else {
 				String subMsg = result == null ? null : result.getMsg();
+				customerLoginResDto.setResult("F");
+				customerLoginResDto.setResultMsg(subMsg);
 				apiRespDto = ApiRespDto.fail(ResponseDto.failureResp(null, subMsg));
 			}
 		} catch (Exception e) {
 			log.error("用户登录异常：{}", e.getMessage());
+			customerLoginResDto.setResult("F");
+			customerLoginResDto.setResultMsg(e.getMessage());
 			apiRespDto = ApiRespDto.fail(ApiRespCode.MISS_PARAM.getCode(), ApiRespCode.MISS_PARAM.getMsg(), null, e.getMessage(), null);
 		}
+
+		apiRespDto.build(customerLoginResDto);
+
 		saveLog(reqDto, apiRespDto);
+
 		return apiRespDto;
 	}
 

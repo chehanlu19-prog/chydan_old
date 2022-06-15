@@ -11,4 +11,14 @@ import lombok.Data;
  */
 @Data
 public class CustomerLoginResponse extends WoopayResponseContent {
+
+	/**
+	 * 处理结果
+	 */
+	private String result;
+
+	/**
+	 * 结果描述
+	 */
+	private String resultMsg;
 }
