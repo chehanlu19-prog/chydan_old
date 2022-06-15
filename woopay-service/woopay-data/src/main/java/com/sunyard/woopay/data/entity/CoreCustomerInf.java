@@ -97,7 +97,7 @@ private static final long serialVersionUID = 1L;
      */
 	@TableField(typeHandler = JacksonTypeHandler.class)
     @ApiModelProperty(value="扩展字段")
-    private Object ext;
+    private String ext;
     /**
      * 删除标记
      */
