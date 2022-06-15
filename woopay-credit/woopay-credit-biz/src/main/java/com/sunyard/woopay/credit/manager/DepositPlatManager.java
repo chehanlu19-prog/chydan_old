@@ -17,7 +17,6 @@ import com.sunyard.woopay.credit.dto.req.CrFunderCntFeeRuleDto;
 import com.sunyard.woopay.credit.dto.req.DepositQueryReqDto;
 import com.sunyard.woopay.credit.dto.req.FunderInterDto;
 import com.sunyard.woopay.credit.dto.resp.DepositQueryRespDto;
-import com.sunyard.woopay.credit.dto.resp.ResultRespDto;
 import com.sunyard.woopay.credit.entity.CrDepositFunderFlow;
 import com.sunyard.woopay.credit.entity.CrDepositFunderInfo;
 import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
@@ -122,6 +121,18 @@ public class DepositPlatManager {
 		if (PlatDepositEnum.BORROW.getCode().equals(dto.getChangeType())) {
 			// 如果是借款申请的时候，需要处理是否重复借款申请。
 			borrowCancel(dto);
+		}
+		//退款时增加是否已经撤销放款2022/06/15 --add lvzhen
+		if (PlatDepositEnum.REFUND.getCode().equals(dto.getChangeType())) {
+			//如果是退款的话，查询是否记录了撤销放款
+			CrDepositFunderFlow var = depositFunderFlowService.getOne(Wrappers.lambdaQuery(CrDepositFunderFlow.class)
+					.eq(CrDepositFunderFlow::getOrderId, dto.getOrderId())
+					.eq(CrDepositFunderFlow::getOperator, OrganTypeEnum.PLATFORM.getType())
+					.eq(CrDepositFunderFlow::getNoticeType, PlatDepositEnum.PURCHASE.getCode()).last(LIMIT));
+			if (var != null) {
+				log.info("订单：{}已经记录:{},不在记录退款操作。", dto.getOrderId(), PlatDepositEnum.PURCHASE.getMsg());
+				return;
+			}
 		}
 		PayOrderQueryInfoRespDto orderLogPay = null;
 		// 获取到那个资方，从订单中获取
