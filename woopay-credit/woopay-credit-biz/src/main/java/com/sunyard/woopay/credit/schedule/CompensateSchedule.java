@@ -468,19 +468,19 @@ public class CompensateSchedule {
 				templateParam.put("amount1", amount1);
 
 				JSONObject thing3 = new JSONObject();
-				thing3.put("value", payOrderQueryInfoRespDto.getSubject());
+				thing3.put("value", payOrderQueryInfoRespDto.getSubject().substring(0,20));
 				templateParam.put("thing3", thing3);
 
 				JSONObject thing9 = new JSONObject();
-				thing9.put("value", iouInfo.getMerchantName());
+				thing9.put("value", iouInfo.getMerchantName().substring(0,20));
 				templateParam.put("thing9", thing9);
 			} else if (CreditTemplateTypeEnum.OVERDUE_WARN.getCode().equals(repaymentPlan.getTemplateType())) {
 				JSONObject thing4 = new JSONObject();
-				thing4.put("value", "您有一笔待还款订单可以还款，请尽快支付");
+				thing4.put("value", "您有一笔待还款订单即将逾期，请尽快支付");
 				templateParam.put("thing4", thing4);
 
 				JSONObject thing6 = new JSONObject();
-				thing6.put("value", payOrderQueryInfoRespDto.getSubject());
+				thing6.put("value", payOrderQueryInfoRespDto.getSubject().substring(0,20));
 				templateParam.put("thing6", thing6);
 
 				JSONObject amount2 = new JSONObject();
@@ -496,7 +496,7 @@ public class CompensateSchedule {
 				templateParam.put("thing1", thing1);
 
 				JSONObject thing2 = new JSONObject();
-				thing2.put("value", payOrderQueryInfoRespDto.getSubject());
+				thing2.put("value", payOrderQueryInfoRespDto.getSubject().substring(0,20));
 				templateParam.put("thing2", thing2);
 
 				JSONObject amount3 = new JSONObject();
@@ -523,8 +523,7 @@ public class CompensateSchedule {
 			}
 			return true;
 		} catch (Exception e) {
-			e.printStackTrace();
-			log.error("小程序信息发消息中心异常");
+			log.error("小程序信息发消息中心异常{}",e);
 			return false;
 		}
 	}
@@ -612,8 +611,7 @@ public class CompensateSchedule {
 			}
 			return true;
 		} catch (Exception e) {
-			e.printStackTrace();
-			log.error("短信发消息中心异常!",e);
+			log.error("短信发消息中心异常!{}",e);
 			return false;
 		}
 	}
