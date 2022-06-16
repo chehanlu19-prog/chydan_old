@@ -80,10 +80,10 @@ public class CustomerManager {
 				customerInf.setDeletedFlag(DeletedFlagEnum.DEFAULT.getCode());
 				coreCustomerInfService.save(customerInf);
 			}
-			if (StringUtils.isNotEmpty(dto.getOutOrderId())) {
+			if (StringUtils.isNotEmpty(dto.getOrderId())) {
 				// 如果有订单信息
 				OrderLinkCustomerReqDto orderReqDto = new OrderLinkCustomerReqDto();
-				orderReqDto.setOrderId(dto.getOutOrderId());
+				orderReqDto.setOrderId(dto.getOrderId());
 				orderReqDto.setCustomerId(dto.getCustomerId());
 				log.info("订单设置用户id入参：{}", JSONUtil.toJsonStr(orderReqDto));
 				woopayOrderFeign.customerOrder(orderReqDto, SecurityConstants.FROM);

@@ -62,10 +62,10 @@ public class CoreCustomerLoginInfo extends Model<CoreCustomerLoginInfo> {
     private String openId;
 
     /**
-     * 外部订单号
+     * 订单号
      */
-    @ApiModelProperty(value="外部订单号")
-    private String outOrderId;
+    @ApiModelProperty(value="订单号")
+    private String orderId;
 
     /**
      * 设备信息
