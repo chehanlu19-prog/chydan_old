@@ -33,6 +33,7 @@ import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.autoconfigure.klock.annotation.Klock;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -97,35 +98,40 @@ public class RefundSplitSchedule {
 		}
 		for(OrderLogRefund orderLogRefund : orderLogRefundList){
 			try {
-				log.info("退款订单号：【{}】开始退款分账",orderLogRefund.getRefundId());
-				//1.根据源支付订单号，源外部订单号查询支付订单流水号
-				OrderLogPay orderLogPay =orderLogPayService.queryByOrderId(orderLogRefund.getRefundOriOrderId(),"");
-				//2.原支付订单必须先记账完成，才能开始退款分账
-				if(!ChargeOffStatusEnum.ACCT_SUCCESS.getCode().equals(orderLogPay.getChargeOffStatus())){
-					log.info("原交易订单未记账成功，等待记账成功后再处理！");
-					continue;
-				}
-				//3.原支付订单必须先分账完成，才能开始退款分账
-				if(!SplitStatusEnum.ACCT_SUCCESS.getCode().equals(orderLogPay.getSplitStatus())){
-					log.info("原交易订单未分账成功，等待分分账成功后再处理！");
-					continue;
-				}
-				if(RefundTypeEnum.PAY.getCode().equals(orderLogRefund.getRefundType())){
-					//退支付分账检查
-					refundPayCheck(orderLogRefund);
-					//退支付分账
-					refundPaySplit(orderLogPay,orderLogRefund);
-				}else if(RefundTypeEnum.REFUND.getCode().equals(orderLogRefund.getRefundType())){
-					//退还款分账检查
-					refundRepayCheck(orderLogRefund);
-					//退还款分账Re
-					refundRePaySplit(orderLogPay,orderLogRefund);
-				}
+				execteRefundSplit(orderLogRefund);
 			}catch (Exception e){
 				log.error("当前退款订单号【{}】分账失败",orderLogRefund.getRefundId(),e);
 				sendRefundExceToMessage(orderLogRefund.getRefundId(),e.getMessage());
 				XxlJobHelper.log(e);
 			}
+		}
+	}
+
+	@Klock(keys = {"#orderLogRefund.refundId"})
+	public void execteRefundSplit(OrderLogRefund orderLogRefund){
+		log.info("退款订单号：【{}】开始退款分账",orderLogRefund.getRefundId());
+		//1.根据源支付订单号，源外部订单号查询支付订单流水号
+		OrderLogPay orderLogPay =orderLogPayService.queryByOrderId(orderLogRefund.getRefundOriOrderId(),"");
+		//2.原支付订单必须先记账完成，才能开始退款分账
+		if(!ChargeOffStatusEnum.ACCT_SUCCESS.getCode().equals(orderLogPay.getChargeOffStatus())){
+			log.info("原交易订单未记账成功，等待记账成功后再处理！");
+			return;
+		}
+		//3.原支付订单必须先分账完成，才能开始退款分账
+		if(!SplitStatusEnum.ACCT_SUCCESS.getCode().equals(orderLogPay.getSplitStatus())){
+			log.info("原交易订单未分账成功，等待分分账成功后再处理！");
+			return;
+		}
+		if(RefundTypeEnum.PAY.getCode().equals(orderLogRefund.getRefundType())){
+			//退支付分账检查
+			refundPayCheck(orderLogRefund);
+			//退支付分账
+			refundPaySplit(orderLogPay,orderLogRefund);
+		}else if(RefundTypeEnum.REFUND.getCode().equals(orderLogRefund.getRefundType())){
+			//退还款分账检查
+			refundRepayCheck(orderLogRefund);
+			//退还款分账Re
+			refundRePaySplit(orderLogPay,orderLogRefund);
 		}
 	}
 
@@ -244,6 +250,7 @@ public class RefundSplitSchedule {
 			log.info("调信贷中心.商户退款通知接口出参：{}",result);
 			if(!result.isSuccess()){
 				log.error("调信贷中心.商户退款通知接失败:{}",result.getMsg());
+				throw new OrderException("调信贷中心.商户退款通知接失败原因:"+result.getMsg());
 			}
 		}
 
