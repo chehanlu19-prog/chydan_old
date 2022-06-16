@@ -1,4 +1,4 @@
-package com.sunyard.woopay.credit.sendFunder.enums;
+package com.sunyard.woopay.common.core.constant.enums;
 
 /**
  * @author taoye

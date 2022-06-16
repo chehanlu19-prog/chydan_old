@@ -1,8 +1,13 @@
 package com.sunyard.woopay.credit.dto.req;
 
 import com.sunyard.woopay.common.core.annotation.NotNull;
+import com.sunyard.woopay.common.core.constant.enums.DepositNotifyEnum;
+import com.sunyard.woopay.common.core.constant.errorCodeEnums.ParamValidateError;
 import com.sunyard.woopay.common.core.dto.ApiReqContentDto;
+import com.sunyard.woopay.common.core.exception.ParamValidateMissException;
+import com.sunyard.woopay.common.core.util.CollectionUtils;
 import com.sunyard.woopay.common.core.util.ParamValidateUtils;
+import com.sunyard.woopay.common.core.util.StringUtils;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
@@ -73,5 +78,50 @@ public class DepositNotifyReqDto implements ApiReqContentDto {
 	public void validateParam() {
 		//必输性校验
 		ParamValidateUtils.validate(this);
+		if (DepositNotifyEnum.RECHARGE.getCode().equals(this.getNoticeType())){
+
+			if (StringUtils.isEmpty(this.getDepositAmtInfo().getUsableAmt())){
+				throw new ParamValidateMissException(ParamValidateError.MISS_USABLE_AMT);
+			}
+			if (StringUtils.isEmpty(this.getDepositAmtInfo().getFrozenAmt())){
+				throw new ParamValidateMissException(ParamValidateError.MISS_FROZEN_AMT);
+			}
+			if (StringUtils.isEmpty(this.getDepositAmtChgInfo().getDepositRatio())) {
+				throw new ParamValidateMissException(ParamValidateError.MISS_DEPOSIT_RATIO);
+			}
+			if (StringUtils.isEmpty(this.getChangedTime())){
+				throw new ParamValidateMissException(ParamValidateError.MISS_CHANGED_TIME);
+			}
+		}else if (DepositNotifyEnum.OVERDUE_DEDUCTION.getCode().equals(this.getNoticeType()) ||
+				DepositNotifyEnum.BUY_OFF_DEDUCTION.getCode().equals(this.getNoticeType())){
+			//通知类型为2 3
+			if (StringUtils.isEmpty(this.getDepositAmtInfo().getUsableAmt())){
+				throw new ParamValidateMissException(ParamValidateError.MISS_USABLE_AMT);
+			}
+			if (StringUtils.isEmpty(this.getDepositAmtInfo().getFrozenAmt())){
+				throw new ParamValidateMissException(ParamValidateError.MISS_FROZEN_AMT);
+			}
+			if (StringUtils.isEmpty(this.getDepositAmtChgInfo().getDepositRatio())){
+				throw new ParamValidateMissException(ParamValidateError.MISS_DEPOSIT_RATIO);
+			}
+			if (StringUtils.isEmpty(this.getDepositAmtChgInfo().getChangeFrozenAmt())){
+				throw new ParamValidateMissException(ParamValidateError.MISS_CHANGE_FROZEN_AMT);
+			}
+			if (StringUtils.isEmpty(this.getDepositAmtChgInfo().getChangeUsableAmt())){
+				throw new ParamValidateMissException(ParamValidateError.MISS_CHANGE_USABLE_AMT);
+			}
+			if (StringUtils.isEmpty(this.getOrderId())){
+				throw new ParamValidateMissException(ParamValidateError.MISS_ORDER_ID);
+			}
+			if (StringUtils.isEmpty(this.getChangedTime())){
+				throw new ParamValidateMissException(ParamValidateError.MISS_CHANGED_TIME);
+			}
+			if (CollectionUtils.isEmpty(this.getRepayPlanList())){
+				throw new ParamValidateMissException(ParamValidateError.MISS_REPAY_PLAN_LIST);
+			}
+
+		}else {
+			throw new ParamValidateMissException(ParamValidateError.WRONG_NOTICE_TYPE);
+		}
 	}
 }
