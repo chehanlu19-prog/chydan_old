@@ -9,8 +9,8 @@
                         <result property="customerName" column="CUSTOMER_NAME"/>
                         <result property="phoneNumber" column="PHONE_NUMBER"/>
                         <result property="unionId" column="UNION_ID"/>
-                        <result property="openid" column="OPENID"/>
-                        <result property="outOrderId" column="OUT_ORDER_ID"/>
+                        <result property="openId" column="OPENID"/>
+                        <result property="orderId" column="ORDER_ID"/>
                         <result property="devcinfo" column="DEVCINFO"/>
                         <result property="loginTime" column="LOGIN_TIME"/>
                         <result property="createdTime" column="CREATED_TIME"/>

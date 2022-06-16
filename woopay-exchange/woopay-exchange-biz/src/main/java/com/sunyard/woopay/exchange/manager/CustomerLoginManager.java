@@ -52,6 +52,7 @@ public class CustomerLoginManager {
 			ParamValidateUtils.validate(reqDto);
 			CustomerLoginDto customerLoginDto = new CustomerLoginDto();
 			BeanUtils.copyProperties(reqDto, customerLoginDto);
+			customerLoginDto.setOrderId(reqDto.getOutOrderId());
 			DevcInfo devcInfo = new DevcInfo();
 			BeanUtils.copyProperties(reqDto.getDevcInfo(), devcInfo);
 			LoginInfo loginInfo = new LoginInfo();

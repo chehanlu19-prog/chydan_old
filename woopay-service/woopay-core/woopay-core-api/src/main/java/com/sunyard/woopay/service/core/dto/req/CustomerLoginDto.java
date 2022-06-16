@@ -15,8 +15,8 @@ import lombok.Data;
 @ApiModel(value = "用户登录信息")
 public class CustomerLoginDto {
 
-	@ApiModelProperty(value = "外部订单号")
-	private String outOrderId;
+	@ApiModelProperty(value = "订单号")
+	private String orderId;
 
 
 	@ApiModelProperty(value = "用户号")
