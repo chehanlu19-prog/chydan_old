@@ -42,4 +42,10 @@ public interface CrDepositFunderFlowService extends IService<CrDepositFunderFlow
 
 	List<CrRepaymentPlan> getOverdue();
 
+	/**
+	 * 9:30保证金预警时，查询所有逾期所欠的金额
+	 * @return
+	 */
+	List<CrRepaymentPlan> queryDue();
+
 }
