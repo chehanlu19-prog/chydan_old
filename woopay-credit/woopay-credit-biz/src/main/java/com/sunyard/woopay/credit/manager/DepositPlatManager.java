@@ -1,9 +1,11 @@
 package com.sunyard.woopay.credit.manager;
 
 import cn.hutool.json.JSONUtil;
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.CreditRepayStatusEnum;
@@ -12,11 +14,15 @@ import com.sunyard.woopay.common.core.constant.enums.credit.PlatDepositEnum;
 import com.sunyard.woopay.common.core.util.*;
 import com.sunyard.woopay.credit.dto.command.CrDepositFunderFlowCommand;
 import com.sunyard.woopay.credit.dto.req.CrFunderCntFeeRuleDto;
+import com.sunyard.woopay.credit.dto.req.DepositQueryReqDto;
+import com.sunyard.woopay.credit.dto.req.FunderInterDto;
+import com.sunyard.woopay.credit.dto.resp.DepositQueryRespDto;
 import com.sunyard.woopay.credit.entity.CrDepositFunderFlow;
 import com.sunyard.woopay.credit.entity.CrDepositFunderInfo;
 import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
 import com.sunyard.woopay.credit.event.CreditConstants;
 import com.sunyard.woopay.credit.event.DepositDTO;
+import com.sunyard.woopay.credit.sendFunder.FunderResponse;
 import com.sunyard.woopay.credit.service.CrDepositFunderFlowService;
 import com.sunyard.woopay.credit.service.CrDepositFunderInfoService;
 import com.sunyard.woopay.credit.service.CrRepaymentPlanService;
@@ -38,6 +44,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -69,6 +76,8 @@ public class DepositPlatManager {
 	@Autowired(required = false)
 	private MessageNotifyFeign messageNotifyFeign;
 
+	@Autowired
+	private FunderManager funderManager;
 
 	/**
 	 * 增加平台保证金变动信息
@@ -112,6 +121,18 @@ public class DepositPlatManager {
 		if (PlatDepositEnum.BORROW.getCode().equals(dto.getChangeType())) {
 			// 如果是借款申请的时候，需要处理是否重复借款申请。
 			borrowCancel(dto);
+		}
+		//退款时增加是否已经撤销放款2022/06/15 --add lvzhen
+		if (PlatDepositEnum.REFUND.getCode().equals(dto.getChangeType())) {
+			//如果是退款的话，查询是否记录了撤销放款
+			CrDepositFunderFlow var = depositFunderFlowService.getOne(Wrappers.lambdaQuery(CrDepositFunderFlow.class)
+					.eq(CrDepositFunderFlow::getOrderId, dto.getOrderId())
+					.eq(CrDepositFunderFlow::getOperator, OrganTypeEnum.PLATFORM.getType())
+					.eq(CrDepositFunderFlow::getNoticeType, PlatDepositEnum.PURCHASE.getCode()).last(LIMIT));
+			if (var != null) {
+				log.info("订单：{}已经记录:{},不在记录退款操作。", dto.getOrderId(), PlatDepositEnum.PURCHASE.getMsg());
+				return;
+			}
 		}
 		PayOrderQueryInfoRespDto orderLogPay = null;
 		// 获取到那个资方，从订单中获取
@@ -448,6 +469,11 @@ public class DepositPlatManager {
 	}
 
 	private void doRecon(List<ReconData> reconDataList) {
+		try {
+			queryFunderDeposit();
+		}catch (Exception e){
+			log.error("保证金对账，查询富盛保证金信息异常,{}",e.getMessage());
+		}
 		//查询未对平的资方
 		LambdaQueryWrapper<CrDepositFunderInfo> wrapper = Wrappers.lambdaQuery(CrDepositFunderInfo.class)
 				.eq(CrDepositFunderInfo::getOperator, OrganTypeEnum.FUNDER.getType());
@@ -517,4 +543,25 @@ public class DepositPlatManager {
 		private BigDecimal pTotalAmt;
 	}
 
+	/**
+	 * 查询资方保证金信息--目前仅适用于富盛单资方
+	 * @param
+	 */
+	public void queryFunderDeposit(){
+		//查富盛
+		FunderInterDto interDto = new FunderInterDto();
+		interDto.setDepositQueryReqDto(new DepositQueryReqDto());
+		FunderResponse<DepositQueryRespDto> response = funderManager.requestFunder(interDto);
+		if ("10000".equals(response.getCode())){
+			DepositQueryRespDto respDto = JSON.parseObject(String.valueOf(response.getData()), DepositQueryRespDto.class);
+			//查询成功，更新cr_deposit_info表资方统计的信息
+			UpdateWrapper<CrDepositFunderInfo> wrapper = new UpdateWrapper<>();
+			wrapper.set("total_amt",new BigDecimal(respDto.getFrozenAmt()).add(new BigDecimal(respDto.getUsableAmt())))
+					.set("usable_amt",new BigDecimal(respDto.getUsableAmt()))
+					.set("frozen_amt",new BigDecimal(respDto.getFrozenAmt()))
+					.set("updated_time", LocalDateTime.now())
+					.eq("operator","F");
+			depositFunderInfoService.update(wrapper);
+		}
+	}
 }

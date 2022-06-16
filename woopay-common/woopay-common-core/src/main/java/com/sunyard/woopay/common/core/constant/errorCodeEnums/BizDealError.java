@@ -152,8 +152,18 @@ public enum BizDealError implements EnumAware {
 	CR_ALL_UPDATE_ORDER_FAILD("CR_ALL_UPDATE_ORDER_FAILD","更新订单信息失败,需全额支付"),
 	CR_ALL_STAGE_IS_NULL("CR_ALL_STAGE_IS_NULL","分期信息为空,请全额支付"),
 	CR_REFUSE_SAVE_CUST_OPERATE_FAILD("CR_REFUSE_SAVE_CUST_OPERATE_FAILD","登记客户操作流水表失败"),
-
-
+	CR_LACK_4014_NOTIFY("CR_LACK_4014_NOTIFY","未收到收买撤销通知4014"),
+	CR_IS_REFUND("CR_IS_REFUND","商户已退款"),
+	CR_CHECK_ORDER_ID("CR_CHECK_ORDER_ID","订单号检查有误"),
+	CR_CHECK_REPAY_ID("CR_CHECK_REPAY_ID","还款计划检查有误"),
+	CR_MIS_MATCH_MONEY("CR_MIS_MATCH_MONEY","双方金额不等,请核对"),
+	CR_OVERDUE_LESS_SIX("CR_OVERDUE_LESS_SIX","逾期不等于6天"),
+	CR_ORDER_IS_REFUND("CR_ORDER_IS_REFUND","还款计划有已还款"),
+	CR_NOT_TWO_DAY("CR_NOT_TWO_DAY","收买撤销通知日期并非相差两天"),
+	CR_UNKNOWN_ERROR("CR_UNKNOWN_ERROR","未知异常"),
+	CR_LOGIN_CHECK_EXPT("CR_LOGIN_CHECK_EXPT","逻辑校验失败"),
+	CR_NO_FUNDER_INFO("CR_NO_FUNDER_INFO","查无资方信息"),
+	CR_IS_NOTIFIED("CR_IS_NOTIFIED","已经通知过了"),
 	;
 	private String code;
 	private String msg;
