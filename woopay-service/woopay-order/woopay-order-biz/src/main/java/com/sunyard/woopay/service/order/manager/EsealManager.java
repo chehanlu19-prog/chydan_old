@@ -225,8 +225,8 @@ public class EsealManager {
 				extUpdate.setExpireDate(expireTime);
 				CoreCustomerInf customerUpdate = new CoreCustomerInf();
 				customerUpdate.setCustomerId(reqDto.getCustomerId());
-//				customerUpdate.setExt(JSONObject.toJSONString(extUpdate));
-				customerUpdate.setExt(extUpdate);
+				customerUpdate.setExt(JSONObject.toJSONString(extUpdate));
+//				customerUpdate.setExt(extUpdate);
 				log.info("更新客户信息表入参{}", customerUpdate);
 				coreFeign.updateCustomerInfo(customerUpdate, SecurityConstants.FROM_IN);
 			}

@@ -819,4 +819,16 @@ public class StringUtils {
 		return cnt;
 	}
 
+	/**
+	 * 过滤掉指定的特殊字符：
+	 * @param str
+	 * @return
+	 */
+	public static Matcher filterSpecialCharCpcn(String str) {
+		if (StringUtils.isNotEmpty(str)) {
+			String regEx = "[~@#$%^&*+';'<>/~！“”\"'’]";
+			return Pattern.compile(regEx).matcher(str);
+		}
+		return null;
+	}
 }
