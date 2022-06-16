@@ -48,66 +48,6 @@
                         <result property="updatedTime" column="updated_time"/>
             </resultMap>
 
-	<update id="updateMchDetail" parameterType="com.sunyard.woopay.data.entity.DataboardMchDetail">
-		update databoard_mch_detail
-		<set>
-			<if test="databoardMchDetail.payOrderNum!=null and databoardMchDetail.payOrderNum !=''">
-				pay_order_num = pay_order_num + #{databoardMchDetail.payOrderNum,jdbcType=INTEGER},
-			</if>
-			<if test="databoardMchDetail.payTotalAmt!=null and databoardMchDetail.payTotalAmt !=''">
-				pay_total_amt = pay_total_amt + #{databoardMchDetail.payTotalAmt,jdbcType=DECIMAL},
-			</if>
-			<if test="databoardMchDetail.payCustNum!=null and databoardMchDetail.payCustNum !=''">
-				pay_cust_num = pay_cust_num + #{databoardMchDetail.payCustNum,jdbcType=INTEGER},
-			</if>
-			<if test="databoardMchDetail.refundOrderNum!=null and databoardMchDetail.refundOrderNum !=''">
-				refund_order_num = refund_order_num + #{databoardMchDetail.refundOrderNum,jdbcType=DECIMAL},
-			</if>
-			<if test="databoardMchDetail.serviceFeeIncome!=null and databoardMchDetail.serviceFeeIncome !=''">
-				service_fee_income = service_fee_income + #{databoardMchDetail.serviceFeeIncome,jdbcType=DECIMAL},
-			</if>
-			<if test="databoardMchDetail.refundTotalAmt!=null and databoardMchDetail.refundTotalAmt !=''">
-				refund_total_amt = refund_total_amt + #{databoardMchDetail.refundTotalAmt,jdbcType=DECIMAL},
-			</if>
-			<if test="databoardMchDetail.onlineOrderNum!=null and databoardMchDetail.onlineOrderNum !=''">
-				online_order_num = online_order_num + #{databoardMchDetail.onlineOrderNum,jdbcType=INTEGER},
-			</if>
-			<if test="databoardMchDetail.storeOrderNum!=null and databoardMchDetail.storeOrderNum !=''">
-				store_order_num = store_order_num + #{databoardMchDetail.storeOrderNum,jdbcType=INTEGER},
-			</if>
-			<if test="databoardMchDetail.storeMovepinNum!=null and databoardMchDetail.storeMovepinNum !=''">
-				store_movepin_num = store_movepin_num + #{databoardMchDetail.storeMovepinNum,jdbcType=INTEGER},
-			</if>
-			<if test="databoardMchDetail.mchOvdOrderAmt!=null and databoardMchDetail.mchOvdOrderAmt !=''">
-				mch_ovd_order_amt = mch_ovd_order_amt + #{databoardMchDetail.mchOvdOrderAmt,jdbcType=DECIMAL},
-			</if>
-			<if test="databoardMchDetail.defaultQuota!=null and databoardMchDetail.defaultQuota !=''">
-				default_quota = #{databoardMchDetail.defaultQuota,jdbcType=DECIMAL},
-				<if test="databoardMchDetail.usableQuota!=null and databoardMchDetail.usableQuota !=''">
-					usable_quota = #{databoardMchDetail.usableQuota,jdbcType=DECIMAL},
-				</if>
-			</if>
-			<if test="databoardMchDetail.defaultQuota == null || databoardMchDetail.defaultQuota ==''">
-				<if test="type != null">/*支付*/
-					<if test="databoardMchDetail.usableQuota!=null and databoardMchDetail.usableQuota !=''">
-						usable_quota = usable_quota - #{databoardMchDetail.usableQuota,jdbcType=DECIMAL},
-					</if>
-				</if>
-				<if test="type == null || type == ''">/*还款/退款*/
-					<if test="databoardMchDetail.usableQuota!=null and databoardMchDetail.usableQuota !=''">
-						usable_quota = usable_quota + #{databoardMchDetail.usableQuota,jdbcType=DECIMAL},
-					</if>
-				</if>
-			</if>
-			<if test="databoardMchDetail.invalidTime!=null ">
-				invalid_time = #{databoardMchDetail.invalidTime,jdbcType=DATE},
-			</if>
-			UPDATED_TIME = now()
-		</set>
-		where mch_detail_date = #{nowDate,jdbcType=DATE} and
-			  merchant_id = #{databoardMchDetail.merchantId,jdbcType=VARCHAR}
-	</update>
-
 	<resultMap id="mchDetail" type="com.sunyard.woopay.data.dto.resp.order.board.QueryMchDetailListRespDto">
 		<result property="custUnitPrice" column="custUnitPrice"/>
 		<result property="mchDetailDate" column="mch_detail_date"/>
@@ -167,6 +107,100 @@
 		</if>
         order by mch_detail_date DESC,id DESC
     </select>
+
+	<select id="queryAcct" resultType="com.sunyard.woopay.data.entity.AcctLogApply">
+		select * from acct_log_apply
+		<where>
+			apply_type='05' and apply_status='S' and deleted_flag='0'
+			<if test="merchantId != null">
+				and blng_src_id != #{merchantId}
+			</if>
+			<if test="exeDate != null">
+				and DATE_FORMAT(updated_time, '%Y%m%d') &lt;= #{exeDate}
+			</if>
+			<if test="type != null">
+				and blng_src_tp = #{type}
+			</if>
+		</where>
+	</select>
+
+	<select id="mchPay" resultType="com.sunyard.woopay.data.po.MchDetailResultPo">
+		select sum(order_sum_amt) payTotalAmt,count(order_id) payOrderNum,count(distinct merchant_id) payCustNum from order_log_pay
+		<where>
+			order_status in ('3','6') and biz_type='01'
+			<if test="merchantId != null">
+				and merchant_id = #{merchantId}
+			</if>
+			<if test="exeDate != null">
+				and trading_date = #{exeDate}
+			</if>
+		</where>
+	</select>
+
+	<select id="mchRefund" resultType="com.sunyard.woopay.data.po.MchDetailResultPo">
+		select sum(order_sum_amt) refundTotalAmt,count(refund_id) refundOrderNum from order_log_refund
+		<where>
+			refund_status='3' and refund_id=prnt_refund_id
+			<if test="merchantId != null">
+				and MERCHANT_ID = #{merchantId}
+			</if>
+			<if test="exeDate != null">
+				and refund_time = #{exeDate}
+			</if>
+		</where>
+	</select>
+	
+	<select id="mchOnlineOrder" resultType="com.sunyard.woopay.data.po.MchDetailResultPo">
+		select count(order_id) onlineOrderNum from order_log_pay
+		<where>
+			order_status in('3','6') and biz_type='01' and biz_scenes ='00'
+			<if test="merchantId != null">
+				and MERCHANT_ID = #{merchantId}
+			</if>
+			<if test="exeDate != null">
+				and trading_date = #{exeDate}
+			</if>
+		</where>
+	</select>
+
+	<select id="mchStoreOrder" resultType="com.sunyard.woopay.data.po.MchDetailResultPo">
+		select count(order_id) storeOrderNum,count(distinct store_id) storeMovepinNum  from order_log_pay
+		<where>
+			order_status in('3','6') and biz_type='01' and biz_scenes in('01','02','03')
+			<if test="merchantId != null">
+				and MERCHANT_ID = #{merchantId}
+			</if>
+			<if test="exeDate != null">
+				and trading_date = #{exeDate}
+			</if>
+		</where>
+	</select>
+
+	<select id="creditQuery" resultType="com.sunyard.woopay.data.po.MchDetailResultPo">
+		select default_quota defaultQuota,usable_quota usableQuota, invalid_time invalidTime from cr_user_credit_info where credit_status='05' and merchant_id=#{merchantId}
+	</select>
+
+	<select id="mchBaybackAmt" resultType="com.sunyard.woopay.data.po.MchDetailResultPo">
+		SELECT sum(d.PLAN_REPAY_AMT) mchOvdOrderAmt FROM order_log_pay c,(SELECT * FROM cr_repayment_plan cr
+		INNER JOIN (SELECT pay_order_id payOrderId, CURRENT_DAY currentDay FROM cr_repayment_plan
+		WHERE PAY_ORDER_ID IN ( select pay_order_id from cr_repayment_plan
+		<where>
+			overdue_day > '5' and REPAY_STATUS='4'
+			<if test="exeDate != null">
+				and PLAN_REPAY_DATE &lt;=  #{exeDate}
+			</if>
+		</where>
+		 ) ) tt ON cr.PAY_ORDER_ID = tt.payOrderId WHERE
+		cr.PAY_ORDER_ID = tt.payOrderId  AND cr.CURRENT_DAY >= tt.currentDay ) d
+		<where>
+			c.order_id = d.pay_order_id
+			<if test="merchantId != null">
+				and c.MERCHANT_ID = #{merchantId}
+			</if>
+		</where>
+	</select>
+
+
 
 
 </mapper>

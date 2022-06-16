@@ -19,9 +19,10 @@ package com.sunyard.woopay.data.mapper;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
-import com.sunyard.woopay.data.dto.resp.EarlyclearRespDto;
+import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
 import com.sunyard.woopay.data.dto.resp.order.board.FinanceControlQueryListRespDto;
 import com.sunyard.woopay.data.entity.DataboardFinanceControl;
+import com.sunyard.woopay.data.po.FinanceControlQueryResultPo;
 import com.sunyard.woopay.data.po.order.board.QueryDataBoardFinancePo;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -37,14 +38,64 @@ import java.util.List;
 @Mapper
 public interface DataboardFinanceControlMapper extends WoopayBaseMapper<DataboardFinanceControl> {
 
-	int updateFinanceControl(@Param("dataFinanceControl") DataboardFinanceControl databoardFinanceControl, @Param("nowDate") String nowDate);
-
 	Page<FinanceControlQueryListRespDto> queryFinanceControl(@Param("page") Page page,@Param("queryData") QueryDataBoardFinancePo financePo);
 
-	String cusumOvdAmt (@Param("funderId")String funderId,@Param("merchantId")String merchantId);
-	String onloanAmt (@Param("funderId")String funderId,@Param("merchantId")String merchantId);
-	List<EarlyclearRespDto> cusumEarlyclearNum (@Param("funderId")String funderId, @Param("merchantId")String merchantId);
-	String cusumLoanAmt(@Param("funderId")String funderId,@Param("merchantId")String merchantId);
-	String overdueStatusAmt(@Param("funderId") String funderId,@Param("merchantId") String merchantId);
+	/**
+	 * 查询在当日逾期的订单
+	 */
+	List<CrRepaymentPlan> repaymentList(@Param("funderId")String funderId,@Param("merchantId")String merchantId, @Param("exeDate")String exeDate);
+	/**
+	 * 查询订单是否逾期过
+	 */
+	List<CrRepaymentPlan> ovdOrder(@Param("payOrderId")String payOrderId,@Param("currentDay")String currentDay,@Param("customerId")String customerId,@Param("planRepayDate")String planRepayDate);
+	/**
+	 * 当日放款金额
+	 */
+	FinanceControlQueryResultPo loanTotalAmt(@Param("funderId")String funderId,@Param("merchantId")String merchantId, @Param("exeDate")String exeDate);
+	/**
+	 * 当日回款金额
+	 */
+	String repayAmt(@Param("funderId")String funderId,@Param("merchantId")String merchantId, @Param("exeDate")String exeDate);
+	String refundAmt(@Param("funderId")String funderId,@Param("merchantId")String merchantId, @Param("exeDate")String exeDate);
+	/**
+	 * 在贷余额
+	 */
+	FinanceControlQueryResultPo onloanTotalAmt(@Param("funderId")String funderId,@Param("merchantId")String merchantId, @Param("exeDate")String exeDate);
+	/**
+	 * 提前还款订单数、提前还款订单人数
+	 */
+	FinanceControlQueryResultPo earlyRepay(@Param("funderId")String funderId,@Param("merchantId")String merchantId, @Param("exeDate")String exeDate);
+	/**
+	 * 当日提前清账数、当日提前清账人数
+	 */
+	FinanceControlQueryResultPo earlyClear(@Param("funderId")String funderId,@Param("merchantId")String merchantId, @Param("exeDate")String exeDate);
+	/**
+	 * 当日在逾期状态订单数
+	 */
+	FinanceControlQueryResultPo todayOvdNum(@Param("funderId")String funderId,@Param("merchantId")String merchantId, @Param("exeDate")String exeDate);
+	/**
+	 * 累计放款金额
+	 */
+	FinanceControlQueryResultPo cusumLoanTotalAmt(@Param("funderId")String funderId,@Param("merchantId")String merchantId, @Param("exeDate")String exeDate);
+	/**
+	 * 累计逾期总金额
+	 */
+	FinanceControlQueryResultPo cusumOvdTotalAmt(@Param("funderId")String funderId,@Param("merchantId")String merchantId, @Param("exeDate")String exeDate);
+	/**
+	 * 当日逾期还款订单数、当日逾期还款订单人数、当日逾期还款金额
+	 */
+	FinanceControlQueryResultPo ovdRepay(@Param("funderId")String funderId,@Param("merchantId")String merchantId, @Param("exeDate")String exeDate);
+	/**
+	 * 累计提前清账数
+	 */
+	FinanceControlQueryResultPo cusumEarlyclear(@Param("funderId")String funderId,@Param("merchantId")String merchantId, @Param("exeDate")String exeDate);
+	/**
+	 * 累计需回购金额
+	 */
+	FinanceControlQueryResultPo baybackAmt(@Param("funderId")String funderId,@Param("merchantId")String merchantId, @Param("exeDate")String exeDate);
+	/**
+	 * 当日需回购金额
+	 */
+	String todayBaybackAmt(@Param("payOrderId")String payOrderId,@Param("currentDay")String currentDay);
 
 }
