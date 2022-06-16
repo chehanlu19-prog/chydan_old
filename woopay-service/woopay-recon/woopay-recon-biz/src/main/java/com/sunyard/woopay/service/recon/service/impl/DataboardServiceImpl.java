@@ -2,6 +2,7 @@ package com.sunyard.woopay.service.recon.service.impl;
 
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.util.DateUtils;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
@@ -247,15 +248,16 @@ public class DataboardServiceImpl implements DataboardService {
 						}
 					}
 				}
-				if(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")).equals(exeDate)){
+				String ydayExeDate = DateUtils.subtractDate(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyMMdd")),1,DateUtils.STYLE_YYYYMMDD);
+				if(ydayExeDate.equals(exeDate)){
 					log.info("执行日期等于当前日期，则查询服务费费率、返佣费率、商户授信额度、商户额度有效期、商户可用额度、商户回购未偿率");
 					//查询商户服务费费率
 					QueryWrapper serviceFeeWq = new QueryWrapper();
 					serviceFeeWq.eq("blng_src_type","M");
 					serviceFeeWq.eq("blng_src_id",acctLogApply.getBlngSrcId());
 					serviceFeeWq.eq("type","01");
-					queryWrapper.eq("STATUS", "00");
-					queryWrapper.eq("DELETED_FLAG", "0");
+					serviceFeeWq.eq("STATUS", "00");
+					serviceFeeWq.eq("deleted_flag", DeletedFlagEnum.DEFAULT.getCode());
 					CalcCostRule calcCostRule = calcCostRuleMapper.selectOne(serviceFeeWq);
 					if(null == calcCostRule){
 						log.info("商户未配置服务费费率");
@@ -440,12 +442,12 @@ public class DataboardServiceImpl implements DataboardService {
 				//当日需回购金额
 				String sixDate = DateUtils.subtractDate(exeDate,6,DateUtils.STYLE_YYYYMMDD);
 				List<CrRepaymentPlan> repayList = financeControlMapper.repaymentList(funderId,merchantId,sixDate);
-				if(repaymentPlanList.isEmpty()){
+				if(repayList.isEmpty()){
 					log.info("无当日需回购订单");
 				}else{
 					//查询该订单是否首次逾期超6天
 					BigDecimal tadayBaybackAmt = BigDecimal.ZERO;
-					for(CrRepaymentPlan repaymentPlan:repaymentPlanList) {
+					for(CrRepaymentPlan repaymentPlan:repayList) {
 						//查询该订单是否逾期过
 						Boolean flag = true;
 						List<CrRepaymentPlan> ovdOrderRepayList = financeControlMapper.ovdOrder(repaymentPlan.getPayOrderId(), String.valueOf(repaymentPlan.getCurrentDay()), null, null);
@@ -468,6 +470,12 @@ public class DataboardServiceImpl implements DataboardService {
 					}
 					databoardFinanceControl.setTodayBuybackAmt(tadayBaybackAmt);
 				}
+				//查询当日在逾期状态金额
+				FinanceControlQueryResultPo ovdAmt =financeControlMapper.onOvdAmt(funderId,merchantId,exeDate);
+				if(null != ovdAmt){
+					databoardFinanceControl.setOverdueStatusAmt(ovdAmt.getOverdueStatusAmt());
+				}
+
 				databoardFinanceControl.setFinanceControlDate(dateToLocalDateTime(sdf.parse(exeDate)));
 				financeControlMapper.insert(databoardFinanceControl);
 			}

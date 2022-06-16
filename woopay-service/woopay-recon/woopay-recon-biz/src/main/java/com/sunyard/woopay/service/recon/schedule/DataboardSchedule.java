@@ -6,6 +6,7 @@ import com.sunyard.woopay.common.core.util.DateUtils;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.service.recon.service.DataboardService;
 import com.xxl.job.core.context.XxlJobHelper;
+import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -29,8 +30,9 @@ public class DataboardSchedule {
 	@Autowired
 	private DataboardService databoardService;
 
+	@XxlJob("databoardHandler")
 	public void databoardHandler(){
-		log.info("====》执行数据看板");
+		log.info("====》执行数据看板{}",XxlJobHelper.getJobParam());
 		String param = XxlJobHelper.getJobParam(); // 获取参数
 		String startTime = readTime(param, "startTime");
 		String endTime = readTime(param, "endTime");
@@ -49,11 +51,10 @@ public class DataboardSchedule {
 				}
 			}else{
 				String ydayExeDate = DateUtils.subtractDate(LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")),1,DateUtils.STYLE_YYYYMMDD);
-//				databoardService.execute("20220418");
 				databoardService.execute(ydayExeDate);
 			}
 		}catch (Exception e){
-			log.error("执行数据看板异常差错！！！",e);
+			log.error("执行数据看板异常报错！！！",e);
 		}
 	}
 
@@ -70,7 +71,7 @@ public class DataboardSchedule {
 	private void verifyDate(String billDate){
 		try {
 			// 如果throw java.text.ParseException或者NullPointerException，就说明格式不对
-			SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
+			SimpleDateFormat format = new SimpleDateFormat("yyyyMMdd");
 			// 设置lenient为false. 否则SimpleDateFormat会比较宽松地验证日期，比如2007/02/29会被接受，并转换成2007/03/01
 			format.setLenient(false);
 			format.parse(billDate);

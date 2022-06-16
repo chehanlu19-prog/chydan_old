@@ -178,6 +178,7 @@
 
 	<select id="creditQuery" resultType="com.sunyard.woopay.data.po.MchDetailResultPo">
 		select default_quota defaultQuota,usable_quota usableQuota, invalid_time invalidTime from cr_user_credit_info where credit_status='05' and merchant_id=#{merchantId}
+		and type='M' and deleted_flag='0'
 	</select>
 
 	<select id="mchBaybackAmt" resultType="com.sunyard.woopay.data.po.MchDetailResultPo">

@@ -45,6 +45,10 @@ public interface DataboardFinanceControlMapper extends WoopayBaseMapper<Databoar
 	 */
 	List<CrRepaymentPlan> repaymentList(@Param("funderId")String funderId,@Param("merchantId")String merchantId, @Param("exeDate")String exeDate);
 	/**
+	 * 查询当日在逾期状态的金额
+	 */
+	FinanceControlQueryResultPo onOvdAmt(@Param("funderId")String funderId,@Param("merchantId")String merchantId, @Param("exeDate")String exeDate);
+	/**
 	 * 查询订单是否逾期过
 	 */
 	List<CrRepaymentPlan> ovdOrder(@Param("payOrderId")String payOrderId,@Param("currentDay")String currentDay,@Param("customerId")String customerId,@Param("planRepayDate")String planRepayDate);

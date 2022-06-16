@@ -87,9 +87,9 @@
 	</select>
 	
 	<select id="trxBalpmt" resultType="com.sunyard.woopay.data.po.TrxQueryResultPo">
-		select count(distinct order_id) balpmtOrderNum,count(distinct customer_id) balpmtCustNum from order_log_pay
+		select count(distinct prnt_order_id) balpmtOrderNum,count(distinct customer_id) balpmtCustNum from order_log_pay
 		<where>
-			biz_type='02' and order_status = '3'
+			biz_type='02' and order_status in('3','6')
 			<if test="merchantId != null">
 				and MERCHANT_ID != #{merchantId}
 			</if>

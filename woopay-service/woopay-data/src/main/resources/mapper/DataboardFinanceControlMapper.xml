@@ -270,7 +270,7 @@
 	</select>
 	<!--当日需回购金额-->
 	<select id="todayBaybackAmt" resultType="java.lang.String">
-		select sum(plan_repay_amt) from cr_repayment_plan where pay_order_id = #{payOrderId} and currentDay>=#{currentDay}
+		select sum(plan_repay_amt) from cr_repayment_plan where pay_order_id = #{payOrderId} and current_day>=#{currentDay}
 	</select>
 	<!--累计需回购金额-->
 	<select id="baybackAmt" resultType="com.sunyard.woopay.data.po.FinanceControlQueryResultPo">
@@ -291,7 +291,23 @@
 				and c.MERCHANT_ID != #{merchantId}
 			</if>
 			<if test="funderId != null">
-				and c.funder_id != #{funderId}
+				and c.funder_id = #{funderId}
+			</if>
+		</where>
+	</select>
+	<!--查询在当日在逾期状态的金额-->
+	<select id="onOvdAmt" resultType="com.sunyard.woopay.data.po.FinanceControlQueryResultPo">
+		select sum(crp.plan_repay_amt) overdueStatusAmt from cr_repayment_plan crp,order_log_pay olp
+		<where>
+			crp.pay_order_id=olp.order_id and crp.OVERDUE_DAY>0 and (crp.ACTUAL_REPAY_DATE > crp.PLAN_REPAY_DATE or crp.ACTUAL_REPAY_DATE is null)
+			<if test="exeDate != null and exeDate != ''">
+				and crp.PLAN_REPAY_DATE &lt;= #{exeDate}
+			</if>
+			<if test="funderId != null and funderId != ''">
+				and crp.funder_id = #{funderId}
+			</if>
+			<if test="merchantId != null and merchantId != ''">
+				and olp.merchant_id != #{merchantId}
 			</if>
 		</where>
 	</select>
