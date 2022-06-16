@@ -114,6 +114,18 @@
 			and crp.pay_order_id not in(select REFUND_ORI_ORDER_ID from order_log_refund where left(refund_time,8) &lt;= #{exeDate})
 		</where>
 	</select>
+	<select id="ydayonloanTotalAmt" resultType="com.sunyard.woopay.data.po.FinanceControlQueryResultPo">
+		select sum(plan_repay_amt) onloanTotalAmt from order_log_pay cii,cr_repayment_plan crp
+		<where>
+			cii.order_id=crp.pay_order_id and crp.repay_status in('0','4')
+			<if test="merchantId != null and merchantId != ''">
+				and cii.merchant_id != #{merchantId}
+			</if>
+			<if test="funderId != null and funderId != ''">
+				and crp.funder_id = #{funderId}
+			</if>
+		</where>
+	</select>
 	<!--提前还款订单数、提前还款订单人数-->
 	<select id="earlyRepay" resultType="com.sunyard.woopay.data.po.FinanceControlQueryResultPo">
 		select count(distinct crp.pay_order_id) prepayOrderNum ,count(distinct olp.CUSTOMER_ID) prepayCustNum from cr_repayment_plan crp ,order_log_pay olp
@@ -228,7 +240,7 @@
 				and r.funder_id = #{funderId}
 			</if>
 			<if test="exeDate != null and !(exeDate).equals('')">
-				and r.plan_repay_date &lt;= #{exeDate}
+				and DATE_FORMAT(r.created_time, '%Y%m%d') &lt;= #{exeDate}
 			</if>
 		</where>
 	</select>
@@ -247,7 +259,7 @@
 				and r.funder_id = #{funderId}
 			</if>
 			<if test="exeDate != null and !(exeDate).equals('')">
-				and r.plan_repay_amt &lt;= #{exeDate}
+				and DATE_FORMAT(r.created_time, '%Y%m%d') &lt;= #{exeDate}
 			</if>
 			group by r.pay_order_id having num=3
 		</where>
@@ -295,7 +307,7 @@
 		</where>
 	</select>
 	<!--查询在当日在逾期状态的金额-->
-	<select id="onOvdAmt" resultType="com.sunyard.woopay.data.po.FinanceControlQueryResultPo">
+	<!--<select id="onOvdAmt" resultType="com.sunyard.woopay.data.po.FinanceControlQueryResultPo">
 		select sum(crp.plan_repay_amt) overdueStatusAmt from cr_repayment_plan crp,order_log_pay olp
 		<where>
 			crp.pay_order_id=olp.order_id and crp.OVERDUE_DAY>0 and (crp.ACTUAL_REPAY_DATE > crp.PLAN_REPAY_DATE or crp.ACTUAL_REPAY_DATE is null)
@@ -309,7 +321,7 @@
 				and olp.merchant_id != #{merchantId}
 			</if>
 		</where>
-	</select>
+	</select>-->
 
     <resultMap id="queryMap" type="com.sunyard.woopay.data.dto.resp.order.board.FinanceControlQueryListRespDto">
         <result property="cusumEarlyclearRate" column="cusumEarlyclearRate"/>

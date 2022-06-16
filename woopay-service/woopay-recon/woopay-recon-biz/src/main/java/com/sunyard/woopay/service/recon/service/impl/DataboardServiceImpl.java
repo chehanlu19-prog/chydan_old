@@ -354,9 +354,18 @@ public class DataboardServiceImpl implements DataboardService {
 					databoardFinanceControl.setReturnTotalAmt(databoardFinanceControl.getReturnTotalAmt().add(new BigDecimal(refundAmt)));
 				}
 				//在贷余额
-				FinanceControlQueryResultPo onloanTotalAmt = financeControlMapper.onloanTotalAmt(funderId,merchantId,exeDate);
-				if(null != onloanTotalAmt){
-					databoardFinanceControl.setOnloanTotalAmt(onloanTotalAmt.getOnloanTotalAmt());
+				String yExeDate = DateUtils.subtractDate(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyMMdd")),1,DateUtils.STYLE_YYYYMMDD);
+				if(yExeDate.equals(exeDate)){
+					//查昨日
+					FinanceControlQueryResultPo onloanTotalAmt = financeControlMapper.ydayonloanTotalAmt(funderId,merchantId);
+					if(null != onloanTotalAmt){
+						databoardFinanceControl.setOnloanTotalAmt(onloanTotalAmt.getOnloanTotalAmt());
+					}
+				}else{
+					FinanceControlQueryResultPo onloanTotalAmt = financeControlMapper.onloanTotalAmt(funderId,merchantId,exeDate);
+					if(null != onloanTotalAmt){
+						databoardFinanceControl.setOnloanTotalAmt(onloanTotalAmt.getOnloanTotalAmt());
+					}
 				}
 				//提前还款订单数、提前还款订单人数
 				FinanceControlQueryResultPo earlyRepay = financeControlMapper.earlyRepay(funderId,merchantId,exeDate);
@@ -471,10 +480,10 @@ public class DataboardServiceImpl implements DataboardService {
 					databoardFinanceControl.setTodayBuybackAmt(tadayBaybackAmt);
 				}
 				//查询当日在逾期状态金额
-				FinanceControlQueryResultPo ovdAmt =financeControlMapper.onOvdAmt(funderId,merchantId,exeDate);
-				if(null != ovdAmt){
-					databoardFinanceControl.setOverdueStatusAmt(ovdAmt.getOverdueStatusAmt());
-				}
+//				FinanceControlQueryResultPo ovdAmt =financeControlMapper.onOvdAmt(funderId,merchantId,exeDate);
+//				if(null != ovdAmt){
+//					databoardFinanceControl.setOverdueStatusAmt(ovdAmt.getOverdueStatusAmt());
+//				}
 
 				databoardFinanceControl.setFinanceControlDate(dateToLocalDateTime(sdf.parse(exeDate)));
 				financeControlMapper.insert(databoardFinanceControl);

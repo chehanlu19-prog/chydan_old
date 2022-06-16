@@ -47,7 +47,7 @@ public interface DataboardFinanceControlMapper extends WoopayBaseMapper<Databoar
 	/**
 	 * 查询当日在逾期状态的金额
 	 */
-	FinanceControlQueryResultPo onOvdAmt(@Param("funderId")String funderId,@Param("merchantId")String merchantId, @Param("exeDate")String exeDate);
+//	FinanceControlQueryResultPo onOvdAmt(@Param("funderId")String funderId,@Param("merchantId")String merchantId, @Param("exeDate")String exeDate);
 	/**
 	 * 查询订单是否逾期过
 	 */
@@ -65,6 +65,8 @@ public interface DataboardFinanceControlMapper extends WoopayBaseMapper<Databoar
 	 * 在贷余额
 	 */
 	FinanceControlQueryResultPo onloanTotalAmt(@Param("funderId")String funderId,@Param("merchantId")String merchantId, @Param("exeDate")String exeDate);
+	FinanceControlQueryResultPo ydayonloanTotalAmt(@Param("funderId")String funderId,@Param("merchantId")String merchantId);
+
 	/**
 	 * 提前还款订单数、提前还款订单人数
 	 */
