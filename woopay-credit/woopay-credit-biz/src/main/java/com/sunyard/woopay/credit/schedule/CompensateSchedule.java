@@ -468,11 +468,19 @@ public class CompensateSchedule {
 				templateParam.put("amount1", amount1);
 
 				JSONObject thing3 = new JSONObject();
-				thing3.put("value", payOrderQueryInfoRespDto.getSubject().substring(0,20));
+				if(payOrderQueryInfoRespDto.getSubject().length()>20){
+					thing3.put("value", payOrderQueryInfoRespDto.getSubject().substring(0,20));
+				}else{
+					thing3.put("value", payOrderQueryInfoRespDto.getSubject());
+				}
 				templateParam.put("thing3", thing3);
 
 				JSONObject thing9 = new JSONObject();
-				thing9.put("value", iouInfo.getMerchantName().substring(0,20));
+				if(iouInfo.getMerchantName().length()>20){
+					thing9.put("value", iouInfo.getMerchantName().substring(0,20));
+				}else{
+					thing9.put("value", iouInfo.getMerchantName());
+				}
 				templateParam.put("thing9", thing9);
 			} else if (CreditTemplateTypeEnum.OVERDUE_WARN.getCode().equals(repaymentPlan.getTemplateType())) {
 				JSONObject thing4 = new JSONObject();
@@ -480,7 +488,11 @@ public class CompensateSchedule {
 				templateParam.put("thing4", thing4);
 
 				JSONObject thing6 = new JSONObject();
-				thing6.put("value", payOrderQueryInfoRespDto.getSubject().substring(0,20));
+				if(payOrderQueryInfoRespDto.getSubject().length()>20){
+					thing6.put("value", payOrderQueryInfoRespDto.getSubject().substring(0,20));
+				}else{
+					thing6.put("value", payOrderQueryInfoRespDto.getSubject());
+				}
 				templateParam.put("thing6", thing6);
 
 				JSONObject amount2 = new JSONObject();
@@ -496,7 +508,11 @@ public class CompensateSchedule {
 				templateParam.put("thing1", thing1);
 
 				JSONObject thing2 = new JSONObject();
-				thing2.put("value", payOrderQueryInfoRespDto.getSubject().substring(0,20));
+				if(payOrderQueryInfoRespDto.getSubject().length()>20){
+					thing2.put("value", payOrderQueryInfoRespDto.getSubject().substring(0,20));
+				}else{
+					thing2.put("value", payOrderQueryInfoRespDto.getSubject());
+				}
 				templateParam.put("thing2", thing2);
 
 				JSONObject amount3 = new JSONObject();
@@ -517,7 +533,7 @@ public class CompensateSchedule {
 			sendNotifyReqDto.setEventParam(eventParam);
 			log.info("小程序调消息中心入参数{}" + JSONObject.toJSONString(sendNotifyReqDto));
 			R r = messageNotifyFeign.sendNotify(sendNotifyReqDto, SecurityConstants.FROM_IN);
-			log.info("短信调消息中心出参数{}" + r.getData());
+			log.info("小程序调消息中心出参数{}" + r.getData());
 			if (r.isFail() || null == r.getData()) {
 				return false;
 			}
@@ -579,8 +595,8 @@ public class CompensateSchedule {
 				extUpdate.setExpireDate(expireTime);
 				CoreCustomerInf customerUpdate = new CoreCustomerInf();
 				customerUpdate.setCustomerId(iouInfo.getCustomerId());
-				//customerUpdate.setExt(JSONObject.toJSONString(extUpdate));
-				customerUpdate.setExt(extUpdate);
+				customerUpdate.setExt(JSONObject.toJSONString(extUpdate));
+//				customerUpdate.setExt(extUpdate);
 				log.info("更新客户信息表入参{}", customerUpdate);
 				coreFeign.updateCustomerInfo(customerUpdate, SecurityConstants.FROM_IN);
 			}
