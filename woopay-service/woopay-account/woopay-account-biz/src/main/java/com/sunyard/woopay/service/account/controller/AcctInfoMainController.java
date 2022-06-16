@@ -147,4 +147,16 @@ public class AcctInfoMainController {
     public Rresult queryPlatAcct() {
         return acctInfoMainService.getDetailPlat();
     }
+
+    /**
+     * 获取平台账户账簿信息(平台)
+     * @return
+     */
+//    @Inner(value = false)
+    @ApiOperation(value = "不可提现余额(商户)", notes = "不可提现余额(商户)")
+    @PutMapping("/nonWithdraw" )
+    @PreAuthorize("@pms.hasPermission('nonWithdraw')" )
+    public Rresult nonWithdraw(@RequestBody AcctInfoMain acctInfoMain) {
+        return acctInfoMainService.nonWithdraw(acctInfoMain);
+    }
 }

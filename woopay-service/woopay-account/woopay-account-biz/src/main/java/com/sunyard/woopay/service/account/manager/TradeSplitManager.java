@@ -186,55 +186,71 @@ public class TradeSplitManager {
     /**
      * 处理退款分账-付款方
      * @param splitInfo
-     * @param refundPreBook
+     * @param pendBook
      * @param acctLogTrades
      * @param outBookList
      * @param outMainList
      * @return
      */
-    private R splitRefundAmtOut(AmtSplitAcctReqDto.SplitInfo splitInfo, AcctInfoElecBook refundPreBook, List<AcctLogTrade> acctLogTrades, List<AcctInfoElecBook> outBookList, List<AcctInfoMain> outMainList) {
+    private R splitRefundAmtOut(AmtSplitAcctReqDto.SplitInfo splitInfo, AcctInfoElecBook pendBook, List<AcctLogTrade> acctLogTrades, List<AcctInfoElecBook> outBookList, List<AcctInfoMain> outMainList) {
         try {
             // 分账资金
             BigDecimal splitAmt = new BigDecimal(splitInfo.getSplitAmount());
-            // 退款备付金账簿，可用余额大于分账金额，通过备付金划转冻结
-            if(refundPreBook.getUsableAmt().compareTo(splitAmt) == 1) {
-                log.info("退款备付金账簿，满足，扣除：{} 元", splitAmt);
+            // 在途账簿，可用余额大于分账金额，通过备付金划转冻结
+            if(pendBook.getUsableAmt().compareTo(splitAmt) == 1) {
+                log.info("在途账簿，满足，扣除：{} 元", splitAmt);
                 // 记账流水
-                AcctLogTrade acctLogTrade2 = packAcctLogTrade(splitInfo,refundPreBook,AcctDrctnEnum.OUT.getCode(),splitAmt);
+                AcctLogTrade acctLogTrade2 = packAcctLogTrade(splitInfo,pendBook,AcctDrctnEnum.OUT.getCode(),splitAmt);
                 acctLogTrades.add(acctLogTrade2);
                 // 电子账簿
-                refundPreBook.setUsableAmt(splitAmt);
-                outBookList.add(refundPreBook);
+				pendBook.setUsableAmt(splitAmt);
+                outBookList.add(pendBook);
                 // 电子账户
                 AcctInfoMain outAcctInfoMain = new AcctInfoMain();
-                outAcctInfoMain.setAcctNo(refundPreBook.getAcctNo());
+                outAcctInfoMain.setAcctNo(pendBook.getAcctNo());
                 outAcctInfoMain.setUsableAmt(splitAmt);
                 outMainList.add(outAcctInfoMain);
                 splitAmt = BigDecimal.ZERO;
 
-            } else if(refundPreBook.getUsableAmt().compareTo(BigDecimal.ZERO) == 1) {
-                log.info("退款备付金账簿，只满足部分，扣除：{} 元", refundPreBook.getUsableAmt());
-                splitAmt = splitAmt.subtract(refundPreBook.getUsableAmt());
-                log.info("退款备付金账簿扣除后，剩余分账金额：{} 元", splitAmt);
+            } else if(pendBook.getUsableAmt().compareTo(BigDecimal.ZERO) == 1) {
+                log.info("在途账簿，只满足部分，扣除：{} 元", pendBook.getUsableAmt());
+                splitAmt = splitAmt.subtract(pendBook.getUsableAmt());
+                log.info("在途账簿扣除后，剩余分账金额：{} 元", splitAmt);
                 // 记账流水
-                AcctLogTrade acctLogTrade2 = packAcctLogTrade(splitInfo,refundPreBook,AcctDrctnEnum.OUT.getCode(),refundPreBook.getUsableAmt());
+                AcctLogTrade acctLogTrade2 = packAcctLogTrade(splitInfo,pendBook,AcctDrctnEnum.OUT.getCode(),pendBook.getUsableAmt());
                 acctLogTrades.add(acctLogTrade2);
                 // 电子账簿
-                refundPreBook.setUsableAmt(refundPreBook.getUsableAmt());
-                outBookList.add(refundPreBook);
+				pendBook.setUsableAmt(pendBook.getUsableAmt());
+                outBookList.add(pendBook);
                 // 电子账户
                 AcctInfoMain outAcctInfoMain = new AcctInfoMain();
-                outAcctInfoMain.setAcctNo(refundPreBook.getAcctNo());
-                outAcctInfoMain.setUsableAmt(refundPreBook.getUsableAmt());
+                outAcctInfoMain.setAcctNo(pendBook.getAcctNo());
+                outAcctInfoMain.setUsableAmt(pendBook.getUsableAmt());
                 outMainList.add(outAcctInfoMain);
             }
             if(splitAmt.compareTo(BigDecimal.ZERO) == 1){
                 // 商户余额账簿中的可用余额来进行扣除，退款备付金账簿可用余额不足
-                AcctInfoElecBook recvBook = acctInfoElecBookService.queryElecBook(refundPreBook.getAcctNo(), AcctBookTypeEnum.RECV_BOOK.getCode());
+                AcctInfoElecBook recvBook = acctInfoElecBookService.queryElecBook(pendBook.getAcctNo(), AcctBookTypeEnum.RECV_BOOK.getCode());
                 if(null == recvBook){
-                    return R.failed("未查询到商户余额电子账簿，无法进行退款分账！【"+refundPreBook.getAcctNo()+"】");
+                    return R.failed("未查询到商户余额电子账簿，无法进行退款分账！【"+recvBook.getAcctNo()+"】");
                 }
-                // 商户余额账簿中的可用余额，大于退款分账金额，继续进行扣除
+				if(recvBook.getUsableAmt().compareTo(splitAmt) == -1){
+					return R.failed("商户余额电子账簿资金不足，无法进行退款分账！【"+recvBook.getBookNo()+"】");
+				}
+				log.info("余额账簿，满足剩余分账金额，继续扣除：{} 元", splitAmt);
+				// 记账流水
+				AcctLogTrade acctLogTrade3 = packAcctLogTrade(splitInfo,recvBook,AcctDrctnEnum.OUT.getCode(),splitAmt);
+				acctLogTrades.add(acctLogTrade3);
+				// 电子账簿
+				recvBook.setUsableAmt(splitAmt);
+				outBookList.add(recvBook);
+				// 电子账户
+				AcctInfoMain outAcctInfoMain = new AcctInfoMain();
+				outAcctInfoMain.setAcctNo(recvBook.getAcctNo());
+				outAcctInfoMain.setUsableAmt(splitAmt);
+				outMainList.add(outAcctInfoMain);
+
+           /*     // 商户余额账簿中的可用余额，大于退款分账金额，继续进行扣除
                 if(recvBook.getUsableAmt().compareTo(splitAmt) == 1){
                     log.info("可用余额账簿，满足剩余分账金额，继续扣除：{} 元", splitAmt);
                     // 记账流水
@@ -263,8 +279,8 @@ public class TradeSplitManager {
                     outAcctInfoMain.setAcctNo(recvBook.getAcctNo());
                     outAcctInfoMain.setUsableAmt(recvBook.getUsableAmt());
                     outMainList.add(outAcctInfoMain);
-                }
-                if(splitAmt.compareTo(BigDecimal.ZERO) == 1){
+                }*/
+          /*      if(splitAmt.compareTo(BigDecimal.ZERO) == 1){
                     // 商户在途账簿中的可用余额来进行扣除，商户余额账簿可用余额不足
                     AcctInfoElecBook pendBook = acctInfoElecBookService.queryElecBook(refundPreBook.getAcctNo(), AcctBookTypeEnum.PEND_BOOK.getCode());
                     if(null == pendBook){
@@ -285,7 +301,7 @@ public class TradeSplitManager {
                     outAcctInfoMain.setAcctNo(pendBook.getAcctNo());
                     outAcctInfoMain.setUsableAmt(splitAmt);
                     outMainList.add(outAcctInfoMain);
-                }
+                }*/
             }
             return R.ok();
         } catch (Exception e) {

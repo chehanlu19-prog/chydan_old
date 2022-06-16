@@ -559,6 +559,7 @@ public class GalleryOrderManager {
 			platFeeAmt = (String) platCalcResult.getData();
 		}
 
+/*		//注释退款备付金的计算逻辑--xiangli
 		//调计费中心计算退款备付金费用
 		CalcuFeeReqDto refundCalcuFee = new CalcuFeeReqDto();
 		refundCalcuFee.setBlingSrcId(orderLogPay.getMerchantId());
@@ -580,7 +581,7 @@ public class GalleryOrderManager {
 				throw new OrderPayDealException(refundCalcResult.getCode()+"",refundCalcResult.getMsg());
 			}
 			refundPreAmt = (String) refundCalcResult.getData();
-		}
+		}*/
 		//计算通道支付总金额
 		if(orderLogPay.getOrderSumAjustAmt() == null){
 			orderLogPay.setOrderSumAjustAmt(BigDecimal.ZERO);
@@ -606,7 +607,7 @@ public class GalleryOrderManager {
 		PayOrderUpdateReqDto updateReqDto = new PayOrderUpdateReqDto();
 		updateReqDto.setPlatFeeAmt(new BigDecimal(platFeeAmt));
 		updateReqDto.setGalleryFeeAmt(new BigDecimal(galleryFeeAmt));
-		updateReqDto.setRefundPreAmt(new BigDecimal(refundPreAmt));
+		//updateReqDto.setRefundPreAmt(new BigDecimal(refundPreAmt));
 		updateReqDto.setOrderId(orderLogPay.getOrderId());
 		updateReqDto.setPayMethId(reqContentDto.getPayMethId());
 		log.info("调【订单中心】更新手续费信息入参:{}",updateReqDto);
@@ -616,7 +617,7 @@ public class GalleryOrderManager {
 			throw new OrderPayDealException(OrderPayDealError.ORDER_SERVICE_ERROR);
 		}
 		orderLogPay.setPlatFeeAmt(new BigDecimal(platFeeAmt));
-		orderLogPay.setRefundPreAmt(new BigDecimal(refundPreAmt));
+		//orderLogPay.setRefundPreAmt(new BigDecimal(refundPreAmt));
 		orderLogPay.setGalleryFeeAmt(new BigDecimal(galleryFeeAmt));
 		return orderLogPay;
 	}

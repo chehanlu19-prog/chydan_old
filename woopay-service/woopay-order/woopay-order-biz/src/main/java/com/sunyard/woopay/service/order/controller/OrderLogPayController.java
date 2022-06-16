@@ -20,10 +20,12 @@ package com.sunyard.woopay.service.order.controller;
 import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.security.annotation.ParamVerify;
 import com.sunyard.woopay.data.entity.OrderLogPay;
+import com.sunyard.woopay.service.order.dto.req.PayOrderQueryReqDto;
 import com.sunyard.woopay.service.order.dto.req.PayOrderQueryReqDto;
 import com.sunyard.woopay.service.order.dto.req.QueryOrderLogPayReqDto;
 import com.sunyard.woopay.service.order.dto.req.order.OrderLinkCustomerReqDto;
@@ -160,6 +162,11 @@ public class OrderLogPayController {
 		return R.failed();
 	}
 
+    @ApiOperation(value = "商户账户管理-交易退款累计", notes = "商户账户管理-交易退款累计")
+    @GetMapping("/queryPendFund" )
+    public Rresult queryPendFund(OrderLogPay OrderLogPay) {
+        return orderLogPayService.queryPendFund(OrderLogPay);
+    }
 
     @Autowired
     private PayOrderManager payOrderManager;

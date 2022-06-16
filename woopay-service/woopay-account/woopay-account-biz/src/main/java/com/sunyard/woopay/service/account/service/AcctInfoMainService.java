@@ -49,4 +49,6 @@ public interface AcctInfoMainService extends IService<AcctInfoMain> {
 	R<AcctInfoRespDto> queryAcctBanlance(String outUserId);
 
     Rresult getDetailPlat();
+
+    Rresult nonWithdraw(AcctInfoMain acctInfoMain);
 }
