@@ -174,8 +174,6 @@ public class PayNotifyManager {
 				payOrderMessage.sendToMessageNotify(orderLogPay);
 				//若存在营销，调小程序：订单支付成功通知接口
 				adjustReturnManage.notifyMkt(orderLogPay.getOrderId(),AdjustAcctStatusEnum.ADJUSTED.getCode());
-				//TODO 更新看板
-				databoardManager.payUpdate(reqDto);
 			}
 			if(successFlag && BizTypeEnum.STAGE.getCode().equals(orderLogPay.getBizType())){
 				RepaymentPlanCreateReqDto repayReqDto = loanNotifyReqDto(orderLogPay,orderLogGallery);
@@ -379,8 +377,6 @@ public class PayNotifyManager {
 				orderLogPayService.updateRepaymentPlanUpdateFlag(repaymentPlanUpdateOrders,RepaymentPlanUpdateFlagEnum.FAIL.getCode(),null);
 				log.error("调信贷中心更新借据及还款计划失败,父还款订单编号：【{}】",ordPay.getOrderId());
 			}
-			//TODO 支付成功更新看板数据
-			databoardManager.repayUpdate(reqDto);
 		}
 
 /*		if(!flag){

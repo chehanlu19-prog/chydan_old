@@ -45,27 +45,6 @@ import java.util.List;
 public class DataboardCusumServiceImpl extends ServiceImpl<DataboardCusumMapper, DataboardCusum> implements DataboardCusumService {
 
 	@Override
-	public int saveOrUpdate(DataboardCusum databoardCusum,String nowDate) {
-		//查询有无当日数据
-		QueryWrapper todayWq = new QueryWrapper();
-		todayWq.eq("cusum_date",nowDate);
-		DataboardCusum todayCusum = baseMapper.selectOne(todayWq);
-		if(null == todayCusum){
-			QueryWrapper yesterdayWq = new QueryWrapper();
-			yesterdayWq.eq("cusum_date", LocalDateTime.now().minusDays(1).format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
-			DataboardCusum yesterdayCusum = baseMapper.selectOne(yesterdayWq);
-			if(null != yesterdayCusum){
-				yesterdayCusum.setId(null);
-				yesterdayCusum.setCusumDate(LocalDateTime.now());
-				yesterdayCusum.setCreatedTime(null);
-				yesterdayCusum.setUpdatedTime(null);
-				baseMapper.insert(yesterdayCusum);//复制昨日数据
-			}
-		}
-		return baseMapper.updateCusum(databoardCusum,nowDate);//update
-	}
-
-	@Override
 	public CusumQueryRespDto cusumQuery(Page page, CusumQueryReqDto cusumQueryReqDto) {
 		CusumQueryRespDto cusumQueryRespDto = new CusumQueryRespDto();
 		Page<CusumQueryRespPo> listPage = baseMapper.cusumQuery(page,cusumQueryReqDto);

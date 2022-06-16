@@ -263,12 +263,6 @@ public interface IntoFeign {
 	R<UserCreditQueryRespDto> userCreditQuery(@RequestBody UserCreditQueryReqDto reqDto, @RequestHeader(SecurityConstants.FROM) String from);
 
 	/**
-	 * 查询订单/还款计划是否提前还款
-	 */
-	@PostMapping("/credit/repayment/early/repay")
-	R<EarlyRepayRespDto> earlyRepay(@RequestBody EarlyRepayReqDto reqDto, @RequestHeader(SecurityConstants.FROM) String from);
-
-	/**
 	 * 获取小程序跳转链接
 	 *
 	 * @return

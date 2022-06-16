@@ -16,7 +16,6 @@
  */
 package com.sunyard.woopay.service.order.service.Impl;
 
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.data.entity.DataboardTrx;
@@ -49,18 +48,6 @@ public class DataboardTrxServiceImpl extends ServiceImpl<DataboardTrxMapper, Dat
 
 	@Value("${contract.whiteList:}")
 	private String writeList;
-
-	@Override
-	public int saveOrUpdate(DataboardTrx databoardTrx, String nowDate) {
-		QueryWrapper trxWq = new QueryWrapper();
-		trxWq.eq("trx_date",nowDate);
-		DataboardTrx todayTrx = baseMapper.selectOne(trxWq);
-		if(null == todayTrx){
-			return baseMapper.insert(databoardTrx);
-		}else{
-			return baseMapper.updateTrx(databoardTrx,nowDate);
-		}
-	}
 
 	@Override
 	public TrxQueryRespDto trxQuery(Page page, TrxQueryReqDto trxQueryReqDto) {

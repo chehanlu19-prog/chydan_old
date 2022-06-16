@@ -20,9 +20,9 @@ package com.sunyard.woopay.data.mapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
 import com.sunyard.woopay.data.entity.DataboardCusum;
-import com.sunyard.woopay.data.po.CusumOrderPo;
 import com.sunyard.woopay.data.po.CusumQueryReqDto;
 import com.sunyard.woopay.data.po.CusumQueryRespPo;
+import com.sunyard.woopay.data.po.CusumQueryResultPo;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -35,11 +35,33 @@ import org.apache.ibatis.annotations.Param;
 @Mapper
 public interface DataboardCusumMapper extends WoopayBaseMapper<DataboardCusum> {
 
-	int updateCusum(@Param("databoardCusum") DataboardCusum databoardCusum,@Param("nowDate") String nowDate);
-
 	Page<CusumQueryRespPo> cusumQuery(@Param("page") Page page, @Param("query") CusumQueryReqDto cusumQueryReqDto);
 
 	CusumQueryRespPo cusumQuery(@Param("query") CusumQueryReqDto cusumQueryReqDto);
 
 	CusumQueryRespPo cusumQueryByDate(@Param("searchDate") String searchDate);
+
+	/**
+	 * 累计订单数、累计下单人数、累计交易总金额、累计服务费收入
+	 * 累计全平台订单数、累计全平台下单人数、累计全平台交易总金额
+	 */
+	CusumQueryResultPo cusumPay(@Param("merchantId")String merchantId, @Param("exeDate")String exeDate, @Param("bizType")String bizType);
+
+	/**
+	 * 累计授信成功用户数
+	 * @param exeDate
+	 * @return
+	 */
+	CusumQueryResultPo cusumCredit(@Param("exeDate")String exeDate);
+
+	/**
+	 * 累计签约商户数
+	 */
+	CusumQueryResultPo cusumApply(@Param("merchantId")String merchantId,@Param("exeDate")String exeDate);
+
+	/**
+	 * 累计逾期订单数、累计曾违约客户数、累计逾期总金额
+	 */
+	CusumQueryResultPo cusumOvd(@Param("merchantId")String merchantId,@Param("exeDate")String exeDate);
+
 }
