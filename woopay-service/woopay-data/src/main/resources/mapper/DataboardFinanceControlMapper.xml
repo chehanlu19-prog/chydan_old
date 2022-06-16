@@ -92,7 +92,7 @@
 				and merchant_id != #{merchantId}
 			</if>
 			<if test="exeDate != null and exeDate != ''">
-				and refund_time = concat(#{exeDate}, '%')
+				and left(refund_time,8) = #{exeDate}
 			</if>
 		</where>
 		)
@@ -111,8 +111,7 @@
 			<if test="funderId != null and funderId != ''">
 				and crp.funder_id = #{funderId}
 			</if>
-			and crp.pay_order_id not in(select REFUND_ORI_ORDER_ID from order_log_refund where refund_time&lt;=#{exeDate})
-
+			and crp.pay_order_id not in(select REFUND_ORI_ORDER_ID from order_log_refund where left(refund_time,8) &lt;= #{exeDate})
 		</where>
 	</select>
 	<!--提前还款订单数、提前还款订单人数-->

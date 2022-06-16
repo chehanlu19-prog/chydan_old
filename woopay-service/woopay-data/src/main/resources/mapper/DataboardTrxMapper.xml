@@ -107,7 +107,7 @@
 				and MERCHANT_ID != #{merchantId}
 			</if>
 			<if test="exeDate != null">
-				and refund_time like concat(#{exeDate}, '%')
+				and left(refund_time,8) = #{exeDate}
 			</if>
 		</where>
 	</select>
@@ -120,7 +120,7 @@
 				and MERCHANT_ID != #{merchantId}
 			</if>
 			<if test="exeDate != null">
-				and refund_time like concat(#{exeDate},'%')
+				and left(refund_time,8) = #{exeDate}
 			</if>
 			<if test="bizType != null">
 				and refund_type = #{bizType}

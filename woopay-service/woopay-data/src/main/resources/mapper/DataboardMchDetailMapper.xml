@@ -145,7 +145,7 @@
 				and MERCHANT_ID = #{merchantId}
 			</if>
 			<if test="exeDate != null">
-				and refund_time = #{exeDate}
+				and left(refund_time,8) = #{exeDate}
 			</if>
 		</where>
 	</select>
