@@ -56,6 +56,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
 
 /**
  * @Description:支付通道下单
@@ -351,11 +352,17 @@ public class GalleryOrderManager {
 //        payApiDto.setGoodsName(goodInfo.getGoodName());
 
 		// update by zhangxin at 20220124: 标题字段长度过长截取
-		int subjectByteLength = StringUtils.getByteLength(orderLogPay.getSubject());
+		String subject = orderLogPay.getSubject();
+		Matcher matcher = StringUtils.filterSpecialCharCpcn(subject);
+		if (matcher != null && matcher.find()) {
+			subject = matcher.replaceAll("").trim();
+			log.info("通道下支付单时标题：{}包含特殊字符，去除后的值为：{}", orderLogPay.getSubject(), subject);
+		}
+		int subjectByteLength = StringUtils.getByteLength(subject);
 		if (subjectByteLength > 64) {
-			payApiDto.setGoodsName(orderLogPay.getSubject().substring(0, 32));
-		}else{
-			payApiDto.setGoodsName(orderLogPay.getSubject());
+			payApiDto.setGoodsName(subject.substring(0, 32));
+		} else {
+			payApiDto.setGoodsName(subject);
 		}
 		/*if(orderLogPay.getSubject().length() > 5){
 			payApiDto.setGoodsName(orderLogPay.getSubject().substring(0, 5));
