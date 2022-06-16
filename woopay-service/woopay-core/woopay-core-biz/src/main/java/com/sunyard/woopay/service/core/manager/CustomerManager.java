@@ -83,7 +83,7 @@ public class CustomerManager {
 			if (StringUtils.isNotEmpty(dto.getOutOrderId())) {
 				// 如果有订单信息
 				OrderLinkCustomerReqDto orderReqDto = new OrderLinkCustomerReqDto();
-				orderReqDto.setOutOrderId(dto.getOutOrderId());
+				orderReqDto.setOrderId(dto.getOutOrderId());
 				orderReqDto.setCustomerId(dto.getCustomerId());
 				log.info("订单设置用户id入参：{}", JSONUtil.toJsonStr(orderReqDto));
 				woopayOrderFeign.customerOrder(orderReqDto, SecurityConstants.FROM);

@@ -20,7 +20,7 @@ import lombok.Data;
 public class CustomerLoginReqDto implements ApiReqContentDto {
 
 	@MaxLength(64)
-	@ApiModelProperty(value = "外部订单号")
+	@ApiModelProperty(value = "订单号")
 	private String outOrderId;
 
 	@NotNull
