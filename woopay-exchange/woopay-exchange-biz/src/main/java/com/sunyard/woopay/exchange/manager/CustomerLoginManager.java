@@ -95,6 +95,7 @@ public class CustomerLoginManager {
 	public void saveLog(CustomerLoginReqDto dto, ApiRespDto result) {
 		CustOperateLogReqDto reqDto = new CustOperateLogReqDto();
 		reqDto.setCustomerId(dto.getCustomerId() == null ? "0" : dto.getCustomerId());
+		reqDto.setOrderId(dto.getOutOrderId());
 		reqDto.setInvokeDrctn(InvokeTypeEnum.APPLET_TO_PAY.getCode());
 		reqDto.setInvokeType(InvokeTypeEnum.USER_LOGIN.getCode());
 		reqDto.setInvokeStatus(ApiRespCode.SUCCESS.equals(result.getCode()) ? "00" : "01");

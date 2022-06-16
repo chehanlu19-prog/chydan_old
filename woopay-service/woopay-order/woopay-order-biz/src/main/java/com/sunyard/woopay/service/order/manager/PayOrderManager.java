@@ -538,10 +538,10 @@ public class PayOrderManager {
 	 */
 	public R setCusotmer(OrderLinkCustomerReqDto req) {
 		// 更新订单用户
-		log.info("订单：{}设置用户id:{}", req.getOutOrderId(), req.getCustomerId());
+		log.info("订单：{}设置用户id:{}", req.getOrderId(), req.getCustomerId());
 		LambdaUpdateWrapper<OrderLogPay> wrapper = Wrappers.lambdaUpdate(OrderLogPay.class)
 				.set(OrderLogPay::getCustomerId, req.getCustomerId())
-				.eq(OrderLogPay::getOutOrderId, req.getOutOrderId());
+				.eq(OrderLogPay::getOrderId, req.getOrderId());
 		orderLogPayService.update(wrapper);
 		return R.ok();
 	}

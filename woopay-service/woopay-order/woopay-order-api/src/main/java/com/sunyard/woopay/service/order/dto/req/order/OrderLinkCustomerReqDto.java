@@ -13,8 +13,8 @@ import lombok.Data;
 @ApiModel
 public class OrderLinkCustomerReqDto {
 
-	@ApiModelProperty("外部订单号")
-	private String outOrderId;
+	@ApiModelProperty("内部订单号")
+	private String orderId;
 
 	@ApiModelProperty("用户号")
 	private String customerId;
