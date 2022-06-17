@@ -103,10 +103,12 @@ public class RefundSchedule {
 				log.info("必须等所有子退款单都分账完成后，才能进行退款！");
 				continue;
 			}
-			if(RefundTypeEnum.PAY.getCode().equals(orderLogRefund.getRefundType())){
+		/*	if(RefundTypeEnum.PAY.getCode().equals(orderLogRefund.getRefundType())){
 				//通知营销
 				adjustReturnManage.notifyMkt(orderLogRefund.getRefundOriOrderId(),AdjustAcctStatusEnum.BACK.getCode());
-			}
+			}*/
+			//通知营销
+			adjustReturnManage.notifyMkt(orderLogRefund.getRefundOriOrderId(),AdjustAcctStatusEnum.BACK.getCode());
 			//通道退款
 			gallerRefund(orderLogRefund);
 

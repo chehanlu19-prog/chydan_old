@@ -422,8 +422,8 @@ public class OrderReconCompare {
                                 String feeType = orderReconDto.getFeeType();
                                 orderReconErrDto = handlerErr(feeType, true, null);
                             } else {
-                         /*       orderReconDto.setTxnAmt(orderLogAdjust.getAdjustAmt());
-                                orderReconDto.setTxnStatus(orderLogAdjust.getAdjustAcctStatus());*/
+                                orderReconDto.setTxnAmt(orderLogAdjust.getAdjustAmt());
+                                orderReconDto.setTxnStatus(orderLogAdjust.getAdjustAcctStatus());
                                 // 比对金额、状态
                                 orderReconErrDto = compare(orderReconDto, galleryPlatData);
                                 if(galleryPlatData.getPyerSrcTp().equals("M")){
@@ -676,17 +676,17 @@ public class OrderReconCompare {
 							String feeType = subOrderReconDto.getFeeType();
 							subOrderReconErrDto = handlerErr(feeType, true, null);
 						} else {
-							String adjustStatus = AdjustAcctStatusEnum.ADJUSTED.getCode().equals(orderLogAdjust.getAdjustAcctStatus()) ? SplitStatusEnum.ACCT_SUCCESS.getCode(): SplitStatusEnum.SPLIT_FAILD.getCode();
+							//String adjustStatus = AdjustAcctStatusEnum.ADJUSTED.getCode().equals(orderLogAdjust.getAdjustAcctStatus()) ? SplitStatusEnum.ACCT_SUCCESS.getCode(): SplitStatusEnum.SPLIT_FAILD.getCode();
 							subOrderReconDto.setTxnAmt(orderLogAdjust.getAdjustAmt());
-							subOrderReconDto.setTxnStatus(adjustStatus);
+							subOrderReconDto.setTxnStatus(orderLogAdjust.getAdjustAcctStatus());
 							if("M".equals(galleryPlatData.getPyerSrcTp())){
 								// 商户优惠
 								reOrderPlatSubPo.setMerchantMktAmt(orderLogAdjust.getAdjustMktAmt());
-								reOrderPlatSubPo.setMerchantMktStatus(adjustStatus);
+								reOrderPlatSubPo.setMerchantMktStatus(orderLogAdjust.getAdjustAcctStatus());
 							} else {
 								// 平台优惠
 								reOrderPlatSubPo.setPlatMktAmt(orderLogAdjust.getAdjustMktAmt());
-								reOrderPlatSubPo.setPlatMktStatus(adjustStatus);
+								reOrderPlatSubPo.setPlatMktStatus(orderLogAdjust.getAdjustAcctStatus());
 							}
 							// 比对金额、状态
 							subOrderReconErrDto = compare(subOrderReconDto, galleryPlatData);
