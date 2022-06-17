@@ -40,44 +40,6 @@
                         <result property="updatedTime" column="updated_time"/>
             </resultMap>
 
-	<update id="updateTrx" parameterType="com.sunyard.woopay.data.entity.DataboardTrx">
-		update databoard_trx
-		<set>
-			<if test="databoardTrx.payOrderNum!=null and databoardTrx.payOrderNum !=''">
-				pay_order_num = pay_order_num + #{databoardTrx.payOrderNum,jdbcType=INTEGER},
-			</if>
-			<if test="databoardTrx.payCustNum!=null and databoardTrx.payCustNum !=''">
-				pay_cust_num = pay_cust_num + #{databoardTrx.payCustNum,jdbcType=INTEGER},
-			</if>
-			<if test="databoardTrx.trxTotalAmt!=null and databoardTrx.trxTotalAmt !=''">
-				trx_total_amt = trx_total_amt + #{databoardTrx.trxTotalAmt,jdbcType=DECIMAL},
-			</if>
-			<if test="databoardTrx.movepinContractorNum!=null and databoardTrx.movepinContractorNum !=''">
-				movepin_contractor_num = movepin_contractor_num + #{databoardTrx.movepinContractorNum,jdbcType=INTEGER},
-			</if>
-			<if test="databoardTrx.balpmtOrderNum!=null and databoardTrx.balpmtOrderNum !=''">
-				balpmt_order_num = balpmt_order_num + #{databoardTrx.balpmtOrderNum,jdbcType=INTEGER},
-			</if>
-			<if test="databoardTrx.balpmtCustNum!=null and databoardTrx.balpmtCustNum !=''">
-				balpmt_cust_num = #{databoardTrx.balpmtCustNum,jdbcType=INTEGER},
-			</if>
-			<if test="databoardTrx.refundTotalAmt!=null and databoardTrx.refundTotalAmt !=''">
-				refund_total_amt = refund_total_amt + #{databoardTrx.refundTotalAmt,jdbcType=DECIMAL},
-			</if>
-			<if test="databoardTrx.payRefundAmt!=null and databoardTrx.payRefundAmt !=''">
-				pay_refund_amt = pay_refund_amt + #{databoardTrx.payRefundAmt,jdbcType=DECIMAL},
-			</if>
-			<if test="databoardTrx.balpmtRefundAmt!=null and databoardTrx.balpmtRefundAmt !=''">
-				balpmt_refund_amt = balpmt_refund_amt + #{databoardTrx.balpmtRefundAmt,jdbcType=DECIMAL},
-			</if>
-			<if test="databoardTrx.newCustOrderNum!=null and databoardTrx.newCustOrderNum !=''">
-				new_cust_order_num = new_cust_order_num + #{databoardTrx.newCustOrderNum,jdbcType=INTEGER},
-			</if>
-			UPDATED_TIME = now()
-		</set>
-		where trx_date = #{nowDate,jdbcType=DATE}
-	</update>
-
 	<resultMap id="TrxQueryMap" type="com.sunyard.woopay.data.po.TrxQueryRespPo">
 		<result property="payOrderNum" column="pay_order_num"/>
 		<result property="payCustNum" column="pay_cust_num"/>
@@ -108,5 +70,75 @@
 				</if>
 			</where>
 			order by trx_date desc,id desc
+	</select>
+
+	<select id="trxPay" resultType="com.sunyard.woopay.data.po.TrxQueryResultPo">
+		select count(order_id) payOrderNum,count(distinct customer_id) payCustNum,sum(order_sum_amt) trxTotalAmt,
+		       count(distinct merchant_id) movepinContractorNum from order_log_pay
+		<where>
+			biz_type='01' and order_status in('3','6')
+			<if test="merchantId != null">
+				and MERCHANT_ID != #{merchantId}
+			</if>
+			<if test="exeDate != null">
+				and trading_date = #{exeDate}
+			</if>
+		</where>
+	</select>
+	
+	<select id="trxBalpmt" resultType="com.sunyard.woopay.data.po.TrxQueryResultPo">
+		select count(distinct prnt_order_id) balpmtOrderNum,count(distinct customer_id) balpmtCustNum from order_log_pay
+		<where>
+			biz_type='02' and order_status in('3','6')
+			<if test="merchantId != null">
+				and MERCHANT_ID != #{merchantId}
+			</if>
+			<if test="exeDate != null">
+				and trading_date = #{exeDate}
+			</if>
+		</where>
+	</select>
+
+	<select id="trxRefundTotalAmt" resultType="com.sunyard.woopay.data.po.TrxQueryResultPo">
+		select sum(order_sum_amt) refundTotalAmt from order_log_refund
+		<where>
+			refund_status='3' and refund_id=prnt_refund_id
+			<if test="merchantId != null">
+				and MERCHANT_ID != #{merchantId}
+			</if>
+			<if test="exeDate != null">
+				and left(refund_time,8) = #{exeDate}
+			</if>
+		</where>
+	</select>
+
+	<select id="refundAmt" resultType="com.sunyard.woopay.data.po.TrxQueryResultPo">
+		select sum(order_sh_refund_amt) payRefundAmt from order_log_refund
+		<where>
+			refund_status='3'
+			<if test="merchantId != null">
+				and MERCHANT_ID != #{merchantId}
+			</if>
+			<if test="exeDate != null">
+				and left(refund_time,8) = #{exeDate}
+			</if>
+			<if test="bizType != null">
+				and refund_type = #{bizType}
+			</if>
+		</where>
+	</select>
+
+	<select id="newCreditOrder" resultType="com.sunyard.woopay.data.po.TrxQueryResultPo">
+		Select count(order_id) newCustOrderNum from cr_user_credit_info cr,order_log_pay olp
+		<where>
+			cr.customer_id=olp.customer_id
+			<if test="exeDate != null">
+				and DATE_FORMAT(cr.created_time, '%Y%m%d')  = #{exeDate}
+				and olp.trading_date = #{exeDate}
+			</if>
+			<if test="merchantId != null">
+				and olp.MERCHANT_ID != #{merchantId}
+			</if>
+		</where>
 	</select>
 </mapper>

@@ -19,7 +19,6 @@ package com.sunyard.woopay.credit.mapper;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
-import com.sunyard.woopay.credit.dto.CollectionPo;
 import com.sunyard.woopay.credit.dto.OverdueDetailQuery;
 import com.sunyard.woopay.credit.dto.req.CrRepaymentPlanReqDto;
 import com.sunyard.woopay.credit.dto.resp.CrRepaymentPlanResDto;
@@ -27,8 +26,6 @@ import com.sunyard.woopay.credit.dto.resp.OverdueDetailQueryRespDto;
 import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
-
-import java.util.List;
 
 /**
  * 还款计划表
@@ -41,25 +38,5 @@ public interface CrRepaymentPlanMapper extends WoopayBaseMapper<CrRepaymentPlan>
 
     Page<CrRepaymentPlanResDto> queryPage(@Param("page") Page page, @Param("query") CrRepaymentPlanReqDto crRepaymentPlanReqDto);
 
-    Integer todayOnOvdOrder(@Param("merchantId") String merchantId);
-	String todayOvdOrder(@Param("funderId") String funderId, @Param("nowDate") String nowDate,@Param("merchantId") String merchantId);
-
-	String todayOvdCust(@Param("funderId") String funderId, @Param("nowDate") String nowDate,@Param("merchantId") String merchantId);
-
-	String todayOvdAmt(@Param("funderId") String funderId, @Param("nowDate") String nowDate,@Param("merchantId") String merchantId);
-	String todayBuyBackAmt(@Param("funderId") String funderId, @Param("nowDate") String nowDate,@Param("merchantId") String merchantId);
-
-
-	CollectionPo cusumOvdOrder(@Param("merchantId") String merchantId);
-
-	List<CollectionPo> ovd6days(@Param("merchantId") String merchantId);
-
 	Page<OverdueDetailQueryRespDto> overdueDetail(@Param("page") Page page, @Param("query") OverdueDetailQuery overdueDetailQuery);
-
-	String onLoanAmt(@Param("funderId") String funderId,@Param("merchantId") String merchantId);
-	String cusumBuybackAmt(@Param("funderId") String funderId,@Param("merchantId") String merchantId);
-
-	List<CrRepaymentPlan> clear(@Param("customerId") String customerId,@Param("nowDate") String nowDate,@Param("merchantId") String merchantId);
-
-	List<CrRepaymentPlan> prePayCust(@Param("customerId") String customerId,@Param("nowDate") String nowDate,@Param("merchantId") String merchantId);
 }

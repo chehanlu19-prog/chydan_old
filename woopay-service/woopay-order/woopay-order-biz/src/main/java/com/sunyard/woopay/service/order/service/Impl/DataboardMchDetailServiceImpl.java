@@ -46,19 +46,6 @@ public class DataboardMchDetailServiceImpl extends ServiceImpl<DataboardMchDetai
 	@Autowired
 	private DataboardMchDetailMapper databoardMchDetailMapper;
 
-	@Override
-	public int saveOrUpdate(DataboardMchDetail databoardMchDetail, String nowDate,String type) {
-		QueryWrapper mdWq = new QueryWrapper();
-		mdWq.eq("merchant_id", databoardMchDetail.getMerchantId());
-		mdWq.eq("mch_detail_date", nowDate);
-		DataboardMchDetail mchDetail = baseMapper.selectOne(mdWq);
-		if (null == mchDetail) {
-			return baseMapper.insert(databoardMchDetail);
-		} else {
-			return baseMapper.updateMchDetail(databoardMchDetail, nowDate,type);
-		}
-	}
-
 	/**
 	 * 查询商户明细看板
 	 *

@@ -20,11 +20,11 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.codingapi.tx.annotation.TxTransaction;
 import com.sunyard.woopay.common.core.constant.enums.DepositLoanStatusEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
-import com.sunyard.woopay.credit.dto.CollectionPo;
 import com.sunyard.woopay.credit.dto.OverdueDetailQuery;
 import com.sunyard.woopay.credit.dto.req.CrRepaymentPlanReqDto;
 import com.sunyard.woopay.credit.dto.req.OverdueDetailQueryReqDto;
@@ -99,61 +99,6 @@ public class CrRepaymentPlanServiceImpl extends ServiceImpl<CrRepaymentPlanMappe
 	}
 
 	@Override
-	public Integer todayOnOvdOrder(String merchantId) {
-		return baseMapper.todayOnOvdOrder(merchantId);
-	}
-
-	@Override
-	public String todayOvdOrder(String funderId, String nowDate, String merchantId) {
-		return baseMapper.todayOvdOrder(funderId, nowDate, merchantId);
-	}
-
-	@Override
-	public String todayOvdCust(String funderId, String nowDate, String merchantId) {
-		return baseMapper.todayOvdCust(funderId, nowDate, merchantId);
-	}
-
-	@Override
-	public String todayOvdAmt(String funderId, String nowDate, String merchantId) {
-		return baseMapper.todayOvdAmt(funderId, nowDate, merchantId);
-	}
-
-	@Override
-	public String todayBuyBackAmt(String funderId, String nowDate, String merchantId) {
-		return baseMapper.todayBuyBackAmt(funderId, nowDate, merchantId);
-	}
-
-	@Override
-	public String cusumBuybackAmt(String funderId, String merchantId) {
-		return baseMapper.cusumBuybackAmt(funderId, merchantId);
-	}
-
-	@Override
-	public List<CrRepaymentPlan> clear(String customerId,String nowDate,String merchantId) {
-		return baseMapper.clear(customerId,nowDate,merchantId);
-	}
-
-	@Override
-	public List<CrRepaymentPlan> prePayCust(String customerId,String nowDate,String merchantId) {
-		return baseMapper.prePayCust(customerId,nowDate,merchantId);
-	}
-
-	@Override
-	public CollectionPo cusumOvdOrder(String merchantId) {
-		return baseMapper.cusumOvdOrder(merchantId);
-	}
-
-	@Override
-	public List<CollectionPo> ovd6days(String merchantId) {
-		return baseMapper.ovd6days(merchantId);
-	}
-
-	@Override
-	public String onLoanAmt(String funderId, String merchantId) {
-		return baseMapper.onLoanAmt(funderId, merchantId);
-	}
-
-	@Override
 	public OverdueDetailRespDto overdueDetail(Page page, OverdueDetailQueryReqDto overdueDetailQueryReqDto) {
 		OverdueDetailRespDto overdueDetailRespDto = new OverdueDetailRespDto();
 		OverdueDetailQuery overdueDetailQuery = new OverdueDetailQuery();
@@ -171,7 +116,8 @@ public class CrRepaymentPlanServiceImpl extends ServiceImpl<CrRepaymentPlanMappe
 	}
 
 	@Override
-	@Transactional(rollbackFor = {Exception.class})
+	@TxTransaction
+	@Transactional(rollbackFor = Exception.class)
 	public R updDepositStatusById(List<String> id) {
 		int i = -1 ;
 		UpdateWrapper<CrRepaymentPlan> updateWrapper = new UpdateWrapper<>();

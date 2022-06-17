@@ -2,13 +2,9 @@ package com.sunyard.woopay.service.order.controller;
 
 import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.Rresult;
-import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.data.po.CusumQueryReqDto;
 import com.sunyard.woopay.data.po.TrxQueryReqDto;
-import com.sunyard.woopay.service.order.dto.req.DataboradUpdateReqDto;
-import com.sunyard.woopay.service.order.dto.req.PayResultnNotifyReqDto;
 import com.sunyard.woopay.service.order.dto.req.order.borad.QueryDataBoardFinanceReqDto;
 import com.sunyard.woopay.service.order.dto.req.order.borad.QueryDataBoardMchDetailReqDto;
 import com.sunyard.woopay.service.order.manager.DataboardFinanceControlManager;
@@ -22,7 +18,9 @@ import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import javax.servlet.http.HttpServletResponse;
 
@@ -50,17 +48,6 @@ public class DataboardController {
 
 	@Autowired
 	private DataboardTrxService databoardTrxService;
-
-	/**
-	 * 保存或更新看板数据
-	 */
-	@Inner(value = false)
-	@ApiOperation(value = "保存或更新看板数据", notes = "保存或更新看板数据")
-	@PostMapping(value = "/saveOrUpdate")
-	public R saveOrUpdateDataBoard(@RequestBody DataboradUpdateReqDto req) {
-		log.info("保存或更新看板数据请求参数:{}", JSON.toJSON(req));
-		return databoardManager.saveOrUpdateDataBoard(req);
-	}
 
 	/**
 	 * 累计看板查询
@@ -183,11 +170,5 @@ public class DataboardController {
 	public void queryFinanceControlExport(QueryDataBoardFinanceReqDto req,HttpServletResponse response) {
 		log.info("金融监控看板列表导出:{}", JSON.toJSON(req));
 		financeControlManager.queryFinanceControlExport(req,response);
-	}
-
-	@Inner(value = false)
-	@PostMapping("/test")
-	public void test(@RequestBody PayResultnNotifyReqDto reqDto) {
-		databoardManager.repayUpdate(reqDto);
 	}
 }

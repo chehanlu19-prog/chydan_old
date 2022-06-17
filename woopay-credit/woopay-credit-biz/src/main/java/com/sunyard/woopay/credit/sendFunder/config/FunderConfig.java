@@ -92,7 +92,8 @@ public class FunderConfig implements Validate {
 		}
 		// 请求源类型必须合法
 		if (!(StringUtil.equalsIgnoreCase(this.sourceType, "M") ||
-				StringUtil.equalsIgnoreCase(this.sourceType, "P"))) {
+				StringUtil.equalsIgnoreCase(this.sourceType, "P") ||
+				StringUtil.equalsIgnoreCase(this.sourceType, "F"))) {
 			throw new ApiException(PaymentError.ILLEGAL_SOURCE_TYPE);
 		}
 		if (StringUtil.isEmpty(this.serviceAddress)) {

@@ -31,4 +31,7 @@ public class FunderInterDto {
 
 	@ApiModelProperty(value="借款申请取消通知")
 	public CustBorrowCancel custBorrowCancel;
+
+	@ApiModelProperty(value="拆蛋查询资方保证金信息")
+	public DepositQueryReqDto depositQueryReqDto;
 }

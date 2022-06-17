@@ -32,8 +32,6 @@ import com.sunyard.woopay.service.order.dto.req.order.borad.QueryDataBoardMchDet
  */
 public interface DataboardMchDetailService extends IService<DataboardMchDetail> {
 
-	int saveOrUpdate(DataboardMchDetail databoardMchDetail,String nowDate,String type);
-
 	QueryMchDetailRespDto queryMchDetail(Page page, QueryDataBoardMchDetailReqDto reqDto);
 
 	QueryMchAssetsRespDto queryMchAssets(Page page,QueryDataBoardMchDetailReqDto reqDto);

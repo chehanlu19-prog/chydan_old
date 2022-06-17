@@ -21,6 +21,9 @@ public enum InvokeTypeEnum implements EnumAware {
 	DEPOSIT_NOTIFY("05","保证金通知"),
 	LOAN_DENY("07","收买撤销通知"),
 
+	USER_LOGIN("08","用户登录"),
+
+
 
 	APPLET_TO_PAY("00","小程序调支付"),
 	PAY_TO_RISK("01","支付调风控"),
