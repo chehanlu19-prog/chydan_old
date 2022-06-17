@@ -662,19 +662,54 @@ public class OrderReconCompare {
 					queryWrapper.eq("recon_status", "02");
 				}
 				List<ReGalleryPlatData> reGalleryPlatDataList = reGalleryPlatDataService.list(queryWrapper);
-				if (reGalleryPlatDataList.isEmpty()) {
-					String feeType = subOrderReconDto.getFeeType();
-					subOrderReconErrDto = handlerErr(feeType, true, null);
-				} else {
-					if(reGalleryPlatDataList.size()>1){
-						// 产生多笔，说明交易有异常
+
+				// 费项为营销金额时，分别对商家优惠和平台优惠进行比对
+				if("03".equals(subOrderReconDto.getFeeType())){
+					// 解析营销数据（订单调整数据）
+					List<OrderLogAdjust> orderLogAdjustList = JSONUtil.toList(JSONUtil.toJsonStr(reOrderPlatSubPo.getOrderPayAjustData()), OrderLogAdjust.class);
+					for(OrderLogAdjust orderLogAdjust : orderLogAdjustList){
+						queryWrapper.eq("recon_status", "02");
+						queryWrapper.eq("adjust_id", orderLogAdjust.getAdjustId());
+						ReGalleryPlatData galleryPlatData = reGalleryPlatDataService.getOne(queryWrapper);
+						log.info("还款营销查询结果：{}",galleryPlatData);
+						if(galleryPlatData==null){
+							String feeType = subOrderReconDto.getFeeType();
+							subOrderReconErrDto = handlerErr(feeType, true, null);
+						} else {
+							String adjustStatus = AdjustAcctStatusEnum.ADJUSTED.getCode().equals(orderLogAdjust.getAdjustAcctStatus()) ? SplitStatusEnum.ACCT_SUCCESS.getCode(): SplitStatusEnum.SPLIT_FAILD.getCode();
+							subOrderReconDto.setTxnAmt(orderLogAdjust.getAdjustAmt());
+							subOrderReconDto.setTxnStatus(adjustStatus);
+							if("M".equals(galleryPlatData.getPyerSrcTp())){
+								// 商户优惠
+								reOrderPlatSubPo.setMerchantMktAmt(orderLogAdjust.getAdjustMktAmt());
+								reOrderPlatSubPo.setMerchantMktStatus(adjustStatus);
+							} else {
+								// 平台优惠
+								reOrderPlatSubPo.setPlatMktAmt(orderLogAdjust.getAdjustMktAmt());
+								reOrderPlatSubPo.setPlatMktStatus(adjustStatus);
+							}
+							// 比对金额、状态
+							subOrderReconErrDto = compare(subOrderReconDto, galleryPlatData);
+
+						}
+					}
+				}else{
+					if (reGalleryPlatDataList.isEmpty()) {
 						String feeType = subOrderReconDto.getFeeType();
-						subOrderReconErrDto = handlerErr(feeType, false, reGalleryPlatDataList);
+						subOrderReconErrDto = handlerErr(feeType, true, null);
 					} else {
-						// 比对金额、状态
-						subOrderReconErrDto = compare(subOrderReconDto, reGalleryPlatDataList.get(0));
+						if(reGalleryPlatDataList.size()>1){
+							// 产生多笔，说明交易有异常
+							String feeType = subOrderReconDto.getFeeType();
+							subOrderReconErrDto = handlerErr(feeType, false, reGalleryPlatDataList);
+						} else {
+							ReGalleryPlatData reGalleryPlatData = reGalleryPlatDataList.get(0);
+							// 比对金额、状态
+							subOrderReconErrDto = compare(subOrderReconDto, reGalleryPlatData);
+						}
 					}
 				}
+
 				if(null != subOrderReconErrDto){
 					orderReconErrList.add(subOrderReconErrDto);
 				}
