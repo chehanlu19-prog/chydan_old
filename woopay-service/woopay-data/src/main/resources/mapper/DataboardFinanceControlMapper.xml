@@ -305,7 +305,7 @@
 		from cr_repayment_plan where OVERDUE_DAY>5 and (ACTUAL_REPAY_DATE > PLAN_REPAY_DATE or ACTUAL_REPAY_DATE is null)
 		and pay_order_id not in (select REFUND_ORI_ORDER_ID from order_log_refund where
 		left(refund_time,8) &lt;= #{exeDate} and REFUND_ID=PRNT_REFUND_ID)  and DATE_FORMAT(created_time, '%Y%m%d')  &lt;= #{exeDate} )
-		) ) tt ON cr.PAY_ORDER_ID = tt.payOrderId WHERE
+		) tt ON cr.PAY_ORDER_ID = tt.payOrderId WHERE
 		cr.PAY_ORDER_ID = tt.payOrderId  AND cr.CURRENT_DAY >= tt.currentDay ) d
 		<where>
 			c.order_id = d.pay_order_id
