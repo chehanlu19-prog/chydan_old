@@ -20,6 +20,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.codingapi.tx.annotation.TxTransaction;
 import com.sunyard.woopay.common.core.constant.enums.DepositLoanStatusEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
@@ -115,7 +116,8 @@ public class CrRepaymentPlanServiceImpl extends ServiceImpl<CrRepaymentPlanMappe
 	}
 
 	@Override
-	@Transactional(rollbackFor = {Exception.class})
+	@TxTransaction
+	@Transactional(rollbackFor = Exception.class)
 	public R updDepositStatusById(List<String> id) {
 		int i = -1 ;
 		UpdateWrapper<CrRepaymentPlan> updateWrapper = new UpdateWrapper<>();
