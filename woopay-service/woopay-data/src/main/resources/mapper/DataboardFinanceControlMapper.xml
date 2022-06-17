@@ -164,7 +164,7 @@
 	<select id="todayOvdNum" resultType="com.sunyard.woopay.data.po.FinanceControlQueryResultPo">
 		select count(distinct pay_order_id) todayOvdOrderNum,sum(crp.plan_repay_amt) overdueStatusAmt from cr_repayment_plan crp,order_log_pay olp
 		<where>
-			crp.pay_order_id=olp.order_id and crp.OVERDUE_DAY>0 and (crp.ACTUAL_REPAY_DATE > crp.OVERDUE_DAY or crp.ACTUAL_REPAY_DATE is null)
+			crp.pay_order_id=olp.order_id and crp.OVERDUE_DAY>0 and (crp.ACTUAL_REPAY_DATE > crp.plan_repay_date or crp.ACTUAL_REPAY_DATE is null)
 			<if test="exeDate != null and exeDate != ''">
 				and crp.PLAN_REPAY_DATE &lt;= #{exeDate}
 			</if>
@@ -174,12 +174,14 @@
 			<if test="merchantId != null and merchantId != ''">
 				and olp.merchant_id != #{merchantId}
 			</if>
+			and crp.pay_order_id not in
+			(select REFUND_ORI_ORDER_ID from order_log_refund where left(refund_time,8) &lt;= #{exeDate} and REFUND_ID=PRNT_REFUND_ID)
 		</where>
 	</select>
 	<select id="ydaytodayOvdNum" resultType="com.sunyard.woopay.data.po.FinanceControlQueryResultPo">
 		select count(distinct pay_order_id) todayOvdOrderNum,sum(crp.plan_repay_amt) overdueStatusAmt from cr_repayment_plan crp,order_log_pay olp
 		<where>
-			crp.pay_order_id=olp.order_id and crp.repay_status='4'
+			crp.pay_order_id=olp.order_id and crp.repay_status='4' and overdue_day > 0
 			<if test="funderId != null and funderId != ''">
 				and crp.funder_id = #{funderId}
 			</if>
@@ -299,13 +301,10 @@
 	<select id="baybackAmt" resultType="com.sunyard.woopay.data.po.FinanceControlQueryResultPo">
 		SELECT sum(d.PLAN_REPAY_AMT) cusumBuybackAmt FROM order_log_pay c,(SELECT * FROM cr_repayment_plan cr
 		INNER JOIN (SELECT pay_order_id payOrderId, CURRENT_DAY currentDay FROM cr_repayment_plan
-		WHERE PAY_ORDER_ID IN ( select pay_order_id from cr_repayment_plan
-		<where>
-			overdue_day > '5' and REPAY_STATUS='4'
-			<if test="exeDate != null">
-				and PLAN_REPAY_DATE &lt;=  #{exeDate}
-			</if>
-		</where>
+		WHERE PAY_ORDER_ID IN ( select pay_order_id
+		from cr_repayment_plan where OVERDUE_DAY>5 and (ACTUAL_REPAY_DATE > PLAN_REPAY_DATE or ACTUAL_REPAY_DATE is null)
+		and pay_order_id not in (select REFUND_ORI_ORDER_ID from order_log_refund where
+		left(refund_time,8) &lt;= #{exeDate} and REFUND_ID=PRNT_REFUND_ID)  and DATE_FORMAT(created_time, '%Y%m%d')  &lt;= #{exeDate} )
 		) ) tt ON cr.PAY_ORDER_ID = tt.payOrderId WHERE
 		cr.PAY_ORDER_ID = tt.payOrderId  AND cr.CURRENT_DAY >= tt.currentDay ) d
 		<where>
