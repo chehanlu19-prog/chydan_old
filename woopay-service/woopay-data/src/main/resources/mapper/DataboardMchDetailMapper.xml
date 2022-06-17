@@ -85,9 +85,9 @@
         select merchant_id,
                merchant_name,
                merchant_main_name,
-				IFNULL(default_quota,'-') as merchantDefaultQuota,
-				IFNULL(invalid_time,'-') as merchantInvalidTime,
-				IFNULL(usable_quota,'-') as merchantUsableQuota,
+				IFNULL(default_quota,'-') as default_quota,
+				IFNULL(invalid_time,'-') as invalid_time,
+				IFNULL(usable_quota,'-') as usable_quota,
                mch_ovd_order_amt,
                IFNULL(ROUND(mch_ovd_order_amt / (default_quota - usable_quota),4),'0') as buybackOutstandingRate,
                mch_detail_date
