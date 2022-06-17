@@ -115,6 +115,22 @@ public class DepositChangeNotifyManager {
 		reqDto.validateParam();
 		reqDto.getContent().validateParam();
 		try {
+			//先判断通知类型为3,有没有发4014通知
+			//如果是撤销放款，通知类型为3，到cr_loan_cancel_notify表中查对应orderId的原因
+			String remark = "";
+			if (DepositNotifyEnum.BUY_OFF_DEDUCTION.getCode().equals(reqDto.getContent().getNoticeType())) {
+				QueryWrapper<CrLoanCancelNotify> queryWrapper = new QueryWrapper<>();
+				queryWrapper.eq("order_id", reqDto.getContent().getOrderId());
+				CrLoanCancelNotify cancelNotify = crLoanCancelNotifyService.getOne(queryWrapper);
+				if (cancelNotify == null) {
+					respDto.setResult(BizDealError.CR_LACK_4014_NOTIFY.getCode());
+					respDto.setResultMsg(BizDealError.CR_LACK_4014_NOTIFY.getMsg());
+					addLogInfo(reqDto, null, respDto, InvokeTypeEnum.INVOKE_FAILD.getCode(), RespCode.FAIL.getCode(), RespCode.FAIL.getMsg());
+					log.info("保证金通知失败,错误原因为:{},流程结束", respDto.getResultMsg());
+					return R.failed(respDto);
+				}
+				remark = cancelNotify.getReason();
+			}
 			//进行业务逻辑校验
 			ResultRespDto resultRespDto = loginJudge(reqDto.getContent());
 			if (!TradeStatus.TRADE_STATU_SUCCESS.value().equals(resultRespDto.getResult())) {
@@ -132,21 +148,6 @@ public class DepositChangeNotifyManager {
 				addLogInfo(reqDto, null, respDto, InvokeTypeEnum.INVOKE_FAILD.getCode(), RespCode.FAIL.getCode(), RespCode.FAIL.getMsg());
 				log.info("保证金通知失败,错误原因为:{},流程结束", respDto.getResultMsg());
 				return R.failed(respDto);
-			}
-			//到此说明资方信息成功拿到,如果是撤销放款，通知类型为3，到cr_loan_cancel_notify表中查对应orderId的原因
-			String remark = "";
-			if (DepositNotifyEnum.BUY_OFF_DEDUCTION.getCode().equals(reqDto.getContent().getNoticeType())) {
-				QueryWrapper<CrLoanCancelNotify> queryWrapper = new QueryWrapper<>();
-				queryWrapper.eq("order_id", reqDto.getContent().getOrderId());
-				CrLoanCancelNotify cancelNotify = crLoanCancelNotifyService.getOne(queryWrapper);
-				if (cancelNotify == null) {
-					respDto.setResult(BizDealError.CR_LACK_4014_NOTIFY.getCode());
-					respDto.setResultMsg(BizDealError.CR_LACK_4014_NOTIFY.getMsg());
-					addLogInfo(reqDto, null, respDto, InvokeTypeEnum.INVOKE_FAILD.getCode(), RespCode.FAIL.getCode(), RespCode.FAIL.getMsg());
-					log.info("保证金通知失败,错误原因为:{},流程结束", respDto.getResultMsg());
-					return R.failed(respDto);
-				}
-				remark = cancelNotify.getReason();
 			}
 			// 如果通知类型为3，5通知平台记账
 			if (DepositNotifyEnum.notifyPlat(reqDto.getContent().getNoticeType())) {
@@ -510,16 +511,11 @@ public class DepositChangeNotifyManager {
 			R<OrderLogPay> r = woopayOrderFeign.queryTotalAmtById(dto, SecurityConstants.FROM_IN);
 			//判断送过来的订单号在我们系统里面是否存在
 			if (r == null) {
-				log.info("保证金通知校验,失败");
+				log.info("保证金通知校验,查询订单信息失败,校验失败");
 				respDto.setResult(BizDealError.CR_CHECK_ORDER_ID.getCode());
 				respDto.setResultMsg(BizDealError.CR_CHECK_ORDER_ID.getMsg());
 				return respDto;
-			} else if (r.isFail()) {
-				log.info("保证金通知校验,失败");
-				respDto.setResult(BizDealError.CR_CHECK_ORDER_ID.getCode());
-				respDto.setResultMsg(BizDealError.CR_CHECK_ORDER_ID.getMsg());
-				return respDto;
-			} else {
+			}else {
 				/**
 				 * 到此就说明拿到了订单信息
 				 * 拿资方送的还款计划查我们的表再
@@ -530,6 +526,7 @@ public class DepositChangeNotifyManager {
 						.in(CrRepaymentPlan::getRepayPlanId, repayPlanList)
 						.last(" order by CURRENT_DAY ");
 				List<CrRepaymentPlan> plans = planService.list(wrapper);
+
 				if (CollectionUtils.isNotEmpty(plans)) {
 					//我们库里面还款计划id
 					ArrayList<String> repayList = new ArrayList<>();
@@ -594,14 +591,16 @@ public class DepositChangeNotifyManager {
 								respDto.setResultMsg(BizDealError.CR_NOT_TWO_DAY.getMsg());
 								return respDto;
 							}
-
 							respDto.setResult(TradeStatus.TRADE_STATU_SUCCESS.value());
 							respDto.setResultMsg("逻辑校验成功");
 							log.info("保证金校验成功");
 							return respDto;
-
 						}
 					}
+				}else {
+					respDto.setResult(BizDealError.CR_CHECK_REPAY_ID.getCode());
+					respDto.setResultMsg(BizDealError.CR_CHECK_REPAY_ID.getMsg());
+					return respDto;
 				}
 
 			}
