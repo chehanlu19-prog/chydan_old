@@ -79,6 +79,8 @@ public interface DataboardFinanceControlMapper extends WoopayBaseMapper<Databoar
 	 * 当日在逾期状态订单数
 	 */
 	FinanceControlQueryResultPo todayOvdNum(@Param("funderId")String funderId,@Param("merchantId")String merchantId, @Param("exeDate")String exeDate);
+	FinanceControlQueryResultPo ydaytodayOvdNum(@Param("funderId")String funderId,@Param("merchantId")String merchantId);
+
 	/**
 	 * 累计放款金额
 	 */

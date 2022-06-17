@@ -176,6 +176,18 @@
 			</if>
 		</where>
 	</select>
+	<select id="ydaytodayOvdNum" resultType="com.sunyard.woopay.data.po.FinanceControlQueryResultPo">
+		select count(distinct pay_order_id) todayOvdOrderNum,sum(crp.plan_repay_amt) overdueStatusAmt from cr_repayment_plan crp,order_log_pay olp
+		<where>
+			crp.pay_order_id=olp.order_id and crp.repay_status='4'
+			<if test="funderId != null and funderId != ''">
+				and crp.funder_id = #{funderId}
+			</if>
+			<if test="merchantId != null and merchantId != ''">
+				and olp.merchant_id != #{merchantId}
+			</if>
+		</where>
+	</select>
 	<!--当日逾期订单数、当日逾期订单人数、当日逾期总金额-->
 	<!--查询在当日逾期的订单-->
 	<select id="repaymentList" resultType="com.sunyard.woopay.credit.entity.CrRepaymentPlan">

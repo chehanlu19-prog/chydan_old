@@ -353,18 +353,32 @@ public class DataboardServiceImpl implements DataboardService {
 				if(StringUtils.isNotEmpty(refundAmt)){
 					databoardFinanceControl.setReturnTotalAmt(databoardFinanceControl.getReturnTotalAmt().add(new BigDecimal(refundAmt)));
 				}
-				//在贷余额
+
 				String yExeDate = DateUtils.subtractDate(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyMMdd")),1,DateUtils.STYLE_YYYYMMDD);
+				//查昨日
 				if(yExeDate.equals(exeDate)){
-					//查昨日
+					//在贷余额
 					FinanceControlQueryResultPo onloanTotalAmt = financeControlMapper.ydayonloanTotalAmt(funderId,merchantId);
 					if(null != onloanTotalAmt){
 						databoardFinanceControl.setOnloanTotalAmt(onloanTotalAmt.getOnloanTotalAmt());
 					}
+					//当日在逾期状态订单数、在逾期状态总金额
+					FinanceControlQueryResultPo todayOvdNum = financeControlMapper.ydaytodayOvdNum(funderId,merchantId);
+					if(null != todayOvdNum){
+						databoardFinanceControl.setTodayOvdOrderNum(todayOvdNum.getTodayOvdOrderNum());
+						databoardFinanceControl.setOverdueStatusAmt(todayOvdNum.getOverdueStatusAmt());
+					}
 				}else{
+					//在贷余额
 					FinanceControlQueryResultPo onloanTotalAmt = financeControlMapper.onloanTotalAmt(funderId,merchantId,exeDate);
 					if(null != onloanTotalAmt){
 						databoardFinanceControl.setOnloanTotalAmt(onloanTotalAmt.getOnloanTotalAmt());
+					}
+					//当日在逾期状态订单数、在逾期状态总金额
+					FinanceControlQueryResultPo todayOvdNum = financeControlMapper.todayOvdNum(funderId,merchantId,exeDate);
+					if(null != todayOvdNum){
+						databoardFinanceControl.setTodayOvdOrderNum(todayOvdNum.getTodayOvdOrderNum());
+						databoardFinanceControl.setOverdueStatusAmt(todayOvdNum.getOverdueStatusAmt());
 					}
 				}
 				//提前还款订单数、提前还款订单人数
@@ -378,12 +392,6 @@ public class DataboardServiceImpl implements DataboardService {
 				if(null != earlyClear){
 					databoardFinanceControl.setTodayEarlyclearNum(earlyClear.getTodayEarlyclearNum());
 					databoardFinanceControl.setTodayEarlyclearCustNum(earlyClear.getTodayEarlyclearCustNum());
-				}
-				//当日在逾期状态订单数、在逾期状态总金额
-				FinanceControlQueryResultPo todayOvdNum = financeControlMapper.todayOvdNum(funderId,merchantId,exeDate);
-				if(null != todayOvdNum){
-					databoardFinanceControl.setTodayOvdOrderNum(todayOvdNum.getTodayOvdOrderNum());
-					databoardFinanceControl.setOverdueStatusAmt(todayOvdNum.getOverdueStatusAmt());
 				}
 				//当日逾期订单数、当日逾期订单人数、当日逾期总金额
 				String ydayExeDate = DateUtils.subtractDate(exeDate,1,DateUtils.STYLE_YYYYMMDD);
