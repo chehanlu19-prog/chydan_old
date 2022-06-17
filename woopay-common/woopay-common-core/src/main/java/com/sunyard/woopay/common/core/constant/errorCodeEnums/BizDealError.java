@@ -164,6 +164,8 @@ public enum BizDealError implements EnumAware {
 	CR_LOGIN_CHECK_EXPT("CR_LOGIN_CHECK_EXPT","逻辑校验失败"),
 	CR_NO_FUNDER_INFO("CR_NO_FUNDER_INFO","查无资方信息"),
 	CR_IS_NOTIFIED("CR_IS_NOTIFIED","已经通知过了"),
+	CR_FAIL_UPDATE_ORDER_STATUS("CR_FAIL_UPDTE_ORDER_STATUS","更新订单撤销放款状态失败"),
+	CR_FAIL_UPDATE_REPAN_STATUS("CR_FAIL_UPDTE_REPAN_STATUS","更新还款计划撤销放款状态失败"),
 	;
 	private String code;
 	private String msg;

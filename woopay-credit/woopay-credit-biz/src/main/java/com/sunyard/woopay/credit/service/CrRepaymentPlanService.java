@@ -80,6 +80,6 @@ public interface CrRepaymentPlanService extends IService<CrRepaymentPlan> {
 
 	List<CrRepaymentPlan> prePayCust(String customerId,String nowDate,String merchantId);
 
-
+	//根据还款计划id更新保证金放款状态
 	R updDepositStatusById(List<String> id);
 }
