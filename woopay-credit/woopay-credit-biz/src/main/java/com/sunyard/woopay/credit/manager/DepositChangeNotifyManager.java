@@ -6,10 +6,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.codingapi.tx.annotation.TxTransaction;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
-import com.sunyard.woopay.common.core.constant.enums.CreditRepayStatusEnum;
-import com.sunyard.woopay.common.core.constant.enums.DepositLoanStatusEnum;
-import com.sunyard.woopay.common.core.constant.enums.DepositNotifyEnum;
-import com.sunyard.woopay.common.core.constant.enums.InvokeTypeEnum;
+import com.sunyard.woopay.common.core.constant.enums.*;
 import com.sunyard.woopay.common.core.constant.errorCodeEnums.BizDealError;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.util.BeanUtils;
@@ -496,13 +493,13 @@ public class DepositChangeNotifyManager {
 			//根据订单号和通知类型,变动时间是否已经发过4012
 			LambdaQueryWrapper<CrDepositFunderFlow> lambdaQueryWrapper = new LambdaQueryWrapper<>();
 			lambdaQueryWrapper.eq(CrDepositFunderFlow::getOrderId, reqDto.getOrderId())
-					.eq(CrDepositFunderFlow::getNoticeType, reqDto.getNoticeType())
-					.le(CrDepositFunderFlow::getChangedTime, LocalDateTime.parse(reqDto.getChangedTime(), DateTimeFormatter.ofPattern("yyyyMMddHHmmss")));
+					.eq(CrDepositFunderFlow::getOperator, OrganTypeEnum.FUNDER.getType())
+					.eq(CrDepositFunderFlow::getNoticeType, reqDto.getNoticeType());
 			int count = crDepositFunderFlowService.count(lambdaQueryWrapper);
 			//如果有送过，那就返回已推送
 			if (count > 0) {
 				//已经通知过了
-				log.info("保证金通知校验,根据订单号:{},通知类型:{}，变动时间:{}查到之前通知{}次,校验失败",reqDto.getOrderId(),reqDto.getNoticeType(),reqDto.getChangedTime(),count);
+				log.info("保证金通知校验,根据订单号:{},通知类型:{}查到之前通知{}次,校验失败",reqDto.getOrderId(),reqDto.getNoticeType(),count);
 				respDto.setResult(BizDealError.CR_IS_NOTIFIED.getCode());
 				respDto.setResultMsg(BizDealError.CR_IS_NOTIFIED.getMsg());
 				return respDto;
