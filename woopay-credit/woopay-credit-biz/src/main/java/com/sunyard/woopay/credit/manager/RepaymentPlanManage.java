@@ -234,7 +234,6 @@ public class RepaymentPlanManage {
 	 * 1.更新借据及还款计划
 	 * 2.恢复商户及客户额度（客户未还款额度）
 	 */
-	@Transactional(rollbackFor = {Exception.class} )
 	public R refund(RefundReqDto reqDto){
 		try {
 			log.info("客户退款成功，更新未还款还款计划及恢复额度");
