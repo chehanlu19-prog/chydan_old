@@ -45,7 +45,6 @@
 		<result property="payCustNum" column="pay_cust_num"/>
 		<result property="trxTotalAmt" column="trx_total_amt"/>
 		<result property="movepinContractorNum" column="movepin_contractor_num"/>
-		<!--<result property="sevenMovepinContractorNum" column="sevenMovepinContractorNum"/>-->
 		<result property="balpmtOrderNum" column="balpmt_order_num"/>
 		<result property="balpmtCustNum" column="balpmt_cust_num"/>
 		<result property="unitPrice" column="unitPrice"/>
@@ -58,7 +57,8 @@
 	</resultMap>
 
 	<select id="trxQuery" resultMap="TrxQueryMap" parameterType="map">
-			select *,IFNULL(Round(trx_total_amt/pay_order_num ,2),'0') as unitPrice, IFNULL(Round(trx_total_amt/pay_cust_num ,2),'0') as custUnitPrice, Round(new_cust_order_num/pay_order_num,4) as newCustOrderRate
+			select *,IFNULL(Round(trx_total_amt/pay_order_num ,2),'0') as unitPrice, IFNULL(Round(trx_total_amt/pay_cust_num ,2),'0') as custUnitPrice,
+			IFNULL(Round(new_cust_order_num/pay_order_num,4),'0') as newCustOrderRate
 			from databoard_trx
 			<where>
 				1=1
