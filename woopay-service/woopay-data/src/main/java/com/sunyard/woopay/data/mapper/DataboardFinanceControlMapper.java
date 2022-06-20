@@ -65,7 +65,7 @@ public interface DataboardFinanceControlMapper extends WoopayBaseMapper<Databoar
 	 * 在贷余额
 	 */
 	FinanceControlQueryResultPo onloanTotalAmt(@Param("funderId")String funderId,@Param("merchantId")String merchantId, @Param("exeDate")String exeDate);
-	FinanceControlQueryResultPo ydayonloanTotalAmt(@Param("funderId")String funderId,@Param("merchantId")String merchantId);
+	FinanceControlQueryResultPo ydayonloanTotalAmt(@Param("funderId")String funderId,@Param("merchantId")String merchantId,@Param("exeDate")String exeDate);
 
 	/**
 	 * 提前还款订单数、提前还款订单人数
@@ -79,7 +79,7 @@ public interface DataboardFinanceControlMapper extends WoopayBaseMapper<Databoar
 	 * 当日在逾期状态订单数
 	 */
 	FinanceControlQueryResultPo todayOvdNum(@Param("funderId")String funderId,@Param("merchantId")String merchantId, @Param("exeDate")String exeDate);
-	FinanceControlQueryResultPo ydaytodayOvdNum(@Param("funderId")String funderId,@Param("merchantId")String merchantId);
+	FinanceControlQueryResultPo ydaytodayOvdNum(@Param("funderId")String funderId,@Param("merchantId")String merchantId,@Param("exeDate")String exeDate);
 
 	/**
 	 * 累计放款金额

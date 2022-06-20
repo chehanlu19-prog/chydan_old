@@ -101,12 +101,12 @@
 	<select id="onloanTotalAmt" resultType="com.sunyard.woopay.data.po.FinanceControlQueryResultPo">
 		select sum(plan_repay_amt) onloanTotalAmt from order_log_pay cii,cr_repayment_plan crp
 		<where>
-			cii.order_id=crp.pay_order_id and crp.actual_repay_date is null
+			cii.order_id=crp.pay_order_id and (crp.actual_repay_date is null or crp.ACTUAL_REPAY_DATE>=#{exeDate})
 			<if test="merchantId != null and merchantId != ''">
 				and cii.merchant_id != #{merchantId}
 			</if>
 			<if test="exeDate != null and exeDate != ''">
-				and crp.plan_repay_date &lt;= #{exeDate}
+				and DATE_FORMAT(crp.created_time, '%Y%m%d') &lt;= #{exeDate}
 			</if>
 			<if test="funderId != null and funderId != ''">
 				and crp.funder_id = #{funderId}
@@ -123,6 +123,9 @@
 			</if>
 			<if test="funderId != null and funderId != ''">
 				and crp.funder_id = #{funderId}
+			</if>
+			<if test="exeDate != null and exeDate != ''">
+				and DATE_FORMAT(crp.created_time, '%Y%m%d') &lt;= #{exeDate}
 			</if>
 		</where>
 	</select>
@@ -180,9 +183,9 @@
 	<select id="todayOvdNum" resultType="com.sunyard.woopay.data.po.FinanceControlQueryResultPo">
 		select count(distinct pay_order_id) todayOvdOrderNum,sum(crp.plan_repay_amt) overdueStatusAmt from cr_repayment_plan crp,order_log_pay olp
 		<where>
-			crp.pay_order_id=olp.order_id and crp.OVERDUE_DAY>0 and (crp.ACTUAL_REPAY_DATE > crp.plan_repay_date or crp.ACTUAL_REPAY_DATE is null)
+			crp.pay_order_id=olp.order_id and crp.OVERDUE_DAY>0 and (crp.ACTUAL_REPAY_DATE > #{exeDate} or crp.ACTUAL_REPAY_DATE is null)
 			<if test="exeDate != null and exeDate != ''">
-				and crp.PLAN_REPAY_DATE &lt;= #{exeDate}
+				and DATE_FORMAT(crp.created_time, '%Y%m%d') &lt;= #{exeDate}
 			</if>
 			<if test="funderId != null and funderId != ''">
 				and crp.funder_id = #{funderId}
@@ -191,7 +194,7 @@
 				and olp.merchant_id != #{merchantId}
 			</if>
 			and crp.pay_order_id not in
-			(select REFUND_ORI_ORDER_ID from order_log_refund where left(refund_time,8) &lt;= #{exeDate} and REFUND_ID=PRNT_REFUND_ID)
+			(select REFUND_ORI_ORDER_ID from order_log_refund where left(refund_time,8) &lt;= #{exeDate}D)
 		</where>
 	</select>
 	<select id="ydaytodayOvdNum" resultType="com.sunyard.woopay.data.po.FinanceControlQueryResultPo">
@@ -204,6 +207,9 @@
 			<if test="merchantId != null and merchantId != ''">
 				and olp.merchant_id != #{merchantId}
 			</if>
+			<if test="exeDate != null and exeDate != ''">
+				and DATE_FORMAT(crp.created_time, '%Y%m%d') &lt;= #{exeDate}
+			</if>
 		</where>
 	</select>
 	<!--当日逾期订单数、当日逾期订单人数、当日逾期总金额-->
@@ -211,7 +217,7 @@
 	<select id="repaymentList" resultType="com.sunyard.woopay.credit.entity.CrRepaymentPlan">
 		select crp.* from cr_repayment_plan crp,order_log_pay olp
 		<where>
-			crp.pay_order_id=olp.order_id and crp.OVERDUE_DAY>0 and (crp.ACTUAL_REPAY_DATE > crp.PLAN_REPAY_DATE or crp.ACTUAL_REPAY_DATE is null)
+			crp.pay_order_id=olp.order_id and crp.OVERDUE_DAY>0 and (crp.ACTUAL_REPAY_DATE > #{exeDate} or crp.ACTUAL_REPAY_DATE is null)
 			<if test="exeDate != null and exeDate != ''">
 				and crp.PLAN_REPAY_DATE = #{exeDate}
 			</if>
@@ -332,9 +338,9 @@
 		SELECT sum(d.PLAN_REPAY_AMT) cusumBuybackAmt FROM order_log_pay c,(SELECT * FROM cr_repayment_plan cr
 		INNER JOIN (SELECT pay_order_id payOrderId, CURRENT_DAY currentDay FROM cr_repayment_plan
 		WHERE PAY_ORDER_ID IN ( select pay_order_id
-		from cr_repayment_plan where OVERDUE_DAY>5 and (ACTUAL_REPAY_DATE > PLAN_REPAY_DATE or ACTUAL_REPAY_DATE is null)
+		from cr_repayment_plan where OVERDUE_DAY>5 and (ACTUAL_REPAY_DATE > #{exeDate} or ACTUAL_REPAY_DATE is null)
 		and pay_order_id not in (select REFUND_ORI_ORDER_ID from order_log_refund where
-		left(refund_time,8) &lt;= #{exeDate} and REFUND_ID=PRNT_REFUND_ID)  and DATE_FORMAT(created_time, '%Y%m%d')  &lt;= #{exeDate} )
+		left(refund_time,8) &lt;= #{exeDate})  and DATE_FORMAT(created_time, '%Y%m%d')  &lt;= #{exeDate} )
 		) tt ON cr.PAY_ORDER_ID = tt.payOrderId WHERE
 		cr.PAY_ORDER_ID = tt.payOrderId  AND cr.CURRENT_DAY >= tt.currentDay ) d
 		<where>
@@ -347,22 +353,6 @@
 			</if>
 		</where>
 	</select>
-	<!--查询在当日在逾期状态的金额-->
-	<!--<select id="onOvdAmt" resultType="com.sunyard.woopay.data.po.FinanceControlQueryResultPo">
-		select sum(crp.plan_repay_amt) overdueStatusAmt from cr_repayment_plan crp,order_log_pay olp
-		<where>
-			crp.pay_order_id=olp.order_id and crp.OVERDUE_DAY>0 and (crp.ACTUAL_REPAY_DATE > crp.PLAN_REPAY_DATE or crp.ACTUAL_REPAY_DATE is null)
-			<if test="exeDate != null and exeDate != ''">
-				and crp.PLAN_REPAY_DATE &lt;= #{exeDate}
-			</if>
-			<if test="funderId != null and funderId != ''">
-				and crp.funder_id = #{funderId}
-			</if>
-			<if test="merchantId != null and merchantId != ''">
-				and olp.merchant_id != #{merchantId}
-			</if>
-		</where>
-	</select>-->
 
     <resultMap id="queryMap" type="com.sunyard.woopay.data.dto.resp.order.board.FinanceControlQueryListRespDto">
         <result property="cusumEarlyclearRate" column="cusumEarlyclearRate"/>

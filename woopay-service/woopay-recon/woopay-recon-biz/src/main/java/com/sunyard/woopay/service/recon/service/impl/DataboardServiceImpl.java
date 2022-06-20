@@ -358,12 +358,12 @@ public class DataboardServiceImpl implements DataboardService {
 				//查昨日
 				if(yExeDate.equals(exeDate)){
 					//在贷余额
-					FinanceControlQueryResultPo onloanTotalAmt = financeControlMapper.ydayonloanTotalAmt(funderId,merchantId);
+					FinanceControlQueryResultPo onloanTotalAmt = financeControlMapper.ydayonloanTotalAmt(funderId,merchantId,exeDate);
 					if(null != onloanTotalAmt){
 						databoardFinanceControl.setOnloanTotalAmt(onloanTotalAmt.getOnloanTotalAmt());
 					}
 					//当日在逾期状态订单数、在逾期状态总金额
-					FinanceControlQueryResultPo todayOvdNum = financeControlMapper.ydaytodayOvdNum(funderId,merchantId);
+					FinanceControlQueryResultPo todayOvdNum = financeControlMapper.ydaytodayOvdNum(funderId,merchantId,exeDate);
 					if(null != todayOvdNum){
 						databoardFinanceControl.setTodayOvdOrderNum(todayOvdNum.getTodayOvdOrderNum());
 						databoardFinanceControl.setOverdueStatusAmt(todayOvdNum.getOverdueStatusAmt());
