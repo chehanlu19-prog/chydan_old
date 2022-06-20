@@ -75,6 +75,19 @@
 			order by d.cusum_date desc,d.id desc
 	</select>
 
+	<select id="cusumQueryCompare" resultMap="CusumQueryMap" parameterType="map">
+		select * ,Round(d.cusum_ovd_order_num/d.cusum_order_num,4) as cusumDefaultRate,Round(f.today_ovd_order_num/d.cusum_order_num,4) as overdueOrderRate,
+		Round(d.cusum_service_fee/d.cusum_gmv,4) as feeAverageRate
+		from databoard_cusum d ,(select sum(today_ovd_order_num) today_ovd_order_num,finance_control_date from databoard_finance_control group by finance_control_date) f
+		<where>
+			1=1 and d.cusum_date=f.finance_control_date
+			<if test="query.cusumStartDate!=null">
+				and d.cusum_date = #{query.cusumStartDate}
+			</if>
+		</where>
+		order by d.cusum_date desc,d.id desc
+	</select>
+
 	<select id="cusumQueryByDate" resultMap="CusumQueryMap" parameterType="map">
 		select * ,Round(d.cusum_ovd_order_num/d.cusum_order_num,4) as cusumDefaultRate,Round(f.today_ovd_order_num/d.cusum_order_num,4) as overdueOrderRate,
 		Round(d.cusum_service_fee/d.cusum_gmv,4) as feeAverageRate

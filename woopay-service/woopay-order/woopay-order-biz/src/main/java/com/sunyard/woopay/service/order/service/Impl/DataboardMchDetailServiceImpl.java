@@ -16,7 +16,6 @@
  */
 package com.sunyard.woopay.service.order.service.Impl;
 
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.data.dto.resp.order.board.QueryMchAssetsListRespDto;

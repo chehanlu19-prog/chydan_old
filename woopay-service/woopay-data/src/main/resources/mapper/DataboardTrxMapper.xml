@@ -131,7 +131,7 @@
 	<select id="newCreditOrder" resultType="com.sunyard.woopay.data.po.TrxQueryResultPo">
 		Select count(order_id) newCustOrderNum from cr_user_credit_info cr,order_log_pay olp
 		<where>
-			cr.customer_id=olp.customer_id
+			cr.customer_id=olp.customer_id and olp.biz_type ='01' and olp.order_status in('3','6')
 			<if test="exeDate != null">
 				and DATE_FORMAT(cr.created_time, '%Y%m%d')  = #{exeDate}
 				and olp.trading_date = #{exeDate}

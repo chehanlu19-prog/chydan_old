@@ -59,7 +59,7 @@ public class DataboardCusumServiceImpl extends ServiceImpl<DataboardCusumMapper,
 	@Override
 	public CusumCompareRespDto cusumCompare(CusumQueryReqDto cusumQueryReqDto) {
 		CusumCompareRespDto cusumCompareRespDto = new CusumCompareRespDto();
-		CusumQueryRespPo respPo = baseMapper.cusumQuery(cusumQueryReqDto);
+		CusumQueryRespPo respPo = baseMapper.cusumQueryCompare(cusumQueryReqDto);
 		if(null == respPo){
 			return null;
 		}
