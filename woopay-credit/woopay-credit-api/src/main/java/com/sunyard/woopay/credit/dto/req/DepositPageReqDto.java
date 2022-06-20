@@ -34,6 +34,12 @@ public class DepositPageReqDto {
 	private String funderName;
 
 	/**
+	 * 资方id
+	 */
+	@ApiModelProperty(value = "资方id")
+	private String funderId;
+
+	/**
 	 * 记账类型
 	 */
 	@ApiModelProperty(value = "记账类型")

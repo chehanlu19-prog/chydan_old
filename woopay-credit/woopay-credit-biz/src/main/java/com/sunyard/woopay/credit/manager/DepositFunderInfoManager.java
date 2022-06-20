@@ -221,7 +221,7 @@ public class DepositFunderInfoManager {
 
 	}
 
-	public ApiRespContentDto loginDelete(Long id) {
+	public Rresult<ApiRespContentDto> loginDelete(Long id) {
 		QueryWrapper<CrDepositFunderFlow> wrapper = new QueryWrapper<>();
 		wrapper.eq("id", id);
 
@@ -238,13 +238,12 @@ public class DepositFunderInfoManager {
 					info.setUpdatedTime(LocalDateTime.now());
 					boolean b = crDepositFunderInfoService.updateById(info);
 					if (b) {
-						return new ApiRespContentDto(ResultCode.SUCCESS.getCode(), "删除成功");
+						return Rresult.ok();
 					}
 				}
 			}
-
 		}
-		return new ApiRespContentDto(ResultCode.FAIL.getCode(), "删除失败");
+		return Rresult.failed("删除失败,权限不足");
 	}
 
 }
