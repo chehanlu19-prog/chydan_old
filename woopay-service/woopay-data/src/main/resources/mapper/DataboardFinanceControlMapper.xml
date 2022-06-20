@@ -146,6 +146,21 @@
 	<select id="earlyClear" resultType="com.sunyard.woopay.data.po.FinanceControlQueryResultPo">
 		select count(distinct crp.pay_order_id) todayEarlyclearNum ,count(distinct crp.CUSTOMER_ID) todayEarlyclearCustNum from cr_repayment_plan crp,order_log_pay olp
 		<where>
+			crp.pay_order_id=olp.order_id and crp.CURRENT_DAY=3 and crp.overdue_day=0
+			<if test="exeDate != null and exeDate != ''">
+				and crp.ACTUAL_REPAY_DATE = #{exeDate}
+			</if>
+			<if test="funderId != null and funderId != ''">
+				and crp.funder_id = #{funderId}
+			</if>
+			<if test="merchantId != null and merchantId != ''">
+				and olp.merchant_id != #{merchantId}
+			</if>
+		</where>
+	</select>
+	<!--<select id="earlyClear" resultType="com.sunyard.woopay.data.po.FinanceControlQueryResultPo">
+		select count(distinct crp.pay_order_id) todayEarlyclearNum ,count(distinct crp.CUSTOMER_ID) todayEarlyclearCustNum from cr_repayment_plan crp,order_log_pay olp
+		<where>
 			crp.pay_order_id=olp.order_id and crp.pay_order_id in (
 			select pay_order_id from (SELECT count( pay_order_id ) t, pay_order_id FROM cr_repayment_plan
 			WHERE ACTUAL_REPAY_DATE is not null and overdue_day=0 GROUP BY pay_order_id HAVING ( t )= 3) b)
@@ -159,7 +174,8 @@
 				and olp.merchant_id != #{merchantId}
 			</if>
 		</where>
-	</select>
+	</select>-->
+
 	<!--当日在逾期状态订单数-->
 	<select id="todayOvdNum" resultType="com.sunyard.woopay.data.po.FinanceControlQueryResultPo">
 		select count(distinct pay_order_id) todayOvdOrderNum,sum(crp.plan_repay_amt) overdueStatusAmt from cr_repayment_plan crp,order_log_pay olp
@@ -260,25 +276,39 @@
 	</select>
 	<!--累计提前清账数-->
 	<select id="cusumEarlyclear" resultType="com.sunyard.woopay.data.po.FinanceControlQueryResultPo">
-		select count(distinct c.pay_order_id) cusumEarlyclearNum from (
-		select count(r.pay_order_id) num,r.pay_order_id pay_order_id from cr_repayment_plan r, cr_iou_info c
+		select count(distinct crp.pay_order_id) cusumEarlyclearNum from cr_repayment_plan crp,order_log_pay olp
 		<where>
-			r.iou_id = c.iou_id and r.PAY_ORDER_ID not in (select DISTINCT pay_order_id from cr_repayment_plan where
-			OVERDUE_DAY>0)
-			and r.actual_repay_date is not null
+			crp.PAY_ORDER_ID=olp.order_id and crp.pay_order_id in
+			(select distinct pay_order_id where CURRENT_DAY='3' and OVERDUE_DAY='0' and ACTUAL_REPAY_DATE is not null)
+			and DATE_FORMAT(crp.created_time, '%Y%m%d') &lt;= #{exeDate}
 			<if test="merchantId != null and !(merchantId).equals('')">
-				and c.merchant_id != #{merchantId}
+				and olp.merchant_id != #{merchantId}
 			</if>
 			<if test="funderId != null and !(funderId).equals('')">
-				and r.funder_id = #{funderId}
+				and crp.funder_id = #{funderId}
 			</if>
-			<if test="exeDate != null and !(exeDate).equals('')">
-				and DATE_FORMAT(r.created_time, '%Y%m%d') &lt;= #{exeDate}
-			</if>
-			group by r.pay_order_id having num=3
 		</where>
-    ) c
 	</select>
+		<!--<select id="cusumEarlyclear" resultType="com.sunyard.woopay.data.po.FinanceControlQueryResultPo">
+			select count(distinct c.pay_order_id) cusumEarlyclearNum from (
+			select count(r.pay_order_id) num,r.pay_order_id pay_order_id from cr_repayment_plan r, cr_iou_info c
+			<where>
+				r.iou_id = c.iou_id and r.PAY_ORDER_ID not in (select DISTINCT pay_order_id from cr_repayment_plan where
+				OVERDUE_DAY>0)
+				and r.actual_repay_date is not null
+				<if test="merchantId != null and !(merchantId).equals('')">
+					and c.merchant_id != #{merchantId}
+				</if>
+				<if test="funderId != null and !(funderId).equals('')">
+					and r.funder_id = #{funderId}
+				</if>
+				<if test="exeDate != null and !(exeDate).equals('')">
+					and DATE_FORMAT(r.created_time, '%Y%m%d') &lt;= #{exeDate}
+				</if>
+				group by r.pay_order_id having num=3
+			</where>
+		) c
+	</select>-->
 	<!--当日逾期还款订单数、当日逾期还款订单人数、当日逾期还款金额-->
 	<select id="ovdRepay" resultType="com.sunyard.woopay.data.po.FinanceControlQueryResultPo">
 		select sum(order_sum_amt) ovdRepayAmt ,count(distinct PRNT_ORDER_ID) ovdRepayOrderNum,count(distinct customer_id) ovdRepayCustNum from order_log_pay
