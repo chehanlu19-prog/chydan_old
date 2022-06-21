@@ -22,6 +22,7 @@ import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
 import com.sunyard.woopay.data.entity.DataboardTrx;
 import com.sunyard.woopay.data.po.TrxQueryReqDto;
 import com.sunyard.woopay.data.po.TrxQueryRespPo;
+import com.sunyard.woopay.data.po.TrxQueryResultPo;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -34,7 +35,32 @@ import org.apache.ibatis.annotations.Param;
 @Mapper
 public interface DataboardTrxMapper extends WoopayBaseMapper<DataboardTrx> {
 
-	int updateTrx(@Param("databoardTrx") DataboardTrx databoardTrx,@Param("nowDate") String nowDate);
-
 	Page<TrxQueryRespPo> trxQuery(@Param("page") Page page, @Param("query") TrxQueryReqDto trxQueryReqDto);
+
+	/**
+	 * 首付订单数、首付订单人数、交易总金额、动销商户数
+	 */
+	TrxQueryResultPo trxPay(@Param("merchantId")String merchantId,@Param("exeDate")String exeDate);
+
+	/**
+	 * 尾款订单数、尾款订单人数
+	 */
+	TrxQueryResultPo trxBalpmt(@Param("merchantId")String merchantId,@Param("exeDate")String exeDate);
+
+	/**
+	 * 交易退款总金额
+	 */
+	TrxQueryResultPo trxRefundTotalAmt(@Param("merchantId")String merchantId,@Param("exeDate")String exeDate);
+
+	/**
+	 * 首付退款总金额
+	 * 尾款退款总金额
+	 */
+	TrxQueryResultPo refundAmt(@Param("merchantId")String merchantId,@Param("exeDate")String exeDate,@Param("bizType")String bizType);
+
+	/**
+	 * 新授信用户交易数
+	 */
+	TrxQueryResultPo newCreditOrder(@Param("merchantId")String merchantId,@Param("exeDate")String exeDate);
+
 }

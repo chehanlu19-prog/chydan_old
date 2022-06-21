@@ -110,8 +110,7 @@ public class TradeSplitManager {
             if(StringUtils.equals(splitInfo.getTrxScenes(),AcctTrxScenesEnum.SPLIT_PAY.getCode())
                     || StringUtils.equals(splitInfo.getTrxScenes(),AcctTrxScenesEnum.SPLIT_MKT.getCode())
 					|| StringUtils.equals(splitInfo.getTrxScenes(),AcctTrxScenesEnum.INNER_SPLIT.getCode())
-					||(StringUtils.equals(splitInfo.getTrxScenes(),AcctTrxScenesEnum.SPLIT_MKT_REFUND.getCode())
-					&& !AcctBookTypeEnum.REFUND_PRE_BOOK.getCode().equals(payElecBook.getData().getBookType()))){
+					||StringUtils.equals(splitInfo.getTrxScenes(),AcctTrxScenesEnum.SPLIT_MKT_REFUND.getCode())){
                 //TODO 营销分账 可用余额改冻结余额
                 if(StringUtils.equals(splitInfo.getTrxScenes(),AcctTrxScenesEnum.SPLIT_MKT.getCode())){
                     // 校验出账电子账簿可用余额是否满足
@@ -131,10 +130,7 @@ public class TradeSplitManager {
                 // 处理收款数据
                 splitPayAmtIn(splitInfo, recvElecBook.getData(), inMainList, inBookList, acctLogTradeList);
 
-            } else if(StringUtils.equals(splitInfo.getTrxScenes(), AcctTrxScenesEnum.SPLIT_REFUND.getCode())
-					||(StringUtils.equals(splitInfo.getTrxScenes(),AcctTrxScenesEnum.SPLIT_MKT_REFUND.getCode())
-					&& AcctBookTypeEnum.REFUND_PRE_BOOK.getCode().equals(payElecBook.getData().getBookType()))){
-
+            } else if(StringUtils.equals(splitInfo.getTrxScenes(), AcctTrxScenesEnum.SPLIT_REFUND.getCode())){
                 // 退款分账
                 R result = verifyRefundAmtEnough(splitInfo.getSplitAmount(), payElecBook.getData());
                 if(result.isFail()){
@@ -175,11 +171,14 @@ public class TradeSplitManager {
         if(acctInfoMain==null || acctInfoMain.getUsableAmt().compareTo(new BigDecimal(SplitAmount)) == -1){
             return R.failed("电子账户可用余额资金不足，无法进行分账！【"+elecBook.getAcctNo()+"】");
         }
-		// 校验电子账簿资金，是否满足退款分账：退款备付金+可用余额+在途余额
-		CollectionPo collectionPo = acctInfoElecBookService.countRefundAmt(elecBook.getAcctNo());
-		if(collectionPo.getSumAmt().compareTo(new BigDecimal(SplitAmount)) == -1){
-			return R.failed("电子账簿可用余额资金不足，无法进行分账！【"+elecBook.getBookNo()+"】");
+        if(AcctBookTypeEnum.PEND_BOOK.getCode().equals(elecBook.getBookType())){
+			// 校验电子账簿资金，是否满足退款分账：退款备付金+可用余额+在途余额
+			CollectionPo collectionPo = acctInfoElecBookService.countRefundAmt(elecBook.getAcctNo());
+			if(collectionPo.getSumAmt().compareTo(new BigDecimal(SplitAmount)) == -1){
+				return R.failed("电子账簿可用余额资金不足，无法进行分账！【"+elecBook.getBookNo()+"】");
+			}
 		}
+
         return R.ok();
     }
 

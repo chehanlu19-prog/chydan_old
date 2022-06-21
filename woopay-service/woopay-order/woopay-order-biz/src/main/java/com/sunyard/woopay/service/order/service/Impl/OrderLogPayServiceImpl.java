@@ -22,6 +22,7 @@ import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.codingapi.tx.annotation.TxTransaction;
 import com.sunyard.woopay.common.core.constant.enums.*;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.Rresult;
@@ -41,6 +42,7 @@ import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -524,6 +526,8 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 	}
 
 	@Override
+	@TxTransaction
+	@Transactional(rollbackFor = Exception.class)
 	public R updateDepositStatusById(String orderId) {
 
 		UpdateWrapper<OrderLogPay> updateWrapper = new UpdateWrapper<>();

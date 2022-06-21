@@ -59,7 +59,7 @@ public class FunderController {
 	@PostMapping(value = "/deposit/notify/inner")
 	public R<ResultRespDto> depositChangeNotify(@RequestBody ApiReqDto<DepositNotifyReqDto> reqDto) {
 		log.info("资方保证金通知请求参数:{}", JSON.toJSON(reqDto));
-		return depositChangeNotifyManager.depositChange(reqDto);
+		return depositChangeNotifyManager.funderNotifyDepositChng(reqDto);
 	}
 
 	@Inner(value = false)

@@ -13,6 +13,7 @@ import com.sunyard.woopay.data.entity.OrderLogRefund;
 import com.sunyard.woopay.data.entity.OrderLogSplit;
 import com.sunyard.woopay.service.order.manager.AccountManage;
 import com.sunyard.woopay.service.order.manager.AdjustReturnManage;
+import com.sunyard.woopay.service.order.manager.SendMessage;
 import com.sunyard.woopay.service.order.service.NotifyService;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import com.sunyard.woopay.service.order.service.OrderLogRefundService;
@@ -57,6 +58,9 @@ public class RefundSplitAcctSch {
 
 	@Autowired
 	private AdjustReturnManage adjustReturnManage;
+
+	@Autowired
+	private SendMessage sendMessage;
 
 	private final OrderLogRefundService orderLogRefundService;
 	private final OrderLogSplitService orderLogSplitService;
@@ -136,6 +140,7 @@ public class RefundSplitAcctSch {
 				}
 			}catch (Exception e){
 				log.info("当前退款分账流水号【{}】分账失败",orderLogSplit.getSplitId(),e);
+				sendMessage.sendRefundExceToMessage(orderLogSplit.getOrderId(),e.getMessage());
 				XxlJobHelper.log(e);
 			}
 		}

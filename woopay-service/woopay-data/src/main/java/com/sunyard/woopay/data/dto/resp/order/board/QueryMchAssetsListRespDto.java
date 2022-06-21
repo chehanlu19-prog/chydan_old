@@ -49,13 +49,13 @@ public class QueryMchAssetsListRespDto {
 	 * 商户可用额度
 	 */
 	@ApiModelProperty(value="商户可用额度")
-	private BigDecimal merchantUsableQuota;
+	private String merchantUsableQuota;
 
 	/**
 	 * 商户逾期AR回购未偿还金额
 	 */
 	@ApiModelProperty(value="商户逾期AR回购未偿还金额")
-	private BigDecimal mchOvdOrderAmt;
+	private String mchOvdOrderAmt;
 
 	/**
 	 * 商户AR回购未偿率

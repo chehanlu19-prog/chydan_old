@@ -16,7 +16,6 @@
  */
 package com.sunyard.woopay.service.order.service.Impl;
 
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.data.dto.resp.order.board.QueryMchAssetsListRespDto;
@@ -27,12 +26,17 @@ import com.sunyard.woopay.data.entity.DataboardMchDetail;
 import com.sunyard.woopay.data.mapper.DataboardMchDetailMapper;
 import com.sunyard.woopay.data.po.order.board.QueryDataBoardMchDetailPo;
 import com.sunyard.woopay.service.order.dto.req.order.borad.QueryDataBoardMchDetailReqDto;
+import com.sunyard.woopay.service.order.sendMerchant.util.StringUtil;
 import com.sunyard.woopay.service.order.service.DataboardMchDetailService;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+import java.text.DecimalFormat;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * 商户明细看板
@@ -45,19 +49,6 @@ public class DataboardMchDetailServiceImpl extends ServiceImpl<DataboardMchDetai
 
 	@Autowired
 	private DataboardMchDetailMapper databoardMchDetailMapper;
-
-	@Override
-	public int saveOrUpdate(DataboardMchDetail databoardMchDetail, String nowDate,String type) {
-		QueryWrapper mdWq = new QueryWrapper();
-		mdWq.eq("merchant_id", databoardMchDetail.getMerchantId());
-		mdWq.eq("mch_detail_date", nowDate);
-		DataboardMchDetail mchDetail = baseMapper.selectOne(mdWq);
-		if (null == mchDetail) {
-			return baseMapper.insert(databoardMchDetail);
-		} else {
-			return baseMapper.updateMchDetail(databoardMchDetail, nowDate,type);
-		}
-	}
 
 	/**
 	 * 查询商户明细看板
@@ -76,9 +67,32 @@ public class DataboardMchDetailServiceImpl extends ServiceImpl<DataboardMchDetai
 			po.setMchDetailEndDate(reqDto.getMchDetailEndDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
 		}
 		Page<QueryMchDetailListRespDto> dtoList = databoardMchDetailMapper.queryMchDetail(page, po);
-
+		List<QueryMchDetailListRespDto> result = new ArrayList<>();
+		List<QueryMchDetailListRespDto> list = dtoList.getRecords();
+		if(!list.isEmpty()){
+			for(QueryMchDetailListRespDto respDto:list){
+				DecimalFormat df = new DecimalFormat("#,###,###,##0.00");
+				if(null != respDto.getPayTotalAmt()){
+					String amt = df.format(new BigDecimal(respDto.getPayTotalAmt()));
+					respDto.setPayTotalAmt(amt);
+				}
+				if(StringUtil.isNotEmpty(respDto.getCustUnitPrice())){
+					String amt = df.format(new BigDecimal(respDto.getCustUnitPrice()));
+					respDto.setCustUnitPrice(amt);
+				}
+				if(null != respDto.getRefundTotalAmt()){
+					String amt = df.format(new BigDecimal(respDto.getRefundTotalAmt()));
+					respDto.setRefundTotalAmt(amt);
+				}
+				if(null != respDto.getServiceFeeIncome()){
+					String amt = df.format(new BigDecimal(respDto.getServiceFeeIncome()));
+					respDto.setServiceFeeIncome(amt);
+				}
+				result.add(respDto);
+			}
+		}
 		return QueryMchDetailRespDto.builder().total(dtoList.getTotal())
-				.current(dtoList.getCurrent()).size(dtoList.getSize()).list(dtoList.getRecords())
+				.current(dtoList.getCurrent()).size(dtoList.getSize()).list(result)
 				.build();
 	}
 
@@ -99,8 +113,27 @@ public class DataboardMchDetailServiceImpl extends ServiceImpl<DataboardMchDetai
 			po.setMchDetailEndDate(reqDto.getMchDetailEndDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
 		}
 		Page<QueryMchAssetsListRespDto> dtoList = databoardMchDetailMapper.queryMchAssets(page, po);
-
+		List<QueryMchAssetsListRespDto> result = new ArrayList<>();
+		List<QueryMchAssetsListRespDto> list = dtoList.getRecords();
+		if(!list.isEmpty()){
+			for(QueryMchAssetsListRespDto respDto:list){
+				DecimalFormat df = new DecimalFormat("#,###,###,##0.00");
+				if(StringUtil.isNotEmpty(respDto.getMerchantDefaultQuota())){
+					String amt = df.format(new BigDecimal(respDto.getMerchantDefaultQuota()));
+					respDto.setMerchantDefaultQuota(amt);
+				}
+				if(StringUtil.isNotEmpty(respDto.getMerchantUsableQuota())){
+					String amt = df.format(new BigDecimal(respDto.getMerchantUsableQuota()));
+					respDto.setMerchantUsableQuota(amt);
+				}
+				if(StringUtil.isNotEmpty(respDto.getMchOvdOrderAmt())){
+					String amt = df.format(new BigDecimal(respDto.getMchOvdOrderAmt()));
+					respDto.setMchOvdOrderAmt(amt);
+				}
+				result.add(respDto);
+			}
+		}
 		return QueryMchAssetsRespDto.builder().total(dtoList.getTotal()).current(dtoList.getCurrent())
-				.size(dtoList.getSize()).list(dtoList.getRecords()).build();
+				.size(dtoList.getSize()).list(result).build();
 	}
 }

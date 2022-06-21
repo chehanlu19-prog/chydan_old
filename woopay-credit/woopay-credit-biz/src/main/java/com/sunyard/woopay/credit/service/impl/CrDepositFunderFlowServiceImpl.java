@@ -115,5 +115,11 @@ public class CrDepositFunderFlowServiceImpl extends ServiceImpl<CrDepositFunderF
 		return crDepositFunderFlowMapper.getOverdue();
 	}
 
+	@Override
+	public List<CrRepaymentPlan> queryDue() {
+
+		return crDepositFunderFlowMapper.queryDue();
+	}
+
 
 }

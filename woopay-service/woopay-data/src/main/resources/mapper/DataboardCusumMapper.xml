@@ -42,50 +42,6 @@
                         <result property="updatedTime" column="updated_time"/>
             </resultMap>
 
-	<update id="updateCusum" parameterType="com.sunyard.woopay.data.entity.DataboardCusum">
-		update databoard_cusum
-		<set>
-			<if test="databoardCusum.cusumOrderNum!=null and databoardCusum.cusumOrderNum !=''">
-				cusum_order_num = cusum_order_num + #{databoardCusum.cusumOrderNum,jdbcType=INTEGER},
-			</if>
-			<if test="databoardCusum.cusumCustNum!=null and databoardCusum.cusumCustNum !=''">
-				cusum_cust_num = cusum_cust_num + #{databoardCusum.cusumCustNum,jdbcType=INTEGER},
-			</if>
-			<if test="databoardCusum.cusumCreditSuccNum!=null and databoardCusum.cusumCreditSuccNum !=''">
-				cusum_credit_succ_num = cusum_credit_succ_num + #{databoardCusum.cusumCreditSuccNum,jdbcType=INTEGER},
-			</if>
-			<if test="databoardCusum.cusumContractorNum!=null and databoardCusum.cusumContractorNum !=''">
-				cusum_contractor_num = cusum_contractor_num + #{databoardCusum.cusumContractorNum,jdbcType=INTEGER},
-			</if>
-			<if test="databoardCusum.cusumOvdOrderNum!=null and databoardCusum.cusumOvdOrderNum !=''">
-				cusum_ovd_order_num = #{databoardCusum.cusumOvdOrderNum,jdbcType=INTEGER},
-			</if>
-			<if test="databoardCusum.cusumOverdueAmt!=null and databoardCusum.cusumOverdueAmt !=''">
-				cusum_overdue_amt = #{databoardCusum.cusumOverdueAmt,jdbcType=DECIMAL},
-			</if>
-			<if test="databoardCusum.cusumDefCustNum!=null and databoardCusum.cusumDefCustNum !=''">
-				cusum_def_cust_num = #{databoardCusum.cusumDefCustNum,jdbcType=INTEGER},
-			</if>
-			<if test="databoardCusum.cusumServiceFee!=null and databoardCusum.cusumServiceFee !=''">
-				cusum_service_fee = cusum_service_fee + #{databoardCusum.cusumServiceFee,jdbcType=DECIMAL},
-			</if>
-			<if test="databoardCusum.cusumTotalOrderNum!=null and databoardCusum.cusumTotalOrderNum !=''">
-				cusum_total_order_num = cusum_total_order_num + #{databoardCusum.cusumTotalOrderNum,jdbcType=INTEGER},
-			</if>
-			<if test="databoardCusum.cusumTotalCustNum!=null and databoardCusum.cusumTotalCustNum !=''">
-				cusum_total_cust_num = cusum_total_cust_num + #{databoardCusum.cusumTotalCustNum,jdbcType=INTEGER},
-			</if>
-			<if test="databoardCusum.cusumTotalGmv!=null and databoardCusum.cusumTotalGmv !=''">
-				cusum_total_gmv = cusum_total_gmv + #{databoardCusum.cusumTotalGmv,jdbcType=DECIMAL},
-			</if>
-			<if test="databoardCusum.cusumGmv!=null and databoardCusum.cusumGmv !=''">
-				cusum_gmv = cusum_gmv + #{databoardCusum.cusumGmv,jdbcType=DECIMAL},
-			</if>
-			UPDATED_TIME = now()
-		</set>
-		where cusum_date = #{nowDate,jdbcType=DATE}
-	</update>
-
 	<resultMap id="CusumQueryMap" type="com.sunyard.woopay.data.po.CusumQueryRespPo">
 		<result property="cusumOrderNum" column="cusum_order_num"/>
 		<result property="cusumCustNum" column="cusum_cust_num"/>
@@ -119,11 +75,73 @@
 			order by d.cusum_date desc,d.id desc
 	</select>
 
+	<select id="cusumQueryCompare" resultMap="CusumQueryMap" parameterType="map">
+		select * ,Round(d.cusum_ovd_order_num/d.cusum_order_num,4) as cusumDefaultRate,Round(f.today_ovd_order_num/d.cusum_order_num,4) as overdueOrderRate,
+		Round(d.cusum_service_fee/d.cusum_gmv,4) as feeAverageRate
+		from databoard_cusum d ,(select sum(today_ovd_order_num) today_ovd_order_num,finance_control_date from databoard_finance_control group by finance_control_date) f
+		<where>
+			1=1 and d.cusum_date=f.finance_control_date
+			<if test="query.cusumStartDate!=null">
+				and d.cusum_date = #{query.cusumStartDate}
+			</if>
+		</where>
+		order by d.cusum_date desc,d.id desc
+	</select>
+
 	<select id="cusumQueryByDate" resultMap="CusumQueryMap" parameterType="map">
 		select * ,Round(d.cusum_ovd_order_num/d.cusum_order_num,4) as cusumDefaultRate,Round(f.today_ovd_order_num/d.cusum_order_num,4) as overdueOrderRate,
 		Round(d.cusum_service_fee/d.cusum_gmv,4) as feeAverageRate
 		from databoard_cusum d, (select sum(today_ovd_order_num) today_ovd_order_num,finance_control_date from databoard_finance_control group by finance_control_date) f
 		where d.cusum_date=f.finance_control_date and d.cusum_date = #{searchDate}
+	</select>
+
+
+	<select id="cusumPay" resultType="com.sunyard.woopay.data.po.CusumQueryResultPo">
+		select count(order_id) cusumOrderNum, count(distinct customer_id) cusumCustNum, sum(order_sum_amt) cusumGmv, sum(plat_fee_amt) cusumServiceFee from order_log_pay
+		<where>
+		    and order_status in ('3','6')
+			<if test="merchantId != null and merchantId != ''">
+				and merchant_id != #{merchantId}
+			</if>
+			<if test="exeDate != null and exeDate != ''">
+				and trading_date &lt;= #{exeDate}
+			</if>
+			<if test="bizType != null and bizType != ''">
+				and biz_type = '01'
+			</if>
+			<if test="bizType == null or bizType == ''">
+				and biz_type in ('00','01')
+			</if>
+		</where>
+	</select>
+
+	<select id="cusumCredit" resultType="com.sunyard.woopay.data.po.CusumQueryResultPo">
+		select count(*) cusumCreditSuccNum from cr_user_credit_info where type='C' and credit_status='05'
+		and DATE_FORMAT(created_time, '%Y%m%d') &lt;= #{exeDate}
+	</select>
+
+	<select id="cusumApply" resultType="com.sunyard.woopay.data.po.CusumQueryResultPo">
+		select count(*) cusumContractorNum from acct_log_apply
+		<where>
+			apply_type='05' and apply_status='S' and DATE_FORMAT(updated_time, '%Y%m%d') &lt;= #{exeDate}
+			<if test="merchantId != null">
+				and blng_src_id !=#{merchantId}
+			</if>
+		</where>
+	</select>
+
+	<select id="cusumOvd" resultType="com.sunyard.woopay.data.po.CusumQueryResultPo">
+		select count(distinct c.PAY_ORDER_ID) cusumOvdOrderNum,count(distinct c.customer_id) cusumDefCustNum,
+		       sum(plan_repay_amt) cusumOverdueAmt from cr_repayment_plan c,order_log_pay o
+		<where>
+			c.pay_order_id = o.order_id and c.overdue_day>0
+			<if test="merchantId != null">
+				and o.MERCHANT_ID !=#{merchantId}
+			</if>
+			<if test="exeDate != null">
+				and c.plan_repay_amt &lt;=#{exeDate}
+			</if>
+		</where>
 	</select>
 
 </mapper>
