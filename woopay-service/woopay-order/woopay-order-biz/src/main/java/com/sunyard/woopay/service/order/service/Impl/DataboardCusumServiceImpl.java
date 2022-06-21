@@ -63,7 +63,7 @@ public class DataboardCusumServiceImpl extends ServiceImpl<DataboardCusumMapper,
 				}
 				if(null != queryRespPo.getCusumServiceFee()){
 					String serviceFee = df.format(new BigDecimal(queryRespPo.getCusumServiceFee()));
-					queryRespPo.setCusumTotalGmv(serviceFee);
+					queryRespPo.setCusumServiceFee(serviceFee);
 				}
 				result.add(queryRespPo);
 			}
