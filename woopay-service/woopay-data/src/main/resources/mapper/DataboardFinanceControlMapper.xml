@@ -101,7 +101,7 @@
 	<select id="onloanTotalAmt" resultType="com.sunyard.woopay.data.po.FinanceControlQueryResultPo">
 		select sum(plan_repay_amt) onloanTotalAmt from order_log_pay cii,cr_repayment_plan crp
 		<where>
-			cii.order_id=crp.pay_order_id and (crp.actual_repay_date is null or crp.ACTUAL_REPAY_DATE>=#{exeDate})
+			cii.order_id=crp.pay_order_id and (crp.actual_repay_date is null or crp.ACTUAL_REPAY_DATE>#{exeDate})
 			<if test="merchantId != null and merchantId != ''">
 				and cii.merchant_id != #{merchantId}
 			</if>
