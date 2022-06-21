@@ -118,11 +118,11 @@ public class DataboardMchDetailServiceImpl extends ServiceImpl<DataboardMchDetai
 		if(!list.isEmpty()){
 			for(QueryMchAssetsListRespDto respDto:list){
 				DecimalFormat df = new DecimalFormat("#,###,###,##0.00");
-				if(StringUtil.isNotEmpty(respDto.getMerchantDefaultQuota())){
+				if(StringUtil.isNotEmpty(respDto.getMerchantDefaultQuota()) && !"-".equals(respDto.getMerchantDefaultQuota())){
 					String amt = df.format(new BigDecimal(respDto.getMerchantDefaultQuota()));
 					respDto.setMerchantDefaultQuota(amt);
 				}
-				if(StringUtil.isNotEmpty(respDto.getMerchantUsableQuota())){
+				if(StringUtil.isNotEmpty(respDto.getMerchantUsableQuota()) && !"-".equals(respDto.getMerchantUsableQuota())){
 					String amt = df.format(new BigDecimal(respDto.getMerchantUsableQuota()));
 					respDto.setMerchantUsableQuota(amt);
 				}
