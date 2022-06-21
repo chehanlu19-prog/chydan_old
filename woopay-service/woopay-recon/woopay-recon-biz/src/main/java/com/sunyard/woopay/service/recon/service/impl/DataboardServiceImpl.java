@@ -281,6 +281,7 @@ public class DataboardServiceImpl implements DataboardService {
 					databoardMchDetail.setPayOrderNum(mchPay.getPayOrderNum());
 					databoardMchDetail.setPayCustNum(mchPay.getPayCustNum());
 					databoardMchDetail.setPayTotalAmt(mchPay.getPayTotalAmt());
+					databoardMchDetail.setServiceFeeIncome(mchPay.getServiceFeeIncome());
 				}
 				//商户退款订单数,商户退款金额
 				MchDetailResultPo mchRefund = databoardMchDetailMapper.mchRefund(acctLogApply.getBlngSrcId(),exeDate);

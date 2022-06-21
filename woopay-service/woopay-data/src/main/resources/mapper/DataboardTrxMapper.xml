@@ -76,7 +76,7 @@
 		select count(order_id) payOrderNum,count(distinct customer_id) payCustNum,sum(order_sum_amt) trxTotalAmt,
 		       count(distinct merchant_id) movepinContractorNum from order_log_pay
 		<where>
-			biz_type='01' and order_status in('3','6')
+			biz_type='01' and order_status in('3','6','7')
 			<if test="merchantId != null">
 				and MERCHANT_ID != #{merchantId}
 			</if>
@@ -89,7 +89,7 @@
 	<select id="trxBalpmt" resultType="com.sunyard.woopay.data.po.TrxQueryResultPo">
 		select count(distinct prnt_order_id) balpmtOrderNum,count(distinct customer_id) balpmtCustNum from order_log_pay
 		<where>
-			biz_type='02' and order_status in('3','6')
+			biz_type='02' and order_status in('3','6','7')
 			<if test="merchantId != null">
 				and MERCHANT_ID != #{merchantId}
 			</if>
@@ -131,7 +131,7 @@
 	<select id="newCreditOrder" resultType="com.sunyard.woopay.data.po.TrxQueryResultPo">
 		Select count(order_id) newCustOrderNum from cr_user_credit_info cr,order_log_pay olp
 		<where>
-			cr.customer_id=olp.customer_id and olp.biz_type ='01' and olp.order_status in('3','6')
+			cr.customer_id=olp.customer_id and olp.biz_type ='01' and olp.order_status in('3','6','7')
 			<if test="exeDate != null">
 				and DATE_FORMAT(cr.created_time, '%Y%m%d')  = #{exeDate}
 				and olp.trading_date = #{exeDate}

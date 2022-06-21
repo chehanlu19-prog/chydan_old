@@ -55,7 +55,7 @@
 	<select id="loanTotalAmt" resultType="com.sunyard.woopay.data.po.FinanceControlQueryResultPo">
 		select sum(funder_pay_amt) loanTotalAmt from order_log_pay
 		<where>
-			biz_type='01' and order_status in('3','6')
+			biz_type='01' and order_status in('3','6','7')
 			<if test="merchantId != null and merchantId != ''">
 				and merchant_id != #{merchantId}
 			</if>
@@ -133,7 +133,8 @@
 	<select id="earlyRepay" resultType="com.sunyard.woopay.data.po.FinanceControlQueryResultPo">
 		select count(distinct crp.pay_order_id) prepayOrderNum ,count(distinct olp.CUSTOMER_ID) prepayCustNum from cr_repayment_plan crp ,order_log_pay olp
 		<where>
-			crp.pay_order_id = olp.order_id and crp.pay_order_id in(select distinct pay_order_id from cr_repayment_plan where OVERDUE_DAY =0 )
+			crp.pay_order_id = olp.order_id and crp.overdue_day='0' and crp.pay_order_id not in
+			(select pay_order_id from cr_repayment_plan where current_day='3' and overdue_day='0' and  ACTUAL_REPAY_DATE = #{exeDate} and ACTUAL_REPAY_DATE = PLAN_REPAY_DATE)
 			<if test="exeDate != null and exeDate != ''">
 				and crp.ACTUAL_REPAY_DATE = #{exeDate}
 			</if>
