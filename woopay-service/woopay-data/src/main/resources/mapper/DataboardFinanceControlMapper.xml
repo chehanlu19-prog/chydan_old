@@ -149,7 +149,7 @@
 	<select id="earlyClear" resultType="com.sunyard.woopay.data.po.FinanceControlQueryResultPo">
 		select count(distinct crp.pay_order_id) todayEarlyclearNum ,count(distinct crp.CUSTOMER_ID) todayEarlyclearCustNum from cr_repayment_plan crp,order_log_pay olp
 		<where>
-			crp.pay_order_id=olp.order_id and crp.CURRENT_DAY=3 and crp.overdue_day=0
+			crp.pay_order_id=olp.order_id and crp.CURRENT_DAY=3 and crp.overdue_day=0 and crp.actual_repay_date &lt; crp.plan_repay_date
 			<if test="exeDate != null and exeDate != ''">
 				and crp.ACTUAL_REPAY_DATE = #{exeDate}
 			</if>
@@ -194,7 +194,7 @@
 				and olp.merchant_id != #{merchantId}
 			</if>
 			and crp.pay_order_id not in
-			(select REFUND_ORI_ORDER_ID from order_log_refund where left(refund_time,8) &lt;= #{exeDate}D)
+			(select REFUND_ORI_ORDER_ID from order_log_refund where left(refund_time,8) &lt;= #{exeDate})
 		</where>
 	</select>
 	<select id="ydaytodayOvdNum" resultType="com.sunyard.woopay.data.po.FinanceControlQueryResultPo">
@@ -285,7 +285,7 @@
 		select count(distinct crp.pay_order_id) cusumEarlyclearNum from cr_repayment_plan crp,order_log_pay olp
 		<where>
 			crp.PAY_ORDER_ID=olp.order_id and crp.pay_order_id in
-			(select distinct pay_order_id where CURRENT_DAY='3' and OVERDUE_DAY='0' and ACTUAL_REPAY_DATE is not null)
+			(select distinct pay_order_id where CURRENT_DAY='3' and OVERDUE_DAY='0' and ACTUAL_REPAY_DATE &lt; PLAN_REPAY_DATE)
 			and DATE_FORMAT(crp.created_time, '%Y%m%d') &lt;= #{exeDate}
 			<if test="merchantId != null and !(merchantId).equals('')">
 				and olp.merchant_id != #{merchantId}
