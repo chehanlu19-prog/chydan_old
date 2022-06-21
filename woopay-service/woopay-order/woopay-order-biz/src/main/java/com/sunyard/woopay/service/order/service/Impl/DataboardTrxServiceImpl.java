@@ -30,6 +30,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+import java.text.DecimalFormat;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
@@ -55,13 +57,40 @@ public class DataboardTrxServiceImpl extends ServiceImpl<DataboardTrxMapper, Dat
 		Page<TrxQueryRespPo> listPage = baseMapper.trxQuery(page,trxQueryReqDto);
 		List<TrxQueryRespPo> result = new ArrayList<>();
 		List<TrxQueryRespPo> list = listPage.getRecords();
-		for(TrxQueryRespPo po:list){
-			//查询七日动销商户数
-			String sevenMovePinNum = orderLogPayMapper.sevenMovePin(writeList,po.getTrxDate().minusDays(7).format(DateTimeFormatter.ofPattern ("yyyyMMdd")),po.getTrxDate().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
-			if(StringUtil.isNotEmpty(sevenMovePinNum)){
-				po.setSevenMovepinContractorNum(Integer.valueOf(sevenMovePinNum));
+		if(!list.isEmpty()){
+			for(TrxQueryRespPo po:list){
+				//查询七日动销商户数
+				String sevenMovePinNum = orderLogPayMapper.sevenMovePin(writeList,po.getTrxDate().minusDays(7).format(DateTimeFormatter.ofPattern ("yyyyMMdd")),po.getTrxDate().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+				if(StringUtil.isNotEmpty(sevenMovePinNum)){
+					po.setSevenMovepinContractorNum(Integer.valueOf(sevenMovePinNum));
+				}
+				DecimalFormat df = new DecimalFormat("#,###,###,##0.00");
+				if(null != po.getTrxTotalAmt()){
+					String amt = df.format(new BigDecimal(po.getTrxTotalAmt()));
+					po.setTrxTotalAmt(amt);
+				}
+				if(null != po.getRefundTotalAmt()){
+					String amt = df.format(new BigDecimal(po.getRefundTotalAmt()));
+					po.setRefundTotalAmt(amt);
+				}
+				if(null != po.getPayRefundAmt()){
+					String amt = df.format(new BigDecimal(po.getPayRefundAmt()));
+					po.setPayRefundAmt(amt);
+				}
+				if(null != po.getBalpmtRefundAmt()){
+					String amt = df.format(new BigDecimal(po.getBalpmtRefundAmt()));
+					po.setBalpmtRefundAmt(amt);
+				}
+				if(StringUtil.isNotEmpty(po.getCustUnitPrice())){
+					String amt = df.format(new BigDecimal(po.getCustUnitPrice()));
+					po.setCustUnitPrice(amt);
+				}
+				if(StringUtil.isNotEmpty(po.getUnitPrice())){
+					String amt = df.format(new BigDecimal(po.getUnitPrice()));
+					po.setUnitPrice(amt);
+				}
+				result.add(po);
 			}
-			result.add(po);
 		}
 		trxQueryRespDto.setList(result);
 		trxQueryRespDto.setTotal(listPage.getTotal());

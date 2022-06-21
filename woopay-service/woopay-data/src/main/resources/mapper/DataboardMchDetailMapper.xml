@@ -70,7 +70,7 @@
 			and merchant_id = #{mchReq.merchantId}
 		</if>
 		<if test="mchReq.merchantName != null and mchReq.merchantName !='' ">
-			and merchant_name = #{mchReq.merchantName}
+			and MERCHANT_NAME like concat('%', #{mchReq.merchantName}, '%')
 		</if>
 		<if test="mchReq.mchDetailStartDate != null and mchReq.mchDetailStartDate !='' ">
 			and DATE_FORMAT(mch_detail_date, '%Y-%m-%d') >= #{mchReq.mchDetailStartDate}
@@ -97,7 +97,7 @@
             and merchant_id = #{mchReq.merchantId}
         </if>
         <if test="mchReq.merchantName != null and mchReq.merchantName !='' ">
-            and merchant_name = #{mchReq.merchantName}
+			and MERCHANT_NAME like concat('%', #{mchReq.merchantName}, '%')
         </if>
 		<if test="mchReq.mchDetailStartDate != null and mchReq.mchDetailStartDate !='' ">
 			and DATE_FORMAT(mch_detail_date, '%Y-%m-%d') >= #{mchReq.mchDetailStartDate}

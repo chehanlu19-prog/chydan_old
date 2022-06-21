@@ -37,8 +37,11 @@ import com.sunyard.woopay.credit.service.CrRepaymentPlanService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+import java.text.DecimalFormat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -107,7 +110,26 @@ public class CrRepaymentPlanServiceImpl extends ServiceImpl<CrRepaymentPlanMappe
 			overdueDetailQuery.setPlanRepayDate(overdueDetailQueryReqDto.getPlanRepayDate().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
 		}
 		Page<OverdueDetailQueryRespDto> listPage = baseMapper.overdueDetail(page,overdueDetailQuery);
+		List<OverdueDetailQueryRespDto> result = new ArrayList<>();
 		List<OverdueDetailQueryRespDto> list = listPage.getRecords();
+		if(!list.isEmpty()){
+			for(OverdueDetailQueryRespDto queryRespDto:list){
+				DecimalFormat df = new DecimalFormat("#,###,###,##0.00");
+				if(null != queryRespDto.getOverdueAmt()){
+					String overdueAmt = df.format(new BigDecimal(queryRespDto.getOverdueAmt()));
+					queryRespDto.setOverdueAmt(overdueAmt);
+				}
+				if(null != queryRespDto.getUsedQuota()){
+					String usableQuota = df.format(new BigDecimal(queryRespDto.getUsedQuota()));
+					queryRespDto.setUsedQuota(usableQuota);
+				}
+				if(null != queryRespDto.getDefaultQuota()){
+					String defaultQuota = df.format(new BigDecimal(queryRespDto.getDefaultQuota()));
+					queryRespDto.setDefaultQuota(defaultQuota);
+				}
+				result.add(queryRespDto);
+			}
+		}
 		overdueDetailRespDto.setList(list);
 		overdueDetailRespDto.setTotal(listPage.getTotal());
 		overdueDetailRespDto.setCurrent(listPage.getCurrent());
@@ -121,14 +143,10 @@ public class CrRepaymentPlanServiceImpl extends ServiceImpl<CrRepaymentPlanMappe
 	public R updDepositStatusById(List<String> id) {
 		int i = -1 ;
 		UpdateWrapper<CrRepaymentPlan> updateWrapper = new UpdateWrapper<>();
-
 			updateWrapper.set("deposit_loan_status", DepositLoanStatusEnum.LOAN_DENY.getCode())
 					.set("UPDATED_TIME", LocalDateTime.now())
 					.in("REPAY_PLAN_ID", id);
 			i = baseMapper.update(null, updateWrapper);
-
-
-
 		if (i > 0){
 			return  R.ok();
 		}
