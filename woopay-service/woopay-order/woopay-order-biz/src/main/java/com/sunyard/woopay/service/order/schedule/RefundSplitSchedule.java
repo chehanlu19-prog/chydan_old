@@ -13,16 +13,12 @@ import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.data.entity.OrderLogRefund;
 import com.sunyard.woopay.data.entity.OrderLogSplit;
 import com.sunyard.woopay.data.mapper.OrderLogRefundMapper;
-import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
-import com.sunyard.woopay.service.account.dto.req.BookQueryReqDto;
 import com.sunyard.woopay.service.account.dto.resp.BookBatchQueryRespDto;
 import com.sunyard.woopay.service.account.dto.resp.BookQueryRespDto;
-import com.sunyard.woopay.service.message.api.feign.MessageNotifyFeign;
-import com.sunyard.woopay.service.message.dto.EventParam;
-import com.sunyard.woopay.service.message.dto.MessageNotifyRequestDto;
 import com.sunyard.woopay.service.order.exception.OrderException;
 import com.sunyard.woopay.service.order.manager.AccountManage;
 import com.sunyard.woopay.service.order.manager.ExecutePaySplitDetail;
+import com.sunyard.woopay.service.order.manager.SendMessage;
 import com.sunyard.woopay.service.order.service.OrderLogAdjustService;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import com.sunyard.woopay.service.order.service.OrderLogRefundService;
@@ -41,9 +37,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 /**
  * @Description:退款分账
@@ -72,10 +66,7 @@ public class RefundSplitSchedule {
 	private IntoFeign intoFeign;
 
 	@Autowired
-	private AccountServiceFeign accountFeign;
-
-	@Autowired
-	private MessageNotifyFeign messageNotifyFeign;
+	private SendMessage sendMessage;
 
 	@Autowired
 	OrderLogRefundMapper orderLogRefundMapper;
@@ -101,7 +92,7 @@ public class RefundSplitSchedule {
 				execteRefundSplit(orderLogRefund);
 			}catch (Exception e){
 				log.error("当前退款订单号【{}】分账失败",orderLogRefund.getRefundId(),e);
-				sendRefundExceToMessage(orderLogRefund.getRefundId(),e.getMessage());
+				sendMessage.sendRefundExceToMessage(orderLogRefund.getRefundId(),e.getMessage());
 				XxlJobHelper.log(e);
 			}
 		}
@@ -234,7 +225,7 @@ public class RefundSplitSchedule {
 		if (bookSplitList.size()>0) {
 			boolean splitFlag = accountManage.tradeAcctSplit(bookSplitList);
 			if(!splitFlag){
-				throw new OrderException("调账户中心冻结退款金额失败！");
+				throw new OrderException("调账户中心退款分账记账失败！");
 			}
 			//批量更新分账信息表的记账状态： 已记账
 			orderLogSplitService.updateBatchSplitInfo(bookSplitList, SplitStatusEnum.ACCT_SUCCESS.getCode());
@@ -357,34 +348,6 @@ public class RefundSplitSchedule {
 			throw new OrderException("更新退款订单分账状态失败");
 		}
 	}
-	/**
-	 * 发送异常至消息中心dto
-	 * @return
-	 */
-	public void sendRefundExceToMessage(String refundId,String errorMsg){
-		//调消息中心通知
-		MessageNotifyRequestDto messageNotifyRequestDto = new MessageNotifyRequestDto();
-		messageNotifyRequestDto.setEventId("EventId_00027");
-		EventParam eventParam = new EventParam();
-		Map<String,Object> map = new HashMap();
-		//日期
-		String nowDate = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd"));
-		map.put("year", nowDate.substring(0,4));
-		map.put("month",nowDate.substring(4,6));
-		map.put("day",nowDate.substring(6,8));
-		map.put("refundId",refundId);
-		map.put("errorMsg", errorMsg);
-		eventParam.setTemplateParam(map);
-		messageNotifyRequestDto.setEventParam(eventParam);
-		log.info("退款通知消息中心【异常通知】入参：{}",messageNotifyRequestDto);
-		R resultMess = messageNotifyFeign.sendNotify(messageNotifyRequestDto, SecurityConstants.FROM_IN);
-		log.info("退款通知消息中心【异常通知】出参：{}",resultMess);
-		if(!resultMess.isSuccess()){
-			log.error("发消息中心失败");
-		}
-
-	}
-
 
 	/**
 	 * 营销退款分账
