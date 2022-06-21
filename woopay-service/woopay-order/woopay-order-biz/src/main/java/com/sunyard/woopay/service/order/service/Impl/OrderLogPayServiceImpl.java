@@ -549,6 +549,7 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
         }
         //当日交易金额，交易笔数
         QueryWrapper queryWrapperPay=new QueryWrapper<>();
+        queryWrapperPay.in("biz_type",BizTypeEnum.STAGE.getCode(),BizTypeEnum.ALL.getCode());
         queryWrapperPay.eq("MERCHANT_ID",orderLogPay.getMerchantId());
         queryWrapperPay.in("order_status",OrderStatusEnum.PAY_SUCCESS.getCode(),OrderStatusEnum.REFUND_SUCCESS.getCode(),OrderStatusEnum.REFUNDING.getCode());
 		queryWrapperPay.eq("DATE_FORMAT(CREATED_TIME,'%Y%m%d')", LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
@@ -562,9 +563,9 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
         queryPendFundDto.setTradNum(String.valueOf(listPay.size()));
         queryPendFundDto.setTradAmount(tradAmount);
         //当日退款金额，退款笔数
-        //当日交易金额，交易笔数
         QueryWrapper queryWrapperRefund=new QueryWrapper<>();
 		queryWrapperRefund.eq("MERCHANT_ID",orderLogPay.getMerchantId());
+        queryWrapperRefund.eq("refund_type",RefundTypeEnum.PAY.getCode());
 		queryWrapperRefund.eq("refund_status",RefundStatusEnum.REFUND_SUCCESS.getCode());
 		queryWrapperRefund.eq("DATE_FORMAT(CREATED_TIME,'%Y%m%d')", LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
         List<OrderLogRefund> listRefund=orderLogRefundMapper.selectList(queryWrapperRefund);
