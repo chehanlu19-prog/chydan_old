@@ -11,8 +11,10 @@ import com.sunyard.woopay.credit.dto.req.MchRefundNotifyReqDto;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.data.entity.OrderLogRefund;
 import com.sunyard.woopay.data.entity.OrderLogSplit;
+import com.sunyard.woopay.service.order.exception.OrderException;
 import com.sunyard.woopay.service.order.manager.AccountManage;
 import com.sunyard.woopay.service.order.manager.AdjustReturnManage;
+import com.sunyard.woopay.service.order.manager.ExecuteRefundSplit;
 import com.sunyard.woopay.service.order.manager.SendMessage;
 import com.sunyard.woopay.service.order.service.NotifyService;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
@@ -51,7 +53,7 @@ public class RefundSplitAcctSch {
 	private AccountManage accountManage;
 
 	@Autowired
-	private RefundSplitSchedule refundSplitSchedule;
+	private ExecuteRefundSplit executeRefundSplit;
 
 	@Autowired
 	private IntoFeign intoFeign;
@@ -91,12 +93,12 @@ public class RefundSplitAcctSch {
 				bookList.add(orderLogSplit);
 				//调账户中心->资金分账
 				if(!accountManage.tradeAcctSplit(bookList)){
-					continue;
+					throw new OrderException("退款分账去账户中心记账失败");
 				}
 				//批量更新分账信息 已记账
 				if(!orderLogSplitService.updateBatchSplitInfo(bookList, SplitStatusEnum.ACCT_SUCCESS.getCode())){
 					log.info("批量更新分账流水表状态为已记账失败！");
-					continue;
+					throw new OrderException("批量更新分账流水表状态为已记账失败");
 				}
 				//根据分账流水查询原退款订单下的所有分账信息
 				QueryWrapper splitQueryWra = new QueryWrapper();
@@ -122,12 +124,13 @@ public class RefundSplitAcctSch {
 				OrderLogPay orderLogPay =orderLogPayService.queryByOrderId(orderLogRefund.getRefundOriOrderId(),"");
 
 				if(orderLogSplit.getSplitType().equals(SplitTypeEnum.REFUND_FUN.getCode())){
-					MchRefundNotifyReqDto reqDto = refundSplitSchedule.mchRefundNotifyReqDto(orderLogPay.getOrderId(),orderLogSplit);
+					MchRefundNotifyReqDto reqDto = executeRefundSplit.mchRefundNotifyReqDto(orderLogPay.getOrderId(),orderLogSplit);
 					log.info("调信贷中心.商户退款通知接口入参：{}",reqDto);
 					R result = intoFeign.mchRefundNotify(reqDto, SecurityConstants.FROM_IN);
 					log.info("调信贷中心.商户退款通知接口出参：{}",result);
 					if(!result.isSuccess()){
 						log.error("调信贷中心.商户退款通知接失败:{}",result.getMsg());
+						throw new OrderException("调信贷中心.商户退款通知接失败："+result.getMsg());
 					}
 
 				/*	//调信贷中心.商户退款通知接口
