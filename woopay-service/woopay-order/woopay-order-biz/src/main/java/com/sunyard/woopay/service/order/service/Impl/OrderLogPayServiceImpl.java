@@ -99,7 +99,7 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
         if (pageNo == 0 && pageSize == 0) {
             pageSize = 100;
         }
-        QueryWrapper queryWrapper = new QueryWrapper();
+        QueryWrapper<OrderLogPay> queryWrapper = new QueryWrapper();
         queryWrapper.eq("customer_id", customerId);
         if (StringUtils.isNotEmpty(merchantId)) {
             queryWrapper.eq("merchant_id", merchantId);
@@ -124,9 +124,13 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
                 return orderInfo.getRecords();
             } else {
                 if (QueryTypeEnum.REPAY_SUCCESS.getCode().equals(orderStatus)) {//已完成
-                    queryWrapper.eq("order_status", OrderStatusEnum.PAY_SUCCESS.getCode());//订单状态:已完成
-                    queryWrapper.in("repay_status", RepayStatusEnum.NO_REPAY.getCode(), RepayStatusEnum.REPAY_SUCCESS.getCode());//还款状态：已完成
-                } else if (QueryTypeEnum.OVERDUE.getCode().equals(orderStatus)) {//已逾期
+//                    queryWrapper.eq("order_status", OrderStatusEnum.PAY_SUCCESS.getCode());//订单状态:已完成
+//                    queryWrapper.in("repay_status", RepayStatusEnum.NO_REPAY.getCode(), RepayStatusEnum.REPAY_SUCCESS.getCode());//还款状态：已完成
+					//订单状态:已退款 or 订单状态是已完成并且还款状态：0，2
+					queryWrapper.and(var1 -> var1.eq("order_status", OrderStatusEnum.REFUND_SUCCESS.getCode())
+					.or(var2 -> var2.eq("order_status", OrderStatusEnum.PAY_SUCCESS.getCode())
+							.in("repay_status", RepayStatusEnum.NO_REPAY.getCode(), RepayStatusEnum.REPAY_SUCCESS.getCode())));
+				} else if (QueryTypeEnum.OVERDUE.getCode().equals(orderStatus)) {//已逾期
                     queryWrapper.eq("order_status", OrderStatusEnum.PAY_SUCCESS.getCode());//订单状态:已完成
                     queryWrapper.eq("repay_status", RepayStatusEnum.OVERDUE.getCode());//还款状态：已逾期
                     queryWrapper.eq("biz_type", BizTypeEnum.STAGE.getCode());//分期支付
