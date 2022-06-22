@@ -95,7 +95,6 @@
 		where d.cusum_date=f.finance_control_date and d.cusum_date = #{searchDate}
 	</select>
 
-
 	<select id="cusumPay" resultType="com.sunyard.woopay.data.po.CusumQueryResultPo">
 		select count(order_id) cusumOrderNum, count(distinct customer_id) cusumCustNum, sum(order_sum_amt) cusumGmv, sum(plat_fee_amt) cusumServiceFee from order_log_pay
 		<where>

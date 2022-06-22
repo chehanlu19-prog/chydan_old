@@ -51,6 +51,10 @@
                         <result property="createdTime" column="created_time"/>
                         <result property="updatedTime" column="updated_time"/>
             </resultMap>
+	<select id="orderLogRefund" resultType="com.sunyard.woopay.data.entity.OrderLogRefund">
+		select * from order_log_refund where refund_status='3' and left(refund_time,8) &lt;= #{exeDate}
+		and refund_id=prnt_refund_id and refund_ori_order_id=#{payOrderId}
+	</select>
 	<!--当日放款金额-->
 	<select id="loanTotalAmt" resultType="com.sunyard.woopay.data.po.FinanceControlQueryResultPo">
 		select sum(funder_pay_amt) loanTotalAmt from order_log_pay
@@ -162,23 +166,6 @@
 			</if>
 		</where>
 	</select>
-	<!--<select id="earlyClear" resultType="com.sunyard.woopay.data.po.FinanceControlQueryResultPo">
-		select count(distinct crp.pay_order_id) todayEarlyclearNum ,count(distinct crp.CUSTOMER_ID) todayEarlyclearCustNum from cr_repayment_plan crp,order_log_pay olp
-		<where>
-			crp.pay_order_id=olp.order_id and crp.pay_order_id in (
-			select pay_order_id from (SELECT count( pay_order_id ) t, pay_order_id FROM cr_repayment_plan
-			WHERE ACTUAL_REPAY_DATE is not null and overdue_day=0 GROUP BY pay_order_id HAVING ( t )= 3) b)
-			<if test="exeDate != null and exeDate != ''">
-				and crp.ACTUAL_REPAY_DATE = #{exeDate}
-			</if>
-			<if test="funderId != null and funderId != ''">
-				and crp.funder_id = #{funderId}
-			</if>
-			<if test="merchantId != null and merchantId != ''">
-				and olp.merchant_id != #{merchantId}
-			</if>
-		</where>
-	</select>-->
 
 	<!--当日在逾期状态订单数-->
 	<select id="todayOvdNum" resultType="com.sunyard.woopay.data.po.FinanceControlQueryResultPo">
@@ -296,26 +283,6 @@
 			</if>
 		</where>
 	</select>
-		<!--<select id="cusumEarlyclear" resultType="com.sunyard.woopay.data.po.FinanceControlQueryResultPo">
-			select count(distinct c.pay_order_id) cusumEarlyclearNum from (
-			select count(r.pay_order_id) num,r.pay_order_id pay_order_id from cr_repayment_plan r, cr_iou_info c
-			<where>
-				r.iou_id = c.iou_id and r.PAY_ORDER_ID not in (select DISTINCT pay_order_id from cr_repayment_plan where
-				OVERDUE_DAY>0)
-				and r.actual_repay_date is not null
-				<if test="merchantId != null and !(merchantId).equals('')">
-					and c.merchant_id != #{merchantId}
-				</if>
-				<if test="funderId != null and !(funderId).equals('')">
-					and r.funder_id = #{funderId}
-				</if>
-				<if test="exeDate != null and !(exeDate).equals('')">
-					and DATE_FORMAT(r.created_time, '%Y%m%d') &lt;= #{exeDate}
-				</if>
-				group by r.pay_order_id having num=3
-			</where>
-		) c
-	</select>-->
 	<!--当日逾期还款订单数、当日逾期还款订单人数、当日逾期还款金额-->
 	<select id="ovdRepay" resultType="com.sunyard.woopay.data.po.FinanceControlQueryResultPo">
 		select sum(order_sum_amt) ovdRepayAmt ,count(distinct PRNT_ORDER_ID) ovdRepayOrderNum,count(distinct customer_id) ovdRepayCustNum from order_log_pay
@@ -334,16 +301,30 @@
 	<select id="todayBaybackAmt" resultType="java.lang.String">
 		select sum(plan_repay_amt) from cr_repayment_plan where pay_order_id = #{payOrderId} and current_day>=#{currentDay}
 	</select>
+	<select id="repaymentBayBack" resultType="com.sunyard.woopay.credit.entity.CrRepaymentPlan">
+		select crp.* from cr_repayment_plan crp,order_log_pay olp
+		<where>
+			crp.pay_order_id=olp.order_id and crp.OVERDUE_DAY>5 and (crp.ACTUAL_REPAY_DATE > #{exeDate} or crp.ACTUAL_REPAY_DATE is null)
+			<if test="exeDate != null and exeDate != ''">
+				and crp.PLAN_REPAY_DATE = #{sixDate}
+			</if>
+			<if test="funderId != null and funderId != ''">
+				and crp.funder_id = #{funderId}
+			</if>
+			<if test="merchantId != null and merchantId != ''">
+				and olp.merchant_id != #{merchantId}
+			</if>
+		</where>
+	</select>
 	<!--累计需回购金额-->
 	<select id="baybackAmt" resultType="com.sunyard.woopay.data.po.FinanceControlQueryResultPo">
-		SELECT sum(d.PLAN_REPAY_AMT) cusumBuybackAmt FROM order_log_pay c,(SELECT * FROM cr_repayment_plan cr
-		INNER JOIN (SELECT pay_order_id payOrderId, CURRENT_DAY currentDay FROM cr_repayment_plan
-		WHERE PAY_ORDER_ID IN ( select pay_order_id
-		from cr_repayment_plan where OVERDUE_DAY>5 and (ACTUAL_REPAY_DATE > #{exeDate} or ACTUAL_REPAY_DATE is null)
-		and pay_order_id not in (select REFUND_ORI_ORDER_ID from order_log_refund where
-		left(refund_time,8) &lt;= #{exeDate})  and DATE_FORMAT(created_time, '%Y%m%d')  &lt;= #{exeDate} )
-		) tt ON cr.PAY_ORDER_ID = tt.payOrderId WHERE
-		cr.PAY_ORDER_ID = tt.payOrderId  AND cr.CURRENT_DAY >= tt.currentDay ) d
+		select sum(d.PLAN_REPAY_AMT) as cusumBuybackAmt from order_log_pay c,
+		( select * from cr_repayment_plan cr inner join ( select pay_order_id as payOrderId, min(CURRENT_DAY) as currentDay
+		from cr_repayment_plan where PAY_ORDER_ID in ( select distinct pay_order_id from cr_repayment_plan where OVERDUE_DAY > 5
+		and (ACTUAL_REPAY_DATE > #{exeDate} or ACTUAL_REPAY_DATE is null) and pay_order_id not in
+		(select REFUND_ORI_ORDER_ID from order_log_refund where LEFT(refund_time, 8) &lt;= #{exeDate}) and DATE_FORMAT(created_time, '%Y%m%d') &lt;= #{exeDate})
+		and (ACTUAL_REPAY_DATE > #{exeDate} or ACTUAL_REPAY_DATE is null) group by pay_order_id )
+		tt on cr.PAY_ORDER_ID = tt.payOrderId where cr.PAY_ORDER_ID = tt.payOrderId and cr.CURRENT_DAY >= tt.currentDay ) d
 		<where>
 			c.order_id = d.pay_order_id
 			<if test="merchantId != null">

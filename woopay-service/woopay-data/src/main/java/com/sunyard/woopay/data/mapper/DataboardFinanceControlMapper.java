@@ -22,6 +22,7 @@ import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
 import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
 import com.sunyard.woopay.data.dto.resp.order.board.FinanceControlQueryListRespDto;
 import com.sunyard.woopay.data.entity.DataboardFinanceControl;
+import com.sunyard.woopay.data.entity.OrderLogRefund;
 import com.sunyard.woopay.data.po.FinanceControlQueryResultPo;
 import com.sunyard.woopay.data.po.order.board.QueryDataBoardFinancePo;
 import org.apache.ibatis.annotations.Mapper;
@@ -40,6 +41,7 @@ public interface DataboardFinanceControlMapper extends WoopayBaseMapper<Databoar
 
 	Page<FinanceControlQueryListRespDto> queryFinanceControl(@Param("page") Page page,@Param("queryData") QueryDataBoardFinancePo financePo);
 
+	OrderLogRefund orderLogRefund(@Param("exeDate")String exeDate,@Param("payOrderId")String payOrderId);
 	/**
 	 * 查询在当日逾期的订单
 	 */
@@ -105,5 +107,7 @@ public interface DataboardFinanceControlMapper extends WoopayBaseMapper<Databoar
 	 * 当日需回购金额
 	 */
 	String todayBaybackAmt(@Param("payOrderId")String payOrderId,@Param("currentDay")String currentDay);
+	List<CrRepaymentPlan> repaymentBayBack(@Param("funderId")String funderId,@Param("merchantId")String merchantId, @Param("sixDate")String sixDate, @Param("exeDate")String exeDate);
+
 
 }

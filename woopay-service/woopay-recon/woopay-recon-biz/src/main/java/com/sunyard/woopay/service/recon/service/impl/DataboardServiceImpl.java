@@ -64,6 +64,8 @@ public class DataboardServiceImpl implements DataboardService {
 
 	@Autowired
 	private CalcCostRuleMapper calcCostRuleMapper;
+	@Autowired
+	private OrderLogRefundMapper orderLogRefundMapper;
 
     /**
      * 执行数据看板
@@ -459,22 +461,29 @@ public class DataboardServiceImpl implements DataboardService {
 				}
 				//当日需回购金额
 				String sixDate = DateUtils.subtractDate(exeDate,6,DateUtils.STYLE_YYYYMMDD);
-				List<CrRepaymentPlan> repayList = financeControlMapper.repaymentList(funderId,merchantId,sixDate);
+				List<CrRepaymentPlan> repayList = financeControlMapper.repaymentBayBack(funderId,merchantId,sixDate,exeDate);
 				if(repayList.isEmpty()){
 					log.info("无当日需回购订单");
 				}else{
 					//查询该订单是否首次逾期超6天
 					BigDecimal tadayBaybackAmt = BigDecimal.ZERO;
 					for(CrRepaymentPlan repaymentPlan:repayList) {
-						//查询该订单是否逾期过
 						Boolean flag = true;
-						List<CrRepaymentPlan> ovdOrderRepayList = financeControlMapper.ovdOrder(repaymentPlan.getPayOrderId(), String.valueOf(repaymentPlan.getCurrentDay()), null, null);
-						if (ovdOrderRepayList.isEmpty()) {
-							log.info("该订单在当日首次逾期");
+						//查询该订单是否之前退款了
+						OrderLogRefund orderLogRefund = financeControlMapper.orderLogRefund(exeDate,repaymentPlan.getPayOrderId());
+						if(null != orderLogRefund){
+							flag=false;
 						}else{
-							for(CrRepaymentPlan repayPlan: ovdOrderRepayList){
-								if(repayPlan.getOverdueDay()>5){
-									flag=false;
+							//查询该订单是否逾期过
+							List<CrRepaymentPlan> ovdOrderRepayList = financeControlMapper.ovdOrder(repaymentPlan.getPayOrderId(), String.valueOf(repaymentPlan.getCurrentDay()), null, null);
+							if (ovdOrderRepayList.isEmpty()) {
+								log.info("该订单在当日首次逾期");
+							}else{
+								for(CrRepaymentPlan repayPlan: ovdOrderRepayList){
+									if(repayPlan.getOverdueDay()>5){
+										flag=false;
+										break;
+									}
 								}
 							}
 						}

@@ -182,13 +182,28 @@
 	</select>
 
 	<select id="mchBaybackAmt" resultType="com.sunyard.woopay.data.po.MchDetailResultPo">
+		select sum(d.PLAN_REPAY_AMT) as mchOvdOrderAmt from order_log_pay c,
+		( select * from cr_repayment_plan cr inner join ( select pay_order_id as payOrderId, min(CURRENT_DAY) as currentDay
+		from cr_repayment_plan where PAY_ORDER_ID in ( select distinct pay_order_id from cr_repayment_plan where OVERDUE_DAY > 5
+		and (ACTUAL_REPAY_DATE > #{exeDate} or ACTUAL_REPAY_DATE is null) and pay_order_id not in
+		(select REFUND_ORI_ORDER_ID from order_log_refund where LEFT(refund_time, 8) &lt;= #{exeDate}) and DATE_FORMAT(created_time, '%Y%m%d') &lt;= #{exeDate})
+		and (ACTUAL_REPAY_DATE > #{exeDate} or ACTUAL_REPAY_DATE is null) group by pay_order_id)
+		tt on cr.PAY_ORDER_ID = tt.payOrderId where cr.PAY_ORDER_ID = tt.payOrderId and cr.CURRENT_DAY >= tt.currentDay ) d
+		<where>
+			c.order_id = d.pay_order_id
+			<if test="merchantId != null">
+				and c.MERCHANT_ID = #{merchantId}
+			</if>
+		</where>
+	</select>
+	<!--<select id="mchBaybackAmt" resultType="com.sunyard.woopay.data.po.MchDetailResultPo">
 		SELECT sum(d.PLAN_REPAY_AMT) mchOvdOrderAmt FROM order_log_pay c,(SELECT * FROM cr_repayment_plan cr
 		INNER JOIN (SELECT pay_order_id payOrderId, CURRENT_DAY currentDay FROM cr_repayment_plan
 		WHERE PAY_ORDER_ID IN ( select pay_order_id from cr_repayment_plan
 		<where>
 			overdue_day > '5' and REPAY_STATUS='4'
 			<if test="exeDate != null">
-				and PLAN_REPAY_DATE &lt;=  #{exeDate}
+				and PLAN_REPAY_DATE &lt;  #{exeDate}
 			</if>
 		</where>
 		 ) ) tt ON cr.PAY_ORDER_ID = tt.payOrderId WHERE
@@ -199,9 +214,5 @@
 				and c.MERCHANT_ID = #{merchantId}
 			</if>
 		</where>
-	</select>
-
-
-
-
+	</select>-->
 </mapper>
