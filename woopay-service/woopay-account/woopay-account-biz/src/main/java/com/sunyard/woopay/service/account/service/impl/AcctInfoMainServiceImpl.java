@@ -241,7 +241,7 @@ public class AcctInfoMainServiceImpl extends ServiceImpl<AcctInfoMainMapper, Acc
 			R<CoreOrganInfo> r=coreFeign.queryOrgInfoByCondition(new OrganInfoQueryDto(info.getBlngSrcTp(),info.getBlngSrcId()));
 			log.info("查询商户信息出参{}",r.getData());
 			CoreOrganInfo coreOrganInfo = r.getData();
-			if(actionAmt.compareTo(new BigDecimal(warnAmt))<1){
+			if(actionAmt.compareTo(info.getNonWithdrawAmt())<1){
 				//调低的时候/调整到某一风险值，配置保存后，邮件预警，通知到相关责任人。
 				log.info("调低的时候/调整到某一风险值，配置保存后，邮件预警，通知到相关责任人。");
 				sendWarnNonWithd(info.getNonWithdrawAmt(),coreOrganInfo,acctInfoMain.getNonWithdrawAmt(),woopayUser.getUsername());
