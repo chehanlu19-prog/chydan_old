@@ -256,10 +256,12 @@ public class OrderReconCompare {
                     }
                 }
             } else {
-                if(!StringUtils.equals(orderReconDto.getFeeType(),"01")){
+              /*  if(!StringUtils.equals(orderReconDto.getFeeType(),"01")){
                     // 费项为商户退款备付金，通道对账不进行比对，其对账状态为默认值
                     queryWrapper.eq("recon_status", "02");
-                }
+                }*/
+				// 费项为商户退款备付金，通道对账不进行比对，其对账状态为默认值
+				queryWrapper.eq("recon_status", "02");
                 List<ReGalleryPlatData> galleryPlatDataList = reGalleryPlatDataService.list(queryWrapper);
                 if(galleryPlatDataList.isEmpty()){
                     if(StringUtils.equals(orderReconDto.getFeeType(), "02") ||
@@ -453,16 +455,18 @@ public class OrderReconCompare {
                         }
                         List<ReGalleryPlatData> reGalleryPlatDataList1 = reGalleryPlatDataService.list(queryWrapper2);
                         if(reGalleryPlatDataList1.isEmpty()){
-                            // 结算中
-                            subSettleFlag = true;
-                            reOrderDtlLog.setReconStatus(ReconStatusEnum.SETTLE.getCode());
-                            // 更新平台订单数据，下一日比对标识“是”，放到下一日进行比对
-                            ReOrderPlatData reOrderPlatData = new ReOrderPlatData();
-                            BeanUtils.copyProperties(reOrderPlatSubPo, reOrderPlatData);
-                            reOrderPlatData.setNextReconFlag("1");
-                            reOrderPlatDataService.updateById(reOrderPlatData);
-                            // 比对
-                            orderReconErrDto = handlerErr(orderReconDto.getFeeType(), true, null);
+                        	if(!RefundStatusEnum.REFUND_SUCCESS.getCode().equals(reOrderPlatSubPo.getTxnStatus())){
+								// 结算中
+								subSettleFlag = true;
+								reOrderDtlLog.setReconStatus(ReconStatusEnum.SETTLE.getCode());
+								// 更新平台订单数据，下一日比对标识“是”，放到下一日进行比对
+								ReOrderPlatData reOrderPlatData = new ReOrderPlatData();
+								BeanUtils.copyProperties(reOrderPlatSubPo, reOrderPlatData);
+								reOrderPlatData.setNextReconFlag("1");
+								reOrderPlatDataService.updateById(reOrderPlatData);
+							}
+							// 比对
+							orderReconErrDto = handlerErr(orderReconDto.getFeeType(), true, null);
 
                         } else {
                             if(reGalleryPlatDataList1.size() > 1){
@@ -915,13 +919,13 @@ public class OrderReconCompare {
         orderReconDto3.setTxnStatus(reOrderPlat.getSplitStatus());
         orderReconDtoList.add(orderReconDto3);*/
         // 4.退款备付金（分账）
-        OrderReconDto orderReconDto4 = new OrderReconDto();
+ /*       OrderReconDto orderReconDto4 = new OrderReconDto();
         orderReconDto4.setOrderId(reOrderPlat.getOrderId());
         orderReconDto4.setTxnType("04");
         orderReconDto4.setFeeType("01");
         orderReconDto4.setTxnAmt(reOrderPlat.getRefundPreAmt()==null?BigDecimal.ZERO:reOrderPlat.getRefundPreAmt());
         orderReconDto4.setTxnStatus(reOrderPlat.getSplitStatus());
-        orderReconDtoList.add(orderReconDto4);
+        orderReconDtoList.add(orderReconDto4);*/
         // 5.资方垫资金额（分账），考虑跨日到账
         if(!((StringUtils.equals(reOrderPlat.getTxnStatus(),"6")||StringUtils.equals(reOrderPlat.getTxnStatus(),"7")) && StringUtils.equals(reOrderPlat.getFunderPayStatus(),"1"))){
             OrderReconDto orderReconDto5 = new OrderReconDto();
