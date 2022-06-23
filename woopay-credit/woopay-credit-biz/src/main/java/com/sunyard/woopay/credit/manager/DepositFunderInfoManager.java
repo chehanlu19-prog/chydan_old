@@ -266,11 +266,11 @@ public class DepositFunderInfoManager {
 		switch (noticeType){
 			case "1":
 				//冻结类型，变动的可用金额小于0，变动的冻结金额大于0
-				if (flow.getChangeUsableAmt().compareTo(BigDecimal.ZERO) != -1){
+				if (flow.getChangeUsableAmt().compareTo(BigDecimal.ZERO) >= 0){
 					flag = false;
 					errMsg.append(",可用金额调整小于0");
 				}
-				if (flow.getChangeFrozenAmt().compareTo(BigDecimal.ZERO) != 1){
+				if (flow.getChangeFrozenAmt().compareTo(BigDecimal.ZERO) <= 0){
 					flag = false;
 					errMsg.append(",冻结金额调整大于0");
 				}
@@ -283,7 +283,7 @@ public class DepositFunderInfoManager {
 					flag = false;
 					errMsg.append(",可用金额调整小于等于0");
 				}
-				if (flow.getChangeFrozenAmt().compareTo(BigDecimal.ZERO) != -1){
+				if (flow.getChangeFrozenAmt().compareTo(BigDecimal.ZERO) >= 0){
 					flag = false;
 					errMsg.append(",冻结金额调整小于0");
 				}
@@ -292,18 +292,18 @@ public class DepositFunderInfoManager {
 			case "6":
 				//解冻 变动的可用金额大于0，变动的冻结金额小于0
 				//6撤销放款退回（收买撤销解冻）变动的可用金额大于0，变动的冻结金额小于0
-				if (flow.getChangeUsableAmt().compareTo(BigDecimal.ZERO) != 1){
+				if (flow.getChangeUsableAmt().compareTo(BigDecimal.ZERO) <= 0){
 					flag = false;
 					errMsg.append(",可用金额调整大于0");
 				}
-				if (flow.getChangeFrozenAmt().compareTo(BigDecimal.ZERO) != -1){
+				if (flow.getChangeFrozenAmt().compareTo(BigDecimal.ZERO) >= 0){
 					flag = false;
 					errMsg.append(",冻结金额调整小于0");
 				}
 				break;
 			case "5":
 				//5充值 变动的可用金额大于0,变动的冻结金额为0
-				if (flow.getChangeUsableAmt().compareTo(BigDecimal.ZERO) != 1){
+				if (flow.getChangeUsableAmt().compareTo(BigDecimal.ZERO) <= 0){
 					flag = false;
 					errMsg.append(",可用金额调整大于0");
 				}
