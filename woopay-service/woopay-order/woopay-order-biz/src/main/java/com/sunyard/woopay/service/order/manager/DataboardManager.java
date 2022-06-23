@@ -77,6 +77,8 @@ public class DataboardManager {
 					trxExportRespDto.setPayRefundAmt(String.valueOf(trxQueryRespPo.getPayRefundAmt()));
 					trxExportRespDto.setRefundTotalAmt(String.valueOf(trxQueryRespPo.getRefundTotalAmt()));
 					trxExportRespDto.setTrxTotalAmt(String.valueOf(trxQueryRespPo.getTrxTotalAmt()));
+					trxExportRespDto.setUnitPrice(String.valueOf(trxQueryRespPo.getUnitPrice()));
+					trxExportRespDto.setCustUnitPrice(String.valueOf(trxQueryRespPo.getCustUnitPrice()));
 					if(null != trxQueryRespPo.getNewCustOrderRate()){
 						trxExportRespDto.setNewCustOrderRate(new BigDecimal(trxQueryRespPo.getNewCustOrderRate()).multiply(BigDecimal.valueOf(100)).setScale(2,BigDecimal.ROUND_CEILING)+"%");
 					}else{

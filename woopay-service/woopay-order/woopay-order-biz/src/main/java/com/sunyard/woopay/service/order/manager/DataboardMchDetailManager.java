@@ -99,6 +99,7 @@ public class DataboardMchDetailManager {
 					mchDetailExportRespDto.setPayTotalAmt(String.valueOf(mchDetailRespPo.getPayTotalAmt()));
 					mchDetailExportRespDto.setRefundTotalAmt(String.valueOf(mchDetailRespPo.getRefundTotalAmt()));
 					mchDetailExportRespDto.setServiceFeeIncome(String.valueOf(mchDetailRespPo.getServiceFeeIncome()));
+					mchDetailExportRespDto.setCustUnitPrice(String.valueOf(mchDetailRespPo.getCustUnitPrice()));
 					respDtos.add(mchDetailExportRespDto);
 				}
 			}
