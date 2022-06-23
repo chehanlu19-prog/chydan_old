@@ -279,7 +279,7 @@ public class DepositFunderInfoManager {
 			case "3":
 				//撤销放款（收买撤销抵扣）,变动的可用金额小于等于0，变动的冻结金额小于0
 				//回购（逾期抵扣）,变动的可用金额小于等于0，变动的冻结金额小于0
-				if (flow.getChangeUsableAmt().compareTo(BigDecimal.ZERO) == 1){
+				if (flow.getChangeUsableAmt().compareTo(BigDecimal.ZERO) >= 1){
 					flag = false;
 					errMsg.append(",可用金额调整小于等于0");
 				}
