@@ -83,6 +83,4 @@ public class MchAssetsExportRespDto {
 	@ApiModelProperty(value="商户AR回购未偿率")
 	@ExcelProperty("商户AR回购未偿率")
 	private String buybackOutstandingRate;
-
-
 }

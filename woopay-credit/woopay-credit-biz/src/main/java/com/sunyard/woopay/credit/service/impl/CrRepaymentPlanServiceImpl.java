@@ -110,26 +110,7 @@ public class CrRepaymentPlanServiceImpl extends ServiceImpl<CrRepaymentPlanMappe
 			overdueDetailQuery.setPlanRepayDate(overdueDetailQueryReqDto.getPlanRepayDate().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
 		}
 		Page<OverdueDetailQueryRespDto> listPage = baseMapper.overdueDetail(page,overdueDetailQuery);
-		List<OverdueDetailQueryRespDto> result = new ArrayList<>();
 		List<OverdueDetailQueryRespDto> list = listPage.getRecords();
-		if(!list.isEmpty()){
-			for(OverdueDetailQueryRespDto queryRespDto:list){
-				DecimalFormat df = new DecimalFormat("#,###,###,##0.00");
-				if(null != queryRespDto.getOverdueAmt()){
-					String overdueAmt = df.format(new BigDecimal(queryRespDto.getOverdueAmt()));
-					queryRespDto.setOverdueAmt(overdueAmt);
-				}
-				if(null != queryRespDto.getUsedQuota()){
-					String usableQuota = df.format(new BigDecimal(queryRespDto.getUsedQuota()));
-					queryRespDto.setUsedQuota(usableQuota);
-				}
-				if(null != queryRespDto.getDefaultQuota()){
-					String defaultQuota = df.format(new BigDecimal(queryRespDto.getDefaultQuota()));
-					queryRespDto.setDefaultQuota(defaultQuota);
-				}
-				result.add(queryRespDto);
-			}
-		}
 		overdueDetailRespDto.setList(list);
 		overdueDetailRespDto.setTotal(listPage.getTotal());
 		overdueDetailRespDto.setCurrent(listPage.getCurrent());

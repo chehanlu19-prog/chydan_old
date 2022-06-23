@@ -32,7 +32,7 @@ public class TrxQueryRespPo {
 	 * 交易总金额
 	 */
 	@ApiModelProperty(value="交易总金额")
-	private String trxTotalAmt;
+	private BigDecimal trxTotalAmt;
 
 	/**
 	 * 动销商户数
@@ -62,31 +62,31 @@ public class TrxQueryRespPo {
 	 * 笔单价
 	 */
 	@ApiModelProperty(value="笔单价")
-	private String unitPrice;
+	private BigDecimal unitPrice;
 
 	/**
 	 * 客单价
 	 */
 	@ApiModelProperty(value="客单价")
-	private String custUnitPrice;
+	private BigDecimal custUnitPrice;
 
 	/**
 	 * 交易退款总金额
 	 */
 	@ApiModelProperty(value="交易退款总金额")
-	private String refundTotalAmt;
+	private BigDecimal refundTotalAmt;
 
 	/**
 	 * 首付退款总金额
 	 */
 	@ApiModelProperty(value="首付退款总金额")
-	private String payRefundAmt;
+	private BigDecimal payRefundAmt;
 
 	/**
 	 * 尾款退款总金额
 	 */
 	@ApiModelProperty(value="尾款退款总金额")
-	private String balpmtRefundAmt;
+	private BigDecimal balpmtRefundAmt;
 
 	/**
 	 * 新授信用户交易占比

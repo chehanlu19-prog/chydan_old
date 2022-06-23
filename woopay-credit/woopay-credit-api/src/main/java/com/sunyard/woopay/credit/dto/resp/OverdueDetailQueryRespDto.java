@@ -6,6 +6,8 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
+import java.math.BigDecimal;
+
 /**
  * @description:逾期明细看板
  * @author: ali.lv
@@ -75,7 +77,7 @@ public class OverdueDetailQueryRespDto {
 	 */
 	@ApiModelProperty(value="逾期金额")
 	@ExcelProperty("逾期金额")
-	private String overdueAmt;
+	private BigDecimal overdueAmt;
 
 	/**
 	 * 计划还款日期
@@ -96,14 +98,14 @@ public class OverdueDetailQueryRespDto {
 	 */
 	@ApiModelProperty(value="授信额度")
 	@ExcelProperty("授信额度")
-	private String defaultQuota;
+	private BigDecimal defaultQuota;
 
 	/**
 	 * 已使用额度
 	 */
 	@ApiModelProperty(value="已使用额度")
 	@ExcelProperty("已使用额度")
-	private String usedQuota;
+	private BigDecimal usedQuota;
 
 	/**
 	 * 曾用手机号

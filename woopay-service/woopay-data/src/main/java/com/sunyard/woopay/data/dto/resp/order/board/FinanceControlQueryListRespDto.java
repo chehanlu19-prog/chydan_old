@@ -29,19 +29,19 @@ public class FinanceControlQueryListRespDto {
 	 * 放款总金额
 	 */
 	@ApiModelProperty(value="放款总金额")
-	private String loanTotalAmt;
+	private BigDecimal loanTotalAmt;
 
 	/**
 	 * 回款总金额
 	 */
 	@ApiModelProperty(value="回款总金额")
-	private String returnTotalAmt;
+	private BigDecimal returnTotalAmt;
 
 	/**
 	 * 在贷余额
 	 */
 	@ApiModelProperty(value="在贷余额")
-	private String onLoanAmt;
+	private BigDecimal onLoanAmt;
 
 	/**
 	 * 提前还款订单数

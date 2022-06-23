@@ -152,12 +152,12 @@ public class DataboardMchDetailManager {
 					BeanUtils.copyProperties(mchAssetsRespPo,mchAssetsExportRespDto);
 					mchAssetsExportRespDto.setMchDetailDate(mchAssetsRespPo.getMchDetailDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
 					mchAssetsExportRespDto.setMchOvdOrderAmt(String.valueOf(mchAssetsRespPo.getMchOvdOrderAmt()));
-					if(StringUtils.isEmpty(mchAssetsRespPo.getMerchantUsableQuota())){
+					if(null == mchAssetsRespPo.getMerchantUsableQuota()){
 						mchAssetsExportRespDto.setMerchantUsableQuota("-");
 					}else{
 						mchAssetsExportRespDto.setMerchantUsableQuota(String.valueOf(mchAssetsRespPo.getMerchantUsableQuota()));
 					}
-					if(StringUtils.isEmpty(mchAssetsRespPo.getMerchantDefaultQuota())){
+					if(null == mchAssetsRespPo.getMerchantDefaultQuota()){
 						mchAssetsExportRespDto.setMerchantDefaultQuota("-");
 					}else{
 						mchAssetsExportRespDto.setMerchantDefaultQuota(String.valueOf(mchAssetsRespPo.getMerchantDefaultQuota()));

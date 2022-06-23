@@ -40,7 +40,7 @@ public class CusumQueryRespPo {
 	 * 累计交易总金额
 	 */
 	@ApiModelProperty(value="累计交易总金额")
-	private String cusumGmv;
+	private BigDecimal cusumGmv;
 
 	/**
 	 * 累计签约商户数
@@ -70,7 +70,7 @@ public class CusumQueryRespPo {
 	 * 累计服务费收入
 	 */
 	@ApiModelProperty(value="累计服务费收入")
-	private String cusumServiceFee;
+	private BigDecimal cusumServiceFee;
 
 	/**
 	 * 平均费率
@@ -94,7 +94,7 @@ public class CusumQueryRespPo {
 	 * 累计全平台交易总金额
 	 */
 	@ApiModelProperty(value="累计全平台交易总金额")
-	private String cusumTotalGmv;
+	private BigDecimal cusumTotalGmv;
 
 	/**
 	 * 累计日期

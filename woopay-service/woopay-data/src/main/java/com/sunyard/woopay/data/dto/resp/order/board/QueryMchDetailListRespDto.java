@@ -50,7 +50,7 @@ public class QueryMchDetailListRespDto {
 	 * 服务费收入
 	 */
 	@ApiModelProperty(value="服务费收入")
-	private String serviceFeeIncome;
+	private BigDecimal serviceFeeIncome;
 
 	/**
 	 * 商户交易订单数
@@ -62,13 +62,13 @@ public class QueryMchDetailListRespDto {
 	 * 商户交易金额
 	 */
 	@ApiModelProperty(value="商户交易金额")
-	private String payTotalAmt;
+	private BigDecimal payTotalAmt;
 
 	/**
 	 * 客单价
 	 */
 	@ApiModelProperty(value="客单价")
-	private String custUnitPrice;
+	private BigDecimal custUnitPrice;
 
 	/**
 	 * 商户退款订单数
@@ -80,7 +80,7 @@ public class QueryMchDetailListRespDto {
 	 * 商户退款金额
 	 */
 	@ApiModelProperty(value="商户退款金额")
-	private String refundTotalAmt;
+	private BigDecimal refundTotalAmt;
 
 	/**
 	 * 商户线上订单数
