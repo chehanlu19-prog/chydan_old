@@ -122,7 +122,7 @@
 	<select id="cusumApply" resultType="com.sunyard.woopay.data.po.CusumQueryResultPo">
 		select count(*) cusumContractorNum from acct_log_apply
 		<where>
-			apply_type='05' and apply_status='S' and DATE_FORMAT(updated_time, '%Y%m%d') &lt;= #{exeDate} and deleted_flag='0' and blng_src_tp='M'
+			apply_type='05' and apply_status='S' and DATE_FORMAT(updated_time, '%Y%m%d') &lt;= #{exeDate} and blng_src_tp='M'
 			<if test="merchantId != null">
 				and blng_src_id !=#{merchantId}
 			</if>
