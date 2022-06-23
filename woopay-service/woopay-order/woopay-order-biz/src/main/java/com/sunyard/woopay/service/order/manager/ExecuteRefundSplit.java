@@ -262,7 +262,7 @@ public class ExecuteRefundSplit {
 	 * @param orderLogRefund
 	 */
 	@Transactional(rollbackFor = {Exception.class} )
-	public RefundSplitDto refundRePaySplit(OrderLogPay orderLogPay, OrderLogRefund orderLogRefund){
+	public RefundSplitDto refundRepaySplit(OrderLogPay orderLogPay, OrderLogRefund orderLogRefund){
 		//通道余额转账参数列表
 		List<OrderLogSplit> gallerySplitList = new ArrayList<>();
 		//账户中心记账列表
@@ -283,8 +283,7 @@ public class ExecuteRefundSplit {
 	 * @param orderLogPay
 	 * @param orderLogRefund
 	 */
-/*	@Transactional(rollbackFor = {Exception.class} )
-	public void refundRepaySplitCreate(List<OrderLogSplit> gallerySplitList,List<OrderLogSplit> bookSplitList,OrderLogPay orderLogPay, OrderLogRefund orderLogRefund){
+	/*public void refundRepaySplit(List<OrderLogSplit> gallerySplitList,List<OrderLogSplit> bookSplitList,OrderLogPay orderLogPay, OrderLogRefund orderLogRefund){
 		createRepayMktFeeSplit(orderLogRefund,gallerySplitList,bookSplitList);
 
 	}*/
