@@ -240,7 +240,7 @@
 	<select id="cusumLoanTotalAmt" resultType="com.sunyard.woopay.data.po.FinanceControlQueryResultPo">
 		select sum(funder_pay_amt) cusumLoanAmt from order_log_pay
 		<where>
-			order_status in('3','6') and biz_type='01'
+			order_status in('3','6','7') and biz_type='01'
 			<if test="merchantId != null and !(merchantId).equals('')">
 				and merchant_id != #{merchantId}
 			</if>

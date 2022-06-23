@@ -43,6 +43,8 @@ public class DataboardServiceImpl implements DataboardService {
 
 	@Value("${databoard.whiteList}")
 	private String merchantId;
+	@Value("${databoard.serviceFee}")
+	private BigDecimal serviceFee;
 
     @Autowired
     private DataboardCusumMapper databoardCusumMapper;
@@ -98,6 +100,7 @@ public class DataboardServiceImpl implements DataboardService {
 			CusumQueryResultPo cusumPayStage = databoardCusumMapper.cusumPay(merchantId, exeDate, "01");
 			if(null != cusumPayStage){
 				BeanUtils.copyProperties(cusumPayStage,databoardCusum);
+				databoardCusum.setCusumServiceFee(cusumPayStage.getCusumServiceFee().add(serviceFee));
 			}
 			//累计全平台订单数、累计全平台下单人数、累计全平台交易总金额
 			CusumQueryResultPo cusumPayAll = databoardCusumMapper.cusumPay(merchantId, exeDate, null);
