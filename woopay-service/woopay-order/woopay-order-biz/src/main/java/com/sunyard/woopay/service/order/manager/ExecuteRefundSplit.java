@@ -261,13 +261,15 @@ public class ExecuteRefundSplit {
 	 * 1.退营销
 	 * @param orderLogRefund
 	 */
+	@Transactional(rollbackFor = {Exception.class} )
 	public RefundSplitDto refundRePaySplit(OrderLogPay orderLogPay, OrderLogRefund orderLogRefund){
 		//通道余额转账参数列表
 		List<OrderLogSplit> gallerySplitList = new ArrayList<>();
 		//账户中心记账列表
 		List<OrderLogSplit> bookSplitList = new ArrayList<>();
 		RefundSplitDto refundSplitDto = new RefundSplitDto();
-		refundPayGallerySplit(gallerySplitList,bookSplitList,null,orderLogPay,orderLogRefund);
+		createRepayMktFeeSplit(orderLogRefund,gallerySplitList,bookSplitList);
+		//refundPayGallerySplit(gallerySplitList,bookSplitList,null,orderLogPay,orderLogRefund);
 		//refundRepaySplitCreate(gallerySplitList,bookSplitList,orderLogPay,orderLogRefund);
 		refundSplitDto.setGallerySplitList(gallerySplitList);
 		refundSplitDto.setBookSplitList(bookSplitList);
@@ -281,11 +283,11 @@ public class ExecuteRefundSplit {
 	 * @param orderLogPay
 	 * @param orderLogRefund
 	 */
-	@Transactional(rollbackFor = {Exception.class} )
+/*	@Transactional(rollbackFor = {Exception.class} )
 	public void refundRepaySplitCreate(List<OrderLogSplit> gallerySplitList,List<OrderLogSplit> bookSplitList,OrderLogPay orderLogPay, OrderLogRefund orderLogRefund){
 		createRepayMktFeeSplit(orderLogRefund,gallerySplitList,bookSplitList);
 
-	}
+	}*/
 
 	/**
 	 * 营销退款分账
