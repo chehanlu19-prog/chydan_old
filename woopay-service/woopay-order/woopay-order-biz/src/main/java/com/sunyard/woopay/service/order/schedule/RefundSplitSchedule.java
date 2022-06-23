@@ -106,8 +106,8 @@ public class RefundSplitSchedule {
 			if(!flag){
 				return;
 			}
-			RefundSplitDto  refundSplitDto = executeRefundSplit.refundRePaySplit(orderLogPay,orderLogRefund);
-			executeRefundSplit.refundRepaySplitCreate(refundSplitDto.getGallerySplitList(),refundSplitDto.getBookSplitList(),orderLogPay,orderLogRefund);
+			RefundSplitDto refundSplitDto = executeRefundSplit.refundRepaySplit(orderLogPay,orderLogRefund);
+			executeRefundSplit.refundPayGallerySplit(refundSplitDto.getGallerySplitList(),refundSplitDto.getBookSplitList(),null,orderLogPay,orderLogRefund);
 		}
 	}
 
