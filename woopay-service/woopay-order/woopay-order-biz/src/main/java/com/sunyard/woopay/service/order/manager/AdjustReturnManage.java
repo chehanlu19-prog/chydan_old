@@ -152,4 +152,35 @@ public class AdjustReturnManage {
 		}
 
 	}
+
+
+	/**
+	 * 还款订单支付成功通知接口 - 小程序
+	 * @param adjustAcctStatus
+	 */
+	public void repayNotifyMkt(String subRepayOrderId,String prntRepayOrderId,String adjustAcctStatus){
+		//根据还款子订单号查询营销调整流水
+		String status = null;
+		if(AdjustAcctStatusEnum.ADJUSTED.getCode().equals(adjustAcctStatus)){
+			status = AdjustAcctStatusEnum.REGISTERED.getCode();
+		}else if (AdjustAcctStatusEnum.BACK.getCode().equals(adjustAcctStatus)){
+			status = AdjustAcctStatusEnum.ADJUSTED.getCode();
+		}
+		List<OrderLogAdjust> list = orderLogAdjustService.getByOrderIdAndStatus(subRepayOrderId,status);
+		if(list.isEmpty()){
+			log.info("无营销调整，无需通知营销中心");
+			return;
+		}
+		//通知营销中心-还款营销记录在子单下，但是通知营销中心以父单的形式通知
+		R r = adjustReturn(prntRepayOrderId,adjustAcctStatus);
+		if(!r.isSuccess()){
+			log.error("调消息中心，通知营销中心优惠券归还接口失败！！");
+			return;
+		}
+		//修改订单调整表的状态
+		if(!orderLogAdjustService.returnByOrderId(subRepayOrderId, adjustAcctStatus)){
+			log.error("批量更新订单调整表状态为已退回时失败！");
+		}
+
+	}
 }

@@ -19,6 +19,7 @@ import com.sunyard.woopay.credit.dto.req.RiskSpendReqDto;
 import com.sunyard.woopay.credit.dto.resp.RiskSpendRespDto;
 import com.sunyard.woopay.data.entity.CoreCustomerInf;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
+import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.exchange.dto.DevcInfo;
 import com.sunyard.woopay.exchange.dto.OrderPayReqDto;
 import com.sunyard.woopay.exchange.dto.OrderPayRespDto;
@@ -144,6 +145,13 @@ public class GalleryOrderManager {
 			R upResult = woopayOrderFeign.updateById(payOrderUpdateReqDto);
 			if(!upResult.isSuccess()){
 				throw new OrderPayDealException(upResult.getCode()+"",upResult.getMsg());
+			}
+			//更新订单调整流水表状态为已关闭
+			OrderLogPay orderLogPay = new OrderLogPay();
+			orderLogPay.setOrderId(reqContentDto.getOrderId());
+			R adResult = woopayOrderFeign.orderAdjustClose(orderLogPay);
+			if(!adResult.isSuccess()){
+				throw new OrderPayDealException(adResult.getCode()+"",adResult.getMsg());
 			}
 			respDto.setOrderPayAmt(respDto.getOrderSumAmt());
 			respDto.setPayAmt(respDto.getOrderSumAmt());
