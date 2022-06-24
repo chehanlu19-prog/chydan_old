@@ -397,7 +397,7 @@ public class PayOrderController {
 	@PostMapping( value = "/adjust/close" )
 	@ParamVerify
 	public R orderAdjustClose(@RequestBody OrderLogPay req) {
-		log.info("更新支付订单流水表请求参数:{}", JSON.toJSON(req));
+		log.info("关闭订单的营销调整状态:{}", JSON.toJSON(req));
 		return payNotifyManager.updateAdjustOrder(req);
 	}
 }

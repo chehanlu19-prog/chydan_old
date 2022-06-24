@@ -193,9 +193,8 @@ public class ExecuteRefundSplit {
 	 */
 	public void createPayMktFeeSplit(OrderLogRefund orderLogRefund,BookBatchQueryRespDto.ElecBookRespDto pyerElecBook, List<OrderLogSplit> gallerySplitList, List<OrderLogSplit> bookSplitList){
 		//根据订单号查询订单调整表
-		QueryWrapper wrapper = new QueryWrapper();
-		wrapper.eq("order_id",orderLogRefund.getRefundOriOrderId());
-		List<OrderLogAdjust> list = orderLogAdjustService.list(wrapper);
+		List<OrderLogAdjust> list = orderLogAdjustService.getByOrderIdAndStatus(orderLogRefund.getRefundOriOrderId(),AdjustAcctStatusEnum.ADJUSTED.getCode());
+		//List<OrderLogAdjust> list = orderLogAdjustService.list(wrapper);
 		if(list == null){
 			log.info("该支付订单号【{}】无对应的订单调整信息！",orderLogRefund.getRefundOriOrderId());
 			return;

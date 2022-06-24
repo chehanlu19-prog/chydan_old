@@ -186,9 +186,8 @@ public class ExecutePaySplitDetail {
 	public List<OrderLogSplit> createMktFeeSplit(OrderLogPay ordPay){
 		List<OrderLogSplit> mktSplitList = new ArrayList<>();
 		//根据订单号查询订单调整表
-		QueryWrapper wrapper = new QueryWrapper();
-		wrapper.eq("order_id",ordPay.getOrderId());
-		List<OrderLogAdjust> list = orderLogAdjustService.list(wrapper);
+		List<OrderLogAdjust> list = orderLogAdjustService.getByOrderIdAndStatus(ordPay.getOrderId(),AdjustAcctStatusEnum.ADJUSTED.getCode());
+		//List<OrderLogAdjust> list = orderLogAdjustService.list(wrapper);
 		if(list == null){
 			log.info("该订单号【{}】无对应的订单调整信息！",ordPay.getOrderId());
 			return null;
