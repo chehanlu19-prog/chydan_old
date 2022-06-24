@@ -8,13 +8,16 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
+import com.sunyard.woopay.common.core.constant.enums.BlngSrcTpEnum;
 import com.sunyard.woopay.common.core.constant.enums.CreditRepayStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.OrganTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.credit.PlatDepositEnum;
 import com.sunyard.woopay.common.core.util.*;
+import com.sunyard.woopay.common.core.util.enums.ApiRespCode;
 import com.sunyard.woopay.credit.dto.command.CrDepositFunderFlowCommand;
 import com.sunyard.woopay.credit.dto.req.CrFunderCntFeeRuleDto;
 import com.sunyard.woopay.credit.dto.req.DepositQueryReqDto;
+import com.sunyard.woopay.credit.dto.req.EmailInfoDto;
 import com.sunyard.woopay.credit.dto.req.FunderInterDto;
 import com.sunyard.woopay.credit.dto.resp.DepositQueryRespDto;
 import com.sunyard.woopay.credit.entity.CrDepositFunderFlow;
@@ -40,6 +43,7 @@ import com.sunyard.woopay.service.order.feign.WoopayOrderFeign;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -78,6 +82,9 @@ public class DepositPlatManager {
 
 	@Autowired
 	private FunderManager funderManager;
+
+	@Autowired
+	private Environment env;
 
 	/**
 	 * 增加平台保证金变动信息
@@ -548,11 +555,18 @@ public class DepositPlatManager {
 	 * @param
 	 */
 	public void queryFunderDeposit(){
+		//封装报错邮件的参数
+		EmailInfoDto emailInfoDto = new EmailInfoDto();
+		emailInfoDto.setInteface("查询资方保证金信息4015");
+		emailInfoDto.setFileInfo(getFileNameAndLine());
+		emailInfoDto.setName("taoye");
+		emailInfoDto.setEnv(env.getProperty("depositLess.url"));
 		//查富盛
 		FunderInterDto interDto = new FunderInterDto();
 		interDto.setDepositQueryReqDto(new DepositQueryReqDto());
 		FunderResponse<DepositQueryRespDto> response = funderManager.requestFunder(interDto);
-		if ("10000".equals(response.getCode())){
+		//更新富盛资方查询的最新保证金信息
+		if (ApiRespCode.SUCCESS.getCode().equals(response.getCode())){
 			DepositQueryRespDto respDto = JSON.parseObject(String.valueOf(response.getData()), DepositQueryRespDto.class);
 			//查询成功，更新cr_deposit_info表资方统计的信息
 			UpdateWrapper<CrDepositFunderInfo> wrapper = new UpdateWrapper<>();
@@ -560,8 +574,55 @@ public class DepositPlatManager {
 					.set("usable_amt",new BigDecimal(respDto.getUsableAmt()))
 					.set("frozen_amt",new BigDecimal(respDto.getFrozenAmt()))
 					.set("updated_time", LocalDateTime.now())
-					.eq("operator","F");
-			depositFunderInfoService.update(wrapper);
+					//更新funderId为富盛的
+					.eq(StringUtils.isNotEmpty(env.getProperty("funderhead.sourceId")),"funder_id",env.getProperty("funderhead.sourceId"))
+					.eq("operator", BlngSrcTpEnum.FUNDER.getCode());
+			boolean b = depositFunderInfoService.update(wrapper);
+			if (!b){
+				//更新失败,发送邮件
+				emailInfoDto.setParam(String.valueOf(response));
+				emailInfoDto.setRes(String.valueOf(b));
+				sendErrEmail(emailInfoDto);
+			}
+		}else{
+			//查询资方保证金信息失败，发送邮件
+			emailInfoDto.setParam(String.valueOf(response));
+			sendErrEmail(emailInfoDto);
 		}
+	}
+
+	/**
+	 * 获取当前文件当前行数
+	 * @return
+	 */
+	public  String getFileNameAndLine(){
+		StringBuffer stringBuffer = new StringBuffer();
+		String fileName = Thread.currentThread().getStackTrace()[1].getFileName();
+		int number = Thread.currentThread().getStackTrace()[1].getLineNumber();
+		return  stringBuffer.append(fileName + "第" + number + "行").toString();
+	}
+
+	/**
+	 * 发送报错邮件
+	 * @param dto
+	 */
+	private void sendErrEmail(EmailInfoDto dto){
+		//封装消息参数
+		MessageNotifyRequestDto messageNotifyRequestDto = new MessageNotifyRequestDto();
+		JSONObject requestJson = new JSONObject();
+		EventParam eventParam = new EventParam();
+		eventParam.setTemplateParam(requestJson);
+		//参数
+		requestJson.put("env", env.getProperty("envir"));
+		requestJson.put("inteface", dto.getInteface());
+		requestJson.put("fileInfo",dto.getFileInfo());
+		requestJson.put("param",dto.getParam());
+		requestJson.put("res",dto.getRes());
+		requestJson.put("name",dto.getName());
+		log.info("异常邮件预警参数:{}", requestJson);
+		messageNotifyRequestDto.setEventId("EventId_00028");
+		messageNotifyRequestDto.setEventContent(String.valueOf(requestJson));
+		messageNotifyRequestDto.setEventParam(eventParam);
+		messageNotifyFeign.sendNotify(messageNotifyRequestDto, SecurityConstants.FROM_IN);
 	}
 }
