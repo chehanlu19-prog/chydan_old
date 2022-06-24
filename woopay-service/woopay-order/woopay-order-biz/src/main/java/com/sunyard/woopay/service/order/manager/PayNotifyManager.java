@@ -444,7 +444,7 @@ public class PayNotifyManager {
 	 * @param ordPay
 	 * @return
 	 */
-	public void updateAdjustOrder(OrderLogPay ordPay) {
+	public R updateAdjustOrder(OrderLogPay ordPay) {
 		log.info("查询关闭订单是否存在营销");
 		List<OrderLogAdjust> logAdjustList = orderLogAdjustService.AdjustMktIdList(ordPay.getOrderId());
 		if (!logAdjustList.isEmpty()) {
@@ -456,8 +456,12 @@ public class PayNotifyManager {
 //				updateAdjust.setOrderId(ordPay.getOrderId());
 				updateAdjust.setAdjustAcctStatus(AdjustAcctStatusEnum.CLOSED.getCode());
 				updateAdjust.setUpdatedTime(LocalDateTime.now());
-				orderLogAdjustService.updateById(updateAdjust);
+				boolean flag = orderLogAdjustService.updateById(updateAdjust);
+				if (!flag){
+					return R.failed("关闭营销调整流水号："+logAdjust.getAdjustId()+"时失败！");
+				}
 			}
 		}
+		return R.ok();
 	}
 }

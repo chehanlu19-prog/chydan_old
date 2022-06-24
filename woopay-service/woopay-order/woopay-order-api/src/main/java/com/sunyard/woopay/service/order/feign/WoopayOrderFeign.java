@@ -380,4 +380,12 @@ public interface WoopayOrderFeign {
 
 	@PostMapping("/orderlogpay/setCusotmer")
 	R customerOrder(@RequestBody OrderLinkCustomerReqDto reqDto, @RequestHeader(SecurityConstants.FROM) String from);
+
+	/**
+	 * 关闭该订单的调整状态
+	 * @param ordPay
+	 * @return
+	 */
+	@PostMapping("/ord/adjust/close")
+	R orderAdjustClose(@RequestBody OrderLogPay ordPay);
 }
