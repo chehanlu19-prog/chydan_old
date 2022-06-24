@@ -348,9 +348,11 @@ public class PayNotifyManager {
 					if(null == oriPay || !FunderPayStatusEnum.NOTIFY_SUCCESS.getCode().equals(oriPay.getFunderPayStatus())){
 						loanSucc = false;
 					}
+					//若存在营销，调小程序：订单支付成功通知接口
+					adjustReturnManage.repayNotifyMkt(orderLogPay.getOrderId(),orderLogPay.getPrntOrderId(),AdjustAcctStatusEnum.ADJUSTED.getCode());
 				}
-				//若存在营销，调小程序：订单支付成功通知接口
-				adjustReturnManage.notifyMkt(orderLogPay.getOrderId(),AdjustAcctStatusEnum.ADJUSTED.getCode());
+				//adjustReturnManage.notifyMkt(orderLogPay.getOrderId(),AdjustAcctStatusEnum.ADJUSTED.getCode());
+
 
 			}
 		}
