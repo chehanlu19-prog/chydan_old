@@ -103,7 +103,7 @@ public class ExecuteRefundSplit {
 		 updateRefundSplitStatus(orderLogRefund);
 		 //商户冻结分账：商户在途账户-》商户冻结收款户
 		 BigDecimal refundAmt = BigDecimal.ZERO;
-		 if (funderElecBook == null ) {
+		 if (funderElecBook == null && orderLogPay.getFunderPayAmt() !=null) {
 			 refundAmt = orderLogPay.getOrderSumAmt().subtract(orderLogPay.getGalleryFeeAmt()).subtract(orderLogPay.getFunderPayAmt());
 		 }else{
 			 refundAmt = orderLogPay.getOrderSumAmt().subtract(orderLogPay.getGalleryFeeAmt());
