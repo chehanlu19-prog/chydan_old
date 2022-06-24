@@ -20,6 +20,7 @@ package com.sunyard.woopay.credit.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sunyard.woopay.common.core.constant.enums.BlngSrcTpEnum;
 import com.sunyard.woopay.credit.entity.CrDepositFunderInfo;
 import com.sunyard.woopay.credit.mapper.CrDepositFunderInfoMapper;
 import com.sunyard.woopay.credit.sendFunder.util.StringUtil;
@@ -48,21 +49,21 @@ public class CrDepositFunderInfoServiceImpl extends ServiceImpl<CrDepositFunderI
 				.set("usable_amt", crDepositFunderInfo.getUsableAmt())
 				.set("frozen_amt", crDepositFunderInfo.getFrozenAmt())
 				.eq("funder_id", crDepositFunderInfo.getFunderId())
-				.eq("operator", "F");
+				.eq("operator", BlngSrcTpEnum.FUNDER.getCode());
 		return baseMapper.update(null, wrapper);
 	}
 
 	@Override
 	public List<CrDepositFunderInfo> queryAll() {
 		QueryWrapper<CrDepositFunderInfo> wrapper = new QueryWrapper<>();
-		wrapper.eq("operator", "P");
+		wrapper.eq("operator", BlngSrcTpEnum.PLATFORM.getCode());
 		return baseMapper.selectList(wrapper);
 	}
 
 	@Override
 	public CrDepositFunderInfo queryOne(String funderId, String funderName) {
 		QueryWrapper<CrDepositFunderInfo> wrapper = new QueryWrapper<>();
-		wrapper.eq("operator", "P");
+		wrapper.eq("operator", BlngSrcTpEnum.PLATFORM.getCode());
 		if (StringUtil.isNotEmpty(funderId)) {
 
 			wrapper.eq("funder_id", funderId);

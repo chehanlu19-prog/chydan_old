@@ -20,6 +20,8 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sunyard.woopay.common.core.constant.enums.BlngSrcTpEnum;
+import com.sunyard.woopay.common.core.constant.enums.CreditStatusEnum;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.security.service.WoopayUser;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
@@ -76,8 +78,8 @@ public class CrDepositFunderFlowServiceImpl extends ServiceImpl<CrDepositFunderF
 				.like(StringUtils.isNotEmpty(dto.getFunderName()), "funder_name", dto.getFunderName())
 				.eq(StringUtils.isNotEmpty(dto.getNoticeType()), "notice_type", dto.getNoticeType())
 				.like(StringUtils.isNotEmpty(dto.getOrderId()), "order_id", dto.getOrderId())
-				.eq("DELETED_FLAG", "0")
-				.ne("operator", "F")
+				.eq("DELETED_FLAG", CreditStatusEnum.UNDELETED.getCode())
+				.ne("operator", BlngSrcTpEnum.FUNDER.getCode())
 				.orderByDesc("id");
 
 
@@ -103,7 +105,7 @@ public class CrDepositFunderFlowServiceImpl extends ServiceImpl<CrDepositFunderF
 		UpdateWrapper<CrDepositFunderFlow> wrapper = new UpdateWrapper<>();
 		WoopayUser user = SecurityUtils.getUser();
 		if (user != null && StringUtils.isNotEmpty(user.getUsername())){
-			wrapper.set("DELETED_FLAG", "1")
+			wrapper.set("DELETED_FLAG", CreditStatusEnum.DELETED.getCode())
 					.set("operator",user.getUsername())
 					.set("updated_time",LocalDateTime.now())
 					.eq("id", id);
