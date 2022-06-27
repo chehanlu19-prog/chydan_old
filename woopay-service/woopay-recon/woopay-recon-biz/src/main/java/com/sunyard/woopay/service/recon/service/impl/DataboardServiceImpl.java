@@ -357,7 +357,11 @@ public class DataboardServiceImpl implements DataboardService {
 				}
 				String refundAmt = financeControlMapper.refundAmt(funderId,merchantId,exeDate);
 				if(StringUtils.isNotEmpty(refundAmt)){
-					databoardFinanceControl.setReturnTotalAmt(databoardFinanceControl.getReturnTotalAmt().add(new BigDecimal(refundAmt)));
+					if(null != databoardFinanceControl.getReturnTotalAmt()){
+						databoardFinanceControl.setReturnTotalAmt(databoardFinanceControl.getReturnTotalAmt().add(new BigDecimal(refundAmt)));
+					}else{
+						databoardFinanceControl.setReturnTotalAmt(new BigDecimal(refundAmt));
+					}
 				}
 
 				String yExeDate = DateUtils.subtractDate(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyMMdd")),1,DateUtils.STYLE_YYYYMMDD);
