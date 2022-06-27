@@ -122,15 +122,14 @@ public class OrderRepayAdjustServiceImpl extends AbstractCommonReqService<OrderA
 			if(!r.getData().getBlngSrcTp().equals(BlngSrcTpEnum.MERCHANT.getCode()) && !r.getData().getBlngSrcTp().equals(BlngSrcTpEnum.PLATFORM.getCode())){
 				return ApiRespDto.fail("F","目前只支持商户和平台的营销调整");
 			}
-			map.put(r.getData().getBlngSrcId(),new BigDecimal(adjustDto.getAdjustAmt()));
-/*			if(map.containsKey(r.getData().getBlngSrcId())){
-				*//*BigDecimal amt = map.get(r.getData().getBlngSrcId());
-				map.put(r.getData().getBlngSrcId(),amt.add(new BigDecimal(adjustDto.getAdjustAmt())));*//*
-				return ApiRespDto.fail("F","一个营销账户所属机构，只能有一条营销调整数据");
+			if(map.containsKey(r.getData().getBlngSrcId())){
+				BigDecimal amt = map.get(r.getData().getBlngSrcId());
+				map.put(r.getData().getBlngSrcId(),amt.add(new BigDecimal(adjustDto.getAdjustAmt())));
+				//return ApiRespDto.fail("F","一个营销账户所属机构，只能有一条营销调整数据");
 			}else {
 				map.put(r.getData().getBlngSrcId(),new BigDecimal(adjustDto.getAdjustAmt()));
 			}
-			if(map.size()>2){
+		/*	if(map.size()>2){
 				return ApiRespDto.fail("F","目前最多只支持平台和一个商户进行营销调整");
 			}*/
 			//生成营销总金额和实际营销调整信息
@@ -190,7 +189,7 @@ public class OrderRepayAdjustServiceImpl extends AbstractCommonReqService<OrderA
 			if(!bookQueryRespDtoR.getData().getStatus().equals(AcctBookStatusEnum.NORMAL.getCode())){
 				return ApiRespDto.fail("F","营销账簿状态异常");
 			}
-			if(bookQueryRespDtoR.getData().getUsableAmt().compareTo(entry.getValue())==-1){
+			if(bookQueryRespDtoR.getData().getFreezeAmt().compareTo(entry.getValue())==-1){
 				return ApiRespDto.fail("F","营销账户余额不足");
 			}
 		}

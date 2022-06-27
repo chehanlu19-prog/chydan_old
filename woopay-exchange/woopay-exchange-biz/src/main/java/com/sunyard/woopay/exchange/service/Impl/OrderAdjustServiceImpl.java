@@ -101,15 +101,14 @@ public class OrderAdjustServiceImpl extends AbstractCommonReqService<OrderAdjust
 			if(!r.getData().getBlngSrcTp().equals(BlngSrcTpEnum.MERCHANT.getCode()) && !r.getData().getBlngSrcTp().equals(BlngSrcTpEnum.PLATFORM.getCode())){
 				return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto(BizDealError.ACCT_OUT_NOT_ILLEGEL.getCode(), BizDealError.ACCT_OUT_NOT_ILLEGEL.getMsg())));
 			}
-			map.put(r.getData().getBlngSrcId(),new BigDecimal(adjustDto.getAdjustAmt()));
-/*			if(map.containsKey(r.getData().getBlngSrcId())){
-				*//*BigDecimal amt = map.get(r.getData().getBlngSrcId());
-				map.put(r.getData().getBlngSrcId(),amt.add(new BigDecimal(adjustDto.getAdjustAmt())));*//*
-				return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto(BizDealError.ACCT_OUT_TOO_MUCH_ILLEGEL.getCode(), BizDealError.ACCT_OUT_TOO_MUCH_ILLEGEL.getMsg())));
+			if(map.containsKey(r.getData().getBlngSrcId())){
+				BigDecimal amt = map.get(r.getData().getBlngSrcId());
+				map.put(r.getData().getBlngSrcId(),amt.add(new BigDecimal(adjustDto.getAdjustAmt())));
+				//return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto(BizDealError.ACCT_OUT_TOO_MUCH_ILLEGEL.getCode(), BizDealError.ACCT_OUT_TOO_MUCH_ILLEGEL.getMsg())));
 			}else {
 				map.put(r.getData().getBlngSrcId(),new BigDecimal(adjustDto.getAdjustAmt()));
 			}
-			if(map.size()>2){
+		/*	if(map.size()>2){
 				return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto(BizDealError.ADJUST_TOO_MANY.getCode(), BizDealError.ADJUST_TOO_MANY.getMsg())));
 			}*/
 			//生成营销总金额和实际营销调整信息
