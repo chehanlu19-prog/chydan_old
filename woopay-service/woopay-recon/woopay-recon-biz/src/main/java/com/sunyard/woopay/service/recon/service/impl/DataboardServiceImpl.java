@@ -203,7 +203,6 @@ public class DataboardServiceImpl implements DataboardService {
 					databoardMchDetailMapper.deleteById(databoardMchDetail.getId());
 				}
 			}
-			DataboardMchDetail databoardMchDetail = new DataboardMchDetail();
 			//查询签约商户
 			List<AcctLogApply> acctLogApplyList = databoardMchDetailMapper.queryAcct(merchantId,exeDate,"M");
 			if(acctLogApplyList.isEmpty()){
@@ -211,6 +210,7 @@ public class DataboardServiceImpl implements DataboardService {
 				return;
 			}
 			for(AcctLogApply acctLogApply:acctLogApplyList){
+				DataboardMchDetail databoardMchDetail = new DataboardMchDetail();
 				log.info("统计{}{}商户的明细数据",acctLogApply.getBlngSrcName(),acctLogApply.getBlngSrcId());
 				databoardMchDetail.setMerchantId(acctLogApply.getBlngSrcId());
 				databoardMchDetail.setMerchantName(acctLogApply.getBlngSrcName());
@@ -333,7 +333,6 @@ public class DataboardServiceImpl implements DataboardService {
 				log.info("删除统计日当天的金融监控看板数据");
 				financeControlMapper.deleteById(financeControlQuery.getId());
 			}
-			DataboardFinanceControl databoardFinanceControl = new DataboardFinanceControl();
 			//查询签约资方
 			List<AcctLogApply> acctLogApplyList = databoardMchDetailMapper.queryAcct(null,exeDate,"F");
 			if(acctLogApplyList.isEmpty()){
@@ -341,6 +340,7 @@ public class DataboardServiceImpl implements DataboardService {
 				return;
 			}
 			for(AcctLogApply acctLogApply:acctLogApplyList){
+				DataboardFinanceControl databoardFinanceControl = new DataboardFinanceControl();
 				String funderId = acctLogApply.getBlngSrcId();
 				databoardFinanceControl.setFunderId(funderId);
 				databoardFinanceControl.setFunderName(acctLogApply.getBlngSrcName());
