@@ -235,7 +235,7 @@ public class AdjustManage {
 				List<PayOrderQueryInfoRespDto> orderLogPayList = orderLogPayListDto.getPayOrderQueryInfoRespDtoList();
 				for(PayOrderQueryInfoRespDto orderLogPay : orderLogPayList) {
 					if (orderLogPay.getPrntOrderId().equals(orderLogPay.getOrderId())) {
-						reqDto.setOrderId(ordPay.getOrderId());
+						reqDto.setOrderId(orderLogPay.getOrderId());
 					}
 				}
 				reqDto.setOrderType("06");//还款单
