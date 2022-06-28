@@ -46,10 +46,10 @@ public class CrLoanCancelNotifyServiceImpl extends ServiceImpl<CrLoanCancelNotif
 				.like(StringUtils.isNotEmpty(reqDto.getCustomerId()),CrLoanCancelNotify::getCustomerId,reqDto.getCustomerId())
 				.like(StringUtils.isNotEmpty(reqDto.getOrderId()),CrLoanCancelNotify::getOrderId,reqDto.getOrderId());
 		if (reqDto.getStartDate() != null){
-			wrapper.ge(StringUtils.isNotEmpty(String.valueOf(reqDto.getStartDate())),CrLoanCancelNotify::getChangedTime, LocalDateTime.of(reqDto.getStartDate(), LocalTime.MIN));
+			wrapper.ge(CrLoanCancelNotify::getChangedTime, LocalDateTime.of(reqDto.getStartDate(), LocalTime.MIN));
 		}
 		if (reqDto.getEndDate() != null){
-			wrapper.le(StringUtils.isNotEmpty(String.valueOf(reqDto.getEndDate())),CrLoanCancelNotify::getChangedTime,LocalDateTime.of(reqDto.getEndDate(),LocalTime.MAX));
+			wrapper.le(CrLoanCancelNotify::getChangedTime,LocalDateTime.of(reqDto.getEndDate(),LocalTime.MAX));
 		}
 
 		return baseMapper.selectPage(page,wrapper);

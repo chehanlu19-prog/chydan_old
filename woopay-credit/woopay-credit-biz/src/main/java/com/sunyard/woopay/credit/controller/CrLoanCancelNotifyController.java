@@ -17,6 +17,7 @@
 
 package com.sunyard.woopay.credit.controller;
 
+import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.Rresult;
@@ -60,7 +61,7 @@ public class CrLoanCancelNotifyController {
     @PostMapping("/page" )
     @PreAuthorize("@pms.hasPermission('credit_loancancelnotify_view')" )
     public Rresult getCrLoanCancelNotifyPage(@RequestBody LoanCancelNotifyReqDto reqDto) {
-		log.info("资方放款取消分页查询,请求参数:{}",reqDto);
+		log.info("资方放款取消分页查询,请求参数:{}", JSON.toJSONString(reqDto));
         return Rresult.ok(crLoanCancelNotifyService.queryPage(new Page(Long.parseLong(reqDto.getCurrent()),Long.parseLong(reqDto.getSize())),reqDto));
     }
 
