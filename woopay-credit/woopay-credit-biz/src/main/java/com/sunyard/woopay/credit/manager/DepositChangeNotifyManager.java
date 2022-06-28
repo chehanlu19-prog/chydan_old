@@ -91,7 +91,7 @@ public class DepositChangeNotifyManager {
 
 
 	/**
-	 * 新版4012接口-业务流程如下
+	 * 4012接口-业务流程如下
 	 * 1. 根据4012接口校验通知类型是否在枚举值中。如果不在返回通知类型有误，否则进入2
 	 * 2. 字段判断和业务判断
 	 * 2.1  进行字段非空判断
@@ -170,7 +170,7 @@ public class DepositChangeNotifyManager {
 				crDepositFunderFlow.setRepayPlanList(reqDto.getContent().getRepayPlanList());
 			}
 			//资方通知统一设置为F
-			crDepositFunderFlow.setOperator("F");
+			crDepositFunderFlow.setOperator(BlngSrcTpEnum.FUNDER.getCode());
 			//通知类型为5 发送充值到账邮件
 			if (DepositNotifyEnum.RECHARGE.getCode().equals(reqDto.getContent().getNoticeType())) {
 				sendEmail(crDepositFunderFlow);
@@ -512,7 +512,7 @@ public class DepositChangeNotifyManager {
 			dto.setOrderId(reqDto.getOrderId());
 			R<OrderLogPay> r = woopayOrderFeign.queryTotalAmtById(dto, SecurityConstants.FROM_IN);
 			//判断送过来的订单号在我们系统里面是否存在
-			if (r == null) {
+			if (r == null || r.isFail()) {
 				log.info("保证金通知校验,查询订单信息失败,校验失败");
 				respDto.setResult(BizDealError.CR_CHECK_ORDER_ID.getCode());
 				respDto.setResultMsg(BizDealError.CR_CHECK_ORDER_ID.getMsg());
@@ -520,7 +520,7 @@ public class DepositChangeNotifyManager {
 			}else {
 				/**
 				 * 到此就说明拿到了订单信息
-				 * 拿资方送的还款计划查我们的表再
+				 * 拿资方送的还款计划查我们的表
 				 */
 				List<String> repayPlanList = reqDto.getRepayPlanList();
 				LambdaQueryWrapper<CrRepaymentPlan> wrapper = new LambdaQueryWrapper<>();
@@ -616,6 +616,11 @@ public class DepositChangeNotifyManager {
 
 	/**
 	 * 4014接口做逻辑校验
+	 * 1.根据订单号检查是否发过收买撤销通知
+	 * 2.检查订单号是否存在
+	 * 3.检查还款计划个数是否正确
+	 * 3.1检查还款计划状态是否未还款和未退款
+	 * 4.检查退资方金额是否相等
 	 *
 	 * @return
 	 */
@@ -624,8 +629,7 @@ public class DepositChangeNotifyManager {
 		ResultRespDto respDto = new ResultRespDto();
 		//优先判断订单号是否之前有通知过取消放款
 		LambdaQueryWrapper<CrLoanCancelNotify> lambdaQueryWrapper = new LambdaQueryWrapper<>();
-		lambdaQueryWrapper.eq(CrLoanCancelNotify::getOrderId, reqDto.getOrderId())
-				.le(CrLoanCancelNotify::getChangedTime, LocalDateTime.parse(reqDto.getChangedTime(), DateTimeFormatter.ofPattern("yyyyMMddHHmmss")));
+		lambdaQueryWrapper.eq(CrLoanCancelNotify::getOrderId, reqDto.getOrderId());
 		int count = crLoanCancelNotifyService.count(lambdaQueryWrapper);
 		if (count > 0) {
 			//已经通知过了
@@ -667,12 +671,13 @@ public class DepositChangeNotifyManager {
 						//个数一样说明对应的还款计划送的没有问题
 						//再校验这些还款计划是否已还款，如果没有还款那么
 						for (CrRepaymentPlan plan : plans) {
-							//如果我们还款计划查出来资方送的，并么有还款
-							if (!CreditRepayStatusEnum.REFUND_SUCCESS.getCode().equals(plan.getRepayStatus())) {
+							//如果我们还款计划查出来资方送的，并没有还款和退款,计算我们该还资方的金额
+							if (!(CreditRepayStatusEnum.REFUND_SUCCESS.getCode().equals(plan.getRepayStatus())||
+									CreditRepayStatusEnum.REPAY_SUCCESS.getCode().equals(plan.getRepayStatus()))) {
 								loanAmt = loanAmt.add(plan.getPlanRepayAmt());
 							} else {
 								//还款计划已还款
-								log.info("收买撤销通知逻辑校验,资方过来的还款计划列表{}有已还款,校验失败",reqDto.getRepayPlanList());
+								log.info("收买撤销通知逻辑校验,资方过来的还款计划列表{}有已还款或已退款,校验失败",reqDto.getRepayPlanList());
 								respDto.setResult(BizDealError.CR_IS_REFUND.getCode());
 								respDto.setResultMsg(BizDealError.CR_IS_REFUND.getMsg());
 								return respDto;
