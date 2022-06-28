@@ -134,9 +134,9 @@ public class OrderAdjustServiceImpl extends AbstractCommonReqService<OrderAdjust
 				BigDecimal pAmt = new BigDecimal(0);//平台出资金额
 				for(ActualAdjustDto actualAdjustDto : actualAdjustDtoList){
 					if(actualAdjustDto.getBlngSrcTp().equals(BlngSrcTpEnum.MERCHANT.getCode())){
-						mAmt = actualAdjustDto.getAdjustMktAmt();
+						mAmt = mAmt.add(actualAdjustDto.getAdjustMktAmt());
 					}else {
-						pAmt = actualAdjustDto.getAdjustMktAmt();
+						pAmt = pAmt.add(actualAdjustDto.getAdjustMktAmt());
 					}
 				}
 				mAmt = mAmt.multiply(actualAllAdjustAmt).divide(mAmt.add(pAmt),2, BigDecimal.ROUND_DOWN);
