@@ -37,7 +37,7 @@ public interface CrDepositFunderInfoService extends IService<CrDepositFunderInfo
 	 * 这个也是查拆蛋计算的保证金流水
 	 * @return
 	 */
-	List<CrDepositFunderInfo> queryAll();
+	List<CrDepositFunderInfo> queryAll(String operator);
 
 	/**
 	 * 这个是平台操作的那条记录

@@ -54,15 +54,27 @@ public class CrDepositFunderInfoServiceImpl extends ServiceImpl<CrDepositFunderI
 	}
 
 	@Override
-	public List<CrDepositFunderInfo> queryAll() {
+	public List<CrDepositFunderInfo> queryAll(String operator) {
 		QueryWrapper<CrDepositFunderInfo> wrapper = new QueryWrapper<>();
-		wrapper.eq("operator", BlngSrcTpEnum.PLATFORM.getCode());
+		if (StringUtil.isNotEmpty(operator)){
+			if (BlngSrcTpEnum.FUNDER.getCode().equals(operator)){
+				//资方统计的
+				wrapper.eq("operator", BlngSrcTpEnum.FUNDER.getCode());
+			}else {
+				//平台统计的
+				wrapper.eq("operator", BlngSrcTpEnum.PLATFORM.getCode());
+			}
+		}else {
+			//前端不传，查询平台统计的
+			wrapper.eq("operator", BlngSrcTpEnum.PLATFORM.getCode());
+		}
 		return baseMapper.selectList(wrapper);
 	}
 
 	@Override
 	public CrDepositFunderInfo queryOne(String funderId, String funderName) {
 		QueryWrapper<CrDepositFunderInfo> wrapper = new QueryWrapper<>();
+		//查询平台统计的保证金汇总信息
 		wrapper.eq("operator", BlngSrcTpEnum.PLATFORM.getCode());
 		if (StringUtil.isNotEmpty(funderId)) {
 

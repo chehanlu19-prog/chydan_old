@@ -5,6 +5,7 @@ import lombok.Data;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 /**
  * @author taoye
@@ -40,6 +41,12 @@ public class LoanCancelNotifyReqDto {
 	private String orderId;
 
 	/**
+	 * 客户号
+	 */
+	@ApiModelProperty(value = "客户号")
+	private String customerId;
+
+	/**
 	 * 收买撤销通知起始时间
 	 */
 	@DateTimeFormat(pattern = "yyyy-MM-dd")
@@ -52,4 +59,18 @@ public class LoanCancelNotifyReqDto {
 	@DateTimeFormat(pattern = "yyyy-MM-dd")
 	@ApiModelProperty(value = "收买撤销通知结束时间")
 	private LocalDate endDate;
+
+	/**
+	 * 开始日期时间
+	 */
+	@DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+	@ApiModelProperty(value = "开始日期时间")
+	private LocalDateTime startTime;
+
+	/**
+	 * 结束日期时间
+	 */
+	@DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+	@ApiModelProperty(value = "结束日期时间")
+	private LocalDateTime endTime;
 }

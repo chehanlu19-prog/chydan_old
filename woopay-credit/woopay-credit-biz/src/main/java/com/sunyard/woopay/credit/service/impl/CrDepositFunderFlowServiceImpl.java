@@ -79,8 +79,20 @@ public class CrDepositFunderFlowServiceImpl extends ServiceImpl<CrDepositFunderF
 				.eq(StringUtils.isNotEmpty(dto.getNoticeType()), "notice_type", dto.getNoticeType())
 				.like(StringUtils.isNotEmpty(dto.getOrderId()), "order_id", dto.getOrderId())
 				.eq("DELETED_FLAG", CreditStatusEnum.UNDELETED.getCode())
-				.ne("operator", BlngSrcTpEnum.FUNDER.getCode())
+
 				.orderByDesc("id");
+		if (StringUtils.isNotEmpty(dto.getOperator())){
+			if (BlngSrcTpEnum.FUNDER.getCode().equals(dto.getOperator())){
+				//查询资方统计的数据
+				wrapper.eq("operator",BlngSrcTpEnum.FUNDER.getCode());
+			}else {
+				//查询非资方统计的
+				wrapper.ne("operator", BlngSrcTpEnum.FUNDER.getCode());
+			}
+		}else {
+			//没有传的话，查询非资方统计的
+			wrapper.ne("operator", BlngSrcTpEnum.FUNDER.getCode());
+		}
 
 
 		LocalDate startDate = dto.getStartDate();

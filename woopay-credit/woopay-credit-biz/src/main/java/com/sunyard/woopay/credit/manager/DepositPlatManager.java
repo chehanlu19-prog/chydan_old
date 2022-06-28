@@ -11,6 +11,7 @@ import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.BlngSrcTpEnum;
 import com.sunyard.woopay.common.core.constant.enums.CreditRepayStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.OrganTypeEnum;
+import com.sunyard.woopay.common.core.constant.enums.ReconStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.credit.PlatDepositEnum;
 import com.sunyard.woopay.common.core.util.*;
 import com.sunyard.woopay.common.core.util.enums.ApiRespCode;
@@ -464,6 +465,11 @@ public class DepositPlatManager {
 					log.info("资方：{} 对账异常，资方保证金余额：{},拆蛋记录保证金余额:{}", item.getFunderId(), item.getFTotalAmt(), item.getPTotalAmt());
 					sendMsg(item);
 				}
+				List<String> funderIds = reconDataList.stream().map(ReconData::getFunderId).collect(Collectors.toList());
+				depositFunderInfoService.update(Wrappers.lambdaUpdate(CrDepositFunderInfo.class)
+						.set(CrDepositFunderInfo::getReconStatus,ReconStatusEnum.FAILD.getCode())
+						.set(CrDepositFunderInfo::getReconTime,LocalDateTime.now())
+						.in(CrDepositFunderInfo::getFunderId,funderIds));
 			}
 		} catch (InterruptedException e) {
 			log.error("对账异常：{}", e.getMessage());
@@ -506,6 +512,10 @@ public class DepositPlatManager {
 							}
 						}
 					}
+					depositFunderInfoService.update(Wrappers.lambdaUpdate(CrDepositFunderInfo.class)
+							.set(CrDepositFunderInfo::getReconStatus,ReconStatusEnum.SUCCESS.getCode())
+							.set(CrDepositFunderInfo::getReconTime,LocalDateTime.now())
+							.eq(CrDepositFunderInfo::getFunderId,var.getFunderId()));
 				} else {
 					// 如果对账异常集合不存在，则添加进去。
 					if (reconDataList.stream().map(ReconData::getFunderId).noneMatch(item -> var.getFunderId().equals(item))) {

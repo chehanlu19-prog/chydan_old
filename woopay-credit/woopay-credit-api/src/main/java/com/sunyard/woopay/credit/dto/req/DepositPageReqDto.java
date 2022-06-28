@@ -77,4 +77,10 @@ public class DepositPageReqDto {
 	@DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	@ApiModelProperty(value = "结束日期时间")
 	private LocalDateTime endTime;
+
+	/**
+	 * 记账方 F-资方 P-平台
+	 */
+	@ApiModelProperty(value = "操作类型")
+	private String operator;
 }

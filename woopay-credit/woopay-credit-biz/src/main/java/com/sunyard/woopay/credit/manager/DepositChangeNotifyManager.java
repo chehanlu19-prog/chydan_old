@@ -450,6 +450,8 @@ public class DepositChangeNotifyManager {
 						requestJson.put("orderId", orderId);
 						requestJson.put("totalAmt", totalAmt);
 						requestJson.put("refundAmt", refundAmt);
+						//拿到管理端跳转的链接地址
+						requestJson.put("url",env.getProperty("loanCancel.url"));
 						messageNotifyRequestDto.setEventId("EventId_00022");
 						eventParam.setTemplateParam(requestJson);
 						messageNotifyRequestDto.setEventContent(String.valueOf(requestJson));
@@ -491,7 +493,7 @@ public class DepositChangeNotifyManager {
 		}
 		try {
 			//通知类型只可能是2，3
-			//根据订单号和通知类型,变动时间是否已经发过4012
+			//根据订单号和通知类型,资方通知F是否已经发过4012
 			LambdaQueryWrapper<CrDepositFunderFlow> lambdaQueryWrapper = new LambdaQueryWrapper<>();
 			lambdaQueryWrapper.eq(CrDepositFunderFlow::getOrderId, reqDto.getOrderId())
 					.eq(CrDepositFunderFlow::getOperator, OrganTypeEnum.FUNDER.getType())
