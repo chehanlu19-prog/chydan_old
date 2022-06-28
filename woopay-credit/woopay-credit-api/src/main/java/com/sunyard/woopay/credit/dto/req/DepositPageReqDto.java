@@ -34,6 +34,12 @@ public class DepositPageReqDto {
 	private String funderName;
 
 	/**
+	 * 资方id
+	 */
+	@ApiModelProperty(value = "资方id")
+	private String funderId;
+
+	/**
 	 * 记账类型
 	 */
 	@ApiModelProperty(value = "记账类型")
@@ -71,4 +77,10 @@ public class DepositPageReqDto {
 	@DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	@ApiModelProperty(value = "结束日期时间")
 	private LocalDateTime endTime;
+
+	/**
+	 * 记账方 F-资方 P-平台
+	 */
+	@ApiModelProperty(value = "操作类型")
+	private String operator;
 }

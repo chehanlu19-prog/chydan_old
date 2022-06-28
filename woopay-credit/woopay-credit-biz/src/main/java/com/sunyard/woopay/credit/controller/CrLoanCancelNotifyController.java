@@ -17,24 +17,23 @@
 
 package com.sunyard.woopay.credit.controller;
 
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.Rresult;
-import com.sunyard.woopay.common.excel.annotation.ResponseExcel;
 import com.sunyard.woopay.common.log.annotation.SysLog;
-import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.credit.dto.req.LoanCancelNotifyReqDto;
 import com.sunyard.woopay.credit.entity.CrLoanCancelNotify;
+import com.sunyard.woopay.credit.manager.DepositFunderInfoManager;
 import com.sunyard.woopay.credit.service.CrLoanCancelNotifyService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
+import javax.servlet.http.HttpServletResponse;
 
 /**
  * 资方放款取消通知表
@@ -51,11 +50,12 @@ public class CrLoanCancelNotifyController {
 
     private final CrLoanCancelNotifyService crLoanCancelNotifyService;
 
+    @Autowired
+	private DepositFunderInfoManager manager;
     /**
      * 分页查询
      * @return
      */
-    //@Inner(value = false)
     @ApiOperation(value = "分页查询", notes = "分页查询")
     @PostMapping("/page" )
     @PreAuthorize("@pms.hasPermission('credit_loancancelnotify_view')" )
@@ -119,13 +119,12 @@ public class CrLoanCancelNotifyController {
 
     /**
      * 导出excel 表格
-     * @param crLoanCancelNotify 查询条件
+     * @param
      * @return excel 文件流
      */
-    @ResponseExcel
     @GetMapping("/export")
-    @PreAuthorize("@pms.hasPermission('generator_crloancancelnotify_export')" )
-    public List<CrLoanCancelNotify> export(CrLoanCancelNotify crLoanCancelNotify) {
-        return crLoanCancelNotifyService.list(Wrappers.query(crLoanCancelNotify));
+    @PreAuthorize("@pms.hasPermission('credit_loancancelnotify_export')" )
+    public void export(LoanCancelNotifyReqDto reqDto, HttpServletResponse response) {
+         manager.loanCancelDownload(reqDto,response);
     }
 }

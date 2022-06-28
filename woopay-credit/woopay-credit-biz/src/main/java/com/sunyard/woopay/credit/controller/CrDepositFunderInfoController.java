@@ -145,9 +145,9 @@ public class CrDepositFunderInfoController {
 	 */
 	@PreAuthorize("@pms.hasPermission('credit_crdepositfunderinfo_view')")
 	@GetMapping("/funderStatistics")
-	public Rresult queryAll() {
+	public Rresult queryAll(String operator) {
 		log.info("查询保所有资方的保证金信息");
-		return Rresult.ok(crDepositFunderInfoService.queryAll(), "查询成功");
+		return Rresult.ok(depositFunderInfoManager.depositDataBoard(operator), "查询成功");
 	}
 
 	/**
@@ -155,12 +155,11 @@ public class CrDepositFunderInfoController {
 	 *
 	 * @return
 	 */
-
 	@PreAuthorize("@pms.hasPermission('credit_crdepositfunderinfo_view')")
 	@GetMapping("/funderTotal")
-	public Rresult queryDepositAll() {
+	public Rresult queryDepositAll(String operator) {
 		log.info("保证金汇总查询");
-		return Rresult.ok(depositFunderInfoManager.queryTotalDeposit(), "查询成功");
+		return Rresult.ok(depositFunderInfoManager.queryTotalDeposit(operator), "查询成功");
 	}
 
 }

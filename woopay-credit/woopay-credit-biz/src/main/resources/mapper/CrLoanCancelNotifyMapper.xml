@@ -36,4 +36,5 @@
                         <result property="createdTime" column="created_time"/>
                         <result property="updatedTime" column="updated_time"/>
             </resultMap>
+	<select id="queryList" resultType="com.sunyard.woopay.credit.dto.resp.LoanCancelDownloadRespDto"></select>
 </mapper>

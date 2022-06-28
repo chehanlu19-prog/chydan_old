@@ -20,7 +20,11 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sunyard.woopay.common.core.constant.enums.BlngSrcTpEnum;
+import com.sunyard.woopay.common.core.constant.enums.CreditStatusEnum;
 import com.sunyard.woopay.common.core.util.StringUtils;
+import com.sunyard.woopay.common.security.service.WoopayUser;
+import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.credit.dto.req.DepositPageReqDto;
 import com.sunyard.woopay.credit.entity.CrDepositFunderFlow;
 import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
@@ -70,12 +74,25 @@ public class CrDepositFunderFlowServiceImpl extends ServiceImpl<CrDepositFunderF
 				"created_time",
 				"updated_time",
 				"DELETED_FLAG")
+				.eq(StringUtils.isNotEmpty(dto.getFunderId()),"funder_id",dto.getFunderId())
 				.like(StringUtils.isNotEmpty(dto.getFunderName()), "funder_name", dto.getFunderName())
 				.eq(StringUtils.isNotEmpty(dto.getNoticeType()), "notice_type", dto.getNoticeType())
 				.like(StringUtils.isNotEmpty(dto.getOrderId()), "order_id", dto.getOrderId())
-				.eq("DELETED_FLAG", "0")
-				.ne("operator", "F")
+				.eq("DELETED_FLAG", CreditStatusEnum.UNDELETED.getCode())
+
 				.orderByDesc("id");
+		if (StringUtils.isNotEmpty(dto.getOperator())){
+			if (BlngSrcTpEnum.FUNDER.getCode().equals(dto.getOperator())){
+				//查询资方统计的数据
+				wrapper.eq("operator",BlngSrcTpEnum.FUNDER.getCode());
+			}else {
+				//查询非资方统计的
+				wrapper.ne("operator", BlngSrcTpEnum.FUNDER.getCode());
+			}
+		}else {
+			//没有传的话，查询非资方统计的
+			wrapper.ne("operator", BlngSrcTpEnum.FUNDER.getCode());
+		}
 
 
 		LocalDate startDate = dto.getStartDate();
@@ -98,11 +115,16 @@ public class CrDepositFunderFlowServiceImpl extends ServiceImpl<CrDepositFunderF
 	public int loginDelete(Long id) {
 
 		UpdateWrapper<CrDepositFunderFlow> wrapper = new UpdateWrapper<>();
-		wrapper.set("DELETED_FLAG", "1")
-				.set("updated_time",LocalDateTime.now())
-				.eq("id", id);
-		return baseMapper.update(null, wrapper);
-
+		WoopayUser user = SecurityUtils.getUser();
+		if (user != null && StringUtils.isNotEmpty(user.getUsername())){
+			wrapper.set("DELETED_FLAG", CreditStatusEnum.DELETED.getCode())
+					.set("operator",user.getUsername())
+					.set("updated_time",LocalDateTime.now())
+					.eq("id", id);
+			return baseMapper.update(null, wrapper);
+		}else {
+			return 0;
+		}
 	}
 
 	/**

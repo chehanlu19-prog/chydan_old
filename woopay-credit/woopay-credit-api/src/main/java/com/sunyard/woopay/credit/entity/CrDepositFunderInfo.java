@@ -94,4 +94,10 @@ public class CrDepositFunderInfo extends Model<CrDepositFunderInfo> {
 	@ApiModelProperty(value="操作者")
 	private String operator;
 
+	@ApiModelProperty(value="对账状态,00 待对账,01对账中,02对账成功,03对账失败")
+	private String reconStatus;
+
+	@ApiModelProperty(value="对账时间")
+	private LocalDateTime reconTime;
+
 }

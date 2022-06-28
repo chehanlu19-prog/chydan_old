@@ -83,6 +83,9 @@
 			<if test="query.funderName!=null and !(query.funderName).equals('')">
 				and c.funder_name like concat('%', #{query.funderName}, '%')
 			</if>
+			<if test="query.funderId !=null and !(query.funderId).equals('')">
+				and c.funder_id =  #{query.funderId}
+			</if>
 			<if test="query.noticeType!=null and query.noticeType != ''">
 				and c.notice_type = #{query.noticeType}
 			</if>

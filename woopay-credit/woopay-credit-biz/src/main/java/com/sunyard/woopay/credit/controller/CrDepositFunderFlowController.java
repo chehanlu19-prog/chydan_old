@@ -21,8 +21,6 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.Rresult;
-import com.sunyard.woopay.common.log.annotation.SysLog;
-import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.credit.dto.req.DepositPageReqDto;
 import com.sunyard.woopay.credit.entity.CrDepositFunderFlow;
 import com.sunyard.woopay.credit.manager.DepositFunderInfoManager;
@@ -124,7 +122,7 @@ public class CrDepositFunderFlowController {
 	public Rresult removeById(@PathVariable Long id) {
 
 		log.info("通过id:{}逻辑删除保证金资方流水表",id);
-		return Rresult.ok(depositFunderInfoManager.loginDelete(id));
+		return depositFunderInfoManager.loginDelete(id);
 	}
 
 
