@@ -230,11 +230,18 @@ public class OrderReconCompare {
             }
             // 费项为营销金额时，分别对商家优惠和平台优惠进行比对
             if(orderReconDto.getFeeType().equals("03")){
+				BigDecimal merchantMktAmt = BigDecimal.ZERO;
+				BigDecimal platMktAmt = BigDecimal.ZERO;
                 // 解析营销数据（订单调整数据）
                 List<OrderLogAdjust> orderLogAdjustList = JSONUtil.toList(JSONUtil.toJsonStr(orderPlatDataPo.getOrderPayAjustData()), OrderLogAdjust.class);
                 for(OrderLogAdjust orderLogAdjust : orderLogAdjustList){
-                    queryWrapper.eq("recon_status", "02");
-                    queryWrapper.eq("adjust_id", orderLogAdjust.getAdjustId());
+					QueryWrapper wrapper = new QueryWrapper();
+					wrapper.eq("order_id", orderReconDto.getOrderId());
+					wrapper.eq("order_type", orderReconDto.getTxnType());
+					wrapper.in("product_type", "00","80");
+					wrapper.eq("split_type", orderReconDto.getFeeType());
+					wrapper.eq("recon_status", "02");
+					wrapper.eq("adjust_id", orderLogAdjust.getAdjustId());
                     ReGalleryPlatData galleryPlatData = reGalleryPlatDataService.getOne(queryWrapper);
                     if(galleryPlatData==null){
                         String feeType = orderReconDto.getFeeType();
@@ -246,14 +253,17 @@ public class OrderReconCompare {
                         orderReconErrDto = compare(orderReconDto, galleryPlatData);
                         if(galleryPlatData.getPyerSrcTp().equals("M")){
                             // 商户优惠
-                            reOrderDtlLog.setMerchantMktAmt(orderLogAdjust.getAdjustMktAmt());
+							merchantMktAmt = merchantMktAmt.add(orderLogAdjust.getAdjustAmt());
                             reOrderDtlLog.setMerchantMktStatus(orderLogAdjust.getAdjustAcctStatus());
                         } else {
                             // 平台优惠
-                            reOrderDtlLog.setPlatMktAmt(orderLogAdjust.getAdjustMktAmt());
+							platMktAmt = platMktAmt.add(orderLogAdjust.getAdjustAmt());
                             reOrderDtlLog.setPlatMktStatus(orderLogAdjust.getAdjustAcctStatus());
                         }
                     }
+					reOrderDtlLog.setMerchantMktAmt(String.valueOf(merchantMktAmt));
+					reOrderDtlLog.setPlatMktAmt(String.valueOf(platMktAmt));
+
                 }
             } else {
               /*  if(!StringUtils.equals(orderReconDto.getFeeType(),"01")){
@@ -409,6 +419,8 @@ public class OrderReconCompare {
                         continue;
                     }
                     if(orderReconDto.getFeeType().equals("06")){
+						BigDecimal merchantMktAmt = BigDecimal.ZERO;
+						BigDecimal platMktAmt = BigDecimal.ZERO;
                         // 费项为退营销金额时，分别对退商家优惠和退平台优惠进行比对，解析营销数据（订单调整数据）
                         List<OrderLogAdjust> orderLogAdjustList = JSONUtil.toList(JSONUtil.toJsonStr(reOrderPlatSubPo.getOrderPayAjustData()), OrderLogAdjust.class);
                         for(OrderLogAdjust orderLogAdjust : orderLogAdjustList){
@@ -430,17 +442,20 @@ public class OrderReconCompare {
                                 orderReconErrDto = compare(orderReconDto, galleryPlatData);
                                 if(galleryPlatData.getPyerSrcTp().equals("M")){
                                     // 商户优惠
-                                    reOrderDtlLog.setMerchantMktAmt(orderLogAdjust.getAdjustMktAmt());
+									merchantMktAmt = merchantMktAmt.add(orderLogAdjust.getAdjustAmt());
                                     reOrderDtlLog.setMerchantMktStatus(orderLogAdjust.getAdjustAcctStatus());
                                 } else {
                                     // 平台优惠
-                                    reOrderDtlLog.setPlatMktAmt(orderLogAdjust.getAdjustMktAmt());
+									platMktAmt = platMktAmt.add(orderLogAdjust.getAdjustAmt());
                                     reOrderDtlLog.setPlatMktStatus(orderLogAdjust.getAdjustAcctStatus());
-                                    if(StringUtils.isNotEmpty(orderLogAdjust.getAdjustMktAmt())){
-                                        totalPlatMktFeeAmt = totalPlatMktFeeAmt.add(new BigDecimal(orderLogAdjust.getAdjustMktAmt()));
+                                    if(null != orderLogAdjust.getAdjustAmt()){
+                                        totalPlatMktFeeAmt = totalPlatMktFeeAmt.add(orderLogAdjust.getAdjustAmt());
                                     }
                                 }
                             }
+							reOrderDtlLog.setMerchantMktAmt(String.valueOf(merchantMktAmt));
+							reOrderDtlLog.setPlatMktAmt(String.valueOf(platMktAmt));
+
                         }
                     } else {
                         QueryWrapper queryWrapper2 = new QueryWrapper();
@@ -671,10 +686,17 @@ public class OrderReconCompare {
 				if("03".equals(subOrderReconDto.getFeeType())){
 					// 解析营销数据（订单调整数据）
 					List<OrderLogAdjust> orderLogAdjustList = JSONUtil.toList(JSONUtil.toJsonStr(reOrderPlatSubPo.getOrderPayAjustData()), OrderLogAdjust.class);
+						BigDecimal merchantMktAmt = BigDecimal.ZERO;
+						BigDecimal platMktAmt = BigDecimal.ZERO;
 					for(OrderLogAdjust orderLogAdjust : orderLogAdjustList){
-						queryWrapper.eq("recon_status", "02");
-						queryWrapper.eq("adjust_id", orderLogAdjust.getAdjustId());
-						ReGalleryPlatData galleryPlatData = reGalleryPlatDataService.getOne(queryWrapper);
+						QueryWrapper wrapper = new QueryWrapper();
+						wrapper.eq("order_id", subOrderReconDto.getOrderId());
+						wrapper.eq("order_type", subOrderReconDto.getTxnType());
+						wrapper.in("product_type", "00","80");
+						wrapper.eq("split_type", subOrderReconDto.getFeeType());
+						wrapper.eq("recon_status", "02");
+						wrapper.eq("adjust_id", orderLogAdjust.getAdjustId());
+						ReGalleryPlatData galleryPlatData = reGalleryPlatDataService.getOne(wrapper);
 						log.info("还款营销查询结果：{}",galleryPlatData);
 						if(galleryPlatData==null){
 							String feeType = subOrderReconDto.getFeeType();
@@ -685,17 +707,19 @@ public class OrderReconCompare {
 							subOrderReconDto.setTxnStatus(orderLogAdjust.getAdjustAcctStatus());
 							if("M".equals(galleryPlatData.getPyerSrcTp())){
 								// 商户优惠
-								reOrderPlatSubPo.setMerchantMktAmt(orderLogAdjust.getAdjustMktAmt());
+								merchantMktAmt = merchantMktAmt.add(orderLogAdjust.getAdjustAmt());
 								reOrderPlatSubPo.setMerchantMktStatus(orderLogAdjust.getAdjustAcctStatus());
 							} else {
 								// 平台优惠
-								reOrderPlatSubPo.setPlatMktAmt(orderLogAdjust.getAdjustMktAmt());
+								platMktAmt = platMktAmt.add(orderLogAdjust.getAdjustAmt());
 								reOrderPlatSubPo.setPlatMktStatus(orderLogAdjust.getAdjustAcctStatus());
 							}
 							// 比对金额、状态
 							subOrderReconErrDto = compare(subOrderReconDto, galleryPlatData);
-
 						}
+						reOrderPlatSubPo.setMerchantMktAmt(String.valueOf(merchantMktAmt));
+						reOrderPlatSubPo.setPlatMktAmt(String.valueOf(platMktAmt));
+
 					}
 				}else{
 					if (reGalleryPlatDataList.isEmpty()) {
