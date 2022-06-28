@@ -2,6 +2,7 @@ package com.sunyard.woopay.exchange.service.Impl;
 
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.*;
+import com.sunyard.woopay.common.core.constant.errorCodeEnums.BizDealError;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
@@ -148,38 +149,20 @@ public class OrderRepayAdjustServiceImpl extends AbstractCommonReqService<OrderA
 				ActualAdjustDto actualAdjustDto = actualAdjustDtoList.get(0);
 				actualAdjustDto.setActualAdjustAmt(actualAllAdjustAmt);
 			}
-		/*	if(actualAdjustDtoList.size()==2){
-				BigDecimal mAmt = new BigDecimal(0);//商户出资金额
-				BigDecimal pAmt = new BigDecimal(0);//平台出资金额
-				for(ActualAdjustDto actualAdjustDto : actualAdjustDtoList){
-					if(actualAdjustDto.getBlngSrcTp().equals(BlngSrcTpEnum.MERCHANT.getCode())){
-						mAmt = actualAdjustDto.getAdjustMktAmt();
-					}else {
-						pAmt = actualAdjustDto.getAdjustMktAmt();
-					}
-				}
-				mAmt = mAmt.multiply(actualAllAdjustAmt).divide(mAmt.add(pAmt),2, BigDecimal.ROUND_DOWN);
-				pAmt = actualAllAdjustAmt.subtract(mAmt);
-				for(ActualAdjustDto actualAdjustDto : actualAdjustDtoList){
-					if(actualAdjustDto.getBlngSrcTp().equals(BlngSrcTpEnum.MERCHANT.getCode())){
-						actualAdjustDto.setActualAdjustAmt(mAmt);
-					}else {
-						actualAdjustDto.setActualAdjustAmt(pAmt);
-					}
-				}
-			}*/
 			if(actualAdjustDtoList.size()>=2){
 				actualAdjustDtoList.sort(Comparator.comparing(ActualAdjustDto::getAdjustMktAmt).reversed());
 				BigDecimal adjustAmt = BigDecimal.ZERO;
 				BigDecimal overAmt = BigDecimal.ZERO;
 				for(ActualAdjustDto actualAdjustDto : actualAdjustDtoList){
+					//若单笔营销金额大于订单总金额，则返回报错
 					if(actualAdjustDto.getAdjustMktAmt().compareTo(actualAllAdjustAmt)==1){
-						return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("", "单笔营销金额不能超过订单总金额！")));
+						return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto(BizDealError.MKT_AMT_OUT.getCode(), BizDealError.MKT_AMT_OUT.getMsg())));
 					}
-
+					//若剩余调整金额已为零，还有剩余的券需要调整时，报错
 					if(actualAllAdjustAmt.subtract(overAmt).compareTo(BigDecimal.ZERO)<1){
-						return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("", "订单总金额已优惠为最低金额，该营销券无法使用！")));
+						return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto(BizDealError.MKT_OVER_NO_USE.getCode(), BizDealError.MKT_OVER_NO_USE.getMsg())));
 					}
+					//若券面金额小于等于待调整金额则该券全额使用，否则券的使用金额=剩余调整金额
 					if(actualAdjustDto.getAdjustMktAmt().compareTo(actualAllAdjustAmt.subtract(overAmt))< 1){
 						adjustAmt = actualAdjustDto.getAdjustMktAmt();
 					}else{
@@ -198,11 +181,12 @@ public class OrderRepayAdjustServiceImpl extends AbstractCommonReqService<OrderA
 
 		//检查营销账户是否充足
 		for (Map.Entry<String, BigDecimal> entry : map.entrySet()) {
-			log.info("查询该机构的营销账簿信息");
 			BookQueryReqDto bookQueryReqDto = new BookQueryReqDto();
 			bookQueryReqDto.setBlngSrcId(entry.getKey());
 			bookQueryReqDto.setBookType(AcctBookTypeEnum.MKT_BOOK.getCode());
+			log.info("查询该机构的营销账簿信息入参：{}",bookQueryReqDto);
 			R<BookQueryRespDto> bookQueryRespDtoR = accountServiceFeign.findElecBook(bookQueryReqDto, SecurityConstants.FROM_IN);
+			log.info("查询该机构的营销账簿信息入参：{}",bookQueryRespDtoR);
 			if(bookQueryRespDtoR.isFail()){
 				return ApiRespDto.fail("F",bookQueryRespDtoR.getMsg());
 			}

@@ -94,6 +94,8 @@ public enum BizDealError implements EnumAware {
 	MKT_AMOUNT_REL_LACK("MKT_AMOUNT_REL_LACK","营销池资金不足，释放失败！"),
 	MKT_AMOUNT_APPEND_LACK("MKT_AMOUNT_APPEND_LACK","营销资金不足，追加失败！"),
 	MKT_BOOK_NO_ACCT("MKT_BOOK_NO_ACCT","该账户暂未开通营销账簿，操作失败！"),
+	MKT_AMT_OUT("MKT_BOOK_NO_ACCT","单笔营销金额不能超过订单总金额！"),
+	MKT_OVER_NO_USE("MKT_BOOK_NO_ACCT","订单总金额已优惠为最低金额，该营销券无法使用！"),
 
 
 	//信贷中心相关
