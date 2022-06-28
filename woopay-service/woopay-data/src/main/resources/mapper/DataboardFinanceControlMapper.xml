@@ -138,7 +138,8 @@
 		select count(distinct crp.pay_order_id) prepayOrderNum ,count(distinct olp.CUSTOMER_ID) prepayCustNum from cr_repayment_plan crp ,order_log_pay olp
 		<where>
 			crp.pay_order_id = olp.order_id and crp.overdue_day='0' and crp.pay_order_id not in
-			(select pay_order_id from cr_repayment_plan where current_day='3' and overdue_day='0' and  ACTUAL_REPAY_DATE = #{exeDate} and ACTUAL_REPAY_DATE = PLAN_REPAY_DATE)
+			(select pay_order_id from cr_repayment_plan where current_day='3' and overdue_day='0' and
+			ACTUAL_REPAY_DATE = #{exeDate} and ACTUAL_REPAY_DATE &lt; DATE_ADD(PLAN_REPAY_DATE,INTERVAL -1 DAY))
 			<if test="exeDate != null and exeDate != ''">
 				and crp.ACTUAL_REPAY_DATE = #{exeDate}
 			</if>
@@ -154,7 +155,7 @@
 	<select id="earlyClear" resultType="com.sunyard.woopay.data.po.FinanceControlQueryResultPo">
 		select count(distinct crp.pay_order_id) todayEarlyclearNum ,count(distinct crp.CUSTOMER_ID) todayEarlyclearCustNum from cr_repayment_plan crp,order_log_pay olp
 		<where>
-			crp.pay_order_id=olp.order_id and crp.CURRENT_DAY=3 and crp.overdue_day=0 and crp.actual_repay_date &lt; crp.plan_repay_date
+			crp.pay_order_id=olp.order_id and crp.CURRENT_DAY=3 and crp.overdue_day=0 and crp.actual_repay_date &lt;  DATE_ADD(crp.PLAN_REPAY_DATE,INTERVAL -1 DAY)
 			<if test="exeDate != null and exeDate != ''">
 				and crp.ACTUAL_REPAY_DATE = #{exeDate}
 			</if>
@@ -341,8 +342,9 @@
         <result property="financeControlDate" column="finance_control_date"/>
     </resultMap>
 	<select id="queryFinanceControl" resultMap="queryMap">
-		select var.*,IFNULL(var.overdue_status_amt,'0') cusumOverdueAmt,var.onloan_total_amt onLoanAmt, IFNULL(ROUND(var.cusum_earlyclear_num/c.cusum_order_num,4),'0') as cusumEarlyclearRate,
-		IFNULL(ROUND(var.cusum_buyback_amt/var.cusum_loan_amt,4),'0') as riskInvestmentRate, var.prepay_order_num-var.today_earlyclear_num as prepayOrderNum,
+		select var.*,IFNULL(var.overdue_status_amt,'0') cusumOverdueAmt,var.onloan_total_amt onLoanAmt,
+		       IFNULL(ROUND(var.cusum_earlyclear_num/c.cusum_order_num,4),'0') as cusumEarlyclearRate,
+		IFNULL(ROUND(var.cusum_buyback_amt/var.cusum_loan_amt,4),'0') as riskInvestmentRate,
 		IFNULL(ROUND(var.overdue_status_amt/var.onloan_total_amt,4),'0') as overdueRate,
 		IFNULL(ROUND(var.overdue_status_amt/c.cusum_gmv,4),'0') as overdueGmvRate from(select
 		d.* from databoard_finance_control d LEFT JOIN databoard_trx t on d.finance_control_date = t.trx_date) var
