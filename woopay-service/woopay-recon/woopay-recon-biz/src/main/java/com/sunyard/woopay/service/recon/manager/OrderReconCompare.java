@@ -242,7 +242,7 @@ public class OrderReconCompare {
 					wrapper.eq("split_type", orderReconDto.getFeeType());
 					wrapper.eq("recon_status", "02");
 					wrapper.eq("adjust_id", orderLogAdjust.getAdjustId());
-                    ReGalleryPlatData galleryPlatData = reGalleryPlatDataService.getOne(queryWrapper);
+                    ReGalleryPlatData galleryPlatData = reGalleryPlatDataService.getOne(wrapper);
                     if(galleryPlatData==null){
                         String feeType = orderReconDto.getFeeType();
                         orderReconErrDto = handlerErr(feeType, true, null);
