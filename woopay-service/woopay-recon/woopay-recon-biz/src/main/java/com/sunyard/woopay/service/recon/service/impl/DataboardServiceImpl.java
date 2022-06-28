@@ -100,7 +100,11 @@ public class DataboardServiceImpl implements DataboardService {
 			CusumQueryResultPo cusumPayStage = databoardCusumMapper.cusumPay(merchantId, exeDate, "01");
 			if(null != cusumPayStage){
 				BeanUtils.copyProperties(cusumPayStage,databoardCusum);
-				databoardCusum.setCusumServiceFee(cusumPayStage.getCusumServiceFee().add(serviceFee));
+				if(null != cusumPayStage.getCusumServiceFee()){
+					databoardCusum.setCusumServiceFee(cusumPayStage.getCusumServiceFee().add(serviceFee));
+				}else{
+					databoardCusum.setCusumServiceFee(serviceFee);
+				}
 			}
 			//累计全平台订单数、累计全平台下单人数、累计全平台交易总金额
 			CusumQueryResultPo cusumPayAll = databoardCusumMapper.cusumPay(merchantId, exeDate, null);
