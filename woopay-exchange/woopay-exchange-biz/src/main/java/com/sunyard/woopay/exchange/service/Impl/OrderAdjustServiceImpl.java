@@ -2,10 +2,7 @@ package com.sunyard.woopay.exchange.service.Impl;
 
 import com.alibaba.fastjson.JSONObject;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
-import com.sunyard.woopay.common.core.constant.enums.AcctBookStatusEnum;
-import com.sunyard.woopay.common.core.constant.enums.AcctBookTypeEnum;
-import com.sunyard.woopay.common.core.constant.enums.BlngSrcTpEnum;
-import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.*;
 import com.sunyard.woopay.common.core.constant.errorCodeEnums.BizDealError;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
@@ -31,10 +28,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * @Description 支付订单调整
@@ -129,7 +123,7 @@ public class OrderAdjustServiceImpl extends AbstractCommonReqService<OrderAdjust
 				ActualAdjustDto actualAdjustDto = actualAdjustDtoList.get(0);
 				actualAdjustDto.setActualAdjustAmt(actualAllAdjustAmt);
 			}
-			if(actualAdjustDtoList.size()==2){
+			/*if(actualAdjustDtoList.size()>=2){
 				BigDecimal mAmt = new BigDecimal(0);//商户出资金额
 				BigDecimal pAmt = new BigDecimal(0);//平台出资金额
 				for(ActualAdjustDto actualAdjustDto : actualAdjustDtoList){
@@ -138,15 +132,36 @@ public class OrderAdjustServiceImpl extends AbstractCommonReqService<OrderAdjust
 					}else {
 						pAmt = pAmt.add(actualAdjustDto.getAdjustMktAmt());
 					}
-				}
-				mAmt = mAmt.multiply(actualAllAdjustAmt).divide(mAmt.add(pAmt),2, BigDecimal.ROUND_DOWN);
-				pAmt = actualAllAdjustAmt.subtract(mAmt);
-				for(ActualAdjustDto actualAdjustDto : actualAdjustDtoList){
+				}*/
+	/*			mAmt = mAmt.multiply(actualAllAdjustAmt).divide(mAmt.add(pAmt),2, BigDecimal.ROUND_DOWN);
+				pAmt = actualAllAdjustAmt.subtract(mAmt);*/
+			/*	for(ActualAdjustDto actualAdjustDto : actualAdjustDtoList){
 					if(actualAdjustDto.getBlngSrcTp().equals(BlngSrcTpEnum.MERCHANT.getCode())){
 						actualAdjustDto.setActualAdjustAmt(mAmt);
 					}else {
 						actualAdjustDto.setActualAdjustAmt(pAmt);
 					}
+				}
+			}*/
+			if(actualAdjustDtoList.size()>=2){
+				actualAdjustDtoList.sort(Comparator.comparing(ActualAdjustDto::getAdjustMktAmt).reversed());
+				BigDecimal adjustAmt = BigDecimal.ZERO;
+				BigDecimal overAmt = BigDecimal.ZERO;
+				for(ActualAdjustDto actualAdjustDto : actualAdjustDtoList){
+					if(actualAdjustDto.getAdjustMktAmt().compareTo(actualAllAdjustAmt)==1){
+						return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("", "单笔营销金额不能超过订单总金额！")));
+					}
+
+					if(actualAllAdjustAmt.subtract(overAmt).compareTo(BigDecimal.ZERO)<1){
+						return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("", "订单总金额已优惠为最低金额，该营销券无法使用！")));
+					}
+					if(actualAdjustDto.getAdjustMktAmt().compareTo(actualAllAdjustAmt.subtract(overAmt))< 1){
+						adjustAmt = actualAdjustDto.getAdjustMktAmt();
+					}else{
+						adjustAmt = actualAllAdjustAmt.subtract(overAmt);
+					}
+					overAmt = overAmt.add(adjustAmt);
+					actualAdjustDto.setActualAdjustAmt(adjustAmt);
 				}
 			}
 		}else {

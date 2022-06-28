@@ -3,6 +3,7 @@ package com.sunyard.woopay.exchange.service.Impl;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.*;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
+import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.BeanUtils;
@@ -28,10 +29,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * @Description 还款订单调整
@@ -150,7 +148,7 @@ public class OrderRepayAdjustServiceImpl extends AbstractCommonReqService<OrderA
 				ActualAdjustDto actualAdjustDto = actualAdjustDtoList.get(0);
 				actualAdjustDto.setActualAdjustAmt(actualAllAdjustAmt);
 			}
-			if(actualAdjustDtoList.size()==2){
+		/*	if(actualAdjustDtoList.size()==2){
 				BigDecimal mAmt = new BigDecimal(0);//商户出资金额
 				BigDecimal pAmt = new BigDecimal(0);//平台出资金额
 				for(ActualAdjustDto actualAdjustDto : actualAdjustDtoList){
@@ -169,7 +167,29 @@ public class OrderRepayAdjustServiceImpl extends AbstractCommonReqService<OrderA
 						actualAdjustDto.setActualAdjustAmt(pAmt);
 					}
 				}
+			}*/
+			if(actualAdjustDtoList.size()>=2){
+				actualAdjustDtoList.sort(Comparator.comparing(ActualAdjustDto::getAdjustMktAmt).reversed());
+				BigDecimal adjustAmt = BigDecimal.ZERO;
+				BigDecimal overAmt = BigDecimal.ZERO;
+				for(ActualAdjustDto actualAdjustDto : actualAdjustDtoList){
+					if(actualAdjustDto.getAdjustMktAmt().compareTo(actualAllAdjustAmt)==1){
+						return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("", "单笔营销金额不能超过订单总金额！")));
+					}
+
+					if(actualAllAdjustAmt.subtract(overAmt).compareTo(BigDecimal.ZERO)<1){
+						return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("", "订单总金额已优惠为最低金额，该营销券无法使用！")));
+					}
+					if(actualAdjustDto.getAdjustMktAmt().compareTo(actualAllAdjustAmt.subtract(overAmt))< 1){
+						adjustAmt = actualAdjustDto.getAdjustMktAmt();
+					}else{
+						adjustAmt = actualAllAdjustAmt.subtract(overAmt);
+					}
+					overAmt = overAmt.add(adjustAmt);
+					actualAdjustDto.setActualAdjustAmt(adjustAmt);
+				}
 			}
+
 		}else {
 			for(ActualAdjustDto actualAdjustDto : actualAdjustDtoList){
 				actualAdjustDto.setActualAdjustAmt(actualAdjustDto.getAdjustMktAmt());
