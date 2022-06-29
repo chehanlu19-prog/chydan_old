@@ -138,8 +138,7 @@
 		select count(distinct crp.pay_order_id) prepayOrderNum ,count(distinct olp.CUSTOMER_ID) prepayCustNum from cr_repayment_plan crp ,order_log_pay olp
 		<where>
 			crp.pay_order_id = olp.order_id and crp.overdue_day='0' and crp.pay_order_id not in
-			(select pay_order_id from cr_repayment_plan where current_day='3' and overdue_day='0' and
-			ACTUAL_REPAY_DATE = #{exeDate} and ACTUAL_REPAY_DATE &lt; DATE_ADD(PLAN_REPAY_DATE,INTERVAL -1 DAY))
+			(select pay_order_id from cr_repayment_plan where current_day='3' and overdue_day='0' and ACTUAL_REPAY_DATE = #{exeDate})
 			<if test="exeDate != null and exeDate != ''">
 				and crp.ACTUAL_REPAY_DATE = #{exeDate}
 			</if>
