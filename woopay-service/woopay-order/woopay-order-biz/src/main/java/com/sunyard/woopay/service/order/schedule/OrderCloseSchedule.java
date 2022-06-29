@@ -156,16 +156,21 @@ public class OrderCloseSchedule {
 			galleryOrderColse(orderLogPay);
 		}
 		OrderLogPay updOrderPay = new OrderLogPay();
+		QueryWrapper wrapper = new QueryWrapper();
+		wrapper.eq("prnt_order_id",orderLogPay.getOrderId());
+		List<OrderLogPay> list = orderLogPayService.list(wrapper);
 		//关闭还款订单营销
-		payNotifyManager.updateAdjustOrder(orderLogPay);
+		for(OrderLogPay ord : list){
+			if(!ord.getOrderId().equals(ord.getPrntOrderId())){
+				payNotifyManager.updateAdjustOrder(ord);
+			}
+		}
 		//更新还款子单，还款父单的状态：已关闭
 		updOrderPay.setOrderStatus(OrderStatusEnum.PAY_CANCEL.getCode());
 		updOrderPay.setOrderStatusDesc(OrderStatusEnum.PAY_CANCEL.getMsg());
 		updOrderPay.setPrntOrderId(orderLogPay.getOrderId());
 		updOrderPay.setUpdatedTime(LocalDateTime.now());
-		QueryWrapper queryWrapper = new QueryWrapper();
-		queryWrapper.eq("prnt_order_id",orderLogPay.getOrderId());
-		if(!orderLogPayService.update(updOrderPay,queryWrapper)){
+		if(!orderLogPayService.update(updOrderPay,wrapper)){
 			log.error("更新订单【"+orderLogPay.getOrderId()+"】状态为:订单关闭时失败！");
 		}
 	}

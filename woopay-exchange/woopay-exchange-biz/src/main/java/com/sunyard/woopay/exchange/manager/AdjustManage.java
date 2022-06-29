@@ -157,6 +157,16 @@ public class AdjustManage {
 							log.info("调整流水【{}】的原订单【{}】在支付中，更新订单流水",adjustDto.getAdjustMktId(),oriOrderLogPay.getOrderId());
 							closeOrderPaying(oriOrderLogPay);
 							break;
+						case "5":
+							//已经取消订单 关闭营销
+							log.info("调整流水【{}】的原订单【{}】在支付取消，关闭营销",adjustDto.getAdjustMktId(),oriOrderLogPay.getOrderId());
+							updateAdjust(oriOrderLogPay);
+							break;
+						case "4":
+							//支付失败 关闭营销
+							log.info("调整流水【{}】的原订单【{}】在支付取消，关闭营销",adjustDto.getAdjustMktId(),oriOrderLogPay.getOrderId());
+							updateAdjust(oriOrderLogPay);
+							break;
 						default:break;
 					}
 				}

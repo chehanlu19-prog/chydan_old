@@ -351,9 +351,11 @@ public class PayNotifyManager {
 					//若存在营销，调小程序：订单支付成功通知接口
 					adjustReturnManage.repayNotifyMkt(orderLogPay.getOrderId(),orderLogPay.getPrntOrderId(),AdjustAcctStatusEnum.ADJUSTED.getCode());
 				}
-				//adjustReturnManage.notifyMkt(orderLogPay.getOrderId(),AdjustAcctStatusEnum.ADJUSTED.getCode());
-
-
+			}else{
+				if(!orderLogPay.getOrderId().equals(orderLogPay.getPrntOrderId())){
+					//查询该订单是否有营销 如果有营销就关闭营销
+					updateAdjustOrder(orderLogPay);
+				}
 			}
 		}
 
