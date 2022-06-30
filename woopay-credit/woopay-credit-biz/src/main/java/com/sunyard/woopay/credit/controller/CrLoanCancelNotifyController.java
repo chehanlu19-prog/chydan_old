@@ -21,7 +21,6 @@ import com.alibaba.fastjson.JSON;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.log.annotation.SysLog;
-import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.credit.dto.req.LoanCancelNotifyReqDto;
 import com.sunyard.woopay.credit.entity.CrLoanCancelNotify;
 import com.sunyard.woopay.credit.manager.LoanCancelManager;
@@ -57,10 +56,10 @@ public class CrLoanCancelNotifyController {
      * 分页查询
      * @return
      */
-    @Inner(value = false)
+    //@Inner(value = false)
     @ApiOperation(value = "分页查询", notes = "分页查询")
     @PostMapping("/page" )
-    //@PreAuthorize("@pms.hasPermission('credit_loancancelnotify_view')" )
+    @PreAuthorize("@pms.hasPermission('credit_loancancelnotify_view')" )
     public Rresult getCrLoanCancelNotifyPage(@RequestBody LoanCancelNotifyReqDto reqDto) {
 		log.info("资方放款取消分页查询,请求参数:{}", JSON.toJSONString(reqDto));
 		return loanCancelManager.getLoanCancelInfo(reqDto);
@@ -124,9 +123,9 @@ public class CrLoanCancelNotifyController {
      * @param
      * @return excel 文件流
      */
-    @Inner(value = false)
+    //@Inner(value = false)
     @GetMapping("/export")
-    //@PreAuthorize("@pms.hasPermission('credit_loancancelnotify_export')" )
+    @PreAuthorize("@pms.hasPermission('credit_loancancelnotify_export')" )
     public void export(LoanCancelNotifyReqDto reqDto, HttpServletResponse response) {
     	log.info("撤销放款下载,请求参数:{}",JSON.toJSONString(reqDto));
 		loanCancelManager.loanCancelDownload(reqDto,response);
