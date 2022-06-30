@@ -89,7 +89,7 @@ public interface OrderLogPayService extends IService<OrderLogPay> {
 
 	List<OrderLogPay> ovdRepayOrderNum(String nowDate,String orderId);
 
-	R updateDepositStatusById(String orderId);
+	R updateDepositStatusById(String orderId,String depositLoanStatus);
 
 	Rresult queryPendFund(OrderLogPay orderLogPay);
 

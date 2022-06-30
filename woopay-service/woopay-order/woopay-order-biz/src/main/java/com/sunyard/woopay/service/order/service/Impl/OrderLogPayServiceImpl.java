@@ -16,7 +16,6 @@
  */
 package com.sunyard.woopay.service.order.service.Impl;
 
-import cn.hutool.core.date.DateTime;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -532,11 +531,11 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 	@Override
 	@TxTransaction
 	@Transactional(rollbackFor = Exception.class)
-	public R updateDepositStatusById(String orderId) {
+	public R updateDepositStatusById(String orderId,String depositLoanStatus) {
 
 		UpdateWrapper<OrderLogPay> updateWrapper = new UpdateWrapper<>();
 		updateWrapper.eq("order_id", orderId)
-				.set("deposit_loan_status", DepositLoanStatusEnum.LOAN_DENY.getCode())
+				.set("deposit_loan_status", depositLoanStatus)
 				.set("UPDATED_TIME", LocalDateTime.now());
 		int update = baseMapper.update(null, updateWrapper);
 		if (update > 0){

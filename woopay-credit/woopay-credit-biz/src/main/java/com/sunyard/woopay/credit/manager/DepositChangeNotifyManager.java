@@ -18,6 +18,7 @@ import com.sunyard.woopay.common.core.util.enums.TradeStatus;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.credit.dto.req.DepositCancelNotifyReqDto;
 import com.sunyard.woopay.credit.dto.req.DepositNotifyReqDto;
+import com.sunyard.woopay.credit.dto.req.MarkDepositStatusReqDto;
 import com.sunyard.woopay.credit.dto.resp.ResultRespDto;
 import com.sunyard.woopay.credit.entity.*;
 import com.sunyard.woopay.credit.event.DepositDTO;
@@ -29,6 +30,7 @@ import com.sunyard.woopay.service.core.dto.req.OrganInfoQueryDto;
 import com.sunyard.woopay.service.message.api.feign.MessageNotifyFeign;
 import com.sunyard.woopay.service.message.dto.EventParam;
 import com.sunyard.woopay.service.message.dto.MessageNotifyRequestDto;
+import com.sunyard.woopay.service.order.dto.req.DepositLoanCancelReqDto;
 import com.sunyard.woopay.service.order.dto.req.PayOrderQueryReqDto;
 import com.sunyard.woopay.service.order.feign.WoopayOrderFeign;
 import lombok.extern.slf4j.Slf4j;
@@ -148,6 +150,21 @@ public class DepositChangeNotifyManager {
 				addLogInfo(reqDto, null, respDto, InvokeTypeEnum.INVOKE_FAILD.getCode(), RespCode.FAIL.getCode(), RespCode.FAIL.getMsg());
 				log.info("保证金通知失败,错误原因为:{},流程结束", respDto.getResultMsg());
 				return R.failed(respDto);
+			}
+			if (DepositNotifyEnum.BUY_OFF_DEDUCTION.getCode().equals(reqDto.getContent().getNoticeType())){
+				//通知类型为：撤销放款对订单表和还款计划表进行打标
+				MarkDepositStatusReqDto markDepositStatusReqDto = new MarkDepositStatusReqDto();
+				markDepositStatusReqDto.setOrderId(reqDto.getContent().getOrderId());
+				markDepositStatusReqDto.setRepayPlanList(reqDto.getContent().getRepayPlanList());
+				ResultRespDto resultRespDto1 = markDepositStatus(markDepositStatusReqDto, DepositLoanStatusEnum.LOAN_IS_DENY.getCode());
+				//返回不是成功，就返回资方报错
+				if (!(TradeStatus.TRADE_STATU_SUCCESS.value().equals(resultRespDto1.getResult()))) {
+					resultRespDto.setResult(resultRespDto1.getResult());
+					resultRespDto.setResultMsg(resultRespDto1.getResultMsg());
+					addLogInfo(reqDto, null, resultRespDto, InvokeTypeEnum.INVOKE_FAILD.getCode(), RespCode.FAIL.getCode(), RespCode.FAIL.getMsg());
+					log.info("保证金通知失败,响应结果:{}", resultRespDto);
+					return R.failed(resultRespDto);
+				}
 			}
 			// 如果通知类型为3，5通知平台记账
 			if (DepositNotifyEnum.notifyPlat(reqDto.getContent().getNoticeType())) {
@@ -364,58 +381,50 @@ public class DepositChangeNotifyManager {
 			}
 			if (content.getOrderId() != null) {
 				try {
-					R r = woopayOrderFeign.updateDepositStatusById(PayOrderQueryReqDto.build(content.getOrderId(), null), SecurityConstants.FROM_IN);
-					if (r != null) {
-						if (r.isFail()) {
-							resultRespDto.setResult(BizDealError.CR_FAIL_UPDATE_ORDER_STATUS.getCode());
-							resultRespDto.setResultMsg(BizDealError.CR_FAIL_UPDATE_ORDER_STATUS.getMsg());
+					//修改订单表撤销放款状态为：通知收买撤销,还款计划表撤销放款状态为：通知收买撤销
+					MarkDepositStatusReqDto markDepositStatusReqDto = new MarkDepositStatusReqDto();
+					markDepositStatusReqDto.setRepayPlanList(content.getRepayPlanList());
+					markDepositStatusReqDto.setOrderId(content.getOrderId());
+					ResultRespDto resultRespDto2 = markDepositStatus(markDepositStatusReqDto, DepositLoanStatusEnum.LOAN_DENY_NOTIFY.getCode());
+					//返回不是成功，就返回资方报错
+					if (!(TradeStatus.TRADE_STATU_SUCCESS.value().equals(resultRespDto2.getResult()))) {
+							resultRespDto.setResult(resultRespDto2.getResult());
+							resultRespDto.setResultMsg(resultRespDto2.getResultMsg());
 							addLogInfo(null, reqDto, resultRespDto, InvokeTypeEnum.INVOKE_FAILD.getCode(), RespCode.FAIL.getCode(), RespCode.FAIL.getMsg());
 							log.info("收买撤销通知接口,响应结果:{}", resultRespDto);
 							return R.failed(resultRespDto);
-						}
-						//修改订单表成功
-						if (content.getRepayPlanList() != null) {
+					}
 
-							R r1 = planService.updDepositStatusById(content.getRepayPlanList());
-							if (r1 != null) {
-								if (r1.isFail()) {
-									resultRespDto.setResult(BizDealError.CR_FAIL_UPDATE_REPAN_STATUS.getCode());
-									resultRespDto.setResultMsg(BizDealError.CR_FAIL_UPDATE_REPAN_STATUS.getMsg());
-									addLogInfo(null, reqDto, resultRespDto, InvokeTypeEnum.INVOKE_FAILD.getCode(), RespCode.FAIL.getCode(), RespCode.FAIL.getMsg());
-									log.info("收买撤销通知接口,响应结果:{}", resultRespDto);
-									return R.failed(resultRespDto);
-								}
-							}
-							//修改还款计划成功
-							//准备存表
-							CrLoanCancelNotify crLoanCancelNotify = new CrLoanCancelNotify();
-							BeanUtils.copyProperties(content, crLoanCancelNotify);
-							//还款计划列表
-							crLoanCancelNotify.setRepayPlanList(content.getRepayPlanList());
-							//原因
-							crLoanCancelNotify.setReason(content.getContent());
-							crLoanCancelNotify.setFunderId(coreOrganInfoR.getData().getOrganId());
-							crLoanCancelNotify.setFunderName(coreOrganInfoR.getData().getName());
-							LocalDateTime changeTime = LocalDateTime.parse(content.getChangedTime(), DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
-							crLoanCancelNotify.setChangedTime(changeTime);
-							crLoanCancelNotify.setRefundAmt(new BigDecimal(content.getRefundAmt()));
-							boolean save = crLoanCancelNotifyService.save(crLoanCancelNotify);
-							if (save) {
-								//发送邮件
-								ResultRespDto resultRespDto1 = sendDepositLoanCancelMsg(crLoanCancelNotify.getOrderId(), content.getRefundAmt());
-								if (resultRespDto1 != null) {
-									if (TradeStatus.TRADE_STATU_SUCCESS.value().equals(resultRespDto1.getResult())) {
-										//添加日志
-										resultRespDto.setResult(TradeStatus.TRADE_STATU_SUCCESS.value());
-										resultRespDto.setResultMsg("收买撤销通知成功");
-										addLogInfo(null, reqDto, resultRespDto, InvokeTypeEnum.INVOKE_SUCC.getCode(), RespCode.SUCCESS.getCode(), RespCode.SUCCESS.getMsg());
-										log.info("收买撤销通知接口,响应结果:{}", resultRespDto);
-										return R.ok(resultRespDto);
-									}
-								}
+					//修改还款计划成功
+					//准备存表
+					CrLoanCancelNotify crLoanCancelNotify = new CrLoanCancelNotify();
+					BeanUtils.copyProperties(content, crLoanCancelNotify);
+					//还款计划列表
+					crLoanCancelNotify.setRepayPlanList(content.getRepayPlanList());
+					//原因
+					crLoanCancelNotify.setReason(content.getContent());
+					crLoanCancelNotify.setFunderId(coreOrganInfoR.getData().getOrganId());
+					crLoanCancelNotify.setFunderName(coreOrganInfoR.getData().getName());
+					LocalDateTime changeTime = LocalDateTime.parse(content.getChangedTime(), DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
+					crLoanCancelNotify.setChangedTime(changeTime);
+					crLoanCancelNotify.setRefundAmt(new BigDecimal(content.getRefundAmt()));
+					boolean save = crLoanCancelNotifyService.save(crLoanCancelNotify);
+					if (save) {
+						//发送邮件
+						ResultRespDto resultRespDto1 = sendDepositLoanCancelMsg(crLoanCancelNotify.getOrderId(), content.getRefundAmt());
+						if (resultRespDto1 != null) {
+							if (TradeStatus.TRADE_STATU_SUCCESS.value().equals(resultRespDto1.getResult())) {
+								//添加日志
+								resultRespDto.setResult(TradeStatus.TRADE_STATU_SUCCESS.value());
+								resultRespDto.setResultMsg("收买撤销通知成功");
+								addLogInfo(null, reqDto, resultRespDto, InvokeTypeEnum.INVOKE_SUCC.getCode(), RespCode.SUCCESS.getCode(), RespCode.SUCCESS.getMsg());
+								log.info("收买撤销通知接口,响应结果:{}", resultRespDto);
+								return R.ok(resultRespDto);
 							}
 						}
 					}
+
+
 				} catch (Exception e) {
 					log.error("修改订单表放款状态异常,{}", e.getMessage());
 				}
@@ -571,12 +580,12 @@ public class DepositChangeNotifyManager {
 								respDto.setResult(BizDealError.CR_ORDER_IS_REFUND.getCode());
 								respDto.setResultMsg(BizDealError.CR_ORDER_IS_REFUND.getMsg());
 								return respDto;
-							} else if (DepositLoanStatusEnum.LOAN_DENY.getCode().equals(plans.get(i).getDepositLoanStatus())) {
+							} else if (DepositLoanStatusEnum.LOAN_DENY_NOTIFY.getCode().equals(plans.get(i).getDepositLoanStatus())) {
 								//还款计划已经打标
 								f++;
 							}
 						}
-						 if (DepositLoanStatusEnum.LOAN_DENY.getCode().equals(r.getData().getDepositLoanStatus()) && f == reqDto.getRepayPlanList().size()) {
+						 if (DepositLoanStatusEnum.LOAN_DENY_NOTIFY.getCode().equals(r.getData().getDepositLoanStatus()) && f == reqDto.getRepayPlanList().size()) {
 							//还款计划和订单都打标了，判断是否两天后通知的
 							LambdaQueryWrapper<CrLoanCancelNotify> wrapper1 = new LambdaQueryWrapper<>();
 							wrapper1.eq(CrLoanCancelNotify::getOrderId, reqDto.getOrderId());
@@ -709,5 +718,40 @@ public class DepositChangeNotifyManager {
 		respDto.setResult(BizDealError.CR_LOGIN_CHECK_EXPT.getCode());
 		respDto.setResultMsg(BizDealError.CR_LOGIN_CHECK_EXPT.getMsg());
 		return respDto;
+	}
+
+	/**
+	 * 收买撤销通知和保证金抵扣收买撤销标记订单和还款计划状态
+	 *
+	 * @return
+	 */
+	@TxTransaction
+	@Transactional(rollbackFor = Exception.class)
+	public ResultRespDto markDepositStatus(MarkDepositStatusReqDto dto,String depositStatus){
+
+		ResultRespDto resultRespDto = new ResultRespDto();
+		//修改订单表撤销放款状态
+		DepositLoanCancelReqDto loanCancelReqDto = new DepositLoanCancelReqDto();
+		loanCancelReqDto.setOrderId(dto.getOrderId());
+		//修改状态为通知收买撤销
+		loanCancelReqDto.setDepositLoanCancel(depositStatus);
+		R r = woopayOrderFeign.updateDepositStatusById(loanCancelReqDto, SecurityConstants.FROM_IN);
+		R r1 = planService.updDepositStatusById(dto.getRepayPlanList(), depositStatus);
+		if (r == null || r.isFail()){
+			//订单为Null
+			resultRespDto.setResult(BizDealError.CR_FAIL_UPDATE_ORDER_STATUS.getCode());
+			resultRespDto.setResultMsg(BizDealError.CR_FAIL_UPDATE_ORDER_STATUS.getMsg());
+			return resultRespDto;
+		}
+		if (r1 == null || r1.isFail()){
+			//还款计划为null
+			resultRespDto.setResult(BizDealError.CR_FAIL_UPDATE_REPAN_STATUS.getCode());
+			resultRespDto.setResultMsg(BizDealError.CR_FAIL_UPDATE_REPAN_STATUS.getMsg());
+			return resultRespDto;
+		}
+		//两个都打标成功,返回成功
+		resultRespDto.setResult(TradeStatus.TRADE_STATU_SUCCESS.value());
+		return resultRespDto;
+
 	}
 }

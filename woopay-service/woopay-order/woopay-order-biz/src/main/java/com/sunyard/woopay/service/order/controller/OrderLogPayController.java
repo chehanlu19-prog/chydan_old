@@ -25,7 +25,7 @@ import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.security.annotation.ParamVerify;
 import com.sunyard.woopay.data.entity.OrderLogPay;
-import com.sunyard.woopay.service.order.dto.req.PayOrderQueryReqDto;
+import com.sunyard.woopay.service.order.dto.req.DepositLoanCancelReqDto;
 import com.sunyard.woopay.service.order.dto.req.PayOrderQueryReqDto;
 import com.sunyard.woopay.service.order.dto.req.QueryOrderLogPayReqDto;
 import com.sunyard.woopay.service.order.dto.req.order.OrderLinkCustomerReqDto;
@@ -140,9 +140,9 @@ public class OrderLogPayController {
 	 */
 	@Inner(value = false)
 	@PostMapping("/update/deposit/loan/status")
-    public R updateDepositStatusById(@RequestBody PayOrderQueryReqDto dto){
+    public R updateDepositStatusById(@RequestBody DepositLoanCancelReqDto dto){
 		log.info("根据orderId:{}修改订单表的deposit_loan_status",dto.getOrderId());
-		return orderLogPayService.updateDepositStatusById(dto.getOrderId());
+		return orderLogPayService.updateDepositStatusById(dto.getOrderId(),dto.getDepositLoanCancel());
 	}
 
 

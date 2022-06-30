@@ -153,7 +153,7 @@ public enum BizDealError implements EnumAware {
 	CR_ALL_STAGE_IS_NULL("CR_ALL_STAGE_IS_NULL","分期信息为空,请全额支付"),
 	CR_REFUSE_SAVE_CUST_OPERATE_FAILD("CR_REFUSE_SAVE_CUST_OPERATE_FAILD","登记客户操作流水表失败"),
 	CR_LACK_4014_NOTIFY("CR_LACK_4014_NOTIFY","未收到收买撤销通知4014"),
-	CR_IS_REFUND("CR_IS_REFUND","商户已退款"),
+	CR_IS_REFUND("CR_IS_REFUND","商户已退款,或用户已还款"),
 	CR_CHECK_ORDER_ID("CR_CHECK_ORDER_ID","订单号检查有误"),
 	CR_CHECK_REPAY_ID("CR_CHECK_REPAY_ID","还款计划检查有误"),
 	CR_MIS_MATCH_MONEY("CR_MIS_MATCH_MONEY","双方金额不等,请核对"),
@@ -164,8 +164,8 @@ public enum BizDealError implements EnumAware {
 	CR_LOGIN_CHECK_EXPT("CR_LOGIN_CHECK_EXPT","逻辑校验失败"),
 	CR_NO_FUNDER_INFO("CR_NO_FUNDER_INFO","查无资方信息"),
 	CR_IS_NOTIFIED("CR_IS_NOTIFIED","已经通知过了"),
-	CR_FAIL_UPDATE_ORDER_STATUS("CR_FAIL_UPDTE_ORDER_STATUS","更新订单撤销放款状态失败"),
-	CR_FAIL_UPDATE_REPAN_STATUS("CR_FAIL_UPDTE_REPAN_STATUS","更新还款计划撤销放款状态失败"),
+	CR_FAIL_UPDATE_ORDER_STATUS("CR_FAIL_UPDATE_ORDER_STATUS","更新订单撤销放款状态失败"),
+	CR_FAIL_UPDATE_REPAN_STATUS("CR_FAIL_UPDATE_REPAN_STATUS","更新还款计划撤销放款状态失败"),
 	;
 	private String code;
 	private String msg;

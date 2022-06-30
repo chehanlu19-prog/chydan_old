@@ -15,15 +15,12 @@ import com.sunyard.woopay.common.security.service.WoopayUser;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.credit.dto.req.CrFunderCntFeeRuleDto;
 import com.sunyard.woopay.credit.dto.req.DepositPageReqDto;
-import com.sunyard.woopay.credit.dto.req.LoanCancelNotifyReqDto;
 import com.sunyard.woopay.credit.dto.resp.DepositDownLoadRespDto;
 import com.sunyard.woopay.credit.dto.resp.DepostTotalRespDto;
-import com.sunyard.woopay.credit.dto.resp.LoanCancelDownloadRespDto;
 import com.sunyard.woopay.credit.entity.CrDepositFunderFlow;
 import com.sunyard.woopay.credit.entity.CrDepositFunderInfo;
 import com.sunyard.woopay.credit.event.CreditConstants;
 import com.sunyard.woopay.credit.mapper.CrDepositFunderFlowMapper;
-import com.sunyard.woopay.credit.mapper.CrLoanCancelNotifyMapper;
 import com.sunyard.woopay.credit.service.CrDepositFunderFlowService;
 import com.sunyard.woopay.credit.service.CrDepositFunderInfoService;
 import com.sunyard.woopay.data.entity.CoreOrganExpandInfo;
@@ -71,8 +68,6 @@ public class DepositFunderInfoManager {
 	@Autowired(required = false)
 	private CoreFeign coreFeign;
 
-	@Autowired
-	private CrLoanCancelNotifyMapper loanCancelNotifyMapper;
 
 	@Autowired
 	private DepositPlatManager depositPlatManager;
@@ -331,62 +326,7 @@ public class DepositFunderInfoManager {
 		}
 	}
 
-	/**
-	 * 撤销放款导出excel
-	 * @param response
-	 */
-	public void loanCancelDownload(LoanCancelNotifyReqDto dto, HttpServletResponse response) {
-		// 这里注意 有同学反应使用swagger 会导致各种问题，请直接用浏览器或者用postman
-		try {
-			response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-			response.setCharacterEncoding("utf-8");
-			// 这里URLEncoder.encode可以防止中文乱码 当然和easyexcel没有关系
 
-			DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
-			LocalDateTime now = LocalDateTime.now();
-			String nowStr = formatter.format(now);
-			String tempfileName = "撤销放款" + nowStr;
-			String fileName = URLEncoder.encode(tempfileName, "UTF-8").replaceAll("\\+", "%20");
-			response.setHeader("Content-disposition", "attachment;filename*=utf-8''" + fileName + ".xlsx");
-
-
-			LocalDate startDate = dto.getStartDate();
-			LocalDate endDate = dto.getEndDate();
-			if (startDate != null) {
-				LocalDateTime startTime = LocalDateTime.of(startDate, LocalTime.MIN);//当天零点
-				dto.setStartTime(startTime);
-				if (endDate != null) {
-					LocalDateTime endTime = LocalDateTime.of(endDate, LocalTime.MAX); //当天最后一秒
-					dto.setEndTime(endTime);
-				}
-
-			}
-			/**
-			 * todo 这里加个查询的sql
-			 */
-			List<LoanCancelDownloadRespDto> loanCancelDownloadRespDtos = loanCancelNotifyMapper.queryList(dto);
-
-			log.info("撤销放款下载查询结果,共{}条记录,流程结束", loanCancelDownloadRespDtos.size());
-
-			EasyExcel.write(response.getOutputStream(), LoanCancelDownloadRespDto.class).autoCloseStream(Boolean.TRUE).sheet("Sheet1")
-					.doWrite(loanCancelDownloadRespDtos);
-		} catch (Exception e) {
-			// 重置response
-			response.reset();
-			response.setContentType("application/json");
-			response.setCharacterEncoding("utf-8");
-			Map<String, String> map = new HashMap<>();
-			map.put("code", "FAIL");
-			map.put("msg", "下载文件失败" + e.getMessage());
-			map.put("data", "");
-			try {
-				response.getWriter().println(JSON.toJSONString(map));
-			} catch (IOException ioException) {
-				log.error("发生异常,{}", ioException.getMessage());
-			}
-		}
-
-	}
 
 	public List<CrDepositFunderInfo> depositDataBoard(String operator){
 		if (BlngSrcTpEnum.FUNDER.getCode().equals(operator)){

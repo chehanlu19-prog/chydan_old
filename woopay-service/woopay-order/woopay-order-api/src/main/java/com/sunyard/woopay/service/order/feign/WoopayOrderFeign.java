@@ -365,7 +365,7 @@ public interface WoopayOrderFeign {
 	 * @return
 	 */
 	@PostMapping("/orderlogpay/update/deposit/loan/status")
-	 R updateDepositStatusById(@RequestBody PayOrderQueryReqDto dto,@RequestHeader(SecurityConstants.FROM) String from);
+	 R updateDepositStatusById(@RequestBody DepositLoanCancelReqDto dto,@RequestHeader(SecurityConstants.FROM) String from);
 
 
 	/**

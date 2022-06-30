@@ -22,18 +22,11 @@ import lombok.Data;
 public class LoanCancelDownloadRespDto {
 
 	/**
-	 * 主键
+	 * 通知日期
 	 */
-	@ApiModelProperty(value = "主键")
-	@ExcelProperty("撤销放款记录编号")
-	private String id;
-
-	/**
-	 * 资方编号
-	 */
-	@ApiModelProperty(value = "资方编号")
-	@ExcelProperty("资方账号")
-	private String funderId;
+	@ApiModelProperty(value = "通知日期")
+	@ExcelProperty("通知日期")
+	private String changedTime;
 
 	/**
 	 * 资方名称
@@ -43,32 +36,39 @@ public class LoanCancelDownloadRespDto {
 	private String funderName;
 
 	/**
-	 * 订单号
+	 * 资方编号
 	 */
-	@ApiModelProperty(value = "订单号")
-	@ExcelProperty("订单号")
+	@ApiModelProperty(value = "资方编号")
+	@ExcelProperty("资方编号")
+	private String funderId;
+
+	/**
+	 * 业务受理单号
+	 */
+	@ApiModelProperty(value = "业务受理单号")
+	@ExcelProperty("业务受理单号")
 	private String orderId;
 
 	/**
-	 * 收买撤销通知时间
+	 * 商户订单号
 	 */
-	@ApiModelProperty(value = "收买撤销通知时间")
-	@ExcelProperty("收买撤销通知时间")
-	private String ChangedTime;
+	@ApiModelProperty(value = "商户订单号")
+	@ExcelProperty("商户订单号")
+	private String outOrderId;
 
 	/**
-	 * 客户号
+	 * 交易日期
 	 */
-	@ApiModelProperty(value = "客户号")
-	@ExcelProperty("客户号")
+	@ApiModelProperty(value = "交易日期")
+	@ExcelProperty("交易日期")
+	private String orderPayTime;
+
+	/**
+	 * 用户id
+	 */
+	@ApiModelProperty(value = "用户id")
+	@ExcelProperty("用户id")
 	private String customerId;
-
-	/**
-	 * 撤销金额
-	 */
-	@ApiModelProperty(value = "撤销金额")
-	@ExcelProperty("撤销金额")
-	private String refundAmt;
 
 	/**
 	 * 还款计划
@@ -78,10 +78,17 @@ public class LoanCancelDownloadRespDto {
 	private String repayPlanList;
 
 	/**
-	 * 原因
+	 * 金额
 	 */
-	@ApiModelProperty(value = "原因")
-	@ExcelProperty("原因")
-	private String reason;
+	@ApiModelProperty(value = "金额")
+	@ExcelProperty("金额")
+	private String refundAmt;
+
+	/**
+	 * 状态
+	 */
+	@ApiModelProperty(value = "状态")
+	@ExcelProperty("状态")
+	private String status;
 
 }

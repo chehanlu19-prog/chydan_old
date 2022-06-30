@@ -21,7 +21,6 @@ import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.codingapi.tx.annotation.TxTransaction;
-import com.sunyard.woopay.common.core.constant.enums.DepositLoanStatusEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
@@ -37,11 +36,8 @@ import com.sunyard.woopay.credit.service.CrRepaymentPlanService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
-import java.text.DecimalFormat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -121,10 +117,10 @@ public class CrRepaymentPlanServiceImpl extends ServiceImpl<CrRepaymentPlanMappe
 	@Override
 	@TxTransaction
 	@Transactional(rollbackFor = Exception.class)
-	public R updDepositStatusById(List<String> id) {
+	public R updDepositStatusById(List<String> id,String depositLoanStatus) {
 		int i = -1 ;
 		UpdateWrapper<CrRepaymentPlan> updateWrapper = new UpdateWrapper<>();
-			updateWrapper.set("deposit_loan_status", DepositLoanStatusEnum.LOAN_DENY.getCode())
+			updateWrapper.set("deposit_loan_status", depositLoanStatus)
 					.set("UPDATED_TIME", LocalDateTime.now())
 					.in("REPAY_PLAN_ID", id);
 			i = baseMapper.update(null, updateWrapper);

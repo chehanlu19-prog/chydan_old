@@ -29,10 +29,19 @@ public class LoanCancelNotifyReqDto {
 	private String size;
 
 	/**
-	 * 资方id
+	 * 资方机构号
 	 */
-	@ApiModelProperty(value = "资方id")
+	@ApiModelProperty(value = "资方机构号")
 	private String funderId;
+
+	/**
+	 * 状态
+	 * 待回购-01
+	 * 已回购-02
+	 * 已退款-6
+	 */
+	@ApiModelProperty(value = "状态")
+	private String status;
 
 	/**
 	 * 订单号
