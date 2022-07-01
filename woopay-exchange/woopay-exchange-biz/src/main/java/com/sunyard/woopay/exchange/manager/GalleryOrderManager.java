@@ -497,7 +497,7 @@ public class GalleryOrderManager {
             payApiDto.setPaymentWay("00");//支付方式--00=余额支付，10=快捷支付，80-跳转支付
         }
 		//去订单中心保存支付订单流水信息
-		String galleryOrderId = saveGalleryInfo(payApiDto,orderLogPay);
+		String galleryOrderId = saveGalleryInfo(payApiDto,orderLogPay,feeDto);
 		//设置通道流水号
 		payApiDto.setTxSN(galleryOrderId);//交易流水号
         //调用中金通道下单
@@ -631,15 +631,16 @@ public class GalleryOrderManager {
 	}
 
     //去订单中心新增支付订单流水信息
-    private String saveGalleryInfo(PayApiDto payApiDto, PayOrderQueryInfoRespDto orderLogPay) {
+    private String saveGalleryInfo(PayApiDto payApiDto, PayOrderQueryInfoRespDto orderLogPay,PayOrderQueryInfoRespDto feeDto) {
         GalleryCreateReqDto galleryCreateReqDto = new GalleryCreateReqDto();
         galleryCreateReqDto.setOrderId(orderLogPay.getOrderId());//订单号
         galleryCreateReqDto.setOrderType("00");//订单类别
         galleryCreateReqDto.setPyerNo(orderLogPay.getCustomerId());//付款方编号
         galleryCreateReqDto.setPyerName(orderLogPay.getCustomerName());//付款方名称
         galleryCreateReqDto.setPyeeNo(orderLogPay.getMerchantId());//收款方编号
-        galleryCreateReqDto.setPyeeId(payApiDto.getPayeeAccountNumber());//收款方账号
+        galleryCreateReqDto.setPyeeId(payApiDto.getPayeeUserID());//收款方账号
         galleryCreateReqDto.setPyeeName(orderLogPay.getMerchantName());//收款方名称
+        galleryCreateReqDto.setGalleryFeeAmt(feeDto.getGalleryFeeAmt());//通道手续费
         galleryCreateReqDto.setAmt(orderLogPay.getPayAmt());//交易金额
 		galleryCreateReqDto.setRemark(JSONUtil.toJsonStr(payApiDto.getSplitItemsList()));
         R result = woopayOrderFeign.galleryCreate(galleryCreateReqDto);
