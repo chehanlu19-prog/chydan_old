@@ -52,5 +52,5 @@ public interface CrRepaymentPlanService extends IService<CrRepaymentPlan> {
 
 	OverdueDetailRespDto overdueDetail(Page page, OverdueDetailQueryReqDto overdueDetailQueryReqDto);
 
-	R updDepositStatusById(List<String> id);
+	R updDepositStatusById(List<String> id,String depositLoanStatus);
 }

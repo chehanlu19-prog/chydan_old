@@ -5,6 +5,8 @@ import com.alibaba.excel.EasyExcel;
 import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
+import com.sunyard.woopay.common.core.constant.enums.BlngSrcTpEnum;
+import com.sunyard.woopay.common.core.constant.enums.DepositNotifyEnum;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.Rresult;
@@ -19,7 +21,6 @@ import com.sunyard.woopay.credit.entity.CrDepositFunderFlow;
 import com.sunyard.woopay.credit.entity.CrDepositFunderInfo;
 import com.sunyard.woopay.credit.event.CreditConstants;
 import com.sunyard.woopay.credit.mapper.CrDepositFunderFlowMapper;
-import com.sunyard.woopay.common.core.constant.enums.DepositNotifyEnum;
 import com.sunyard.woopay.credit.service.CrDepositFunderFlowService;
 import com.sunyard.woopay.credit.service.CrDepositFunderInfoService;
 import com.sunyard.woopay.data.entity.CoreOrganExpandInfo;
@@ -28,6 +29,7 @@ import com.sunyard.woopay.service.core.dto.req.OrganExpendInfoQueryDto;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
@@ -67,10 +69,14 @@ public class DepositFunderInfoManager {
 	private CoreFeign coreFeign;
 
 
-	public DepostTotalRespDto queryTotalDeposit() {
+	@Autowired
+	private DepositPlatManager depositPlatManager;
+
+
+	public DepostTotalRespDto queryTotalDeposit(String operator) {
 		DepostTotalRespDto depostTotalRespDto = new DepostTotalRespDto();
 
-		List<CrDepositFunderInfo> infos = crDepositFunderInfoService.queryAll();
+		List<CrDepositFunderInfo> infos = crDepositFunderInfoService.queryAll(operator);
 		BigDecimal totalAmount = new BigDecimal(0);
 		BigDecimal usableAmount = new BigDecimal(0);
 		BigDecimal frozenAmount = new BigDecimal(0);
@@ -149,10 +155,16 @@ public class DepositFunderInfoManager {
 
 	}
 
-
+	@Transactional(rollbackFor = Exception.class)
 	public Rresult addDepositFlow(CrDepositFunderFlow crDepositFunderFlow) {
 		//CrDepositFunderInfo funderInfo = crDepositFunderInfoService.queryOne(crDepositFunderFlow.getFunderId());
 
+		//根据通知类型进行逻辑校验
+		Rresult loginJudgeRes = addLoginJudge(crDepositFunderFlow);
+		if (!(loginJudgeRes.isSuccess())){
+			//填写有误,返回管理端报错信息
+			return loginJudgeRes;
+		}
 		CrDepositFunderInfo funderInfo = crDepositFunderInfoService.queryOne(crDepositFunderFlow.getFunderId(), crDepositFunderFlow.getFunderName());
 
 		log.info("查询资方信息为:{}", funderInfo);
@@ -221,14 +233,16 @@ public class DepositFunderInfoManager {
 
 	}
 
-	public ApiRespContentDto loginDelete(Long id) {
+	@Transactional(rollbackFor = Exception.class)
+	public Rresult<ApiRespContentDto> loginDelete(Long id) {
 		QueryWrapper<CrDepositFunderFlow> wrapper = new QueryWrapper<>();
 		wrapper.eq("id", id);
 
 		CrDepositFunderFlow depositFunderFlow = crDepositFunderFlowService.getOne(wrapper);
 		int i = crDepositFunderFlowService.loginDelete(id);
 		if (i > 0) {
-			List<CrDepositFunderInfo> infos = crDepositFunderInfoService.queryAll();
+			//查询平台的
+			List<CrDepositFunderInfo> infos = crDepositFunderInfoService.queryAll(BlngSrcTpEnum.PLATFORM.getCode());
 			for (CrDepositFunderInfo info : infos) {
 				if (info.getFunderId().equals(depositFunderFlow.getFunderId())) {
 					//对于可用金额，冻结金额现在要逆向操作,做减法
@@ -238,13 +252,87 @@ public class DepositFunderInfoManager {
 					info.setUpdatedTime(LocalDateTime.now());
 					boolean b = crDepositFunderInfoService.updateById(info);
 					if (b) {
-						return new ApiRespContentDto(ResultCode.SUCCESS.getCode(), "删除成功");
+						return Rresult.ok();
 					}
 				}
 			}
-
 		}
-		return new ApiRespContentDto(ResultCode.FAIL.getCode(), "删除失败");
+		return Rresult.failed("删除失败,权限不足");
+	}
+	 /**
+	 * 根据通知类型对新增的保证金流水进行逻辑校验
+	 * @param flow
+	 * @return
+	 */
+	private Rresult addLoginJudge(CrDepositFunderFlow flow){
+		//判断结果的标识
+		boolean flag = true;
+		String noticeType = flow.getNoticeType();
+		StringBuilder errMsg = new StringBuilder("记账类型为" + DepositNotifyEnum.getInstance(noticeType).getMsg() + "时");
+		switch (noticeType){
+			case "1":
+				//冻结类型，变动的可用金额小于0，变动的冻结金额大于0
+				if (flow.getChangeUsableAmt().compareTo(BigDecimal.ZERO) >= 0){
+					flag = false;
+					errMsg.append(",可用金额调整小于0");
+				}
+				if (flow.getChangeFrozenAmt().compareTo(BigDecimal.ZERO) <= 0){
+					flag = false;
+					errMsg.append(",冻结金额调整大于0");
+				}
+				break;
+			case "2":
+			case "3":
+				//撤销放款（收买撤销抵扣）,变动的可用金额小于等于0，变动的冻结金额小于0
+				//回购（逾期抵扣）,变动的可用金额小于等于0，变动的冻结金额小于0
+				if (flow.getChangeUsableAmt().compareTo(BigDecimal.ZERO) >= 1){
+					flag = false;
+					errMsg.append(",可用金额调整小于等于0");
+				}
+				if (flow.getChangeFrozenAmt().compareTo(BigDecimal.ZERO) >= 0){
+					flag = false;
+					errMsg.append(",冻结金额调整小于0");
+				}
+				break;
+			case "4":
+			case "6":
+				//解冻 变动的可用金额大于0，变动的冻结金额小于0
+				//6撤销放款退回（收买撤销解冻）变动的可用金额大于0，变动的冻结金额小于0
+				if (flow.getChangeUsableAmt().compareTo(BigDecimal.ZERO) <= 0){
+					flag = false;
+					errMsg.append(",可用金额调整大于0");
+				}
+				if (flow.getChangeFrozenAmt().compareTo(BigDecimal.ZERO) >= 0){
+					flag = false;
+					errMsg.append(",冻结金额调整小于0");
+				}
+				break;
+			case "5":
+				//5充值 变动的可用金额大于0,变动的冻结金额为0
+				if (flow.getChangeUsableAmt().compareTo(BigDecimal.ZERO) <= 0){
+					flag = false;
+					errMsg.append(",可用金额调整大于0");
+				}
+				if (flow.getChangeFrozenAmt().compareTo(BigDecimal.ZERO) != 0){
+					flag = false;
+					errMsg.append(",冻结金额调整为0");
+				}
+				break;
+		}
+		if (flag){
+			return Rresult.ok();
+		}else {
+			return  Rresult.failed(ResultCode.FAIL.getCode(),errMsg.toString());
+		}
 	}
 
+
+
+	public List<CrDepositFunderInfo> depositDataBoard(String operator){
+		if (BlngSrcTpEnum.FUNDER.getCode().equals(operator)){
+			//查询资方保证金信息
+			depositPlatManager.queryFunderDeposit();
+		}
+		return crDepositFunderInfoService.queryAll(operator);
+	}
 }

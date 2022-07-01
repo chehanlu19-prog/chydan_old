@@ -17,9 +17,16 @@
 
 package com.sunyard.woopay.credit.mapper;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
+import com.sunyard.woopay.credit.dto.req.LoanCancelNotifyReqDto;
+import com.sunyard.woopay.credit.dto.resp.LoanCancelDownloadRespDto;
+import com.sunyard.woopay.credit.dto.resp.LoanCancelListRespDto;
 import com.sunyard.woopay.credit.entity.CrLoanCancelNotify;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
 
 /**
  * 资方放款取消通知表
@@ -30,4 +37,17 @@ import org.apache.ibatis.annotations.Mapper;
 @Mapper
 public interface CrLoanCancelNotifyMapper extends WoopayBaseMapper<CrLoanCancelNotify> {
 
+	/**
+	 * 下载收买撤销的数据
+	 * @param dto
+	 * @return
+	 */
+	List<LoanCancelDownloadRespDto> queryListDownload( @Param("query") LoanCancelNotifyReqDto dto);
+
+	/**
+	 *  管理端分页查询
+	 * @param dto
+	 * @return
+	 */
+	Page<LoanCancelListRespDto> queryList(@Param("page") Page page,@Param("query") LoanCancelNotifyReqDto dto);
 }

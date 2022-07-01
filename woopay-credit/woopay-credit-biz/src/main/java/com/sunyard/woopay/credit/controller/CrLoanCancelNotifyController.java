@@ -17,24 +17,23 @@
 
 package com.sunyard.woopay.credit.controller;
 
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.alibaba.fastjson.JSON;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.Rresult;
-import com.sunyard.woopay.common.excel.annotation.ResponseExcel;
 import com.sunyard.woopay.common.log.annotation.SysLog;
-import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.credit.dto.req.LoanCancelNotifyReqDto;
 import com.sunyard.woopay.credit.entity.CrLoanCancelNotify;
+import com.sunyard.woopay.credit.manager.LoanCancelManager;
 import com.sunyard.woopay.credit.service.CrLoanCancelNotifyService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
+import javax.servlet.http.HttpServletResponse;
 
 /**
  * 资方放款取消通知表
@@ -51,6 +50,8 @@ public class CrLoanCancelNotifyController {
 
     private final CrLoanCancelNotifyService crLoanCancelNotifyService;
 
+    @Autowired
+	private LoanCancelManager loanCancelManager;
     /**
      * 分页查询
      * @return
@@ -60,8 +61,8 @@ public class CrLoanCancelNotifyController {
     @PostMapping("/page" )
     @PreAuthorize("@pms.hasPermission('credit_loancancelnotify_view')" )
     public Rresult getCrLoanCancelNotifyPage(@RequestBody LoanCancelNotifyReqDto reqDto) {
-		log.info("资方放款取消分页查询,请求参数:{}",reqDto);
-        return Rresult.ok(crLoanCancelNotifyService.queryPage(new Page(Long.parseLong(reqDto.getCurrent()),Long.parseLong(reqDto.getSize())),reqDto));
+		log.info("资方放款取消分页查询,请求参数:{}", JSON.toJSONString(reqDto));
+		return loanCancelManager.getLoanCancelInfo(reqDto);
     }
 
 
@@ -119,13 +120,14 @@ public class CrLoanCancelNotifyController {
 
     /**
      * 导出excel 表格
-     * @param crLoanCancelNotify 查询条件
+     * @param
      * @return excel 文件流
      */
-    @ResponseExcel
+    //@Inner(value = false)
     @GetMapping("/export")
-    @PreAuthorize("@pms.hasPermission('generator_crloancancelnotify_export')" )
-    public List<CrLoanCancelNotify> export(CrLoanCancelNotify crLoanCancelNotify) {
-        return crLoanCancelNotifyService.list(Wrappers.query(crLoanCancelNotify));
+    @PreAuthorize("@pms.hasPermission('credit_loancancelnotify_export')" )
+    public void export(LoanCancelNotifyReqDto reqDto, HttpServletResponse response) {
+    	log.info("撤销放款下载,请求参数:{}",JSON.toJSONString(reqDto));
+		loanCancelManager.loanCancelDownload(reqDto,response);
     }
 }

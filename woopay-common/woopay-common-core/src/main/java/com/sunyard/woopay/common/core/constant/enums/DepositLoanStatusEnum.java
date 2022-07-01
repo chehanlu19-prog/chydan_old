@@ -7,7 +7,8 @@ package com.sunyard.woopay.common.core.constant.enums;
  * @date 2022/5/30 19:54
  */
 public enum DepositLoanStatusEnum  implements EnumAware{
-	LOAN_DENY("01","撤销放款"),
+	LOAN_IS_DENY("02","已经撤销放款抵扣"),
+	LOAN_DENY_NOTIFY("01","通知撤销放款"),
 	LOAN_SUCCESS("00","放款成功");
 
 	private String code;

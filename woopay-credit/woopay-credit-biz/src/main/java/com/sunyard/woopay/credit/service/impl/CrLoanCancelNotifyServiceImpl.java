@@ -16,18 +16,15 @@
  */
 package com.sunyard.woopay.credit.service.impl;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.credit.dto.req.LoanCancelNotifyReqDto;
+import com.sunyard.woopay.credit.dto.resp.LoanCancelListRespDto;
 import com.sunyard.woopay.credit.entity.CrLoanCancelNotify;
 import com.sunyard.woopay.credit.mapper.CrLoanCancelNotifyMapper;
 import com.sunyard.woopay.credit.service.CrLoanCancelNotifyService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
-import java.time.LocalDateTime;
-import java.time.LocalTime;
 
 /**
  * 资方放款取消通知表
@@ -38,14 +35,6 @@ import java.time.LocalTime;
 @Service
 public class CrLoanCancelNotifyServiceImpl extends ServiceImpl<CrLoanCancelNotifyMapper, CrLoanCancelNotify> implements CrLoanCancelNotifyService {
 
-	@Override
-	public Page<CrLoanCancelNotify> queryPage(Page page, LoanCancelNotifyReqDto reqDto) {
 
-		LambdaQueryWrapper<CrLoanCancelNotify> wrapper = new LambdaQueryWrapper<>();
-		wrapper.eq(StringUtils.isNotEmpty(reqDto.getFunderId()),CrLoanCancelNotify::getFunderId,reqDto.getFunderId())
-				.like(StringUtils.isNotEmpty(reqDto.getOrderId()),CrLoanCancelNotify::getOrderId,reqDto.getOrderId())
-				.ge(StringUtils.isNotEmpty(String.valueOf(reqDto.getStartDate())),CrLoanCancelNotify::getChangedTime, LocalDateTime.of(reqDto.getStartDate(), LocalTime.MIN))
-				.le(StringUtils.isNotEmpty(String.valueOf(reqDto.getEndDate())),CrLoanCancelNotify::getChangedTime,LocalDateTime.of(reqDto.getEndDate(),LocalTime.MAX));
-		return baseMapper.selectPage(page,wrapper);
-	}
+
 }

@@ -36,4 +36,148 @@
                         <result property="createdTime" column="created_time"/>
                         <result property="updatedTime" column="updated_time"/>
             </resultMap>
+
+	<select id="queryListDownload" resultType="com.sunyard.woopay.credit.dto.resp.LoanCancelDownloadRespDto">
+		SELECT
+		LEFT(c.changed_time,10) as changed_time,
+		c.funder_name,
+		c.funder_id,
+		c.order_id,
+		p.out_order_id,
+		CONCAT(LEFT(p.order_pay_time,4),'-',SUBSTR(p.order_pay_time,5,2),'-',SUBSTR(p.order_pay_time,7,2)) as order_pay_time,
+		c.customer_id,
+		c.repay_plan_list,
+		c.refund_amt,
+		CASE
+
+		WHEN ORDER_STATUS = '6' and deposit_loan_status  = '01'  THEN '已退款'
+
+		WHen ORDER_STATUS != '6' and  deposit_loan_status = '01' THEN '待回购'
+
+		when  deposit_loan_status  = '02' then '已回购'
+		else '未知状态'
+		END `STATUS`
+		FROM cr_loan_cancel_notify c ,
+				order_log_pay p
+		WHERE
+			1 =1 and  c.order_id =  p.order_id
+
+		<if test="query.startDate !=null">
+			and c.changed_time <![CDATA[>=]]>  #{query.startTime}
+		</if>
+
+		<if test="query.endDate !=null">
+			and c.changed_time <![CDATA[<=]]>  #{query.endTime}
+		</if>
+
+		<if test="query.funderId !=null and query.funderId != ''">
+			and c.funder_id =  #{query.funderId}
+		</if>
+
+		<if test="query.customerId !=null and query.customerId != ''">
+			and c.customer_id =  #{query.customerId}
+		</if>
+
+		<if test="query.orderId !=null and query.orderId != ''">
+			and c.order_id =  #{query.orderId}
+		</if>
+
+		<choose>
+
+			<when test=" (query.status).equals('01')  ">
+				and p.deposit_loan_status =  #{query.status}
+				and p.order_status != '6'
+			</when>
+
+			<when test=" (query.status).equals('02') ">
+
+				and p.deposit_loan_status =  #{query.status}
+			</when>
+
+			<when test=" (query.status).equals('06') ">
+				and p.deposit_loan_status = '01'
+				and p.ORDER_STATUS =  '6'
+			</when>
+
+			<otherwise>
+				and p.deposit_loan_status in('01','02')
+			</otherwise>
+
+		</choose>
+
+		order by c.changed_time desc
+	</select>
+
+
+	<select id="queryList" resultType="com.sunyard.woopay.credit.dto.resp.LoanCancelListRespDto">
+
+		SELECT
+		LEFT(c.changed_time,10) as changed_time,
+		c.funder_name,
+		c.funder_id,
+		c.order_id,
+		p.out_order_id,
+		CONCAT(LEFT(p.order_pay_time,4),'-',SUBSTR(p.order_pay_time,5,2),'-',SUBSTR(p.order_pay_time,7,2)) as order_pay_time,
+		c.customer_id,
+		c.repay_plan_list,
+		c.refund_amt,
+		CASE
+
+		WHEN ORDER_STATUS = '6' and deposit_loan_status  = '01'  THEN '已退款'
+
+		WHen ORDER_STATUS != '6' and  deposit_loan_status = '01' THEN '待回购'
+
+		when  deposit_loan_status  = '02' then '已回购'
+		else '未知状态'
+		END `STATUS`
+		FROM cr_loan_cancel_notify c ,
+		order_log_pay p
+		WHERE
+		1 =1 and  c.order_id =  p.order_id
+
+		<if test="query.startDate !=null">
+			and c.changed_time <![CDATA[>=]]>  #{query.startTime}
+		</if>
+
+		<if test="query.endDate !=null">
+			and c.changed_time <![CDATA[<=]]>  #{query.endTime}
+		</if>
+
+		<if test="query.funderId !=null and query.funderId != ''">
+			and c.funder_id =  #{query.funderId}
+		</if>
+
+		<if test="query.customerId !=null and query.customerId != ''">
+			and c.customer_id =  #{query.customerId}
+		</if>
+
+		<if test="query.orderId !=null and query.orderId != ''">
+			and c.order_id =  #{query.orderId}
+		</if>
+
+		<choose>
+
+			<when test=" (query.status).equals('01')  ">
+				and p.deposit_loan_status =  #{query.status}
+				and p.order_status != '6'
+			</when>
+
+			<when test=" (query.status).equals('02') ">
+
+				and p.deposit_loan_status =  #{query.status}
+			</when>
+
+			<when test=" (query.status).equals('06') ">
+				and p.deposit_loan_status  = '01'
+				and p.ORDER_STATUS =  '6'
+			</when>
+
+			<otherwise>
+				and p.deposit_loan_status in('01','02')
+			</otherwise>
+		</choose>
+
+		order by c.changed_time desc
+	</select>
+
 </mapper>

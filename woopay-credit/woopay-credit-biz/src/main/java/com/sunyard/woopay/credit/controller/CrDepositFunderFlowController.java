@@ -17,12 +17,11 @@
 
 package com.sunyard.woopay.credit.controller;
 
+import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.Rresult;
-import com.sunyard.woopay.common.log.annotation.SysLog;
-import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.credit.dto.req.DepositPageReqDto;
 import com.sunyard.woopay.credit.entity.CrDepositFunderFlow;
 import com.sunyard.woopay.credit.manager.DepositFunderInfoManager;
@@ -124,7 +123,7 @@ public class CrDepositFunderFlowController {
 	public Rresult removeById(@PathVariable Long id) {
 
 		log.info("通过id:{}逻辑删除保证金资方流水表",id);
-		return Rresult.ok(depositFunderInfoManager.loginDelete(id));
+		return depositFunderInfoManager.loginDelete(id);
 	}
 
 
@@ -137,7 +136,7 @@ public class CrDepositFunderFlowController {
 	@GetMapping("/export")
 	@PreAuthorize("@pms.hasPermission('credit_depositflow_export')")
 	public void download(DepositPageReqDto dto, HttpServletResponse response) {
-		log.info("保证金流水下载,参数:{}", dto);
+		log.info("保证金流水下载,参数:{}", JSON.toJSONString(dto));
 		depositFunderInfoManager.depositDownload(dto, response);
 	}
 
@@ -150,7 +149,7 @@ public class CrDepositFunderFlowController {
 	@PostMapping("/pageList")
 	@PreAuthorize("@pms.hasPermission('credit_crdepositfunderflow_view')")
 	public Rresult queryPageList(@RequestBody DepositPageReqDto dto) {
-		log.info("保证金流水表分页查询,参数:{}", dto);
+		log.info("保证金流水表分页查询,参数:{}", JSON.toJSONString(dto));
 		return Rresult.ok(crDepositFunderFlowService.queryPageList(new Page(Long.parseLong(dto.getCurrent()), Long.parseLong(dto.getSize())), dto), "查询成功");
 	}
 }
