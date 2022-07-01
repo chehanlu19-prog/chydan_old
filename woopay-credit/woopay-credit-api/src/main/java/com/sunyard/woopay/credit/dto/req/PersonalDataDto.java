@@ -1,5 +1,6 @@
 package com.sunyard.woopay.credit.dto.req;
 
+import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 /**
@@ -9,5 +10,8 @@ import lombok.Data;
  **/
 @Data
 public class PersonalDataDto {
+
+	@ApiModelProperty("商户号")
+	private String merchantId;
 
 }

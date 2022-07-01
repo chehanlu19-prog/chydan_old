@@ -259,11 +259,11 @@ public class CreditQuotaManager {
 			updateCrUserInfo(creditInfo, CreditStatusEnum.CREDITING.getCode(),new BigDecimal(0.00),new BigDecimal(0.00));
 			//调风控接口授信
 			RiskInterfaceReqDto riskInterfaceReqDto =riskInterfaceReqDto(req,"0");
-			log.info("调风控接口授信入参：{}",riskInterfaceReqDto);
 			CustOperateReqDto custOperateReqDto = new CustOperateReqDto();
 			custOperateReqDto.setCustomerId(req.getCustomerId());
 			custOperateReqDto.setInvokeType(InvokeTypeEnum.ADMIN.getCode());
 			riskInterfaceReqDto.setCustOperateReqDto(custOperateReqDto);
+			log.info("调风控接口授信入参：{}",riskInterfaceReqDto);
 			RiskInterfaceRespDto result = riskManager.risk(riskInterfaceReqDto);
 
 			if(!result.getRecode().equals("00000000")){
@@ -356,6 +356,16 @@ public class CreditQuotaManager {
 		commonDateDto.setMobile(req.getPhoneNumber());
 		riskInterfaceReqDto.setCommonData(commonDateDto);
 		riskInterfaceReqDto.setAntifraudData(req.getOtherInfo());
+		if(StringUtils.isNotEmpty(req.getMerchantId())){
+			PersonalDataDto personalDataDto = new PersonalDataDto();
+			personalDataDto.setMerchantId(req.getMerchantId());
+			riskInterfaceReqDto.setPersonalData(personalDataDto);
+		}
+		if(StringUtils.isNotEmpty(req.getPayScenes())){
+			StatDataDto statDataDto = new StatDataDto();
+			statDataDto.setBizScenes(req.getPayScenes());
+			riskInterfaceReqDto.setStatData(statDataDto);
+		}
 		return riskInterfaceReqDto;
 	}
 	//新增授信信息
