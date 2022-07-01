@@ -34,7 +34,6 @@ import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -72,16 +71,17 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 		if (devcInfo != null) {
 			devcInfo.validateParam();
 		}
-		//根据订单号查询订单金额
-//		String amt = orderLogPayMapper.queryAmtByOrderId(quotaDto.getOrderId());
-//		PayOrderQueryRespDto payOrderQueryRespDto = null;
-//		if (quotaDto.getOrderId() != null) {
-//			PayOrderQueryReqDto payOrderQueryReqDto = new PayOrderQueryReqDto();
-//			payOrderQueryReqDto.setOrderId(quotaDto.getOrderId());
-//			R r = woopayOrderFeign.payOrderQuery(payOrderQueryReqDto);
-//			payOrderQueryRespDto = ConvertUtils.convertData(r.getData(), PayOrderQueryRespDto.class);
-//
-//		}
+		//根据订单号查询订单信息
+		PayOrderQueryInfoRespDto orderLogPay = new PayOrderQueryInfoRespDto();
+		if(StringUtils.isNotEmpty(quotaDto.getOrderId())){
+			PayOrderQueryReqDto payOrderQueryReqDto = new PayOrderQueryReqDto();
+			payOrderQueryReqDto.setOrderId(quotaDto.getOrderId());
+			R r = woopayOrderFeign.payOrderQueryInfo(payOrderQueryReqDto);
+			if(r.isFail()){
+				return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto(BizDealError.ORDER_NO_ERROR.getCode(),BizDealError.ORDER_NO_ERROR.getMsg())));
+			}
+			orderLogPay = ConvertUtils.convertData(r.getData(), PayOrderQueryInfoRespDto.class);
+		}
 //		if ("C".equals(quotaDto.getApplyType())) {
 			//根据用户号查询客户信息
 			CoreCustomerInf customerInf = coreCustomerInfMapper.selectById(quotaDto.getUserId());
@@ -109,6 +109,10 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 			reqDto.setIdNo(idCardJson.getString("idNo"));
 			reqDto.setPhoneNumber(customerInf.getPhoneNumber());
 			reqDto.setMerchantId(quotaDto.getMerchantId());
+			if(StringUtils.isNotEmpty(orderLogPay.getBizScenes())){
+				reqDto.setPayScenes(orderLogPay.getBizScenes());//支付场景
+			}
+
 //			reqDto.setOrderId(quotaDto.getOrderId());
 //			if (payOrderQueryRespDto != null && payOrderQueryRespDto.getPayAmt() != null){
 //				reqDto.setOrderAmout(payOrderQueryRespDto.getPayAmt().toPlainString());
