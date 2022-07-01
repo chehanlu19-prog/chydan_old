@@ -19,6 +19,7 @@ import com.sunyard.woopay.service.channel.dto.request.OrderColseDto;
 import com.sunyard.woopay.service.channel.dto.response.OrderColseResDto;
 import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
 import com.sunyard.woopay.service.order.manager.PayNotifyManager;
+import com.sunyard.woopay.service.order.manager.SendMessage;
 import com.sunyard.woopay.service.order.service.OrderLogGalleryService;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import com.xxl.job.core.handler.annotation.XxlJob;
@@ -55,6 +56,9 @@ public class OrderCloseSchedule {
 	private CpcnServiceFeign cpcnServiceFeign;
 
 	@Autowired
+	private SendMessage sendMessage;
+
+	@Autowired
 	@Qualifier("snowflakeSequence")
 	private Sequence sequence;
 
@@ -83,6 +87,7 @@ public class OrderCloseSchedule {
 				}
 			}catch (Exception e){
 				log.error("当前订单号【{}】关闭失败",orderLogPay.getOrderId(),e);
+				sendMessage.sendSysExceToMessage("订单关闭处理异常",orderLogPay.getOrderId(),BizTypeEnum.get(orderLogPay.getBizType()).getMsg(),e.getMessage());
 			}
 		}
 		log.info("订单关闭服务结束！");
@@ -113,6 +118,7 @@ public class OrderCloseSchedule {
 				R r1 = intoFeign.borrowCancel(custBorrowCancelReqDto, SecurityConstants.FROM_IN);
 				if(r1.isFail()){
 					log.error("订单【"+orderLogPay.getOrderId()+"】关闭时，借款申请取消通知发送失败！");
+					sendMessage.sendSysExceToMessage("订单关闭处理异常",orderLogPay.getOrderId(),"支付","借款申请取消通知发送失败："+r1.getMsg());
 				}
 			}else if(OrderStatusEnum.WAIT_PAY.getCode().equals(orderLogPay.getOrderStatus())){
 				//额度恢复
@@ -128,6 +134,7 @@ public class OrderCloseSchedule {
 					R r1 = intoFeign.borrowCancel(custBorrowCancelReqDto, SecurityConstants.FROM_IN);
 					if(r1.isFail()){
 						log.error("订单【"+orderLogPay.getOrderId()+"】关闭时，借款申请取消通知发送失败！");
+						sendMessage.sendSysExceToMessage("订单关闭处理异常",orderLogPay.getOrderId(),"支付","借款申请取消通知发送失败："+r1.getMsg());
 					}
 				}
 			}
@@ -142,6 +149,7 @@ public class OrderCloseSchedule {
 		//log.info("更新支付订单流水表的支付状态入参:{}",ordPay);
 		if(!orderLogPayService.updateById(ordPay)){
 			log.error("更新订单【"+ordPay.getOrderId()+"】状态为:订单关闭时失败！");
+			sendMessage.sendSysExceToMessage("订单关闭处理异常",orderLogPay.getOrderId(),"支付","更新订单状态失败！");
 		}
 	}
 	/**
@@ -150,9 +158,8 @@ public class OrderCloseSchedule {
 	 */
 	@Klock(keys = {"#orderLogPay.orderId"})
 	public void repayOrderClose(OrderLogPay orderLogPay){
-		//支付中
+		//支付中 中金关单
 		if(OrderStatusEnum.PAYING.getCode().equals(orderLogPay.getOrderStatus())){
-			//中金关单
 			galleryOrderColse(orderLogPay);
 		}
 		OrderLogPay updOrderPay = new OrderLogPay();
@@ -172,6 +179,7 @@ public class OrderCloseSchedule {
 		updOrderPay.setUpdatedTime(LocalDateTime.now());
 		if(!orderLogPayService.update(updOrderPay,wrapper)){
 			log.error("更新订单【"+orderLogPay.getOrderId()+"】状态为:订单关闭时失败！");
+			sendMessage.sendSysExceToMessage("订单关闭处理异常",orderLogPay.getOrderId(),BizTypeEnum.REPAY.getMsg(),"更新订单状态失败！");
 		}
 	}
 
@@ -192,6 +200,7 @@ public class OrderCloseSchedule {
 		queryWrapper1.eq("order_id",orderLogPay.getOrderId());
 		if(!orderLogGalleryService.update(logGallery,queryWrapper1)){
 			log.error("更新通道流水【{}】状态为:流水关闭时失败！",orderLogPay.getOrderId());
+			sendMessage.sendSysExceToMessage("订单关闭处理异常",orderLogPay.getOrderId(),BizTypeEnum.get(orderLogPay.getBizType()).getMsg(),"更新通道流水状态失败！");
 		}
 
 	}
@@ -209,7 +218,7 @@ public class OrderCloseSchedule {
 		OrderLogGallery orderLogGallery = orderLogGalleryService.getOne(queryWrapper);
 		if(orderLogGallery ==null){
 			log.error("订单号[{}]无支付中的通道流水，无法进行关单操作！",orderLogPay.getOrderId());
-			throw new OrderPayDealException(OrderPayDealError.ORDER_CLOSE_ERROR);
+			throw new OrderPayDealException("ORDER_CLOSE_ERROR","订单号【"+orderLogPay.getOrderId()+"】无支付中的通道流水，无法进行关单操作！");
 		}
 		//调用中金订单关闭
 		OrderColseDto orderColseDto = new OrderColseDto();
@@ -220,7 +229,7 @@ public class OrderCloseSchedule {
 		R r = cpcnServiceFeign.orderColse(orderColseDto, SecurityConstants.FROM_IN);
 		log.info("订单关闭出参：{}",r);
 		if(r.isFail() || r.getData()==null){
-			throw new OrderPayDealException(OrderPayDealError.ORDER_CLOSE_ERROR);
+			throw new OrderPayDealException("ORDER_CLOSE_ERROR",r.getMsg());
 		}
 		OrderColseResDto orderColseResDto = ConvertUtils.convertData(r.getData(),OrderColseResDto.class);
 		if(orderColseResDto.getStatus().equals("20")){//关单状态，10=关单成功，20=关单失败

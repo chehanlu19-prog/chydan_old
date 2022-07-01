@@ -269,7 +269,7 @@ public class PrecreateRepayOrderServiceImpl extends AbstractCommonReqService<Pre
 		payMethQueryDto.setGalleryId(galleryId);
 		payMethQueryDto.setCustomerId(orderDto.getCustomerId());
 		payMethQueryDto.setPayChannel("02");
-		log.info("查询支付方式{}"+paymentOrderInfoDto);
+		log.info("查询支付方式入参：{}"+payMethQueryDto);
 		R<PayMethResultDto> meth = coreFeign.queryPayMethodsInner(payMethQueryDto);
 		if(meth.isFail()){
 			log.info("查询支付方式失败");

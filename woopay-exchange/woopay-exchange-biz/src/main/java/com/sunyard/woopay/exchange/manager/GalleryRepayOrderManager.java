@@ -145,36 +145,50 @@ public class GalleryRepayOrderManager {
 			respDto.setCustomerName(custNameResultDto.getCustomerName());
 		}
 		//如果是还款单付款，则去信贷中心查询借据和还款计划，确定可以还款
-		if(respDto.getBizType().equals("02")){
-			log.info("查询并遍历子订单信息");
-			PayOrdQryBatchReqDto payOrdQryBatchReqDto = new PayOrdQryBatchReqDto();
-			payOrdQryBatchReqDto.setPrntOrderId(respDto.getOrderId());
-			R r3 = woopayOrderFeign.payOrderQueryBatch(payOrdQryBatchReqDto);
-			log.info("获取到的子支付订单信息：【{}】", r3.getData());
-			if(r3.isFail()){
-				throw new OrderPayDealException(OrderPayDealError.ORDER_SERVICE_ERROR);
-			}
-			if(r3.getData() == null){
-				throw new OrderPayDealException(OrderPayDealError.NO_SH_REPAY_ORDER_ERROR);
-			}
-			PayOrderQueryInfoListRespDto orderLogPayListDto = ConvertUtils.convertData(r3.getData(),PayOrderQueryInfoListRespDto.class);
-			List<PayOrderQueryInfoRespDto> orderLogPayList = orderLogPayListDto.getPayOrderQueryInfoRespDtoList();
-			for(PayOrderQueryInfoRespDto orderLogPay : orderLogPayList) {
-				if (!orderLogPay.getPrntOrderId().equals(orderLogPay.getOrderId())){
-					//根据还款计划编号查询借据和还款计划信息
-					log.info("子订单对应的借据还款计划查询入参：repayPlanId={}",orderLogPay.getRepayPlanId());
-					R r = intoFeign.queryRepaymentById(orderLogPay.getRepayPlanId());
-					if (r.isFail()) {
-						String msg = "还款计划不存在，还款计划编号：" + orderLogPay.getRepayPlanId();
-						throw new OrderPayDealException(OrderPayDealError.NO_REPAYMENT_PLAN_ERROR);
-					}
-					RepayPlanListRespDto repayPlanListRespDto = ConvertUtils.convertData(r.getData(), RepayPlanListRespDto.class);
-					log.info("子订单对应的借据还款计划：{}",repayPlanListRespDto);
-					if (!RepayPlanStatusEnum.NOT_REPAY.getCode().equals(repayPlanListRespDto.getRepayStatus()) && !RepayPlanStatusEnum.OVERDUE.getCode().equals(repayPlanListRespDto.getRepayStatus())){
-						throw new OrderPayDealException(OrderPayDealError.NO_REPAYMENT_PLAN_ERROR);
-					}
+		/*if(respDto.getBizType().equals("02")){
+		}*/
+		PayOrdQryBatchReqDto payOrdQryBatchReqDto = new PayOrdQryBatchReqDto();
+		payOrdQryBatchReqDto.setPrntOrderId(respDto.getOrderId());
+		log.info("查询还款订单信息入参：{}",payOrdQryBatchReqDto);
+		R r3 = woopayOrderFeign.payOrderQueryBatch(payOrdQryBatchReqDto);
+		log.info("获取到的子支付订单信息：【{}】", r3.getData());
+		if(r3.isFail()){
+			throw new OrderPayDealException(OrderPayDealError.ORDER_SERVICE_ERROR);
+		}
+		if(r3.getData() == null){
+			throw new OrderPayDealException(OrderPayDealError.NO_SH_REPAY_ORDER_ERROR);
+		}
+		PayOrderQueryInfoListRespDto orderLogPayListDto = ConvertUtils.convertData(r3.getData(),PayOrderQueryInfoListRespDto.class);
+		List<PayOrderQueryInfoRespDto> orderLogPayList = orderLogPayListDto.getPayOrderQueryInfoRespDtoList();
+
+		String merchantId = null;
+		for(PayOrderQueryInfoRespDto orderLogPay : orderLogPayList) {
+			if (!orderLogPay.getPrntOrderId().equals(orderLogPay.getOrderId())){
+				//根据还款计划编号查询借据和还款计划信息
+				log.info("子订单对应的借据还款计划查询入参：repayPlanId={}",orderLogPay.getRepayPlanId());
+				R r = intoFeign.queryRepaymentById(orderLogPay.getRepayPlanId());
+				if (r.isFail()) {
+					throw new OrderPayDealException(OrderPayDealError.NO_REPAYMENT_PLAN_ERROR);
+				}
+				RepayPlanListRespDto repayPlanListRespDto = ConvertUtils.convertData(r.getData(), RepayPlanListRespDto.class);
+				log.info("子订单对应的借据还款计划：{}",repayPlanListRespDto);
+				if (!RepayPlanStatusEnum.NOT_REPAY.getCode().equals(repayPlanListRespDto.getRepayStatus()) && !RepayPlanStatusEnum.OVERDUE.getCode().equals(repayPlanListRespDto.getRepayStatus())){
+					throw new OrderPayDealException(OrderPayDealError.NO_REPAYMENT_PLAN_ERROR);
+				}
+					/*respDto.setMerchantId(orderLogPay.getMerchantId());
+					respDto.setFunderId(orderLogPay.getFunderId());*/
+				//判断合并还款订单是否为同一商户，不是同一商户的情况下资方编号取系统配置的资方编号--xiangli
+				if (StringUtils.isEmpty(merchantId)){
+					merchantId = orderLogPay.getMerchantId();
 					respDto.setMerchantId(orderLogPay.getMerchantId());
+					respDto.setMerchantName(orderLogPay.getMerchantName());
 					respDto.setFunderId(orderLogPay.getFunderId());
+					respDto.setFunderName(orderLogPay.getFunderName());
+				}else if(!merchantId.equals(orderLogPay.getMerchantId())){
+					respDto.setMerchantId(null);
+					respDto.setMerchantName(null);
+					respDto.setFunderId(funderId);
+					respDto.setFunderName(null);
 				}
 			}
 		}
@@ -275,12 +289,17 @@ public class GalleryRepayOrderManager {
 		payApiDto.setExpirePeriod(orderLogPay.getReserve3());
 		//设置收款用户信息参数
 		ElecAcctQueryReqDto elecAcctQueryReqDto = new ElecAcctQueryReqDto();
-		elecAcctQueryReqDto.setBlngSrcTp("F");
-		elecAcctQueryReqDto.setBlngSrcId(funderId);
+		if(StringUtils.isNotEmpty(orderLogPay.getMerchantId())){
+			elecAcctQueryReqDto.setBlngSrcTp("M");
+			elecAcctQueryReqDto.setBlngSrcId(orderLogPay.getMerchantId());
+		}else{
+			elecAcctQueryReqDto.setBlngSrcTp("F");
+			elecAcctQueryReqDto.setBlngSrcId(funderId);
+		}
 		elecAcctQueryReqDto.setGalleryId(orderLogPay.getGalleryId());
-		log.info("查询资方收款户信息入参：{}",elecAcctQueryReqDto);
+		log.info("查询还款收款户信息入参：{}",elecAcctQueryReqDto);
 		R res = accountServiceFeign.queryElecAcct(elecAcctQueryReqDto);
-		log.info("查询资方收款户信息出参：{}",res);
+		log.info("查询还款收款户信息出参：{}",res);
 		if(res.isFail()){
 			orderPayRespDto.setResult("F");//处理结果
 			orderPayRespDto.setResultMsg(res.getMsg());//结果描述
@@ -430,6 +449,12 @@ public class GalleryRepayOrderManager {
 			List<PayOrderQueryInfoRespDto> orderLogPayList = orderLogPayListDto.getPayOrderQueryInfoRespDtoList();
 			for(PayOrderQueryInfoRespDto subOrder : orderLogPayList) {
 				PayOrderUpdateReqDto payReqDto = new PayOrderUpdateReqDto();
+				if (orderLogPay.getPrntOrderId().equals(orderLogPay.getOrderId())){
+					payReqDto.setFunderId(orderLogPay.getFunderId());
+					payReqDto.setFunderName(orderLogPay.getFunderName());
+					payReqDto.setMerchantId(orderLogPay.getMerchantId());
+					payReqDto.setMerchantName(orderLogPay.getMerchantName());
+				}
 				payReqDto.setOrderId(subOrder.getOrderId());
 				payReqDto.setOrderStatus(OrderStatusEnum.PAYING.getCode());
 //				payReqDto.setGalleryId(galleryOrderId);
@@ -463,13 +488,14 @@ public class GalleryRepayOrderManager {
 		//付款方名称
 		galleryCreateReqDto.setPyerName(orderLogPay.getCustomerName());
 		//收款方编号
-		galleryCreateReqDto.setPyeeNo(orderLogPay.getFunderId());
+		galleryCreateReqDto.setPyeeNo(StringUtils.isNotEmpty(orderLogPay.getMerchantId()) ? orderLogPay.getMerchantId() : orderLogPay.getFunderId());
 		//收款方账号
-		galleryCreateReqDto.setPyeeId(payApiDto.getPayeeAccountNumber());
+		galleryCreateReqDto.setPyeeId(payApiDto.getPayeeUserID());
 		// 查询商户信息
-		log.info("查询商户信息入参，funderId={}",orderLogPay.getFunderId());
-		R<CoreOrganInfo> r = coreFeign.queryOrgInfoByCondition(OrganInfoQueryDto.build("f", orderLogPay.getFunderId()));
-		log.info("查询商户信息出参{}",r.getData());
+		OrganInfoQueryDto organInfoQueryDto = StringUtils.isNotEmpty(orderLogPay.getMerchantId()) ? OrganInfoQueryDto.build("M", orderLogPay.getMerchantId()) : OrganInfoQueryDto.build("f", orderLogPay.getFunderId());
+		log.info("查询收款方机构信息入参：{}",organInfoQueryDto);
+		R<CoreOrganInfo> r = coreFeign.queryOrgInfoByCondition(organInfoQueryDto);
+		log.info("查询收款方机构信息出参{}",r.getData());
 		CoreOrganInfo coreOrganInfo = r.getData();
 		if (coreOrganInfo == null) {
 			throw new BusinessProcessFailException(com.sunyard.woopay.common.core.util.enums.OrderPayDealError.MERCHANT_NOT_EXIST);
