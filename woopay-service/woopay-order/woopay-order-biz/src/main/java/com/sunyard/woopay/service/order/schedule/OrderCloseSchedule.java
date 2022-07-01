@@ -218,7 +218,7 @@ public class OrderCloseSchedule {
 		OrderLogGallery orderLogGallery = orderLogGalleryService.getOne(queryWrapper);
 		if(orderLogGallery ==null){
 			log.error("订单号[{}]无支付中的通道流水，无法进行关单操作！",orderLogPay.getOrderId());
-			throw new OrderPayDealException(OrderPayDealError.ORDER_CLOSE_ERROR);
+			throw new OrderPayDealException("ORDER_CLOSE_ERROR","订单号【"+orderLogPay.getOrderId()+"】无支付中的通道流水，无法进行关单操作！");
 		}
 		//调用中金订单关闭
 		OrderColseDto orderColseDto = new OrderColseDto();
@@ -229,7 +229,7 @@ public class OrderCloseSchedule {
 		R r = cpcnServiceFeign.orderColse(orderColseDto, SecurityConstants.FROM_IN);
 		log.info("订单关闭出参：{}",r);
 		if(r.isFail() || r.getData()==null){
-			throw new OrderPayDealException(OrderPayDealError.ORDER_CLOSE_ERROR);
+			throw new OrderPayDealException("ORDER_CLOSE_ERROR",r.getMsg());
 		}
 		OrderColseResDto orderColseResDto = ConvertUtils.convertData(r.getData(),OrderColseResDto.class);
 		if(orderColseResDto.getStatus().equals("20")){//关单状态，10=关单成功，20=关单失败
