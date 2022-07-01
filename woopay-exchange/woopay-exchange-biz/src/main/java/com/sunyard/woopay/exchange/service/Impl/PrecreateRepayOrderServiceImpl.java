@@ -124,6 +124,7 @@ public class PrecreateRepayOrderServiceImpl extends AbstractCommonReqService<Pre
 		List<SubRrecreateRepayOrderInfoDto> subRrecreateRepayOrderInfoList = reqContentDto.getSubOrderList();
 		PayOrderQueryInfoRespDto oriOrderLogPay = new PayOrderQueryInfoRespDto();
 		RepayPlanListRespDto repayPlanListRespDto = new RepayPlanListRespDto();
+		String payeeId = null;
 		for (SubRrecreateRepayOrderInfoDto subRrecreateRepayOrderInfo : subRrecreateRepayOrderInfoList) {
 			log.info("=================》请求订单服务查询原支付订单信息：【还款计划编号：{}】", subRrecreateRepayOrderInfo.getRepayPlanId());
 			//根据还款计划编号查询借据和还款计划信息
@@ -176,6 +177,12 @@ public class PrecreateRepayOrderServiceImpl extends AbstractCommonReqService<Pre
 			//判断客户号是否与原支付单一致
 			if(!reqContentDto.getCustomerId().equals(oriOrderLogPay.getCustomerId())){
 				return ApiRespDto.fail(OrderPayDealError.ORDER_CUSTOMER_ID_ERROR.getCode(),OrderPayDealError.ORDER_CUSTOMER_ID_ERROR.getMsg());
+			}
+			//判断合并还款订单是否为同一商户，不是同一商户的情况下资方编号取系统配置的资方编号--xiangli
+			if (StringUtils.isEmpty(payeeId)){
+				payeeId = oriOrderLogPay.getMerchantId();
+			}else if(!payeeId.equals(oriOrderLogPay.getMerchantId())){
+				payeeId = funderId;
 			}
 		}
 
@@ -260,12 +267,11 @@ public class PrecreateRepayOrderServiceImpl extends AbstractCommonReqService<Pre
 		}
 		PayOrderQueryInfoRespDto orderDto = ConvertUtils.convertData(res.getData(), PayOrderQueryInfoRespDto.class);
 		log.info("【生成的还款信息：{}】", orderDto);
-
-		//生成返回信息
+		//查询支付方式
 		RepayOrderCreateRespDto repayOrderCreateRespDto = new RepayOrderCreateRespDto();
 		PayMethQueryDto payMethQueryDto = new PayMethQueryDto();
-		payMethQueryDto.setOrganId(funderId);
-		payMethQueryDto.setType("F");
+		payMethQueryDto.setType(payeeId.equals(funderId) ? "F" : "M");
+		payMethQueryDto.setOrganId(payeeId);
 		payMethQueryDto.setGalleryId(galleryId);
 		payMethQueryDto.setCustomerId(orderDto.getCustomerId());
 		payMethQueryDto.setPayChannel("02");
@@ -287,6 +293,7 @@ public class PrecreateRepayOrderServiceImpl extends AbstractCommonReqService<Pre
 			corePayMethInfo.setPayMethName(info.getPayMethName());
 			payMethList1.add(corePayMethInfo);
 		}
+		//生成返回信息
 		repayOrderCreateRespDto.setOutOrderId(orderDto.getOutOrderId());
 		repayOrderCreateRespDto.setPayMethList(payMethList1);
 		repayOrderCreateRespDto.setOrderId(orderDto.getOrderId());
