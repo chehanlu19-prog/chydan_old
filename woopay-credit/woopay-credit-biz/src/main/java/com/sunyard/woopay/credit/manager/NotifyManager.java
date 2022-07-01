@@ -419,10 +419,12 @@ public class NotifyManager {
 				if(null == iouInfo){
 					throw new CreditException(CreditError.NOT_FUND_IOU_INFO);
 				}
+				DateTimeFormatter dft = DateTimeFormatter.ofPattern(DateUtils.STYLE_YYYYMMDDHHMMSS_24);
+				LocalDateTime actualRepayTime = LocalDateTime.parse(repayPlan.getTransTime(),dft);
 				//更新还款计划
 				CrRepaymentPlan crRepaymentPlan = new CrRepaymentPlan();
 				BeanUtils.copyProperties(crRepaymentPlanQuery,crRepaymentPlan);
-				crRepaymentPlan.setActualRepayDate(LocalDateTime.now());//实际还款日期
+				crRepaymentPlan.setActualRepayDate(actualRepayTime);//实际还款日期
 				crRepaymentPlan.setActualRepayAmt(new BigDecimal(repayPlan.getRepayAmt()));//实际还款金额
 				crRepaymentPlan.setRepayOrderId(repayPlan.getRepayOrderId());//还款订单编号
 				crRepaymentPlan.setGalleryId(repayPlan.getGalleryOrderId());//还款交易流水号
