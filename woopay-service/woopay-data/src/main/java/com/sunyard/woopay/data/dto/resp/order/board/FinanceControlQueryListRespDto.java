@@ -89,13 +89,13 @@ public class FinanceControlQueryListRespDto {
 	 * 逾期总金额
 	 */
 	@ApiModelProperty(value="逾期总金额")
-	private BigDecimal ovdTotalAmt;
+	private String ovdTotalAmt;
 
 	/**
 	 * 累计逾期总金额
 	 */
 	@ApiModelProperty(value="累计逾期总金额")
-	private BigDecimal cusumOverdueAmt;
+	private String cusumOverdueAmt;
 
 	/**
 	 * 当日逾期还款订单数
@@ -113,19 +113,19 @@ public class FinanceControlQueryListRespDto {
 	 * 当日逾期还款金额
 	 */
 	@ApiModelProperty(value="当日逾期还款金额")
-	private BigDecimal ovdRepayAmt;
+	private String ovdRepayAmt;
 
 	/**
 	 * 当日需回购金额
 	 */
 	@ApiModelProperty(value="当日需回购金额")
-	private BigDecimal todayBuybackAmt;
+	private String todayBuybackAmt;
 
 	/**
 	 * 累计逾期回购总金额
 	 */
 	@ApiModelProperty(value="累计逾期回购总金额")
-	private BigDecimal cusumBuybackAmt;
+	private String cusumBuybackAmt;
 
 	/**
 	 * 风险投资比率

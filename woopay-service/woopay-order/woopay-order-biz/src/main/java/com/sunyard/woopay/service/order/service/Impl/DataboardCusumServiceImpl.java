@@ -16,7 +16,6 @@
  */
 package com.sunyard.woopay.service.order.service.Impl;
 
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.data.entity.DataboardCusum;
@@ -31,7 +30,6 @@ import com.sunyard.woopay.service.order.service.DataboardCusumService;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
@@ -43,27 +41,6 @@ import java.util.List;
  */
 @Service
 public class DataboardCusumServiceImpl extends ServiceImpl<DataboardCusumMapper, DataboardCusum> implements DataboardCusumService {
-
-	@Override
-	public int saveOrUpdate(DataboardCusum databoardCusum,String nowDate) {
-		//查询有无当日数据
-		QueryWrapper todayWq = new QueryWrapper();
-		todayWq.eq("cusum_date",nowDate);
-		DataboardCusum todayCusum = baseMapper.selectOne(todayWq);
-		if(null == todayCusum){
-			QueryWrapper yesterdayWq = new QueryWrapper();
-			yesterdayWq.eq("cusum_date", LocalDateTime.now().minusDays(1).format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
-			DataboardCusum yesterdayCusum = baseMapper.selectOne(yesterdayWq);
-			if(null != yesterdayCusum){
-				yesterdayCusum.setId(null);
-				yesterdayCusum.setCusumDate(LocalDateTime.now());
-				yesterdayCusum.setCreatedTime(null);
-				yesterdayCusum.setUpdatedTime(null);
-				baseMapper.insert(yesterdayCusum);//复制昨日数据
-			}
-		}
-		return baseMapper.updateCusum(databoardCusum,nowDate);//update
-	}
 
 	@Override
 	public CusumQueryRespDto cusumQuery(Page page, CusumQueryReqDto cusumQueryReqDto) {
@@ -80,7 +57,7 @@ public class DataboardCusumServiceImpl extends ServiceImpl<DataboardCusumMapper,
 	@Override
 	public CusumCompareRespDto cusumCompare(CusumQueryReqDto cusumQueryReqDto) {
 		CusumCompareRespDto cusumCompareRespDto = new CusumCompareRespDto();
-		CusumQueryRespPo respPo = baseMapper.cusumQuery(cusumQueryReqDto);
+		CusumQueryRespPo respPo = baseMapper.cusumQueryCompare(cusumQueryReqDto);
 		if(null == respPo){
 			return null;
 		}

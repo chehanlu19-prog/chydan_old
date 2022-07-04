@@ -159,16 +159,6 @@ public class OpenSignApplyManager {
                 acctLogApply.setGalleryBackId(signApplyResDto.getApplyNo());
                 acctLogApply.setApplyStatus(AcctApplyStatusEnum.ACCEPT.getCode());
                 userSignApplyRespDto.setResult(AcctApplyStatusEnum.ACCEPT.getCode());
-
-                //TODO 更新数据看板
-				DataboradUpdateReqDto updateReqDto = new DataboradUpdateReqDto();//更新看板数据请求Dto
-				DataboardCusum databoardCusum = new DataboardCusum();
-				databoardCusum.setCusumContractorNum(1);//累计签约商户数
-				databoardCusum.setCusumDate(LocalDateTime.now());
-				updateReqDto.setDataboardCusum(databoardCusum);//累计看板
-				//更新看板数据
-				log.info("更新看板数据入参{}",updateReqDto);
-				woopayOrderFeign.saveDataBoard(updateReqDto, SecurityConstants.FROM_IN);
             } else {
                 // 受理失败
                 acctLogApply.setApplyStatus(AcctApplyStatusEnum.FAILED.getCode());

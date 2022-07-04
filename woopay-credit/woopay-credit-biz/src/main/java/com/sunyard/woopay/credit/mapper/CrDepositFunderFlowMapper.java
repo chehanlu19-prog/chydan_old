@@ -44,4 +44,6 @@ public interface CrDepositFunderFlowMapper extends WoopayBaseMapper<CrDepositFun
 	List<DepositDownLoadRespDto> queryList(@Param("query")DepositPageReqDto dto);
 
 	List<CrRepaymentPlan> getOverdue();
+
+	List<CrRepaymentPlan> queryDue();
 }

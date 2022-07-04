@@ -65,4 +65,10 @@ public class BookQueryRespDto {
      */
     @ApiModelProperty(value="电子账簿冻结余额")
     private BigDecimal freezeAmt;
+
+    /**
+     * 电子账簿冻结余额
+     */
+    @ApiModelProperty(value="不可提现余额")
+    private BigDecimal nonWithdrawAmt;
 }

@@ -103,4 +103,14 @@
         where f.notice_type = 2 and f.operator= 'P' and f.order_id =r.PAY_ORDER_ID)
     </select>
 
+	<select id="queryDue" resultType="com.sunyard.woopay.credit.entity.CrRepaymentPlan">
+		SELECT
+			FUNDER_ID,
+			sum(PLAN_REPAY_AMT) as PLAN_REPAY_AMT
+		from
+			cr_repayment_plan
+		WHERE repay_status = 4
+		GROUP BY FUNDER_ID
+	</select>
+
 </mapper>

@@ -16,25 +16,33 @@
  */
 package com.sunyard.woopay.service.order.service.Impl;
 
+import cn.hutool.core.date.DateTime;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.codingapi.tx.annotation.TxTransaction;
 import com.sunyard.woopay.common.core.constant.enums.*;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.security.service.WoopayUser;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.data.entity.OrderLogPay;
+import com.sunyard.woopay.data.entity.OrderLogRefund;
 import com.sunyard.woopay.data.entity.RepayPlan;
 import com.sunyard.woopay.data.mapper.OrderLogPayMapper;
+import com.sunyard.woopay.data.mapper.OrderLogRefundMapper;
+import com.sunyard.woopay.service.order.dto.QueryPendFundDto;
 import com.sunyard.woopay.service.order.dto.req.OrderReconQueryReqDto;
 import com.sunyard.woopay.service.order.dto.req.QueryOrderLogPayReqDto;
 import com.sunyard.woopay.service.order.dto.resp.QueryOrderLogPayRespDto;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -55,6 +63,9 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
     private String galleryId;
 	@Value("${contract.whiteList:}")
 	private String writeList;
+
+    @Autowired
+    private OrderLogRefundMapper orderLogRefundMapper;
 
     @Override
     public boolean saveInfo(OrderLogPay orderLogPay) {
@@ -99,7 +110,7 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
         if (pageNo == 0 && pageSize == 0) {
             pageSize = 100;
         }
-        QueryWrapper queryWrapper = new QueryWrapper();
+        QueryWrapper<OrderLogPay> queryWrapper = new QueryWrapper();
         queryWrapper.eq("customer_id", customerId);
         if (StringUtils.isNotEmpty(merchantId)) {
             queryWrapper.eq("merchant_id", merchantId);
@@ -124,9 +135,13 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
                 return orderInfo.getRecords();
             } else {
                 if (QueryTypeEnum.REPAY_SUCCESS.getCode().equals(orderStatus)) {//已完成
-                    queryWrapper.eq("order_status", OrderStatusEnum.PAY_SUCCESS.getCode());//订单状态:已完成
-                    queryWrapper.in("repay_status", RepayStatusEnum.NO_REPAY.getCode(), RepayStatusEnum.REPAY_SUCCESS.getCode());//还款状态：已完成
-                } else if (QueryTypeEnum.OVERDUE.getCode().equals(orderStatus)) {//已逾期
+//                    queryWrapper.eq("order_status", OrderStatusEnum.PAY_SUCCESS.getCode());//订单状态:已完成
+//                    queryWrapper.in("repay_status", RepayStatusEnum.NO_REPAY.getCode(), RepayStatusEnum.REPAY_SUCCESS.getCode());//还款状态：已完成
+					//订单状态:已退款 or 订单状态是已完成并且还款状态：0，2
+					queryWrapper.and(var1 -> var1.eq("order_status", OrderStatusEnum.REFUND_SUCCESS.getCode())
+					.or(var2 -> var2.eq("order_status", OrderStatusEnum.PAY_SUCCESS.getCode())
+							.in("repay_status", RepayStatusEnum.NO_REPAY.getCode(), RepayStatusEnum.REPAY_SUCCESS.getCode())));
+				} else if (QueryTypeEnum.OVERDUE.getCode().equals(orderStatus)) {//已逾期
                     queryWrapper.eq("order_status", OrderStatusEnum.PAY_SUCCESS.getCode());//订单状态:已完成
                     queryWrapper.eq("repay_status", RepayStatusEnum.OVERDUE.getCode());//还款状态：已逾期
                     queryWrapper.eq("biz_type", BizTypeEnum.STAGE.getCode());//分期支付
@@ -309,18 +324,14 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
     }
 
     @Override
-    public List<OrderLogPay> queryByQuotaStatus(String orderStatus, String quotaUpdateStatus, long queryNum) {
-        QueryWrapper queryWrapper = new QueryWrapper();
-        if (StringUtils.isNotEmpty(orderStatus)) {
-            queryWrapper.eq("order_status", orderStatus);
-        }
-        if (StringUtils.isNotEmpty(quotaUpdateStatus)) {
-            queryWrapper.eq("QUOTA_UPDATE_STATUS", quotaUpdateStatus);
-        }
+    public List<OrderLogPay> queryTimeOutOrderClose() {
+  /*      QueryWrapper queryWrapper = new QueryWrapper();
+		queryWrapper.in("order_status", OrderStatusEnum.WAIT_PAY.getCode(),OrderStatusEnum.PAYING.getCode());
         queryWrapper.le("DATE_FORMAT(PAY_ORDER_OVERTIME,'%Y%m%d%H%i%s')", LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss")));
-        //queryWrapper.orderByDesc("created_time");
-        IPage<OrderLogPay> orderInfo = super.page(new Page(0, queryNum), queryWrapper);
-        return orderInfo.getRecords();
+        queryWrapper.orderByDesc("order_id");
+        IPage<OrderLogPay> orderInfo = super.page(new Page(0, 100L), queryWrapper);*/
+        //return orderInfo.getRecords();
+        return baseMapper.timeOutOrderClose();
     }
 
     @Override
@@ -519,6 +530,8 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 	}
 
 	@Override
+	@TxTransaction
+	@Transactional(rollbackFor = Exception.class)
 	public R updateDepositStatusById(String orderId) {
 
 		UpdateWrapper<OrderLogPay> updateWrapper = new UpdateWrapper<>();
@@ -531,5 +544,48 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 		}
 		return R.failed();
 	}
+
+    @Override
+    public Rresult queryPendFund(OrderLogPay orderLogPay) {
+        WoopayUser woopayUser=SecurityUtils.getUser();
+        QueryPendFundDto queryPendFundDto=new QueryPendFundDto();
+        if(StringUtils.isEmpty(orderLogPay.getMerchantId())){
+            return Rresult.failed("FAIL","无权查看");
+        }
+        if(!orderLogPay.getMerchantId().equals(woopayUser.getOrganId())){
+            return Rresult.failed("FAIL","无权查看");
+        }
+        //当日交易金额，交易笔数
+        QueryWrapper queryWrapperPay=new QueryWrapper<>();
+        queryWrapperPay.in("biz_type",BizTypeEnum.STAGE.getCode(),BizTypeEnum.ALL.getCode());
+        queryWrapperPay.eq("MERCHANT_ID",orderLogPay.getMerchantId());
+        queryWrapperPay.in("order_status",OrderStatusEnum.PAY_SUCCESS.getCode(),OrderStatusEnum.REFUND_SUCCESS.getCode(),OrderStatusEnum.REFUNDING.getCode());
+		queryWrapperPay.eq("DATE_FORMAT(REQUEST_TIME,'%Y%m%d')", LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
+		List<OrderLogPay> listPay=this.baseMapper.selectList(queryWrapperPay);
+        BigDecimal tradAmount=BigDecimal.ZERO;
+        if(listPay.size()>0){
+			for(OrderLogPay pay:listPay){
+				tradAmount=tradAmount.add(pay.getOrderSumAmt());
+			}
+		}
+        queryPendFundDto.setTradNum(String.valueOf(listPay.size()));
+        queryPendFundDto.setTradAmount(tradAmount);
+        //当日退款金额，退款笔数
+        QueryWrapper queryWrapperRefund=new QueryWrapper<>();
+		queryWrapperRefund.eq("MERCHANT_ID",orderLogPay.getMerchantId());
+        queryWrapperRefund.eq("refund_type",RefundTypeEnum.PAY.getCode());
+		queryWrapperRefund.eq("refund_status",RefundStatusEnum.REFUND_SUCCESS.getCode());
+		queryWrapperRefund.eq("DATE_FORMAT(REQ_TIME,'%Y%m%d')", LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
+        List<OrderLogRefund> listRefund=orderLogRefundMapper.selectList(queryWrapperRefund);
+        BigDecimal refundAmount=BigDecimal.ZERO;
+        if(listRefund.size()>0){
+			for(OrderLogRefund pay:listRefund){
+				refundAmount=refundAmount.add(pay.getOrderSumAmt());
+			}
+		}
+        queryPendFundDto.setRefundNum(String.valueOf(listRefund.size()));
+        queryPendFundDto.setRefundAmount(refundAmount);
+        return Rresult.ok(queryPendFundDto);
+    }
 
 }

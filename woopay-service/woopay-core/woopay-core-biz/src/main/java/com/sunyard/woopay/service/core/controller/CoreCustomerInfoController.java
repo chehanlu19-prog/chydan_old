@@ -11,6 +11,8 @@ import com.sunyard.woopay.common.sign.annotation.ApiSign;
 import com.sunyard.woopay.data.entity.CoreCustomerInf;
 import com.sunyard.woopay.data.po.CustResultDto;
 import com.sunyard.woopay.service.core.dto.*;
+import com.sunyard.woopay.service.core.dto.req.CustomerLoginDto;
+import com.sunyard.woopay.service.core.manager.CustomerManager;
 import com.sunyard.woopay.service.core.service.CoreCustomerInfService;
 import com.sunyard.woopay.service.core.service.CustomerService;
 import io.swagger.annotations.Api;
@@ -38,6 +40,9 @@ public class CoreCustomerInfoController {
 
     @Autowired
 	private CoreCustomerInfService coreCustomerInfService;
+
+	@Autowired
+	private CustomerManager customerManager;
 
 	@SysLog("客户信息同步")
 	@ApiOperation("1101-客户信息同步")
@@ -111,5 +116,13 @@ public class CoreCustomerInfoController {
 	public R<ApiRespContentDto> customerPhoneUpdate(@RequestBody CustomerPhoneUpdDto customerPhoneUpdDto) {
 		log.info("客户修改手机号 请求参数{}", JSONUtil.toJsonStr(customerPhoneUpdDto));
 		return R.ok(customerService.phoneUpd(customerPhoneUpdDto));
+	}
+
+	@Inner(value = false)
+	@ApiOperation("用户登录-2014")
+	@PostMapping(value = "/login")
+	public R customerLogin(@RequestBody CustomerLoginDto dto) {
+		log.info("用户登录请求入参：{}", JSONUtil.toJsonStr(dto));
+		return customerManager.customerLogin(dto);
 	}
 }

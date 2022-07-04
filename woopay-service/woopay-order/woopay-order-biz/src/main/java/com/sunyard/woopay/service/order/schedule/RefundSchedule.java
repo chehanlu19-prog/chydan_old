@@ -106,7 +106,13 @@ public class RefundSchedule {
 			if(RefundTypeEnum.PAY.getCode().equals(orderLogRefund.getRefundType())){
 				//通知营销
 				adjustReturnManage.notifyMkt(orderLogRefund.getRefundOriOrderId(),AdjustAcctStatusEnum.BACK.getCode());
+			}else{
+				OrderLogPay repayOrder = orderLogPayService.queryByOrderId(orderLogRefund.getRefundOriOrderId(),null);
+				//若存在营销，调小程序：订单支付成功通知接口
+				adjustReturnManage.repayNotifyMkt(repayOrder.getOrderId(),repayOrder.getPrntOrderId(),AdjustAcctStatusEnum.BACK.getCode());
 			}
+			//通知营销
+			//adjustReturnManage.notifyMkt(orderLogRefund.getRefundOriOrderId(),AdjustAcctStatusEnum.BACK.getCode());
 			//通道退款
 			gallerRefund(orderLogRefund);
 

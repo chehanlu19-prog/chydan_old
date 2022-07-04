@@ -147,4 +147,7 @@ private static final long serialVersionUID = 1L;
      */
     @ApiModelProperty(value="修改时间")
     private LocalDateTime updatedTime;
+
+    @ApiModelProperty(value="不可提现余额")
+    private BigDecimal nonWithdrawAmt;
     }

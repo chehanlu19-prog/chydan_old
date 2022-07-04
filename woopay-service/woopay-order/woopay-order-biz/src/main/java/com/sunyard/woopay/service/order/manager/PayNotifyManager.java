@@ -174,8 +174,6 @@ public class PayNotifyManager {
 				payOrderMessage.sendToMessageNotify(orderLogPay);
 				//若存在营销，调小程序：订单支付成功通知接口
 				adjustReturnManage.notifyMkt(orderLogPay.getOrderId(),AdjustAcctStatusEnum.ADJUSTED.getCode());
-				//TODO 更新看板
-				databoardManager.payUpdate(reqDto);
 			}
 			if(successFlag && BizTypeEnum.STAGE.getCode().equals(orderLogPay.getBizType())){
 				RepaymentPlanCreateReqDto repayReqDto = loanNotifyReqDto(orderLogPay,orderLogGallery);
@@ -350,10 +348,14 @@ public class PayNotifyManager {
 					if(null == oriPay || !FunderPayStatusEnum.NOTIFY_SUCCESS.getCode().equals(oriPay.getFunderPayStatus())){
 						loanSucc = false;
 					}
+					//若存在营销，调小程序：订单支付成功通知接口
+					adjustReturnManage.repayNotifyMkt(orderLogPay.getOrderId(),orderLogPay.getPrntOrderId(),AdjustAcctStatusEnum.ADJUSTED.getCode());
 				}
-				//若存在营销，调小程序：订单支付成功通知接口
-				adjustReturnManage.notifyMkt(orderLogPay.getOrderId(),AdjustAcctStatusEnum.ADJUSTED.getCode());
-
+			}else{
+				if(!orderLogPay.getOrderId().equals(orderLogPay.getPrntOrderId())){
+					//查询该订单是否有营销 如果有营销就关闭营销
+					updateAdjustOrder(orderLogPay);
+				}
 			}
 		}
 
@@ -379,8 +381,6 @@ public class PayNotifyManager {
 				orderLogPayService.updateRepaymentPlanUpdateFlag(repaymentPlanUpdateOrders,RepaymentPlanUpdateFlagEnum.FAIL.getCode(),null);
 				log.error("调信贷中心更新借据及还款计划失败,父还款订单编号：【{}】",ordPay.getOrderId());
 			}
-			//TODO 支付成功更新看板数据
-			databoardManager.repayUpdate(reqDto);
 		}
 
 /*		if(!flag){
@@ -422,7 +422,7 @@ public class PayNotifyManager {
 		R result = intoFeign.quotaChange(changeReqDto, SecurityConstants.FROM_IN);
 		if(result.isFail()){
 			log.info("调信贷中心解除冻结服务失败原因：【{}】",result.getMsg());
-			throw new OrderException("调信贷中心解除冻结服务失败原因"+result.getMsg());
+			//throw new OrderException("调信贷中心解除冻结服务失败原因"+result.getMsg());
 		}
 	}
 
@@ -448,7 +448,7 @@ public class PayNotifyManager {
 	 * @param ordPay
 	 * @return
 	 */
-	public void updateAdjustOrder(OrderLogPay ordPay) {
+	public R updateAdjustOrder(OrderLogPay ordPay) {
 		log.info("查询关闭订单是否存在营销");
 		List<OrderLogAdjust> logAdjustList = orderLogAdjustService.AdjustMktIdList(ordPay.getOrderId());
 		if (!logAdjustList.isEmpty()) {
@@ -460,8 +460,12 @@ public class PayNotifyManager {
 //				updateAdjust.setOrderId(ordPay.getOrderId());
 				updateAdjust.setAdjustAcctStatus(AdjustAcctStatusEnum.CLOSED.getCode());
 				updateAdjust.setUpdatedTime(LocalDateTime.now());
-				orderLogAdjustService.updateById(updateAdjust);
+				boolean flag = orderLogAdjustService.updateById(updateAdjust);
+				if (!flag){
+					return R.failed("关闭营销调整流水号："+logAdjust.getAdjustId()+"时失败！");
+				}
 			}
 		}
+		return R.ok();
 	}
 }

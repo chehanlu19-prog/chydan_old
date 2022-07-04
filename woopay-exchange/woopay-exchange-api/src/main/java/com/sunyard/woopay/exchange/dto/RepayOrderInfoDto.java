@@ -45,6 +45,12 @@ public class RepayOrderInfoDto {
     @ApiModelProperty(value="订单总金额")
     private BigDecimal paySumAmt;
 
+	/**
+	 * 订单实付金额
+	 */
+	@ApiModelProperty(value="订单实付金额")
+	private BigDecimal actualPayAmt;
+
     /**
      * 订单总金额
      */

@@ -1,4 +1,4 @@
-package com.sunyard.woopay.credit.sendFunder.enums;
+package com.sunyard.woopay.common.core.constant.enums;
 
 /**
  * @author taoye
@@ -41,6 +41,34 @@ public enum DepositNotifyEnum implements EnumAware {
 			}
 		}
 		return depositNotify;
+	}
+
+	/**
+	 * 判断资方通知的类型是否是下列三种
+	 * 资方通知的类型 2， 3，5
+	 * @param code
+	 * @return
+	 */
+	public static boolean judgeFunder(String code){
+		if (DepositNotifyEnum.OVERDUE_DEDUCTION.getCode().equals(code) ||
+		 DepositNotifyEnum.BUY_OFF_DEDUCTION.getCode().equals(code) ||
+		DepositNotifyEnum.RECHARGE.getCode().equals(code)){
+			return true;
+		}
+		return false;
+	}
+
+	/**
+	 * 类型为3，5通知平台记账
+	 * @param code
+	 * @return
+	 */
+	public static boolean notifyPlat(String code){
+		if (DepositNotifyEnum.BUY_OFF_DEDUCTION.getCode().equals(code) ||
+				DepositNotifyEnum.RECHARGE.getCode().equals(code)){
+			return true;
+		}
+		return false;
 	}
 
 }

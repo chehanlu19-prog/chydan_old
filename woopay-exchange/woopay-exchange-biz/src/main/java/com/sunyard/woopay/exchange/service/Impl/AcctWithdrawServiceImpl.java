@@ -108,6 +108,17 @@ public class AcctWithdrawServiceImpl extends AbstractCommonReqService<AcctWithdr
         BigDecimal usableAmt = bookQueryRespDto.getUsableAmt();
         // 发起提现金额
         BigDecimal actionAmt = new BigDecimal(reqContentDto.getAmt());
+        // 不可提现余额
+        BigDecimal nonWithAmt= bookQueryRespDto.getNonWithdrawAmt();
+        //TODO 新增不可提现余额的判断
+        if(nonWithAmt.compareTo(usableAmt)==1){
+            //账簿余额小于不可提现余额
+            throw new BusinessProcessFailException("USABLE_AMT_NOT_ENOUGH", "可提现金额不足");
+        }
+        if(actionAmt.compareTo(usableAmt.subtract(nonWithAmt))==1){
+            //提现余额大于可提现余额
+            throw new BusinessProcessFailException("USABLE_AMT_NOT_ENOUGH", "可提现金额不足");
+        }
         if (actionAmt.compareTo(usableAmt) == 1) {
             throw new BusinessProcessFailException("USABLE_AMT_NOT_ENOUGH", "可提现金额不足");
         }

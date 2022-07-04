@@ -62,13 +62,13 @@ public class TrxQueryRespPo {
 	 * 笔单价
 	 */
 	@ApiModelProperty(value="笔单价")
-	private String unitPrice;
+	private BigDecimal unitPrice;
 
 	/**
 	 * 客单价
 	 */
 	@ApiModelProperty(value="客单价")
-	private String custUnitPrice;
+	private BigDecimal custUnitPrice;
 
 	/**
 	 * 交易退款总金额

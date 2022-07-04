@@ -78,10 +78,8 @@ public class ExecutePaySplitDetail {
 		}
 		log.info("营销分账-支持支付和还款营销");
 		List<OrderLogSplit> list = createMktFeeSplit(ordPay);
-//		splitList.addAll(list);
 		list.addAll(splitList);
 		//遍历分账流水表，判断那些需要通道转账，那些需要账户中心记账
-//		if(splitList !=null && splitList.size()>0){
 		if(list !=null && list.size()>0){
 			for(OrderLogSplit orderLogSplit : list){
 				if (SplitStatusEnum.WAIT_SPLIT.getCode().equals(orderLogSplit.getSplitStatus())) {
@@ -104,7 +102,7 @@ public class ExecutePaySplitDetail {
 	 */
 	public List<OrderLogSplit> stagePaySplit(OrderLogPay ordPay){
 		List<OrderLogSplit> splitList = new ArrayList<>();
-		log.info("查询支付的账簿信息 收款账簿+退款备付金账簿");
+		log.info("查询支付的账簿信息 收款账簿，平台服务费账簿");
 		R mchResult = accountManage.queryElecBook(ordPay, OrderTypeEnum.PAY.getCode());
 		if(mchResult.isFail()){
 			log.info("查询商户的账簿信息失败,失败原因：{}",mchResult.getMsg());
@@ -114,17 +112,17 @@ public class ExecutePaySplitDetail {
 		log.info("查询商户的账簿信息返回结果：{}",mchResult.getData());
 
 		BookBatchQueryRespDto.ElecBookRespDto mchAcctElecBook = new BookBatchQueryRespDto.ElecBookRespDto();
-		BookBatchQueryRespDto.ElecBookRespDto mchRefundElecBook = new BookBatchQueryRespDto.ElecBookRespDto();
+		//BookBatchQueryRespDto.ElecBookRespDto mchRefundElecBook = new BookBatchQueryRespDto.ElecBookRespDto();
 		BookBatchQueryRespDto.ElecBookRespDto platElecBookList = new BookBatchQueryRespDto.ElecBookRespDto();
 		for (BookBatchQueryRespDto.ElecBookRespDto elecBook : mElecBookList){
 			switch (elecBook.getBookType()) {
 				case "07": //商户在途账户
 					mchAcctElecBook = elecBook;
 					break;
-				case "02":
+			/*	case "02"://商户退款备付金
 					mchRefundElecBook = elecBook;
-					break;
-				case "04":
+					break;*/
+				case "04"://平台服务费账簿
 					platElecBookList = elecBook;
 					break;
 				default:
@@ -134,9 +132,9 @@ public class ExecutePaySplitDetail {
 		OrderLogSplit platSplit = splitCreate(SplitTypeEnum.PLATFORM.getCode(), ordPay.getPlatFeeAmt(), ordPay.getOrderId(), mchAcctElecBook, platElecBookList);
 		splitList.add(platSplit);
 
-		log.info("分退款备付金:商户收款户->退款备付金");
+/*		log.info("分退款备付金:商户收款户->退款备付金");
 		OrderLogSplit refundSplit = splitCreate(SplitTypeEnum.MCH_REFUND_COVER.getCode(), ordPay.getRefundPreAmt(), ordPay.getOrderId(), mchAcctElecBook, mchRefundElecBook);
-		splitList.add(refundSplit);
+		splitList.add(refundSplit);*/
 		return splitList;
 	}
 
@@ -188,9 +186,8 @@ public class ExecutePaySplitDetail {
 	public List<OrderLogSplit> createMktFeeSplit(OrderLogPay ordPay){
 		List<OrderLogSplit> mktSplitList = new ArrayList<>();
 		//根据订单号查询订单调整表
-		QueryWrapper wrapper = new QueryWrapper();
-		wrapper.eq("order_id",ordPay.getOrderId());
-		List<OrderLogAdjust> list = orderLogAdjustService.list(wrapper);
+		List<OrderLogAdjust> list = orderLogAdjustService.getByOrderIdAndStatus(ordPay.getOrderId(),AdjustAcctStatusEnum.ADJUSTED.getCode());
+		//List<OrderLogAdjust> list = orderLogAdjustService.list(wrapper);
 		if(list == null){
 			log.info("该订单号【{}】无对应的订单调整信息！",ordPay.getOrderId());
 			return null;

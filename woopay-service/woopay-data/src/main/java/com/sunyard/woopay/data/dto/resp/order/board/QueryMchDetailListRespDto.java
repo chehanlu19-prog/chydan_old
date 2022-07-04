@@ -68,7 +68,7 @@ public class QueryMchDetailListRespDto {
 	 * 客单价
 	 */
 	@ApiModelProperty(value="客单价")
-	private String custUnitPrice;
+	private BigDecimal custUnitPrice;
 
 	/**
 	 * 商户退款订单数

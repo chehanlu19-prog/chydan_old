@@ -118,18 +118,6 @@ public class RepaymentController {
 	}
 
 	/**
-	 * 查询订单/还款计划是否提前还款
-	 * @return
-	 */
-	@Inner(value = false)
-	@ApiOperation(value = "查询订单/还款计划是否提前还款", notes = "查询订单/还款计划是否提前还款")
-	@PostMapping(value = "/repayment/early/repay")
-	public R earlyRepay(@RequestBody EarlyRepayReqDto reqDto) {
-		log.info("查询订单/还款计划是否提前还款入参:{}", reqDto);
-		return repaymentManage.earlyRepay(reqDto);
-	}
-
-	/**
 	 * 前端查询逾期明细
 	 * @return
 	 */
