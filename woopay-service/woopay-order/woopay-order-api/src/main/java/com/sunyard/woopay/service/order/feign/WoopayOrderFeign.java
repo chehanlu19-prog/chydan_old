@@ -4,6 +4,7 @@ import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.*;
 import com.sunyard.woopay.service.order.dto.req.*;
+import com.sunyard.woopay.service.order.dto.req.order.OrderLinkCustomerReqDto;
 import com.sunyard.woopay.service.order.dto.resp.GalleryCreateRespDto;
 import com.sunyard.woopay.service.order.dto.resp.PayOrderQueryInfoRespDto;
 import org.springframework.cloud.openfeign.FeignClient;
@@ -359,12 +360,6 @@ public interface WoopayOrderFeign {
 	R<List<AcctEsealEntInfo>> downloadEntEsealBatch(@RequestBody List<AcctEsealEntInfo> list, @RequestHeader(SecurityConstants.FROM) String from);
 
 	/**
-	 * 更新看板数据
-	 */
-	@PostMapping("/databoard/saveOrUpdate")
-	R saveDataBoard(@RequestBody DataboradUpdateReqDto reqDto, @RequestHeader(SecurityConstants.FROM) String from);
-
-	/**
 	 * 根据id修改订单表放款状态
 	 * @param
 	 * @return
@@ -383,4 +378,14 @@ public interface WoopayOrderFeign {
 	@PostMapping("/orderlogpay/query/order/totalAmt")
 	R<OrderLogPay> queryTotalAmtById(@RequestBody PayOrderQueryReqDto dto,@RequestHeader(SecurityConstants.FROM) String from);
 
+	@PostMapping("/orderlogpay/setCusotmer")
+	R customerOrder(@RequestBody OrderLinkCustomerReqDto reqDto, @RequestHeader(SecurityConstants.FROM) String from);
+
+	/**
+	 * 关闭该订单的调整状态
+	 * @param ordPay
+	 * @return
+	 */
+	@PostMapping("/ord/adjust/close")
+	R orderAdjustClose(@RequestBody OrderLogPay ordPay);
 }

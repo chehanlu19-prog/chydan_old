@@ -17,7 +17,9 @@
 
 package com.sunyard.woopay.credit.service;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.sunyard.woopay.credit.dto.req.LoanCancelNotifyReqDto;
 import com.sunyard.woopay.credit.entity.CrLoanCancelNotify;
 
 /**
@@ -28,4 +30,5 @@ import com.sunyard.woopay.credit.entity.CrLoanCancelNotify;
  */
 public interface CrLoanCancelNotifyService extends IService<CrLoanCancelNotify> {
 
+	Page<CrLoanCancelNotify> queryPage(Page page, LoanCancelNotifyReqDto reqDto);
 }

@@ -57,18 +57,18 @@ public class MchAssetsExportRespDto {
 	private String merchantDefaultQuota;
 
 	/**
-	 * 商户额度有效期
-	 */
-	@ApiModelProperty(value="商户额度有效期")
-	@ExcelProperty("商户额度有效期")
-	private String merchantInvalidTime;
-
-	/**
 	 * 商户可用额度
 	 */
 	@ApiModelProperty(value="商户可用额度")
 	@ExcelProperty("商户可用额度")
 	private String merchantUsableQuota;
+
+	/**
+	 * 商户额度有效期
+	 */
+	@ApiModelProperty(value="商户额度有效期")
+	@ExcelProperty("商户额度有效期")
+	private String merchantInvalidTime;
 
 	/**
 	 * 商户逾期AR回购未偿还金额
@@ -83,6 +83,4 @@ public class MchAssetsExportRespDto {
 	@ApiModelProperty(value="商户AR回购未偿率")
 	@ExcelProperty("商户AR回购未偿率")
 	private String buybackOutstandingRate;
-
-
 }

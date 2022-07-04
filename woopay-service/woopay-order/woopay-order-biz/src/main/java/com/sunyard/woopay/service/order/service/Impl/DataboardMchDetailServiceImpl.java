@@ -16,7 +16,6 @@
  */
 package com.sunyard.woopay.service.order.service.Impl;
 
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.data.dto.resp.order.board.QueryMchAssetsListRespDto;
@@ -33,6 +32,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 
 /**
  * 商户明细看板
@@ -45,19 +45,6 @@ public class DataboardMchDetailServiceImpl extends ServiceImpl<DataboardMchDetai
 
 	@Autowired
 	private DataboardMchDetailMapper databoardMchDetailMapper;
-
-	@Override
-	public int saveOrUpdate(DataboardMchDetail databoardMchDetail, String nowDate,String type) {
-		QueryWrapper mdWq = new QueryWrapper();
-		mdWq.eq("merchant_id", databoardMchDetail.getMerchantId());
-		mdWq.eq("mch_detail_date", nowDate);
-		DataboardMchDetail mchDetail = baseMapper.selectOne(mdWq);
-		if (null == mchDetail) {
-			return baseMapper.insert(databoardMchDetail);
-		} else {
-			return baseMapper.updateMchDetail(databoardMchDetail, nowDate,type);
-		}
-	}
 
 	/**
 	 * 查询商户明细看板
@@ -76,9 +63,9 @@ public class DataboardMchDetailServiceImpl extends ServiceImpl<DataboardMchDetai
 			po.setMchDetailEndDate(reqDto.getMchDetailEndDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
 		}
 		Page<QueryMchDetailListRespDto> dtoList = databoardMchDetailMapper.queryMchDetail(page, po);
-
+		List<QueryMchDetailListRespDto> list = dtoList.getRecords();
 		return QueryMchDetailRespDto.builder().total(dtoList.getTotal())
-				.current(dtoList.getCurrent()).size(dtoList.getSize()).list(dtoList.getRecords())
+				.current(dtoList.getCurrent()).size(dtoList.getSize()).list(list)
 				.build();
 	}
 
@@ -99,8 +86,8 @@ public class DataboardMchDetailServiceImpl extends ServiceImpl<DataboardMchDetai
 			po.setMchDetailEndDate(reqDto.getMchDetailEndDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
 		}
 		Page<QueryMchAssetsListRespDto> dtoList = databoardMchDetailMapper.queryMchAssets(page, po);
-
+		List<QueryMchAssetsListRespDto> list = dtoList.getRecords();
 		return QueryMchAssetsRespDto.builder().total(dtoList.getTotal()).current(dtoList.getCurrent())
-				.size(dtoList.getSize()).list(dtoList.getRecords()).build();
+				.size(dtoList.getSize()).list(list).build();
 	}
 }

@@ -19,6 +19,7 @@ import com.sunyard.woopay.credit.dto.req.RiskSpendReqDto;
 import com.sunyard.woopay.credit.dto.resp.RiskSpendRespDto;
 import com.sunyard.woopay.data.entity.CoreCustomerInf;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
+import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.exchange.dto.DevcInfo;
 import com.sunyard.woopay.exchange.dto.OrderPayReqDto;
 import com.sunyard.woopay.exchange.dto.OrderPayRespDto;
@@ -145,6 +146,13 @@ public class GalleryOrderManager {
 			if(!upResult.isSuccess()){
 				throw new OrderPayDealException(upResult.getCode()+"",upResult.getMsg());
 			}
+			//更新订单调整流水表状态为已关闭
+			OrderLogPay orderLogPay = new OrderLogPay();
+			orderLogPay.setOrderId(reqContentDto.getOrderId());
+			R adResult = woopayOrderFeign.orderAdjustClose(orderLogPay);
+			if(!adResult.isSuccess()){
+				throw new OrderPayDealException(adResult.getCode()+"",adResult.getMsg());
+			}
 			respDto.setOrderPayAmt(respDto.getOrderSumAmt());
 			respDto.setPayAmt(respDto.getOrderSumAmt());
 			respDto.setOrderPayAjustAmt(BigDecimal.ZERO);
@@ -222,7 +230,7 @@ public class GalleryOrderManager {
 		OrderColseDto.setPaymentTxSN(galleryId);
 		OrderColseDto.setTxSN(sequence.nextNo());
 		log.info("订单关闭输入信息：【{}】", OrderColseDto);
-		R r = cpcnServiceFeign.orderColse(OrderColseDto);
+		R r = cpcnServiceFeign.orderColse(OrderColseDto, SecurityConstants.FROM_IN);
 		log.info("订单关闭返回结果：{}",r);
 		if(r.isFail() || r.getData()==null){
 			throw new OrderPayDealException(OrderPayDealError.ORDER_CLOSE_ERROR);
@@ -559,6 +567,7 @@ public class GalleryOrderManager {
 			platFeeAmt = (String) platCalcResult.getData();
 		}
 
+/*		//注释退款备付金的计算逻辑--xiangli
 		//调计费中心计算退款备付金费用
 		CalcuFeeReqDto refundCalcuFee = new CalcuFeeReqDto();
 		refundCalcuFee.setBlingSrcId(orderLogPay.getMerchantId());
@@ -580,7 +589,7 @@ public class GalleryOrderManager {
 				throw new OrderPayDealException(refundCalcResult.getCode()+"",refundCalcResult.getMsg());
 			}
 			refundPreAmt = (String) refundCalcResult.getData();
-		}
+		}*/
 		//计算通道支付总金额
 		if(orderLogPay.getOrderSumAjustAmt() == null){
 			orderLogPay.setOrderSumAjustAmt(BigDecimal.ZERO);
@@ -606,7 +615,7 @@ public class GalleryOrderManager {
 		PayOrderUpdateReqDto updateReqDto = new PayOrderUpdateReqDto();
 		updateReqDto.setPlatFeeAmt(new BigDecimal(platFeeAmt));
 		updateReqDto.setGalleryFeeAmt(new BigDecimal(galleryFeeAmt));
-		updateReqDto.setRefundPreAmt(new BigDecimal(refundPreAmt));
+		//updateReqDto.setRefundPreAmt(new BigDecimal(refundPreAmt));
 		updateReqDto.setOrderId(orderLogPay.getOrderId());
 		updateReqDto.setPayMethId(reqContentDto.getPayMethId());
 		log.info("调【订单中心】更新手续费信息入参:{}",updateReqDto);
@@ -616,7 +625,7 @@ public class GalleryOrderManager {
 			throw new OrderPayDealException(OrderPayDealError.ORDER_SERVICE_ERROR);
 		}
 		orderLogPay.setPlatFeeAmt(new BigDecimal(platFeeAmt));
-		orderLogPay.setRefundPreAmt(new BigDecimal(refundPreAmt));
+		//orderLogPay.setRefundPreAmt(new BigDecimal(refundPreAmt));
 		orderLogPay.setGalleryFeeAmt(new BigDecimal(galleryFeeAmt));
 		return orderLogPay;
 	}

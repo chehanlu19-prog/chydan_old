@@ -386,4 +386,18 @@ public class PayOrderController {
 		log.info("查询还款订单列表:{}", JSON.toJSON(orderId));
 		return orderLogRePayService.queryRepayList(orderId);
 	}
+
+	/**
+	 * 关闭订单的营销调整状态
+	 * @param req
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "关闭订单的营销调整状态", notes = "关闭订单的营销调整状态")
+	@PostMapping( value = "/adjust/close" )
+	@ParamVerify
+	public R orderAdjustClose(@RequestBody OrderLogPay req) {
+		log.info("关闭订单的营销调整状态:{}", JSON.toJSON(req));
+		return payNotifyManager.updateAdjustOrder(req);
+	}
 }

@@ -51,10 +51,210 @@
                         <result property="createdTime" column="created_time"/>
                         <result property="updatedTime" column="updated_time"/>
             </resultMap>
+	<select id="orderLogRefund" resultType="com.sunyard.woopay.data.entity.OrderLogRefund">
+		select * from order_log_refund where refund_status='3' and left(refund_time,8) &lt;= #{exeDate}
+		and refund_id=prnt_refund_id and refund_ori_order_id=#{payOrderId}
+	</select>
+	<!--当日放款金额-->
+	<select id="loanTotalAmt" resultType="com.sunyard.woopay.data.po.FinanceControlQueryResultPo">
+		select sum(funder_pay_amt) loanTotalAmt from order_log_pay
+		<where>
+			biz_type='01' and order_status in('3','6','7')
+			<if test="merchantId != null and merchantId != ''">
+				and merchant_id != #{merchantId}
+			</if>
+			<if test="exeDate != null and exeDate != ''">
+				and trading_date = #{exeDate}
+			</if>
+			<if test="funderId != null and funderId != ''">
+				and funder_id = #{funderId}
+			</if>
+		</where>
+	</select>
+	<!--当日回款金额-->
+	<select id="repayAmt" resultType="java.lang.String">
+		select sum(plan_repay_amt) from order_log_pay cii,cr_repayment_plan crp
+		<where>
+			cii.order_id=crp.pay_order_id
+			<if test="merchantId != null and merchantId != ''">
+				and cii.merchant_id != #{merchantId}
+			</if>
+			<if test="exeDate != null and exeDate != ''">
+				and crp.actual_repay_date = #{exeDate}
+			</if>
+			<if test="funderId != null and funderId != ''">
+				and crp.funder_id = #{funderId}
+			</if>
+		</where>
+	</select>
+	<select id="refundAmt" resultType="java.lang.String">
+		select sum(plan_repay_amt) from cr_repayment_plan where actual_repay_date is null and funder_id=#{funderId}
+		and pay_order_id in(select refund_ori_order_id from order_log_refund
+		<where>
+			refund_id=prnt_refund_id and refund_status='3'
+			<if test="merchantId != null and merchantId != ''">
+				and merchant_id != #{merchantId}
+			</if>
+			<if test="exeDate != null and exeDate != ''">
+				and left(refund_time,8) = #{exeDate}
+			</if>
+		</where>
+		)
+	</select>
+	<!--在贷余额-->
+	<select id="onloanTotalAmt" resultType="com.sunyard.woopay.data.po.FinanceControlQueryResultPo">
+		select sum(plan_repay_amt) onloanTotalAmt from order_log_pay cii,cr_repayment_plan crp
+		<where>
+			cii.order_id=crp.pay_order_id and (crp.actual_repay_date is null or crp.ACTUAL_REPAY_DATE>#{exeDate})
+			<if test="merchantId != null and merchantId != ''">
+				and cii.merchant_id != #{merchantId}
+			</if>
+			<if test="exeDate != null and exeDate != ''">
+				and DATE_FORMAT(crp.created_time, '%Y%m%d') &lt;= #{exeDate}
+			</if>
+			<if test="funderId != null and funderId != ''">
+				and crp.funder_id = #{funderId}
+			</if>
+			and crp.pay_order_id not in(select REFUND_ORI_ORDER_ID from order_log_refund where left(refund_time,8) &lt;= #{exeDate})
+		</where>
+	</select>
+	<select id="ydayonloanTotalAmt" resultType="com.sunyard.woopay.data.po.FinanceControlQueryResultPo">
+		select sum(plan_repay_amt) onloanTotalAmt from order_log_pay cii,cr_repayment_plan crp
+		<where>
+			cii.order_id=crp.pay_order_id and crp.repay_status in('0','4')
+			<if test="merchantId != null and merchantId != ''">
+				and cii.merchant_id != #{merchantId}
+			</if>
+			<if test="funderId != null and funderId != ''">
+				and crp.funder_id = #{funderId}
+			</if>
+			<if test="exeDate != null and exeDate != ''">
+				and DATE_FORMAT(crp.created_time, '%Y%m%d') &lt;= #{exeDate}
+			</if>
+		</where>
+	</select>
+	<!--提前还款订单数、提前还款订单人数-->
+	<select id="earlyRepay" resultType="com.sunyard.woopay.data.po.FinanceControlQueryResultPo">
+		select count(distinct crp.pay_order_id) prepayOrderNum ,count(distinct olp.CUSTOMER_ID) prepayCustNum from cr_repayment_plan crp ,order_log_pay olp
+		<where>
+			crp.pay_order_id = olp.order_id and crp.overdue_day='0' and crp.pay_order_id not in
+			(select pay_order_id from cr_repayment_plan where current_day='3' and overdue_day='0' and ACTUAL_REPAY_DATE = #{exeDate})
+			<if test="exeDate != null and exeDate != ''">
+				and crp.ACTUAL_REPAY_DATE = #{exeDate}
+			</if>
+			<if test="funderId != null and funderId != ''">
+				and crp.funder_id = #{funderId}
+			</if>
+			<if test="merchantId != null and merchantId != ''">
+				and olp.merchant_id != #{merchantId}
+			</if>
+		</where>
+	</select>
+	<!--当日提前清账数、当日提前清账人数-->
+	<select id="earlyClear" resultType="com.sunyard.woopay.data.po.FinanceControlQueryResultPo">
+		select count(distinct crp.pay_order_id) todayEarlyclearNum ,count(distinct crp.CUSTOMER_ID) todayEarlyclearCustNum from cr_repayment_plan crp,order_log_pay olp
+		<where>
+			crp.pay_order_id=olp.order_id and crp.CURRENT_DAY=3 and crp.overdue_day=0 and crp.actual_repay_date &lt;  DATE_ADD(crp.PLAN_REPAY_DATE,INTERVAL -1 DAY)
+			<if test="exeDate != null and exeDate != ''">
+				and crp.ACTUAL_REPAY_DATE = #{exeDate}
+			</if>
+			<if test="funderId != null and funderId != ''">
+				and crp.funder_id = #{funderId}
+			</if>
+			<if test="merchantId != null and merchantId != ''">
+				and olp.merchant_id != #{merchantId}
+			</if>
+		</where>
+	</select>
 
+	<!--当日在逾期状态订单数-->
+	<select id="todayOvdNum" resultType="com.sunyard.woopay.data.po.FinanceControlQueryResultPo">
+		select count(distinct pay_order_id) todayOvdOrderNum,sum(crp.plan_repay_amt) overdueStatusAmt from cr_repayment_plan crp,order_log_pay olp
+		<where>
+			crp.pay_order_id=olp.order_id and crp.OVERDUE_DAY>0 and (crp.ACTUAL_REPAY_DATE > #{exeDate} or crp.ACTUAL_REPAY_DATE is null)
+			<if test="exeDate != null and exeDate != ''">
+				and DATE_FORMAT(crp.created_time, '%Y%m%d') &lt;= #{exeDate}
+			</if>
+			<if test="funderId != null and funderId != ''">
+				and crp.funder_id = #{funderId}
+			</if>
+			<if test="merchantId != null and merchantId != ''">
+				and olp.merchant_id != #{merchantId}
+			</if>
+			and crp.pay_order_id not in
+			(select REFUND_ORI_ORDER_ID from order_log_refund where left(refund_time,8) &lt;= #{exeDate})
+		</where>
+	</select>
+	<select id="ydaytodayOvdNum" resultType="com.sunyard.woopay.data.po.FinanceControlQueryResultPo">
+		select count(distinct pay_order_id) todayOvdOrderNum,sum(crp.plan_repay_amt) overdueStatusAmt from cr_repayment_plan crp,order_log_pay olp
+		<where>
+			crp.pay_order_id=olp.order_id and crp.repay_status='4' and overdue_day > 0
+			<if test="funderId != null and funderId != ''">
+				and crp.funder_id = #{funderId}
+			</if>
+			<if test="merchantId != null and merchantId != ''">
+				and olp.merchant_id != #{merchantId}
+			</if>
+			<if test="exeDate != null and exeDate != ''">
+				and DATE_FORMAT(crp.created_time, '%Y%m%d') &lt;= #{exeDate}
+			</if>
+		</where>
+	</select>
+	<!--当日逾期订单数、当日逾期订单人数、当日逾期总金额-->
+	<!--查询在当日逾期的订单-->
+	<select id="repaymentList" resultType="com.sunyard.woopay.credit.entity.CrRepaymentPlan">
+		select crp.* from cr_repayment_plan crp,order_log_pay olp
+		<where>
+			crp.pay_order_id=olp.order_id and crp.OVERDUE_DAY>0 and (crp.ACTUAL_REPAY_DATE > #{exeDate} or crp.ACTUAL_REPAY_DATE is null)
+			<if test="exeDate != null and exeDate != ''">
+				and crp.PLAN_REPAY_DATE = #{exeDate}
+			</if>
+			<if test="funderId != null and funderId != ''">
+				and crp.funder_id = #{funderId}
+			</if>
+			<if test="merchantId != null and merchantId != ''">
+				and olp.merchant_id != #{merchantId}
+			</if>
+		</where>
+	</select>
+	<!--查询订单是否逾期过-->
+	<select id="ovdOrder" resultType="com.sunyard.woopay.credit.entity.CrRepaymentPlan">
+		select * from cr_repayment_plan
+		<where>
+			overdue_day > 0
+			<if test="payOrderId != null and payOrderId != ''">
+				and pay_order_id = #{payOrderId}
+			</if>
+			<if test="currentDay != null and currentDay != ''">
+				and current_day &lt; #{currentDay}
+			</if>
+			<if test="customerId != null and customerId != ''">
+				and customer_id = #{customerId}
+			</if>
+			<if test="planRepayDate != null and planRepayDate != ''">
+				and plan_repay_date &lt; #{planRepayDate}
+			</if>
+		</where>
+	</select>
+	<!--累计放款金额-->
+	<select id="cusumLoanTotalAmt" resultType="com.sunyard.woopay.data.po.FinanceControlQueryResultPo">
+		select sum(funder_pay_amt) cusumLoanAmt from order_log_pay
+		<where>
+			order_status in('3','6','7') and biz_type='01'
+			<if test="merchantId != null and !(merchantId).equals('')">
+				and merchant_id != #{merchantId}
+			</if>
+			<if test="funderId != null and !(funderId).equals('')">
+				and funder_id = #{funderId}
+			</if>
+			<if test="exeDate != null and !(exeDate).equals('')">
+				and trading_date &lt;= #{exeDate}
+			</if>
+		</where>
+	</select>
 	<!--累计逾期总金额-->
-	<select id="cusumOvdAmt" resultType="java.lang.String">
-		select sum(r.plan_repay_amt) from cr_repayment_plan r,cr_iou_info c
+	<select id="cusumOvdTotalAmt" resultType="com.sunyard.woopay.data.po.FinanceControlQueryResultPo">
+		select sum(r.plan_repay_amt) cusumOverdueAmt from cr_repayment_plan r,cr_iou_info c
 		<where>
 			r.iou_id= c.iou_id and r.overdue_day>'0'
 			<if test="merchantId != null and !(merchantId).equals('')">
@@ -63,48 +263,32 @@
 			<if test="funderId != null and !(funderId).equals('')">
 				and r.funder_id = #{funderId}
 			</if>
-		</where>
-	</select>
-
-	<!--在贷余额-->
-	<select id="onloanAmt" resultType="java.lang.String">
-		select sum(r.plan_repay_amt) from cr_repayment_plan r,cr_iou_info c
-		<where>
-			r.iou_id= c.iou_id and r.repay_status in('0','4')
-			<if test="merchantId != null and !(merchantId).equals('')">
-				and c.merchant_id != #{merchantId}
-			</if>
-			<if test="funderId != null and !(funderId).equals('')">
-				and r.funder_id = #{funderId}
+			<if test="exeDate != null and !(exeDate).equals('')">
+				and DATE_FORMAT(r.created_time, '%Y%m%d') &lt;= #{exeDate}
 			</if>
 		</where>
 	</select>
-
 	<!--累计提前清账数-->
-	<resultMap id="earlyclearMap" type="com.sunyard.woopay.data.dto.resp.EarlyclearRespDto">
-		<result property="payOrderId" column="pay_order_id"/>
-		<result property="num" column="num"/>
-	</resultMap>
-	<select id="cusumEarlyclearNum" resultMap="earlyclearMap">
-		select count(r.pay_order_id) num,r.pay_order_id pay_order_id from cr_repayment_plan r, cr_iou_info c
+	<select id="cusumEarlyclear" resultType="com.sunyard.woopay.data.po.FinanceControlQueryResultPo">
+		select count(distinct crp.pay_order_id) cusumEarlyclearNum from cr_repayment_plan crp,order_log_pay olp
 		<where>
-			r.iou_id = c.iou_id and r.PAY_ORDER_ID not in (select DISTINCT pay_order_id from cr_repayment_plan where OVERDUE_DAY>0)
-			and r.actual_repay_date is not null
+			crp.PAY_ORDER_ID=olp.order_id and crp.pay_order_id in
+			(select distinct pay_order_id where CURRENT_DAY='3' and OVERDUE_DAY='0' and ACTUAL_REPAY_DATE &lt; PLAN_REPAY_DATE)
+			and DATE_FORMAT(crp.created_time, '%Y%m%d') &lt;= #{exeDate}
 			<if test="merchantId != null and !(merchantId).equals('')">
-				and c.merchant_id != #{merchantId}
+				and olp.merchant_id != #{merchantId}
 			</if>
 			<if test="funderId != null and !(funderId).equals('')">
-				and r.funder_id = #{funderId}
+				and crp.funder_id = #{funderId}
 			</if>
-			group by r.pay_order_id having num=3
 		</where>
 	</select>
-
-	<!--累计放款金额-->
-	<select id="cusumLoanAmt" resultType="java.lang.String">
-		select sum(funder_pay_amt) from order_log_pay
+	<!--当日逾期还款订单数、当日逾期还款订单人数、当日逾期还款金额-->
+	<select id="ovdRepay" resultType="com.sunyard.woopay.data.po.FinanceControlQueryResultPo">
+		select sum(order_sum_amt) ovdRepayAmt ,count(distinct PRNT_ORDER_ID) ovdRepayOrderNum,count(distinct customer_id) ovdRepayCustNum from order_log_pay
 		<where>
-			order_status in('3','6') and biz_type='01'
+			order_id in(
+			select repay_order_id from cr_repayment_plan where ACTUAL_REPAY_DATE>PLAN_REPAY_DATE and ACTUAL_REPAY_DATE = #{exeDate})
 			<if test="merchantId != null and !(merchantId).equals('')">
 				and merchant_id != #{merchantId}
 			</if>
@@ -113,108 +297,53 @@
 			</if>
 		</where>
 	</select>
-
-	<!--处于逾期状态总金额-->
-	<select id="overdueStatusAmt" resultType="java.lang.String">
-		select sum(c.plan_repay_amt) from cr_repayment_plan c,cr_iou_info i
+	<!--当日需回购金额-->
+	<select id="todayBaybackAmt" resultType="java.lang.String">
+		select sum(plan_repay_amt) from cr_repayment_plan where pay_order_id = #{payOrderId} and current_day>=#{currentDay}
+	</select>
+	<select id="repaymentBayBack" resultType="com.sunyard.woopay.credit.entity.CrRepaymentPlan">
+		select crp.* from cr_repayment_plan crp,order_log_pay olp
 		<where>
-			c.iou_id = i.iou_id and c.repay_status='4'
-			<if test="funderId != null and !funderId.equals('')">
-				and c.funder_id = #{funderId}
+			crp.pay_order_id=olp.order_id and crp.OVERDUE_DAY>5 and (crp.ACTUAL_REPAY_DATE > #{exeDate} or crp.ACTUAL_REPAY_DATE is null)
+			<if test="exeDate != null and exeDate != ''">
+				and crp.PLAN_REPAY_DATE = #{sixDate}
 			</if>
-			<if test="merchantId != null and !(merchantId).equals('')">
-				and i.merchant_id != #{merchantId}
+			<if test="funderId != null and funderId != ''">
+				and crp.funder_id = #{funderId}
+			</if>
+			<if test="merchantId != null and merchantId != ''">
+				and olp.merchant_id != #{merchantId}
 			</if>
 		</where>
 	</select>
-
-	<update id="updateFinanceControl" parameterType="com.sunyard.woopay.data.entity.DataboardFinanceControl">
-		update databoard_finance_control
-		<set>
-			<if test="dataFinanceControl.loanTotalAmt!=null and dataFinanceControl.loanTotalAmt !=''">
-				loan_total_amt = loan_total_amt + #{dataFinanceControl.loanTotalAmt,jdbcType=DECIMAL},
-				cusum_loan_amt = cusum_loan_amt + #{dataFinanceControl.loanTotalAmt,jdbcType=DECIMAL},
-				onloan_total_amt = onloan_total_amt + #{dataFinanceControl.loanTotalAmt,jdbcType=DECIMAL},
+	<!--累计需回购金额-->
+	<select id="baybackAmt" resultType="com.sunyard.woopay.data.po.FinanceControlQueryResultPo">
+		select sum(d.PLAN_REPAY_AMT) as cusumBuybackAmt from order_log_pay c,
+		( select * from cr_repayment_plan cr inner join ( select pay_order_id as payOrderId, min(CURRENT_DAY) as currentDay
+		from cr_repayment_plan where PAY_ORDER_ID in ( select distinct pay_order_id from cr_repayment_plan where OVERDUE_DAY > 5
+		and (ACTUAL_REPAY_DATE > #{exeDate} or ACTUAL_REPAY_DATE is null) and pay_order_id not in
+		(select REFUND_ORI_ORDER_ID from order_log_refund where LEFT(refund_time, 8) &lt;= #{exeDate}) and DATE_FORMAT(created_time, '%Y%m%d') &lt;= #{exeDate})
+		and (ACTUAL_REPAY_DATE > #{exeDate} or ACTUAL_REPAY_DATE is null) group by pay_order_id )
+		tt on cr.PAY_ORDER_ID = tt.payOrderId where cr.PAY_ORDER_ID = tt.payOrderId and cr.CURRENT_DAY >= tt.currentDay ) d
+		<where>
+			c.order_id = d.pay_order_id
+			<if test="merchantId != null">
+				and c.MERCHANT_ID != #{merchantId}
 			</if>
-			<if test="dataFinanceControl.returnTotalAmt!=null and dataFinanceControl.returnTotalAmt !=''">
-				return_total_amt = return_total_amt + #{dataFinanceControl.returnTotalAmt,jdbcType=DECIMAL},
-				onloan_total_amt = onloan_total_amt - #{dataFinanceControl.returnTotalAmt,jdbcType=DECIMAL},
+			<if test="funderId != null">
+				and c.funder_id = #{funderId}
 			</if>
-			<if test="dataFinanceControl.onloanTotalAmt!=null and dataFinanceControl.onloanTotalAmt !=''">
-				onloan_total_amt = onloan_total_amt + #{dataFinanceControl.onloanTotalAmt,jdbcType=DECIMAL},
-			</if>
-			<if test="dataFinanceControl.prepayOrderNum!=null and dataFinanceControl.prepayOrderNum !=''">
-				prepay_order_num = prepay_order_num + #{dataFinanceControl.prepayOrderNum,jdbcType=INTEGER},
-			</if>
-			<if test="dataFinanceControl.prepayCustNum!=null and dataFinanceControl.prepayCustNum !=''">
-				prepay_cust_num = prepay_cust_num + #{dataFinanceControl.prepayCustNum,jdbcType=INTEGER},
-			</if>
-			<if test="dataFinanceControl.todayEarlyclearNum!=null and dataFinanceControl.todayEarlyclearNum !=''">
-				today_earlyclear_num = today_earlyclear_num + #{dataFinanceControl.todayEarlyclearNum,jdbcType=INTEGER},
-			</if>
-			<if test="dataFinanceControl.todayEarlyclearCustNum!=null and dataFinanceControl.todayEarlyclearCustNum !=''">
-				today_earlyclear_cust_num = today_earlyclear_cust_num + #{dataFinanceControl.todayEarlyclearCustNum,jdbcType=INTEGER},
-			</if>
-			<if test="dataFinanceControl.cusumEarlyclearNum!=null and dataFinanceControl.cusumEarlyclearNum !=''">
-				cusum_earlyclear_num = cusum_earlyclear_num + #{dataFinanceControl.cusumEarlyclearNum,jdbcType=INTEGER},
-			</if>
-			<if test="dataFinanceControl.ovdOrderNum!=null and dataFinanceControl.ovdOrderNum !=''">
-				ovd_order_num =  #{dataFinanceControl.ovdOrderNum,jdbcType=INTEGER},
-			</if>
-			<if test="dataFinanceControl.ovdCustNum!=null and dataFinanceControl.ovdCustNum !=''">
-				ovd_cust_num =  #{dataFinanceControl.ovdCustNum,jdbcType=INTEGER},
-			</if>
-			<if test="dataFinanceControl.ovdTotalAmt!=null and dataFinanceControl.ovdTotalAmt !=''">
-				ovd_total_amt =  #{dataFinanceControl.ovdTotalAmt,jdbcType=DECIMAL},
-			</if>
-			<if test="dataFinanceControl.cusumOverdueAmt!=null and dataFinanceControl.cusumOverdueAmt !=''">
-				cusum_overdue_amt =  #{dataFinanceControl.cusumOverdueAmt,jdbcType=DECIMAL},
-			</if>
-			<if test="dataFinanceControl.cusumLoanAmt!=null and dataFinanceControl.cusumLoanAmt !=''">
-				cusum_loan_amt =  #{dataFinanceControl.cusumLoanAmt,jdbcType=DECIMAL},
-			</if>
-			<if test="dataFinanceControl.todayBuybackAmt!=null and dataFinanceControl.todayBuybackAmt !=''">
-				today_buyback_amt =  #{dataFinanceControl.todayBuybackAmt,jdbcType=DECIMAL},
-			</if>
-			<if test="dataFinanceControl.cusumBuybackAmt!=null and dataFinanceControl.cusumBuybackAmt !=''">
-				cusum_buyback_amt =  #{dataFinanceControl.cusumBuybackAmt,jdbcType=DECIMAL},
-			</if>
-			<if test="dataFinanceControl.ovdRepayOrderNum!=null and dataFinanceControl.ovdRepayOrderNum !=''">
-				ovd_repay_order_num = ovd_repay_order_num + #{dataFinanceControl.ovdRepayOrderNum,jdbcType=INTEGER},
-				<if test="dataFinanceControl.todayOvdOrderNum!=null and dataFinanceControl.todayOvdOrderNum !=''">
-					today_ovd_order_num = today_ovd_order_num - #{dataFinanceControl.todayOvdOrderNum,jdbcType=INTEGER},
-				</if>
-			</if>
-		    <if test="dataFinanceControl.ovdRepayOrderNum == null">
-				<if test="dataFinanceControl.todayOvdOrderNum!=null and dataFinanceControl.todayOvdOrderNum !=''">
-					today_ovd_order_num = #{dataFinanceControl.todayOvdOrderNum,jdbcType=INTEGER},
-				</if>
-			</if>
-			<if test="dataFinanceControl.ovdRepayCustNum!=null and dataFinanceControl.ovdRepayCustNum !=''">
-				ovd_repay_cust_num = ovd_repay_cust_num + #{dataFinanceControl.ovdRepayCustNum,jdbcType=INTEGER},
-			</if>
-			<if test="dataFinanceControl.overdueStatusAmt!=null and dataFinanceControl.overdueStatusAmt !=''">
-				overdue_status_amt =  #{dataFinanceControl.overdueStatusAmt,jdbcType=DECIMAL},
-			</if>
-
-			<if test="dataFinanceControl.ovdRepayAmt!=null and dataFinanceControl.ovdRepayAmt !=''">
-				ovd_repay_amt = ovd_repay_amt + #{dataFinanceControl.ovdRepayAmt,jdbcType=DECIMAL},
-				cusum_overdue_amt = cusum_overdue_amt - #{dataFinanceControl.ovdRepayAmt,jdbcType=DECIMAL},
-				overdue_status_amt = overdue_status_amt - #{dataFinanceControl.ovdRepayAmt,jdbcType=DECIMAL},
-			</if>
-			UPDATED_TIME = now()
-		</set>
-		where finance_control_date = #{nowDate,jdbcType=DATE} and
-		      funder_id = #{dataFinanceControl.funderId,jdbcType=VARCHAR}
-	</update>
+		</where>
+	</select>
 
     <resultMap id="queryMap" type="com.sunyard.woopay.data.dto.resp.order.board.FinanceControlQueryListRespDto">
         <result property="cusumEarlyclearRate" column="cusumEarlyclearRate"/>
         <result property="financeControlDate" column="finance_control_date"/>
     </resultMap>
 	<select id="queryFinanceControl" resultMap="queryMap">
-		select var.*,IFNULL(var.overdue_status_amt,'0') cusumOverdueAmt,var.onloan_total_amt onLoanAmt, IFNULL(ROUND(var.cusum_earlyclear_num/c.cusum_order_num,4),'0') as cusumEarlyclearRate,
-		IFNULL(ROUND(var.cusum_buyback_amt/var.cusum_loan_amt,4),'0') as riskInvestmentRate, var.prepay_order_num-var.today_earlyclear_num as prepayOrderNum,
+		select var.*,IFNULL(var.overdue_status_amt,'0') cusumOverdueAmt,var.onloan_total_amt onLoanAmt,
+		       IFNULL(ROUND(var.cusum_earlyclear_num/c.cusum_order_num,4),'0') as cusumEarlyclearRate,
+		IFNULL(ROUND(var.cusum_buyback_amt/var.cusum_loan_amt,4),'0') as riskInvestmentRate,
 		IFNULL(ROUND(var.overdue_status_amt/var.onloan_total_amt,4),'0') as overdueRate,
 		IFNULL(ROUND(var.overdue_status_amt/c.cusum_gmv,4),'0') as overdueGmvRate from(select
 		d.* from databoard_finance_control d LEFT JOIN databoard_trx t on d.finance_control_date = t.trx_date) var

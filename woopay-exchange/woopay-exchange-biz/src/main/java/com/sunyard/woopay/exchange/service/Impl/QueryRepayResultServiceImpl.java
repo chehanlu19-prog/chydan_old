@@ -6,10 +6,8 @@ import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.RepayStatusEnum;
 import com.sunyard.woopay.common.core.constant.errorCodeEnums.BizDealError;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
-import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
-import com.sunyard.woopay.common.core.exception.CreditException;
 import com.sunyard.woopay.common.core.exception.OrderPayDealException;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
@@ -20,7 +18,10 @@ import com.sunyard.woopay.credit.dto.req.RepaymentPlanReqDto;
 import com.sunyard.woopay.credit.dto.resp.PaymentPlanRespDto;
 import com.sunyard.woopay.credit.dto.resp.RepayPlanListRespDto;
 import com.sunyard.woopay.data.entity.OrderLogPay;
-import com.sunyard.woopay.exchange.dto.*;
+import com.sunyard.woopay.exchange.dto.GoodInfo;
+import com.sunyard.woopay.exchange.dto.QueryRepayResulReqDto;
+import com.sunyard.woopay.exchange.dto.QueryRepayResultRespDto;
+import com.sunyard.woopay.exchange.dto.RepayOrderInfoDto;
 import com.sunyard.woopay.exchange.service.AbstractCommonReqService;
 import com.sunyard.woopay.service.order.dto.req.PayOrderQueryReqDto;
 import com.sunyard.woopay.service.order.dto.resp.PayOrderQueryInfoRespDto;
@@ -28,10 +29,10 @@ import com.sunyard.woopay.service.order.dto.resp.RePayOrderQueryInfoRespDto;
 import com.sunyard.woopay.service.order.feign.WoopayOrderFeign;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang.StringEscapeUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.*;
 
 /**
@@ -218,7 +219,7 @@ public class QueryRepayResultServiceImpl extends AbstractCommonReqService<QueryR
 
         BeanUtils.copyProperties(orderLogPay,repayOrderInfoDto);
         repayOrderInfoDto.setPaySumAmt(orderLogPay.getOrderSumAmt());
-
+		repayOrderInfoDto.setActualPayAmt(orderLogPay.getOrderSumAmt());
 //        repayOrderInfoDto.setPayAmt(orderLogPay.getPayAmt());
         //goodInfoList
         if(orderLogPay.getGoodInfoList()!=null && orderLogPay.getGoodInfoList()!=""){
@@ -230,6 +231,18 @@ public class QueryRepayResultServiceImpl extends AbstractCommonReqService<QueryR
         if(StringUtils.isNotEmpty(orderLogPay.getIouId())){
             List<RepayOrderInfoDto.RepayPlanDtoList>  repayPlanList= queryRepayPlanList(orderLogPay.getOrderId());
             repayOrderInfoDto.setRepayPlanList(repayPlanList);
+			BigDecimal actualPayAmt = orderLogPay.getPayAmt();
+			for (RepayOrderInfoDto.RepayPlanDtoList repayPlanDto : repayPlanList){
+				if(RepayStatusEnum.REPAY_SUCCESS.getCode().equals(repayPlanDto.getRepayStatus())){
+					actualPayAmt = actualPayAmt.add(new BigDecimal(repayPlanDto.getActualRepayAmt()));
+				}else {
+					actualPayAmt = actualPayAmt.add(new BigDecimal(repayPlanDto.getPlanRepayAmt()));
+					if (StringUtils.isNotEmpty(repayPlanDto.getOverdueAmt())){
+						actualPayAmt = actualPayAmt.add(new BigDecimal(repayPlanDto.getOverdueAmt()));
+					}
+				}
+			}
+			repayOrderInfoDto.setActualPayAmt(actualPayAmt);
         }
 
         return repayOrderInfoDto;

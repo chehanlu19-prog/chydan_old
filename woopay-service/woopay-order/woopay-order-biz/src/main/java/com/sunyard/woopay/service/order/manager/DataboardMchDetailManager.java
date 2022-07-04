@@ -4,6 +4,7 @@ import com.alibaba.excel.EasyExcel;
 import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.BeanUtils;
+import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.data.dto.resp.order.board.QueryMchAssetsListRespDto;
 import com.sunyard.woopay.data.dto.resp.order.board.QueryMchAssetsRespDto;
 import com.sunyard.woopay.data.dto.resp.order.board.QueryMchDetailListRespDto;
@@ -12,7 +13,6 @@ import com.sunyard.woopay.service.order.dto.req.order.borad.QueryDataBoardMchDet
 import com.sunyard.woopay.service.order.dto.resp.MchAssetsExportRespDto;
 import com.sunyard.woopay.service.order.dto.resp.MchDetailExportRespDto;
 import com.sunyard.woopay.service.order.service.DataboardMchDetailService;
-import com.sunyard.woopay.service.order.utils.FileUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -87,18 +87,21 @@ public class DataboardMchDetailManager {
 				for (QueryMchDetailListRespDto mchDetailRespPo :respDto.getList()){
 					MchDetailExportRespDto  mchDetailExportRespDto = new MchDetailExportRespDto();
 					BeanUtils.copyProperties(mchDetailRespPo,mchDetailExportRespDto);
-					if(null == mchDetailRespPo.getServiceFeeIncome()){
-						mchDetailExportRespDto.setServiceFeeIncome("0.00%");
-					}else{
-						mchDetailExportRespDto.setServiceFeeIncome(mchDetailRespPo.getServiceFee()+"%");
-					}
 					if(null != mchDetailRespPo.getRakeBakeFee()){
 						mchDetailExportRespDto.setRakeBakeFee(mchDetailRespPo.getRakeBakeFee()+"%");
+					}else{
+						mchDetailExportRespDto.setRakeBakeFee("-");
+					}
+					if(null != mchDetailRespPo.getServiceFee()){
+						mchDetailExportRespDto.setServiceFee(mchDetailRespPo.getServiceFee()+"%");
+					}else{
+						mchDetailExportRespDto.setServiceFee("-");
 					}
 					mchDetailExportRespDto.setMchDetailDate(mchDetailRespPo.getMchDetailDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
 					mchDetailExportRespDto.setPayTotalAmt(String.valueOf(mchDetailRespPo.getPayTotalAmt()));
 					mchDetailExportRespDto.setRefundTotalAmt(String.valueOf(mchDetailRespPo.getRefundTotalAmt()));
 					mchDetailExportRespDto.setServiceFeeIncome(String.valueOf(mchDetailRespPo.getServiceFeeIncome()));
+					mchDetailExportRespDto.setCustUnitPrice(String.valueOf(mchDetailRespPo.getCustUnitPrice()));
 					respDtos.add(mchDetailExportRespDto);
 				}
 			}
@@ -152,7 +155,22 @@ public class DataboardMchDetailManager {
 					BeanUtils.copyProperties(mchAssetsRespPo,mchAssetsExportRespDto);
 					mchAssetsExportRespDto.setMchDetailDate(mchAssetsRespPo.getMchDetailDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
 					mchAssetsExportRespDto.setMchOvdOrderAmt(String.valueOf(mchAssetsRespPo.getMchOvdOrderAmt()));
-					mchAssetsExportRespDto.setMerchantUsableQuota(String.valueOf(mchAssetsRespPo.getMerchantUsableQuota()));
+					if(null == mchAssetsRespPo.getMerchantUsableQuota()){
+						mchAssetsExportRespDto.setMerchantUsableQuota("-");
+					}else{
+						mchAssetsExportRespDto.setMerchantUsableQuota(String.valueOf(mchAssetsRespPo.getMerchantUsableQuota()));
+					}
+					if(null == mchAssetsRespPo.getMerchantDefaultQuota()){
+						mchAssetsExportRespDto.setMerchantDefaultQuota("-");
+					}else{
+						mchAssetsExportRespDto.setMerchantDefaultQuota(String.valueOf(mchAssetsRespPo.getMerchantDefaultQuota()));
+					}
+					if(StringUtils.isEmpty(mchAssetsRespPo.getMerchantInvalidTime())){
+						mchAssetsExportRespDto.setMerchantInvalidTime("-");
+					}else{
+						mchAssetsExportRespDto.setMerchantInvalidTime(String.valueOf(mchAssetsRespPo.getMerchantInvalidTime()));
+					}
+
 					respDtos.add(mchAssetsExportRespDto);
 				}
 			}

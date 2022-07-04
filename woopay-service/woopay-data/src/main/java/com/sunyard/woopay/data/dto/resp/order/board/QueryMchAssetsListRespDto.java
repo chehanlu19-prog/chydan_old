@@ -37,7 +37,7 @@ public class QueryMchAssetsListRespDto {
 	 * 商户授信额度
 	 */
 	@ApiModelProperty(value="商户授信额度")
-	private String merchantDefaultQuota;
+	private BigDecimal merchantDefaultQuota;
 
 	/**
 	 * 商户额度有效期

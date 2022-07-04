@@ -31,8 +31,6 @@ import com.sunyard.woopay.service.order.dto.req.order.borad.QueryDataBoardFinanc
  */
 public interface DataboardFinanceControlService extends IService<DataboardFinanceControl> {
 
-	int saveOrUpdate(DataboardFinanceControl databoardFinanceControl, String nowDate,String merchantId);
-
 	FinanceControlQueryRespDto queryFinanceControl(Page page, QueryDataBoardFinanceReqDto reqDto);
 
 }

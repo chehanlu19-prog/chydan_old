@@ -27,7 +27,7 @@ public enum ParamValidateError implements EnumAware {
 
     // 传递参数合法性校验异常（例如正则长度校验等）
     BASE64_DECODE_ERROR("BASE64_DECODE_ERROR", "业务数据BASE64解码失败"),
-    BIZCONTENT_NOT_JSON("BIZCONTENT_NOT_JSON", "bizConten不是JSON格式"),
+    BIZCONTENT_NOT_JSON("BIZCONTENT_NOT_JSON", "bizContent不是JSON格式"),
     REQ_REF_AMT_ERROR("REQ_REF_AMT_ERROR", "请求退款金额不合法"),
     REQ_DATE_ILL("REQ_DATE_ILL", "请求日期格式不合法"),
     REQ_TIME_ILL("REQ_TIME_ILL", "请求时间格式不合法"),
@@ -88,6 +88,16 @@ public enum ParamValidateError implements EnumAware {
     PARAM_ILLEGAL_CHARACTER("PARAM_ILLEGAL_CHARACTER", "参数【%s】存在非法字符"),
     PARAM_MISS_ERROR("PARAM_MISS_ERROR", "参数【%s】必输"),
 	QUANTITY_NOT_MATCH("QUANTITY_NOT_MATCH", "商品数量必须是正整数"),
+	//保证金
+	MISS_USABLE_AMT("MISS_USABLE_AMT","缺少冻结金额"),
+	MISS_CHANGED_TIME("MISS_CHANGED_TIME","缺少变动时间"),
+	MISS_FROZEN_AMT("MISS_FROZEN_AMT","缺少冻结金额"),
+	MISS_DEPOSIT_RATIO("MISS_DEPOSIT_RATIO","缺少保证金比例"),
+	MISS_ORDER_ID("MISS_ORDER_ID","缺少订单号"),
+	MISS_REPAY_PLAN_LIST("MISS_REPAY_PLAN_LIST","缺少还款计划列表"),
+	WRONG_NOTICE_TYPE("WRONG_NOTICE_TYPE","错误的通知类型"),
+	MISS_CHANGE_FROZEN_AMT("MISS_CHANGE_FROZEN_AMT","缺少变动的冻结金额"),
+	MISS_CHANGE_USABLE_AMT("MISS_CHANGE_USABLE_AMT","缺少变动的可用金额"),
     ;
     private String code;
     private String msg;

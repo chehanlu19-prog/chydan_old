@@ -157,6 +157,16 @@ public class AdjustManage {
 							log.info("调整流水【{}】的原订单【{}】在支付中，更新订单流水",adjustDto.getAdjustMktId(),oriOrderLogPay.getOrderId());
 							closeOrderPaying(oriOrderLogPay);
 							break;
+						case "5":
+							//已经取消订单 关闭营销
+							log.info("调整流水【{}】的原订单【{}】在支付取消，关闭营销",adjustDto.getAdjustMktId(),oriOrderLogPay.getOrderId());
+							updateAdjust(oriOrderLogPay);
+							break;
+						case "4":
+							//支付失败 关闭营销
+							log.info("调整流水【{}】的原订单【{}】在支付取消，关闭营销",adjustDto.getAdjustMktId(),oriOrderLogPay.getOrderId());
+							updateAdjust(oriOrderLogPay);
+							break;
 						default:break;
 					}
 				}
@@ -235,7 +245,7 @@ public class AdjustManage {
 				List<PayOrderQueryInfoRespDto> orderLogPayList = orderLogPayListDto.getPayOrderQueryInfoRespDtoList();
 				for(PayOrderQueryInfoRespDto orderLogPay : orderLogPayList) {
 					if (orderLogPay.getPrntOrderId().equals(orderLogPay.getOrderId())) {
-						reqDto.setOrderId(ordPay.getOrderId());
+						reqDto.setOrderId(orderLogPay.getOrderId());
 					}
 				}
 				reqDto.setOrderType("06");//还款单
@@ -291,7 +301,7 @@ public class AdjustManage {
 			OrderColseDto.setPaymentTxSN(galleryId);
 			OrderColseDto.setTxSN(sequence.nextNo());
 			log.info("订单关闭输入信息：【{}】", OrderColseDto);
-			R r = cpcnServiceFeign.orderColse(OrderColseDto);
+			R r = cpcnServiceFeign.orderColse(OrderColseDto, SecurityConstants.FROM_IN);
 			log.info("订单关闭返回结果：{}",r);
 			if(r.isFail() || r.getData()==null){
 				log.info("营销调整关闭订单失败");
