@@ -15,9 +15,9 @@ import com.sunyard.woopay.common.log.service.LogService;
 import com.sunyard.woopay.common.log.service.impl.LogServiceImpl;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.exchange.enums.OrderPayDealError;
-import com.sunyard.woopay.service.calc.api.feign.TxnBaseFeign;
 import com.sunyard.woopay.service.calc.entity.MajorEventLog;
 import com.sunyard.woopay.service.calc.entity.RiskManageErrorLog;
+import com.sunyard.woopay.service.core.api.feign.CoreFeign;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
@@ -49,7 +49,7 @@ public class LogAspect {
     private LogService logService;
 
     @Autowired
-    private TxnBaseFeign txnBaseFeign;
+    private CoreFeign coreFeign;
 
     @Autowired
     @Qualifier("snowflakeSequence")
@@ -140,7 +140,7 @@ public class LogAspect {
     }
 
     private void validateBlacklist(String bizSysId, String userId) {
-        R result = txnBaseFeign.selectBlacklistByBizSysIdAndBizUsrId(bizSysId, userId);
+        R result = coreFeign.selectBlacklistByBizSysIdAndBizUsrId(bizSysId, userId);
         if (result == null) {
             throw new OrderPayDealException(OrderPayDealError.BASE_TEX_SERVICE_ERROR);
         }

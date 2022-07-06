@@ -9,8 +9,7 @@ import com.sunyard.woopay.credit.dto.req.UploadFilesReqDto;
 import com.sunyard.woopay.credit.dto.resp.UploadFilesRespDto;
 import com.sunyard.woopay.credit.exception.IntoException;
 import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
-import com.sunyard.woopay.service.calc.api.feign.TxnBaseFeign;
-import com.sunyard.woopay.service.calc.entity.SysFile;
+import com.sunyard.woopay.service.core.api.feign.CoreFeign;
 import com.sunyard.woopay.service.message.api.feign.MessageNotifyFeign;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -36,12 +35,12 @@ public class IntoManager {
     @Autowired
     @Qualifier("snowflakeSequence")
     private Sequence sequence;
-    @Autowired
+    @Autowired(required = false)
     private AccountServiceFeign accountServiceFeign;
-    @Autowired
+    @Autowired(required = false)
     private MessageNotifyFeign messageNotifyFeign;
-    @Autowired
-    private TxnBaseFeign txnBaseFeign;
+    @Autowired(required = false)
+    private CoreFeign coreFeign;
 
     /**
      * 上传文件
@@ -80,9 +79,9 @@ public class IntoManager {
                 sysFile.setUpdateTime(LocalDateTime.now());
                 sysFile.setDelFlag("0");
 
-                log.info("txnBaseFeign.filerecordSave请求参数:{}", JSON.toJSON(sysFile));
-                Object rest = txnBaseFeign.filerecordSave(sysFile);
-                log.info("txnBaseFeign.filerecordSave响应参数:{}", JSON.toJSON(rest));
+                log.info("coreFeign.filerecordSave请求参数:{}", JSON.toJSON(sysFile));
+                Object rest = coreFeign.filerecordSave(sysFile);
+                log.info("coreFeign.filerecordSave响应参数:{}", JSON.toJSON(rest));
                 UploadFilesRespDto uploadFilesRes = new UploadFilesRespDto(fileId);
                 return R.ok(uploadFilesRes);
             } else {

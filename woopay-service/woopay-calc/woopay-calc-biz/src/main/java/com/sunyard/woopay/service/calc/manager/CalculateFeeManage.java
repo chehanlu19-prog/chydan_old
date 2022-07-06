@@ -94,7 +94,9 @@ public class CalculateFeeManage {
 			}
 
 		} else if (REFUND_FEE_TYPE.equals(reqDto.getType())) {
-			queryWrapper.eq("BLNG_SRC_TYPE", SRC_TYPE_MERCHANT);
+			//退款备付金不存在，直接报错
+			return R.failed(CalcFeeError.NO_CALC_RULE.getMsg());
+			/*queryWrapper.eq("BLNG_SRC_TYPE", SRC_TYPE_MERCHANT);
 			queryWrapper.eq("BLNG_SRC_ID", reqDto.getBlingSrcId());
 			queryWrapper.eq("TYPE", REFUND_FEE_TYPE);
 			queryWrapper.eq("STATUS", OPEN);
@@ -110,9 +112,11 @@ public class CalculateFeeManage {
 				queryWrapper.eq("DELETED_FLAG", "0");
 //				calcCostRule = calcCostRuleService.getOne(queryWrapper);
 				calcCostRule=checkCalc(queryWrapper,reqDto.getCategory());
-			}
+			}*/
 		} else if (GALLERY_FEE_TYPE.equals(reqDto.getType())) {
-			queryWrapper.eq("BLNG_SRC_TYPE", SRC_TYPE_PLATFORM);
+			//如果商户配置了通道手续费，优先用商户的通道手续费，没有再采用平台的
+			//先查商户配了通道手续费
+			queryWrapper.eq("BLNG_SRC_TYPE", SRC_TYPE_MERCHANT);
 			queryWrapper.eq("TYPE", GALLERY_FEE_TYPE);
 			queryWrapper.eq("STATUS", OPEN);
 			queryWrapper.eq("DELETED_FLAG", "0");
@@ -120,6 +124,19 @@ public class CalculateFeeManage {
 			queryWrapper.eq("PAY_METH_ID", reqDto.getPayMethId());
 			queryWrapper.eq("PAY_CHANNEL", reqDto.getPayChannel());
 			calcCostRule = calcCostRuleService.getOne(queryWrapper);
+			if(calcCostRule == null|| isEmpty(calcCostRule.getFormula())){
+				//再查平台的通道手续费
+				queryWrapper.clear();
+				queryWrapper.eq("BLNG_SRC_TYPE", SRC_TYPE_PLATFORM);
+				queryWrapper.eq("TYPE", GALLERY_FEE_TYPE);
+				queryWrapper.eq("STATUS", OPEN);
+				queryWrapper.eq("DELETED_FLAG", "0");
+				queryWrapper.eq("BLNG_GALLERY_NO", reqDto.getBlngGalleryNo());
+				queryWrapper.eq("PAY_METH_ID", reqDto.getPayMethId());
+				queryWrapper.eq("PAY_CHANNEL", reqDto.getPayChannel());
+				calcCostRule = calcCostRuleService.getOne(queryWrapper);
+			}
+
 		} else if (WITHDRAWAL_FEE_TYPE.equals(reqDto.getType())){
 			queryWrapper.eq("BLNG_SRC_TYPE", SRC_TYPE_PLATFORM);
 			queryWrapper.eq("TYPE", reqDto.getType());

@@ -7,31 +7,23 @@ import com.sunyard.woopay.common.core.constant.enums.*;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.exception.OrderPayDealException;
-import com.sunyard.woopay.common.core.exception.ParamValidateMissException;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
-import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.credit.dto.req.QuotaChangeReqDto;
-import com.sunyard.woopay.credit.dto.req.RiskSpendReqDto;
-import com.sunyard.woopay.credit.dto.resp.RiskSpendRespDto;
 import com.sunyard.woopay.data.entity.CoreCustomerInf;
-import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.exchange.dto.DevcInfo;
 import com.sunyard.woopay.exchange.dto.OrderPayReqDto;
 import com.sunyard.woopay.exchange.dto.OrderPayRespDto;
 import com.sunyard.woopay.exchange.enums.OrderPayDealError;
-import com.sunyard.woopay.exchange.enums.ParamValidateError;
 import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
 import com.sunyard.woopay.service.account.dto.req.BookQueryReqDto;
 import com.sunyard.woopay.service.account.dto.req.ElecAcctQueryReqDto;
 import com.sunyard.woopay.service.account.dto.resp.BookQueryRespDto;
 import com.sunyard.woopay.service.account.dto.resp.ElecAcctQueryRespDto;
-import com.sunyard.woopay.service.calc.api.feign.TxnBaseFeign;
-import com.sunyard.woopay.service.calc.dto.CalcuFeeReqDto;
 import com.sunyard.woopay.service.channel.dto.request.OrderColseDto;
 import com.sunyard.woopay.service.channel.dto.request.PayApiDto;
 import com.sunyard.woopay.service.channel.dto.request.SplitItem;
@@ -39,6 +31,7 @@ import com.sunyard.woopay.service.channel.dto.response.OrderColseResDto;
 import com.sunyard.woopay.service.channel.dto.response.PayApiResDto;
 import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
 import com.sunyard.woopay.service.core.api.feign.CoreFeign;
+import com.sunyard.woopay.service.core.dto.req.CalcuFeeReqDto;
 import com.sunyard.woopay.service.order.dto.req.*;
 import com.sunyard.woopay.service.order.dto.resp.GalleryCreateRespDto;
 import com.sunyard.woopay.service.order.dto.resp.GalleryQueryListRespDto;
@@ -87,8 +80,8 @@ public class GalleryOrderManager {
     @Autowired(required = false)
     private AccountServiceFeign accountServiceFeign;
 
-	@Autowired(required = false)
-	private TxnBaseFeign txnBaseFeign;
+	/*@Autowired(required = false)
+	private CoreFeign coreFeign;*/
 
 	//商户APPID
 	@Value("${woopay.appId.applet}")
@@ -559,7 +552,7 @@ public class GalleryOrderManager {
 		if(orderLogPay.getBizType().equals(BizTypeEnum.ALL.getCode())){//全额付不收平台服务费
 			platFeeAmt="0";
 		}else {
-			R platCalcResult =txnBaseFeign.calclateFee(platCalcuFee);
+			R platCalcResult =coreFeign.calclateFee(platCalcuFee);
 			log.info("调【计费中心】计算平台服务费出参:{}",platCalcResult);
 			if(!platCalcResult.isSuccess()){
 				throw new OrderPayDealException(platCalcResult.getCode()+"",platCalcResult.getMsg());
@@ -583,7 +576,7 @@ public class GalleryOrderManager {
 		if(orderLogPay.getBizType().equals(BizTypeEnum.ALL.getCode())){//全额付不收退款备付金
 			refundPreAmt="0";
 		}else {
-			R refundCalcResult =txnBaseFeign.calclateFee(refundCalcuFee);
+			R refundCalcResult =coreFeign.calclateFee(refundCalcuFee);
 			log.info("调【计费中心】计算退款备付金费用出参:{}",refundCalcResult);
 			if(!refundCalcResult.isSuccess()){
 				throw new OrderPayDealException(refundCalcResult.getCode()+"",refundCalcResult.getMsg());
@@ -605,7 +598,7 @@ public class GalleryOrderManager {
 		gallerycalcuFee.setPayMethId(reqContentDto.getPayMethId());
 		gallerycalcuFee.setPayChannel("02");
 		log.info("调【计费中心】计算通道手续费入参:{}",gallerycalcuFee);
-		R galleryCalcResult =txnBaseFeign.calclateFee(gallerycalcuFee);
+		R galleryCalcResult =coreFeign.calclateFee(gallerycalcuFee);
 		log.info("调【计费中心】计算通道手续费出参:{}",galleryCalcResult);
 		if(!galleryCalcResult.isSuccess()){
 			throw new OrderPayDealException(galleryCalcResult.getCode()+"",galleryCalcResult.getMsg());
