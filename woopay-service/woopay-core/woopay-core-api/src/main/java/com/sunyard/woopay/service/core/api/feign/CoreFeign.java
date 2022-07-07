@@ -15,6 +15,7 @@ import com.sunyard.woopay.service.core.dto.resp.CoreStoreResultDto;
 import com.sunyard.woopay.service.core.dto.resp.QueryFeeRespDto;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.*;
+import com.sunyard.woopay.service.core.entity.SysFile;
 
 import java.util.List;
 

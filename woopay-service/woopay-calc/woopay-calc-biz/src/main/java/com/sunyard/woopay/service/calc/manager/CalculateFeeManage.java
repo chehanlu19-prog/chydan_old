@@ -1,3 +1,4 @@
+/*
 package com.sunyard.woopay.service.calc.manager;
 
 import cn.hutool.json.JSONUtil;
@@ -28,11 +29,13 @@ import static com.sunyard.woopay.service.calc.constant.BlngSrcTypeConst.SRC_TYPE
 import static com.sunyard.woopay.service.calc.constant.CalcFeeRuleStatusConst.OPEN;
 import static com.sunyard.woopay.service.calc.constant.CalcFeeTypeConst.*;
 
+*/
 /**
  * @author jiy.fang
  * @description
  * @date 2021/12/4 16:51
- */
+ *//*
+
 
 @Service
 @AllArgsConstructor
@@ -96,7 +99,8 @@ public class CalculateFeeManage {
 		} else if (REFUND_FEE_TYPE.equals(reqDto.getType())) {
 			//退款备付金不存在，直接报错
 			return R.failed(CalcFeeError.NO_CALC_RULE.getMsg());
-			/*queryWrapper.eq("BLNG_SRC_TYPE", SRC_TYPE_MERCHANT);
+			*/
+/*queryWrapper.eq("BLNG_SRC_TYPE", SRC_TYPE_MERCHANT);
 			queryWrapper.eq("BLNG_SRC_ID", reqDto.getBlingSrcId());
 			queryWrapper.eq("TYPE", REFUND_FEE_TYPE);
 			queryWrapper.eq("STATUS", OPEN);
@@ -112,7 +116,8 @@ public class CalculateFeeManage {
 				queryWrapper.eq("DELETED_FLAG", "0");
 //				calcCostRule = calcCostRuleService.getOne(queryWrapper);
 				calcCostRule=checkCalc(queryWrapper,reqDto.getCategory());
-			}*/
+			}*//*
+
 		} else if (GALLERY_FEE_TYPE.equals(reqDto.getType())) {
 			//如果商户配置了通道手续费，优先用商户的通道手续费，没有再采用平台的
 			//先查商户配了通道手续费
@@ -164,9 +169,11 @@ public class CalculateFeeManage {
 
 	}
 
-	/**
+	*/
+/**
 	 * 查询计费信息
-	 */
+	 *//*
+
 	public R feeQuery(QueryFeeReqDto reqDto){
 		try{
 			log.info("查询计费信息入参{}",reqDto);
@@ -201,3 +208,4 @@ public class CalculateFeeManage {
 		return calcCostRule;
 	}
 }
+*/
