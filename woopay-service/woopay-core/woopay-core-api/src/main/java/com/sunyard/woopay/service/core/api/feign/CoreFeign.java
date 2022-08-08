@@ -2,6 +2,7 @@ package com.sunyard.woopay.service.core.api.feign;
 
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
+import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.*;
 import com.sunyard.woopay.data.po.CustNameResultDto;
@@ -12,6 +13,8 @@ import com.sunyard.woopay.service.core.dto.PayMethQueryDto;
 import com.sunyard.woopay.service.core.dto.req.*;
 import com.sunyard.woopay.service.core.dto.resp.CoreOrganResultDto;
 import com.sunyard.woopay.service.core.dto.resp.CoreStoreResultDto;
+import com.sunyard.woopay.service.core.dto.resp.CreditQuotaQueryRespDto;
+import com.sunyard.woopay.service.core.dto.resp.CustEsealQueryRespDto;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -128,5 +131,21 @@ public interface CoreFeign {
 
 	@PostMapping(value = "/core/customer/login")
 	R customerLogin(@RequestBody CustomerLoginDto reqDto, @RequestHeader(SecurityConstants.FROM) String from);
+
+	/**
+	 * 用户授信信息查询
+	 * @return
+	 */
+	@PostMapping("/core/user/quota/query")
+	ResponseDto<CreditQuotaQueryRespDto> userCreditQuotaQuery(@RequestBody CreditQuotaQueryReqDto req);
+
+	/**
+	 * 生成个人签章
+	 * @return
+	 */
+	@PostMapping("/core/eseal/query")
+	R<CustEsealQueryRespDto> custEsealQuery(@RequestBody CustEsealQueryReqDto req);
+
+
 
 }

@@ -11,14 +11,14 @@ import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
 import com.sunyard.woopay.service.account.dto.req.EntEsealQueryReqDto;
 import com.sunyard.woopay.service.account.dto.resp.EntEsealQueryRespDto;
 import com.sunyard.woopay.service.core.api.feign.CoreFeign;
+import com.sunyard.woopay.service.core.dto.req.CustEsealQueryReqDto;
+import com.sunyard.woopay.service.core.dto.resp.CustEsealQueryRespDto;
 import com.sunyard.woopay.service.message.api.feign.MessageNotifyFeign;
 import com.sunyard.woopay.service.message.dto.EventParam;
 import com.sunyard.woopay.service.message.dto.MessageNotifyRequestDto;
 import com.sunyard.woopay.service.order.bestSign.BestSignManager;
 import com.sunyard.woopay.service.order.dto.order.ContractFlowDto;
 import com.sunyard.woopay.service.order.dto.order.ResultInfoDto;
-import com.sunyard.woopay.service.order.dto.req.CustEsealQueryReqDto;
-import com.sunyard.woopay.service.order.dto.resp.CustEsealQueryRespDto;
 import com.sunyard.woopay.service.order.sendMerchant.enums.BestSignCodeEnums;
 import com.sunyard.woopay.service.order.sendMerchant.enums.ContractExptEnums;
 import com.sunyard.woopay.service.order.sendMerchant.enums.ContractNodeEnums;
@@ -366,7 +366,7 @@ public class OrderContractFlowManager {
 		reqDto.setCustomerId(dto.getOrderLogPay().getCustomerId());
 		reqDto.setMerchantName(dto.getOrderLogPay().getMerchantName());
 		try {
-			R<CustEsealQueryRespDto> respDtoR = esealManager.custEsealQuery(reqDto);
+			R<CustEsealQueryRespDto> respDtoR = coreFeign.custEsealQuery(reqDto);
 			if (respDtoR.isSuccess()) {
 				dto.setCStatus(respDtoR.getData().getDownloadStatus());
 				log.info("oderId:{} 获取用户信息：{}。", dto.getOrderId(), respDtoR.getData().getAccount());
