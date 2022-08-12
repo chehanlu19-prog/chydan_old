@@ -8,12 +8,13 @@ import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.data.po.ElecBookPo;
 import com.sunyard.woopay.data.po.OrderLogFundPo;
-import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
-import com.sunyard.woopay.service.account.builder.AmtTradeAcctReqDtoBuilder;
-import com.sunyard.woopay.service.account.dto.resp.AmtTradeAcctRespDto;
 import com.sunyard.woopay.service.channel.dto.request.RechargeOrWithDrawalQueryDto;
 import com.sunyard.woopay.service.channel.dto.response.RechargeOrWithDrawalQueryResDto;
 import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
+import com.sunyard.woopay.service.order.account.mananger.OpenElecBookManager;
+import com.sunyard.woopay.service.order.account.mananger.TradeRecodExecute;
+import com.sunyard.woopay.service.order.builder.AmtTradeAcctReqDtoBuilder;
+import com.sunyard.woopay.service.order.dto.acct.AmtTradeAcctRespDto;
 import com.sunyard.woopay.service.order.service.OrderLogFundService;
 import com.xxl.job.core.context.XxlJobHelper;
 import com.xxl.job.core.handler.annotation.XxlJob;
@@ -40,8 +41,14 @@ public class RechargeSchedule {
     @Autowired
     private CpcnServiceFeign cpcnServiceFeign;
 
+//    @Autowired
+//    private AccountServiceFeign accountServiceFeign;
+
     @Autowired
-    private AccountServiceFeign accountServiceFeign;
+    private OpenElecBookManager openElecBookManager;
+
+    @Autowired
+    private TradeRecodExecute tradeRecodExecute;
 
     /**
      * 充值订单轮询
@@ -124,8 +131,13 @@ public class RechargeSchedule {
 
     public void keepAccount(OrderLogFundPo orderLogFundPo) {
         // 查询电子账簿信息
-        R<ElecBookPo> r = accountServiceFeign.findOne(orderLogFundPo.getAcctNo(), orderLogFundPo.getBookType(), SecurityConstants.FROM_IN);
-        if (r.isFail()) {
+//        R<ElecBookPo> r = accountServiceFeign.findOne(orderLogFundPo.getAcctNo(), orderLogFundPo.getBookType(), SecurityConstants.FROM_IN);
+//        if (r.isFail()) {
+//            log.warn("记账前查询电子账簿失败, 账户号:[{}], 账簿类型:[{}]", orderLogFundPo.getAcctNo(), orderLogFundPo.getBookType());
+//            return;
+//        }
+        ElecBookPo elecBookPo = openElecBookManager.queryElecBook(orderLogFundPo.getAcctNo(),orderLogFundPo.getBookType());
+        if(elecBookPo==null){
             log.warn("记账前查询电子账簿失败, 账户号:[{}], 账簿类型:[{}]", orderLogFundPo.getAcctNo(), orderLogFundPo.getBookType());
             return;
         }
@@ -134,16 +146,25 @@ public class RechargeSchedule {
         orderLogFundPo.setUpdatedTime(LocalDateTime.now());
         orderLogFundService.updateById(orderLogFundPo);
         // 记账
-        R<AmtTradeAcctRespDto> r2 = accountServiceFeign.tradeAcctRecord(AmtTradeAcctReqDtoBuilder.instance()
+//        R<AmtTradeAcctRespDto> r2 = accountServiceFeign.tradeAcctRecord(AmtTradeAcctReqDtoBuilder.instance()
+//                .blngSrcTp(orderLogFundPo.getBlngSrcTp())
+//                .blngSrcId(orderLogFundPo.getBlngSrcId())
+//                .galleryId(r.getData().getGalleryId())
+//                .bookType(orderLogFundPo.getBookType())
+//                .trxScenes(AcctTrxScenesEnum.RECHARGE.getCode())
+//                .orderId(orderLogFundPo.getOrderId())
+//                .acctAmt(orderLogFundPo.getActionAmt().toString())
+//                .build(), SecurityConstants.FROM_IN);
+        R<AmtTradeAcctRespDto> result = tradeRecodExecute.executeRecord(AmtTradeAcctReqDtoBuilder.instance()
                 .blngSrcTp(orderLogFundPo.getBlngSrcTp())
                 .blngSrcId(orderLogFundPo.getBlngSrcId())
-                .galleryId(r.getData().getGalleryId())
+                .galleryId(elecBookPo.getGalleryId())
                 .bookType(orderLogFundPo.getBookType())
                 .trxScenes(AcctTrxScenesEnum.RECHARGE.getCode())
                 .orderId(orderLogFundPo.getOrderId())
                 .acctAmt(orderLogFundPo.getActionAmt().toString())
-                .build(), SecurityConstants.FROM_IN);
-        if (r2.isFail() || StringUtils.equals("F", r2.getData().getResult())) {
+                .build());
+        if (result.isFail() || StringUtils.equals("F", result.getData().getResult())) {
             log.warn("充值记账失败, 账户号:[{}], 账簿类型:[{}], 订单流水号:[{}]", orderLogFundPo.getAcctNo(), orderLogFundPo.getBookType(), orderLogFundPo.getOrderId());
             return;
         }

@@ -5,9 +5,9 @@ import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.*;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.OrderLogRefund;
-import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
-import com.sunyard.woopay.service.account.dto.req.AmtTradeAcctBatchReqDto;
 import com.sunyard.woopay.service.core.api.feign.CoreFeign;
+import com.sunyard.woopay.service.order.account.mananger.TradeRecodManager;
+import com.sunyard.woopay.service.order.dto.acct.AmtTradeAcctBatchReqDto;
 import com.sunyard.woopay.service.order.exception.OrderException;
 import com.sunyard.woopay.service.order.service.OrderLogRefundService;
 import lombok.AllArgsConstructor;
@@ -32,7 +32,7 @@ import java.util.Map;
 public class ExecuteRefundAcct {
 
 	@Autowired
-	private AccountServiceFeign accountFeign;
+	private TradeRecodManager tradeRecodManager;
 
 	@Autowired
 	private CoreFeign coreFeign;
@@ -142,7 +142,7 @@ public class ExecuteRefundAcct {
 		}
 		reqDto.setTradeInfos(tradeInfos);
 		log.info("调账户中心记账入参：{}",reqDto);
-		R result= accountFeign.tradeRecordBatch(reqDto, SecurityConstants.FROM_IN);
+		R result= tradeRecodManager.batchRecordAcctHandler(reqDto);
 		log.info("调账户中心记账出参：{}",result);
 		if (!result.isSuccess()){
 			throw new OrderException("调账户中心记账返回错误:"+result.getMsg());
@@ -168,7 +168,7 @@ public class ExecuteRefundAcct {
 		tradeInfos.add(tradeInfo);
 		reqDto.setTradeInfos(tradeInfos);
 		log.info("调账户中心记账入参：{}",reqDto);
-		R result= accountFeign.tradeRecordBatch(reqDto, SecurityConstants.FROM_IN);
+		R result= tradeRecodManager.batchRecordAcctHandler(reqDto);
 		log.info("调账户中心记账出参：{}",result);
 		if (!result.isSuccess()){
 			throw new OrderException("调账户中心记账返回错误:"+result.getMsg());

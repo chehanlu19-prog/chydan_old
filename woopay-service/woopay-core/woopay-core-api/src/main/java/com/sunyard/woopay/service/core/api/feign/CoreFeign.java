@@ -2,6 +2,7 @@ package com.sunyard.woopay.service.core.api.feign;
 
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
+import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.*;
 import com.sunyard.woopay.data.po.CustNameResultDto;
@@ -13,6 +14,9 @@ import com.sunyard.woopay.service.core.dto.req.*;
 import com.sunyard.woopay.service.core.dto.resp.CoreOrganResultDto;
 import com.sunyard.woopay.service.core.dto.resp.CoreStoreResultDto;
 import com.sunyard.woopay.service.core.dto.resp.QueryFeeRespDto;
+import com.sunyard.woopay.service.core.dto.resp.EntEsealQueryRespDto;
+import com.sunyard.woopay.service.core.dto.resp.CreditQuotaQueryRespDto;
+import com.sunyard.woopay.service.core.dto.resp.CustEsealQueryRespDto;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.*;
 import com.sunyard.woopay.service.core.entity.SysFile;
@@ -127,6 +131,50 @@ public interface CoreFeign {
 
 	@PostMapping(value = "/core/customer/login")
 	R customerLogin(@RequestBody CustomerLoginDto reqDto, @RequestHeader(SecurityConstants.FROM) String from);
+
+	/**
+	 * 查询企业签章信息
+	 * @return
+	 */
+	@PostMapping("/acctesealentinfo/query")
+	R<EntEsealQueryRespDto> entEsealQuery(@RequestBody EntEsealQueryReqDto reqDto, @RequestHeader(SecurityConstants.FROM) String from);
+
+	/**
+	 * 查询所有未下载签章图片的企业信息
+	 * @return
+	 */
+	@PostMapping("/acctesealentinfo/query/undownload")
+	R<List<AcctEsealEntInfo>> unDownloadEnt(@RequestHeader(SecurityConstants.FROM) String from);
+
+	/**
+	 * 批量更新企业签章信息
+	 * @return
+	 */
+	@PostMapping("/acctesealentinfo/update/batch")
+	R updateBatch(@RequestBody List<AcctEsealEntInfo> list, @RequestHeader(SecurityConstants.FROM) String from);
+
+	/**
+	 * 更新企业签章信息
+	 * @return
+	 */
+	@PostMapping("/acctesealentinfo/update")
+	R updateEntEseal(@RequestBody AcctEsealEntInfo reqDto,@RequestHeader(SecurityConstants.FROM) String from);
+
+	/**
+	 * 用户授信信息查询
+	 * @return
+	 */
+	@PostMapping("/core/user/quota/query")
+	ResponseDto<CreditQuotaQueryRespDto> userCreditQuotaQuery(@RequestBody CreditQuotaQueryReqDto req);
+
+	/**
+	 * 生成个人签章
+	 * @return
+	 */
+	@PostMapping("/core/eseal/query")
+	R<CustEsealQueryRespDto> custEsealQuery(@RequestBody CustEsealQueryReqDto req);
+
+
 
 	/**
 	 * 计费计算接口
