@@ -27,9 +27,19 @@ public class CustomerFaceDto implements ApiReqContentDto, Serializable {
     @ApiModelProperty(value = "客户号", required = true)
     private String customerId;
 
-	@NotNull
+
     @ApiModelProperty(value = "人脸信息",required = true)
     private String faceInfo;
+
+
+    @ApiModelProperty(value = "E证通token",required = true)
+    private String eidToken;
+
+    @ApiModelProperty(value = "0：全部；1：文本类；2：身份证信息；3：最佳截图信息）",required = true)
+    private String infoType;
+
+    @ApiModelProperty(value = "从活体视频中截取一定张数的最佳帧。默认为0，最大为3，超出3的最多只给3张。",required = true)
+    private Long bestFramesCount;
 
     @Override
     public void validateParam() {

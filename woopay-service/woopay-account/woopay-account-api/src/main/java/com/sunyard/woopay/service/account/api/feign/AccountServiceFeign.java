@@ -167,15 +167,15 @@ public interface AccountServiceFeign {
     @PostMapping("/acctlogapply/batch/query/apply")
     R<List<ApplyLogQueryRespDto>> queryApplyLog(@RequestBody ApplyLogQueryReqDto applyLogQueryReqDto);
 
-    /**
-     * 电子账簿查询
-     *
-     * @param acctNo
-     * @param bookType
-     * @return
-     */
-    @RequestMapping("/elec/book/findOne")
-    R<ElecBookPo> findOne(@RequestParam("acctNo") String acctNo, @RequestParam("bookType") String bookType, @RequestHeader(SecurityConstants.FROM) String from);
+//    /**
+//     * 电子账簿查询
+//     *
+//     * @param acctNo
+//     * @param bookType
+//     * @return
+//     */
+//    @RequestMapping("/elec/book/findOne")
+//    R<ElecBookPo> findOne(@RequestParam("acctNo") String acctNo, @RequestParam("bookType") String bookType, @RequestHeader(SecurityConstants.FROM) String from);
 
     /**
      * 统计商户在途账簿记账日内退款出金总额
@@ -238,28 +238,28 @@ public interface AccountServiceFeign {
 	@PostMapping("/acctesealentinfo/update")
 	R updateEntEseal(@RequestBody AcctEsealEntInfo reqDto,@RequestHeader(SecurityConstants.FROM) String from);
 
-    /**
-     * 申请/追加营销池资金
-     * @param mktPoolReqDto
-     * @return
-     */
-    @PostMapping("/elec/book/applyAndAppendElecBook")
-    R applyAndAppendElecBook(@RequestBody MktPoolReqDto mktPoolReqDto);
-
-    /**
-     * 释放营销资金
-     * @param mktPoolReqDto
-     * @return
-     */
-    @PostMapping("/elec/book/releaseElecBook")
-    R releaseElecBook(@RequestBody MktPoolReqDto mktPoolReqDto);
-
-    /**
-     * 释放营销资金
-     * @param transElecDto
-     * @return
-     */
-    @PostMapping("/elec/book/transElecBook")
-    R transElecBook(@RequestBody TransElecDto transElecDto,@RequestHeader(SecurityConstants.FROM) String from);
+//    /**
+//     * 申请/追加营销池资金
+//     * @param mktPoolReqDto
+//     * @return
+//     */
+//    @PostMapping("/elec/book/applyAndAppendElecBook")
+//    R applyAndAppendElecBook(@RequestBody MktPoolReqDto mktPoolReqDto);
+//
+//    /**
+//     * 释放营销资金
+//     * @param mktPoolReqDto
+//     * @return
+//     */
+//    @PostMapping("/elec/book/releaseElecBook")
+//    R releaseElecBook(@RequestBody MktPoolReqDto mktPoolReqDto);
+//
+//    /**
+//     * 释放营销资金
+//     * @param transElecDto
+//     * @return
+//     */
+//    @PostMapping("/elec/book/transElecBook")
+//    R transElecBook(@RequestBody TransElecDto transElecDto,@RequestHeader(SecurityConstants.FROM) String from);
 
 }

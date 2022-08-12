@@ -5,11 +5,11 @@ import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.*;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.OrderLogPay;
-import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
-import com.sunyard.woopay.service.account.dto.req.AmtTradeAcctBatchReqDto;
-import com.sunyard.woopay.service.account.dto.req.AmtTradeAcctReqDto;
-import com.sunyard.woopay.service.account.dto.resp.AmtTradeAcctBatchRespDto;
 import com.sunyard.woopay.service.core.api.feign.CoreFeign;
+import com.sunyard.woopay.service.order.account.mananger.TradeRecodManager;
+import com.sunyard.woopay.service.order.dto.acct.AmtTradeAcctBatchReqDto;
+import com.sunyard.woopay.service.order.dto.acct.AmtTradeAcctBatchRespDto;
+import com.sunyard.woopay.service.order.dto.acct.AmtTradeAcctReqDto;
 import com.sunyard.woopay.service.order.exception.OrderException;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import lombok.AllArgsConstructor;
@@ -33,7 +33,7 @@ import java.util.Map;
 @AllArgsConstructor
 public class ExecutePayAcct {
 	@Autowired
-	private AccountServiceFeign accountFeign;
+	private TradeRecodManager tradeRecodManager;
 
 	@Autowired(required = false)
 	private CoreFeign coreFeign;
@@ -94,7 +94,7 @@ public class ExecutePayAcct {
 		reqDto.setTradeInfos(tradeInfos);
 		//调账户中心记账
 		log.info("调账户中心记账入参：{}",reqDto);
-		R<AmtTradeAcctBatchRespDto> result= accountFeign.tradeRecordBatch(reqDto, SecurityConstants.FROM_IN);
+		R<AmtTradeAcctBatchRespDto> result= tradeRecodManager.batchRecordAcctHandler(reqDto);
 		log.info("调账户中心记账出参：{}",result);
 		if (!result.isSuccess()){
 			throw new OrderException("调账户中心记账返回错误:"+result.getMsg());
@@ -124,7 +124,7 @@ public class ExecutePayAcct {
 		reqDto.setBlngSrcTp(BlngSrcTpEnum.FUNDER.getCode());//所属源类型
 		reqDto.setBookType(AcctBookTypeEnum.FUNDER_BOOK.getCode());//商户在途账户
 		log.info("调账户中心记账入参：{}",reqDto);
-		R result= accountFeign.tradeAcctRecord(reqDto, SecurityConstants.FROM_IN);
+		R result= tradeRecodManager.singleRecordAcctHandler(reqDto);
 		log.info("调账户中心记账出参：{}",result);
 		if (!result.isSuccess()){
 			throw new OrderException("调账户中心记账返回错误:"+result.getMsg());

@@ -12,6 +12,7 @@ import com.sunyard.woopay.service.core.dto.PayMethQueryDto;
 import com.sunyard.woopay.service.core.dto.req.*;
 import com.sunyard.woopay.service.core.dto.resp.CoreOrganResultDto;
 import com.sunyard.woopay.service.core.dto.resp.CoreStoreResultDto;
+import com.sunyard.woopay.service.core.dto.resp.EntEsealQueryRespDto;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -128,5 +129,34 @@ public interface CoreFeign {
 
 	@PostMapping(value = "/core/customer/login")
 	R customerLogin(@RequestBody CustomerLoginDto reqDto, @RequestHeader(SecurityConstants.FROM) String from);
+
+
+	/**
+	 * 查询企业签章信息
+	 * @return
+	 */
+	@PostMapping("/acctesealentinfo/query")
+	R<EntEsealQueryRespDto> entEsealQuery(@RequestBody EntEsealQueryReqDto reqDto, @RequestHeader(SecurityConstants.FROM) String from);
+
+	/**
+	 * 查询所有未下载签章图片的企业信息
+	 * @return
+	 */
+	@PostMapping("/acctesealentinfo/query/undownload")
+	R<List<AcctEsealEntInfo>> unDownloadEnt(@RequestHeader(SecurityConstants.FROM) String from);
+
+	/**
+	 * 批量更新企业签章信息
+	 * @return
+	 */
+	@PostMapping("/acctesealentinfo/update/batch")
+	R updateBatch(@RequestBody List<AcctEsealEntInfo> list, @RequestHeader(SecurityConstants.FROM) String from);
+
+	/**
+	 * 更新企业签章信息
+	 * @return
+	 */
+	@PostMapping("/acctesealentinfo/update")
+	R updateEntEseal(@RequestBody AcctEsealEntInfo reqDto,@RequestHeader(SecurityConstants.FROM) String from);
 
 }

@@ -6,11 +6,12 @@ import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.data.entity.OrderLogSplit;
-import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
-import com.sunyard.woopay.service.account.dto.req.AmtSplitAcctReqDto;
-import com.sunyard.woopay.service.account.dto.req.BookBatchQueryReqDto;
-import com.sunyard.woopay.service.account.dto.resp.BookBatchQueryRespDto;
 import com.sunyard.woopay.service.core.api.feign.CoreFeign;
+import com.sunyard.woopay.service.order.account.mananger.OpenElecBookManager;
+import com.sunyard.woopay.service.order.account.mananger.TradeSplitManager;
+import com.sunyard.woopay.service.order.dto.acct.AmtSplitAcctReqDto;
+import com.sunyard.woopay.service.order.dto.acct.BookBatchQueryReqDto;
+import com.sunyard.woopay.service.order.dto.acct.BookBatchQueryRespDto;
 import com.sunyard.woopay.service.order.exception.OrderException;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -31,10 +32,13 @@ import java.util.Map;
 @AllArgsConstructor
 public class AccountManage {
 	@Autowired
-	private AccountServiceFeign accountFeign;
+	private OpenElecBookManager openElecBookManager;
 
 	@Autowired
 	private CoreFeign coreFeign;
+
+	@Autowired
+	private TradeSplitManager tradeSplitManager;
 
 	/**
 	 * 账户中心-资金分账
@@ -85,7 +89,8 @@ public class AccountManage {
 		 }
 		 reqDto.setSplitInfos(splitInfos);
 		 log.info("调账户中心接口，进行资金分账入参：{}",reqDto);
-		 R result = accountFeign.tradeAcctSplit(reqDto,SecurityConstants.FROM_IN);
+//		 R result = accountFeign.tradeAcctSplit(reqDto,SecurityConstants.FROM_IN);
+		 R result=tradeSplitManager.splitAcctHandler(reqDto);
 		 if(result.isFail()){
 			 log.info("调账户中心接口，进行资金分账失败！失败原因：{}",result.getMsg());
 			 return false;
@@ -132,7 +137,8 @@ public class AccountManage {
 		}
 		reqDto.setElecBookReqDtos(elecBookList);
 		log.info("调账户中心查询账簿信息入参：{}",reqDto);
-		R acctResult = accountFeign.batchQueryElecBook(reqDto, SecurityConstants.FROM_IN);
+//		R acctResult = accountFeign.batchQueryElecBook(reqDto, SecurityConstants.FROM_IN);
+		R acctResult=openElecBookManager.batchQueryElecBook(reqDto);
 		if(acctResult.isFail()){
 			return acctResult;
 		}
@@ -157,7 +163,8 @@ public class AccountManage {
 		elecBookList.add(new BookBatchQueryReqDto.ElecBookReqDto(BlngSrcTpEnum.FUNDER.getCode(),orderLogPay.getFunderId(),orderLogPay.getGalleryId(),AcctBookTypeEnum.FUNDER_BOOK.getCode()));
 		reqDto.setElecBookReqDtos(elecBookList);
 		log.info("调账户中心查询账簿信息入参：{}",reqDto);
-		R acctResult = accountFeign.batchQueryElecBook(reqDto, SecurityConstants.FROM_IN);
+//		R acctResult = accountFeign.batchQueryElecBook(reqDto, SecurityConstants.FROM_IN);
+		R acctResult=openElecBookManager.batchQueryElecBook(reqDto);
 		if(acctResult.isFail()){
 			return acctResult;
 		}

@@ -7,10 +7,9 @@ import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.util.DateUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.*;
-import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
-import com.sunyard.woopay.service.account.dto.req.EntEsealQueryReqDto;
-import com.sunyard.woopay.service.account.dto.resp.EntEsealQueryRespDto;
 import com.sunyard.woopay.service.core.api.feign.CoreFeign;
+import com.sunyard.woopay.service.core.dto.req.EntEsealQueryReqDto;
+import com.sunyard.woopay.service.core.dto.resp.EntEsealQueryRespDto;
 import com.sunyard.woopay.service.message.api.feign.MessageNotifyFeign;
 import com.sunyard.woopay.service.message.dto.EventParam;
 import com.sunyard.woopay.service.message.dto.MessageNotifyRequestDto;
@@ -65,8 +64,8 @@ public class OrderContractFlowManager {
 	@Autowired
 	private OrderContractInfoManager orderContractInfoManager;
 
-	@Autowired(required = false)
-	private AccountServiceFeign accountServiceFeign;
+//	@Autowired(required = false)
+//	private AccountServiceFeign accountServiceFeign;
 
 	@Autowired(required = false)
 	private MessageNotifyFeign messageNotifyFeign;
@@ -298,7 +297,7 @@ public class OrderContractFlowManager {
 		reqDto.setUserId(dto.getOrderLogPay().getMerchantId());
 		reqDto.setGalleryId(dto.getOrderLogPay().getGalleryId());
 		try {
-			R<EntEsealQueryRespDto> respDtoR = accountServiceFeign.entEsealQuery(reqDto, SecurityConstants.FROM_IN);
+			R<EntEsealQueryRespDto> respDtoR = coreFeign.entEsealQuery(reqDto, SecurityConstants.FROM_IN);
 			// 如果成功，则解析参数
 			if (respDtoR.isSuccess()) {
 
@@ -416,7 +415,7 @@ public class OrderContractFlowManager {
 		reqDto.setUserId(dto.getOrderLogPay().getFunderId());
 		reqDto.setGalleryId(dto.getOrderLogPay().getGalleryId());
 		try {
-			R<EntEsealQueryRespDto> respDtoR = accountServiceFeign.entEsealQuery(reqDto, SecurityConstants.FROM_IN);
+			R<EntEsealQueryRespDto> respDtoR = coreFeign.entEsealQuery(reqDto, SecurityConstants.FROM_IN);
 			if (respDtoR.isSuccess()) {
 				// 获取用户成功，设置用户信息
 				JSONObject apJson = dto.getApJson();

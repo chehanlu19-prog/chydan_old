@@ -13,7 +13,6 @@ import com.sunyard.woopay.common.oss.service.OssService;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.data.entity.CoreCustomerInf;
 import com.sunyard.woopay.data.entity.OrderEsealCustInfo;
-import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
 import com.sunyard.woopay.service.core.api.feign.CoreFeign;
 import com.sunyard.woopay.service.core.dto.req.ExtDto;
 import com.sunyard.woopay.service.message.api.feign.MessageNotifyFeign;
@@ -51,8 +50,8 @@ public class EsealManager {
 	@Autowired(required = false)
 	private CoreFeign coreFeign;
 
-	@Autowired(required = false)
-	private AccountServiceFeign accountServiceFeign;
+//	@Autowired(required = false)
+//	private AccountServiceFeign accountServiceFeign;
 
 	@Autowired
 	private BestSignManager bestSignManager;
