@@ -11,13 +11,12 @@ import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.data.entity.CoreAcqGalleryInfo;
 import com.sunyard.woopay.data.entity.CoreOrganExpandInfo;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
-import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
-import com.sunyard.woopay.service.account.dto.data.ConsigneePersonInfo;
-import com.sunyard.woopay.service.account.dto.req.UserIncomeApplyReqDto;
-import com.sunyard.woopay.service.account.dto.req.UserSignApplyReqDto;
-import com.sunyard.woopay.service.account.dto.resp.UserSignApplyRespDto;
 import com.sunyard.woopay.service.core.dto.IncomeApplyInfoDto;
 import com.sunyard.woopay.service.core.dto.SignApplyInfoDto;
+import com.sunyard.woopay.service.core.dto.data.ConsigneePersonInfo;
+import com.sunyard.woopay.service.core.dto.req.UserIncomeApplyReqDto;
+import com.sunyard.woopay.service.core.dto.req.UserSignApplyReqDto;
+import com.sunyard.woopay.service.core.dto.resp.UserSignApplyRespDto;
 import com.sunyard.woopay.service.core.entity.ConsigneePo;
 import com.sunyard.woopay.service.core.service.CoreAcqGalleryInfoService;
 import com.sunyard.woopay.service.core.service.CoreOrganExpandInfoService;
@@ -47,7 +46,10 @@ public class OpenSignManager {
     private String appIdApplet;
 
     @Autowired
-    private AccountServiceFeign accountServiceFeign;
+    private OpenSignApplyManager openSignApplyManager;
+
+    @Autowired
+    private OpenIncomeManager openIncomeManager;
 
     @Autowired
     private CoreOrganInfoService coreOrganInfoService;
@@ -85,7 +87,8 @@ public class OpenSignManager {
             UserSignApplyReqDto userSignApplyReqDto = buildSignInfo(coreOrganInfo, coreAcqGalleryInfo, signApplyInfoDto);
             log.info("签约请求，调用账户中心，参数：{}", JSONUtil.toJsonStr(userSignApplyReqDto));
             // 4、调用账户中心-签约申请接口
-            R result = accountServiceFeign.signApply(userSignApplyReqDto);
+//            R result = accountServiceFeign.signApply(userSignApplyReqDto);
+            R result=openSignApplyManager.signApplyHandler(userSignApplyReqDto);
             if (result.isFail()) {
                 log.error("签约申请失败，原因：{}", JSONUtil.toJsonStr(result));
                 return R.failed(result.getMsg());
@@ -171,7 +174,8 @@ public class OpenSignManager {
             UserIncomeApplyReqDto userIncomeApplyReqDto = buildIncomeInfo(coreOrganInfo, coreAcqGalleryInfo, incomeApplyInfoDto);
             log.info("商户进件申请，调用账户中心，参数：{}", JSONUtil.toJsonStr(userIncomeApplyReqDto));
             // 4、调用账户中心-商户进件申请接口
-            R result = accountServiceFeign.incomeApply(userIncomeApplyReqDto);
+//            R result = accountServiceFeign.incomeApply(userIncomeApplyReqDto);
+            R result=openIncomeManager.incomeApplyHandler(userIncomeApplyReqDto);
             log.info("微信进件申请，调用账户中心，回执：{}", JSONUtil.toJsonStr(result));
             if (result.isFail()) {
                 log.error("微信进件申请失败，原因：{}", JSONUtil.toJsonStr(result));

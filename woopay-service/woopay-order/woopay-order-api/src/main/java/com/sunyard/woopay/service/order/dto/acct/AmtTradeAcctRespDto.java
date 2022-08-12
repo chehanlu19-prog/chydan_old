@@ -1,0 +1,25 @@
+package com.sunyard.woopay.service.order.dto.acct;
+
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+/**
+ * 资金记账
+ * @author daoq.c
+ * @date 2021-11-23 20:41:04
+ */
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+@ApiModel(value = "资金记账响应DTO")
+public class AmtTradeAcctRespDto {
+
+    @ApiModelProperty(value = "资金记账结果, S-成功 F-失败")
+    private String result;
+
+    @ApiModelProperty(value = "资金记账结果描述")
+    private String resultMsg;
+}

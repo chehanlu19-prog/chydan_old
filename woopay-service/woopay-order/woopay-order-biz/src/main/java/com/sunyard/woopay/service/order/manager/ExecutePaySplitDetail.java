@@ -9,10 +9,11 @@ import com.sunyard.woopay.data.entity.OrderLogAdjust;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.data.entity.OrderLogSplit;
 import com.sunyard.woopay.data.po.ElecBookPo;
-import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
-import com.sunyard.woopay.service.account.dto.req.BookQueryReqDto;
-import com.sunyard.woopay.service.account.dto.resp.BookBatchQueryRespDto;
-import com.sunyard.woopay.service.account.dto.resp.BookQueryRespDto;
+import com.sunyard.woopay.service.order.account.mananger.OpenElecBookManager;
+import com.sunyard.woopay.service.order.account.service.AcctInfoMainService;
+import com.sunyard.woopay.service.order.dto.acct.BookBatchQueryRespDto;
+import com.sunyard.woopay.service.order.dto.acct.BookQueryReqDto;
+import com.sunyard.woopay.service.order.dto.acct.BookQueryRespDto;
 import com.sunyard.woopay.service.order.exception.OrderException;
 import com.sunyard.woopay.service.order.service.OrderLogAdjustService;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
@@ -44,8 +45,10 @@ public class ExecutePaySplitDetail {
 	@Qualifier("snowflakeSequence")
 	private Sequence sequence;
 
+//	@Autowired
+//	private AccountServiceFeign accountFeign;
 	@Autowired
-	private AccountServiceFeign accountFeign;
+	private OpenElecBookManager openElecBookManager;
 
 	@Autowired
 	private AccountManage accountManage;
@@ -203,7 +206,8 @@ public class ExecutePaySplitDetail {
 			bookQueryReqDto.setBookType(AcctBookTypeEnum.PEND_BOOK.getCode());
 		}
 		log.info("营销查询付款账户信息入参：{}",bookQueryReqDto);
-		R<BookQueryRespDto> mchResult = accountFeign.findElecBook(bookQueryReqDto, SecurityConstants.FROM_IN);
+//		R<BookQueryRespDto> mchResult = accountFeign.findElecBook(bookQueryReqDto, SecurityConstants.FROM_IN);
+		R<BookQueryRespDto> mchResult= openElecBookManager.findElecBook(bookQueryReqDto);
 		log.info("营销查询付款账户信息出参：{}",mchResult);
 		if(mchResult.isFail()){
 			throw new OrderException(mchResult.getMsg());
@@ -212,24 +216,24 @@ public class ExecutePaySplitDetail {
 
 		for (OrderLogAdjust orderLogAdjust: list){
 			log.info("查询营销的出账账簿信息入参:{}",orderLogAdjust.getOutAcctNo());
-			R<ElecBookPo> result = accountFeign.findOne(orderLogAdjust.getOutAcctNo(),"03", SecurityConstants.FROM_IN);
-			log.info("查询营销的出账账簿信息出参:{}",result);
-			if(result.isFail()){
-				throw new OrderException(result.getMsg());
-			}
-			ElecBookPo respDto = result.getData();
+			ElecBookPo elecBookPo = openElecBookManager.queryElecBook(orderLogAdjust.getOutAcctNo(),"03");
+			log.info("查询营销的出账账簿信息出参:{}",elecBookPo);
+//			if(result.isFail()){
+//				throw new OrderException(result.getMsg());
+//			}
+//			ElecBookPo respDto = result.getData();
 			OrderLogSplit mktSplit = new OrderLogSplit();
 			mktSplit.setSplitId(sequence.nextNo());
 			mktSplit.setOrderId(ordPay.getOrderId());
 			mktSplit.setAdjustId(orderLogAdjust.getAdjustId());
 			mktSplit.setSplitAmt(orderLogAdjust.getAdjustAmt());
 			mktSplit.setSplitType(AcctBookTypeEnum.MKT_BOOK.getCode());//营销放款
-			mktSplit.setPyerSrcTp(respDto.getBlngSrcTp());
-			mktSplit.setPyerId(respDto.getBlngSrcId());
-			mktSplit.setPyerBookNo(respDto.getBookNo());
-			mktSplit.setPyerAcctNo(respDto.getAcctNo());
-			mktSplit.setPyerName(respDto.getAcctName());
-			mktSplit.setPyerOutAcctNo(respDto.getOutUserId());
+			mktSplit.setPyerSrcTp(elecBookPo.getBlngSrcTp());
+			mktSplit.setPyerId(elecBookPo.getBlngSrcId());
+			mktSplit.setPyerBookNo(elecBookPo.getBookNo());
+			mktSplit.setPyerAcctNo(elecBookPo.getAcctNo());
+			mktSplit.setPyerName(elecBookPo.getAcctName());
+			mktSplit.setPyerOutAcctNo(elecBookPo.getOutUserId());
 			mktSplit.setPyeeSrcTp(pyeeElecBook.getBlngSrcTp());
 			mktSplit.setPyeeId(pyeeElecBook.getBlngSrcId());
 			mktSplit.setPyeeAcctNo(pyeeElecBook.getAcctNo());

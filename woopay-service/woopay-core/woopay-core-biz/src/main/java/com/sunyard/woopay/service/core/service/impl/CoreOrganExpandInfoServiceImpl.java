@@ -33,12 +33,16 @@ import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.data.mapper.CoreAcqGalleryInfoMapper;
 import com.sunyard.woopay.data.mapper.CoreOrganExpandInfoMapper;
 import com.sunyard.woopay.data.mapper.CoreOrganInfoMapper;
-import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
-import com.sunyard.woopay.service.account.dto.data.*;
-import com.sunyard.woopay.service.account.dto.req.*;
-import com.sunyard.woopay.service.account.dto.resp.*;
 import com.sunyard.woopay.service.core.dto.BindConfirmDto;
+import com.sunyard.woopay.service.core.dto.data.*;
+import com.sunyard.woopay.service.core.dto.req.*;
+import com.sunyard.woopay.service.core.dto.resp.*;
 import com.sunyard.woopay.service.core.entity.*;
+import com.sunyard.woopay.service.core.manager.OpenApplyManager;
+import com.sunyard.woopay.service.core.manager.OpenBindCardManager;
+import com.sunyard.woopay.service.core.manager.OpenImageFileManager;
+import com.sunyard.woopay.service.core.manager.OpenRetryImageFileManager;
+import com.sunyard.woopay.service.core.service.AcctLogApplyService;
 import com.sunyard.woopay.service.core.service.CoreOpenBankCodeService;
 import com.sunyard.woopay.service.core.service.CoreOrganExpandInfoService;
 import lombok.AllArgsConstructor;
@@ -69,8 +73,11 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
     @Qualifier("snowflakeSequence")
     private Sequence sequence;
 
-    @Autowired(required = false)
-    private AccountServiceFeign accountServiceFeign;
+//    @Autowired(required = false)
+//    private AccountServiceFeign accountServiceFeign;
+
+    @Autowired
+    private OpenRetryImageFileManager openRetryImageFileManager;
 
     @Autowired
     private CoreOrganInfoMapper coreOrganInfoMapper;
@@ -80,6 +87,19 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 
     @Autowired
     private CoreOpenBankCodeService coreOpenBankCodeService;
+
+    @Autowired
+    private AcctLogApplyService acctLogApplyService;
+
+    @Autowired
+    private OpenApplyManager openApplyManager;
+
+    @Autowired
+    private OpenBindCardManager openBindCardManager;
+
+    @Autowired
+    private OpenImageFileManager openImageFileManager;
+
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -182,8 +202,8 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
         reqDto.setBlngSrcId(organId);
         reqDto.setBlngSrcTp(coreOrganInfo.getType());
         reqDto.setGalleryId(coreAcqGalleryInfo.getGalleryId());
-        R<List<ApplyLogQueryRespDto>> result = accountServiceFeign.queryApplyLog(reqDto);
-        map.put("apply", result.getData());
+        List<ApplyLogQueryRespDto> result = acctLogApplyService.batchQuery(reqDto);
+        map.put("apply", result);
         return map;
     }
 
@@ -218,10 +238,12 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 
             R r = null;
             if(StringUtils.equals("00", isRetryUpload)){
-                r = accountServiceFeign.retryImageFileCollect(dto);
+//                r = accountServiceFeign.retryImageFileCollect(dto);
+                r=openRetryImageFileManager.retryImageFileCollectHandler(dto);
                 log.info("补发影印件采集，调用账户中心，回执：{}", JSONUtil.toJsonStr(dto));
             } else {
-                r = accountServiceFeign.imageFileCollect(dto);
+//                r = accountServiceFeign.imageFileCollect(dto);
+                r = openImageFileManager.imageFileCollectHandler(dto);
                 log.info("影印件采集，调用账户中心，回执：{}", JSONUtil.toJsonStr(dto));
             }
 
@@ -257,7 +279,8 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
         try {
             BindBankCardReqDto dto = buildBankCard(coreOrganExpandInfo, coreOrganInfo);
             log.info("绑卡提交数据组装完成========================");
-            R r = accountServiceFeign.bindBankCard(dto);
+            R r = openBindCardManager.bindBankCardHandler(dto);
+//            R r = accountServiceFeign.bindBankCard(dto);
             log.info("绑卡提交，调用账户中心，回执：{}", JSONUtil.toJsonStr(dto));
             if (r.isFail()) {
                 log.error("绑卡提交失败，原因：{}", JSONUtil.toJsonStr(dto));
@@ -291,7 +314,8 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
                 return R.failed("该商户不存在");
             }
             BindBankCardConfirmReqDto bindBankCardConfirmReqDto = buildConfirmBank(coreOrganInfo, bindConfirmDto);
-            R r = accountServiceFeign.bindBankCardConfirm(bindBankCardConfirmReqDto);
+//            R r = accountServiceFeign.bindBankCardConfirm(bindBankCardConfirmReqDto);
+            R r=openBindCardManager.bindBankCardConfirmHandler(bindBankCardConfirmReqDto);
             log.info("绑卡确认请求，调用账户中心，回执：{}", JSONUtil.toJsonStr(bindBankCardConfirmReqDto));
 
             if (r.isFail()) {
@@ -329,7 +353,8 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
             if (null == coreOrganInfo) {
                 return R.failed("未查询到商户记录！");
             }
-            R r = accountServiceFeign.openApply(dto);
+//            R r = accountServiceFeign.openApply(dto);
+            R r=openApplyManager.openAccountHandler(dto);
             log.info("开户申请请求，调用账户中心，回执：{}", JSONUtil.toJsonStr(dto));
             if (r.isFail()) {
                 log.error("开户申请失败，原因：{}", JSONUtil.toJsonStr(dto));

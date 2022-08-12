@@ -12,7 +12,7 @@ import com.sunyard.woopay.data.mapper.CoreOrganBizConfMapper;
 import com.sunyard.woopay.data.po.CustNameResultDto;
 import com.sunyard.woopay.data.po.OrgNameResultDto;
 import com.sunyard.woopay.data.po.PayMethResultDto;
-import com.sunyard.woopay.service.account.dto.data.CorporationInfo;
+import com.sunyard.woopay.service.core.dto.data.*;
 import com.sunyard.woopay.service.core.dto.CodeStoreDto;
 import com.sunyard.woopay.service.core.dto.PayMethQueryDto;
 import com.sunyard.woopay.service.core.dto.req.*;

@@ -6,7 +6,7 @@ import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.CertDownloadStatusEnum;
 import com.sunyard.woopay.data.entity.AcctEsealEntInfo;
 import com.sunyard.woopay.data.entity.OrderEsealCustInfo;
-import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
+import com.sunyard.woopay.service.core.api.feign.CoreFeign;
 import com.sunyard.woopay.service.order.dto.order.ContractFlowDto;
 import com.sunyard.woopay.service.order.sendMerchant.enums.ContractTypeEnums;
 import com.sunyard.woopay.service.order.service.OrderEsealCustInfoService;
@@ -26,7 +26,7 @@ import org.springframework.stereotype.Service;
 public class ContractAsyncManager {
 
 	@Autowired
-	private AccountServiceFeign accountServiceFeign;
+	private CoreFeign coreFeign;
 
 	@Autowired
 	private OrderEsealCustInfoService custInfoService;
@@ -48,7 +48,7 @@ public class ContractAsyncManager {
 				reqDto.setUserType("M");
 				reqDto.setUserId(dto.getOrderLogPay().getMerchantId());
 				reqDto.setDownloadStatus(CertDownloadStatusEnum.SIDNED.getCode());
-				accountServiceFeign.updateEntEseal(reqDto, SecurityConstants.FROM_IN);
+				coreFeign.updateEntEseal(reqDto, SecurityConstants.FROM_IN);
 			}
 			// 更新资方
 			if (dto.getFStatus() != null && CertDownloadStatusEnum.UNDOWNLOAD.getCode().equals(dto.getFStatus())) {
@@ -58,7 +58,7 @@ public class ContractAsyncManager {
 				reqDto.setUserType("F");
 				reqDto.setUserId(dto.getOrderLogPay().getFunderId());
 				reqDto.setDownloadStatus(CertDownloadStatusEnum.SIDNED.getCode());
-				accountServiceFeign.updateEntEseal(reqDto, SecurityConstants.FROM_IN);
+				coreFeign.updateEntEseal(reqDto, SecurityConstants.FROM_IN);
 			}
 			// 更新用户
 			if (dto.getCStatus() != null && CertDownloadStatusEnum.UNDOWNLOAD.getCode().equals(dto.getCStatus())) {

@@ -12,13 +12,13 @@ import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.OrderLogGallery;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.data.entity.OrderLogRefund;
-import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
-import com.sunyard.woopay.service.account.dto.req.BookQueryReqDto;
-import com.sunyard.woopay.service.account.dto.resp.BookQueryRespDto;
 import com.sunyard.woopay.service.channel.dto.request.RefundDto;
 import com.sunyard.woopay.service.channel.dto.request.SplitItem;
 import com.sunyard.woopay.service.channel.dto.response.RefundResDto;
 import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
+import com.sunyard.woopay.service.order.account.mananger.OpenElecBookManager;
+import com.sunyard.woopay.service.order.dto.acct.BookQueryReqDto;
+import com.sunyard.woopay.service.order.dto.acct.BookQueryRespDto;
 import com.sunyard.woopay.service.order.dto.req.RefundResultNotifyReqDto;
 import com.sunyard.woopay.service.order.exception.OrderException;
 import com.sunyard.woopay.service.order.manager.AdjustReturnManage;
@@ -59,7 +59,7 @@ public class RefundSchedule {
 	private RefundNotifyManager refundNotifyManager;
 
 	@Autowired
-	private AccountServiceFeign accountFeign;
+	private OpenElecBookManager openElecBookManager;
 
 	private final OrderLogPayService orderLogPayService;
 	private final OrderLogRefundService orderLogRefundService;
@@ -214,7 +214,8 @@ public class RefundSchedule {
 			bookQueryReqDto.setBlngSrcId(orderLogRefund.getFunderId());
 			bookQueryReqDto.setBookType(AcctBookTypeEnum.FUNDER_BOOK.getCode());
 			log.info("营销查询付款账户信息入参：{}",bookQueryReqDto);
-			R<BookQueryRespDto> funderResult = accountFeign.findElecBook(bookQueryReqDto, SecurityConstants.FROM_IN);
+//			R<BookQueryRespDto> funderResult = accountFeign.findElecBook(bookQueryReqDto, SecurityConstants.FROM_IN);
+			R<BookQueryRespDto> funderResult =openElecBookManager.findElecBook(bookQueryReqDto);
 			log.info("营销查询付款账户信息出参：{}",funderResult);
 			if(funderResult.isFail()){
 				throw new OrderException(funderResult.getMsg());

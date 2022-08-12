@@ -16,9 +16,7 @@ import com.sunyard.woopay.common.sign.dto.WoopayTokenInfo;
 import com.sunyard.woopay.common.sign.service.TokenService;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.credit.dto.req.CaclStageRuleReqDto;
-import com.sunyard.woopay.credit.dto.req.CreditQuotaQueryReqDto;
 import com.sunyard.woopay.credit.dto.resp.CaclStageRuleRespDto;
-import com.sunyard.woopay.credit.dto.resp.CreditQuotaQueryRespDto;
 import com.sunyard.woopay.data.entity.CoreAcqRoute;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.data.entity.CoreStoreInfo;
@@ -30,8 +28,10 @@ import com.sunyard.woopay.exchange.dto.staticdto.PrecreateStaticPayOrderRespDto;
 import com.sunyard.woopay.exchange.redis.service.Impl.RedisServiceImpl;
 import com.sunyard.woopay.service.core.api.feign.CoreFeign;
 import com.sunyard.woopay.service.core.dto.req.AcqRuleQueryDto;
+import com.sunyard.woopay.service.core.dto.req.CreditQuotaQueryReqDto;
 import com.sunyard.woopay.service.core.dto.req.CustNameQueryDto;
 import com.sunyard.woopay.service.core.dto.req.OrganInfoQueryDto;
+import com.sunyard.woopay.service.core.dto.resp.CreditQuotaQueryRespDto;
 import com.sunyard.woopay.service.order.dto.req.PayStaticOrderCreateReqDto;
 import com.sunyard.woopay.service.order.dto.req.PayStaticOrderQueryReqDto;
 import com.sunyard.woopay.service.order.dto.req.ScenesInfoDto;
@@ -405,7 +405,7 @@ public class PreStaticPayOrderManager {
      * @param userId
      */
     private CreditQuotaQueryRespDto getUserCreditInfo(String userId, String userType) {
-        ResponseDto<CreditQuotaQueryRespDto> responseDto = intoFeign.userCreditQuotaQuery(CreditQuotaQueryReqDto.build(userType, userId, null,null));
+        ResponseDto<CreditQuotaQueryRespDto> responseDto = coreFeign.userCreditQuotaQuery(CreditQuotaQueryReqDto.build(userType, userId, null,null));
         log.info("调信贷中心查询用户授信结果：{}", responseDto);
         // 查询授信失败
         if (responseDto.isFail()) {

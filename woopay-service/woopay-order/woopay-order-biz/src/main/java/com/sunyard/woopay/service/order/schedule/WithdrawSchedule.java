@@ -6,20 +6,17 @@ import com.sunyard.woopay.common.core.constant.enums.AcctTrxScenesEnum;
 import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
 import com.sunyard.woopay.common.core.util.CollectionUtils;
 import com.sunyard.woopay.common.core.util.R;
-import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.SystemError;
 import com.sunyard.woopay.data.entity.OrderLogFund;
 import com.sunyard.woopay.data.po.OrderLogFundPo;
-import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
-import com.sunyard.woopay.service.account.dto.req.AmtTradeAcctReqDto;
-import com.sunyard.woopay.service.account.dto.req.BookQueryReqDto;
-import com.sunyard.woopay.service.account.dto.req.TransElecDto;
-import com.sunyard.woopay.service.account.dto.resp.AmtTradeAcctRespDto;
-import com.sunyard.woopay.service.account.dto.resp.BookQueryRespDto;
 import com.sunyard.woopay.service.channel.dto.request.RechargeOrWithDrawalQueryDto;
 import com.sunyard.woopay.service.channel.dto.response.RechargeOrWithDrawalQueryResDto;
 import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
+import com.sunyard.woopay.service.order.account.mananger.OpenElecBookManager;
+import com.sunyard.woopay.service.order.account.mananger.TradeRecodManager;
+import com.sunyard.woopay.service.order.account.service.AcctInfoElecBookService;
+import com.sunyard.woopay.service.order.dto.acct.*;
 import com.sunyard.woopay.service.order.service.OrderLogFundService;
 import com.xxl.job.core.context.XxlJobHelper;
 import com.xxl.job.core.handler.annotation.XxlJob;
@@ -46,7 +43,14 @@ public class WithdrawSchedule {
     private CpcnServiceFeign cpcnServiceFeign;
 
     @Autowired
-    private AccountServiceFeign accountServiceFeign;
+    private AcctInfoElecBookService  acctInfoElecBookService;
+
+    @Autowired
+    private OpenElecBookManager openElecBookManager;
+
+    @Autowired
+    private TradeRecodManager tradeRecodManager;
+
 
     /**
      * 提现订单轮询
@@ -72,7 +76,7 @@ public class WithdrawSchedule {
         for (OrderLogFundPo orderLogFundPo : result) {
             i++;
             // 所有来源需校验账户余额---当前流程首次判断余额是否足够(高并发时不可靠, 所以在账户中心还有一次控制)
-            R<BookQueryRespDto> resp = accountServiceFeign.findElecBook(new BookQueryReqDto(orderLogFundPo.getBlngSrcId(), orderLogFundPo.getBookType()), SecurityConstants.FROM_IN);
+            R<BookQueryRespDto> resp = openElecBookManager.findElecBook(new BookQueryReqDto(orderLogFundPo.getBlngSrcId(), orderLogFundPo.getBookType()));
             if (resp.isFail() || resp.getData() == null) {
                 log.info("调用账户中心服务查询电子账簿信息异常:",resp.getMsg());
                 // 下次继续
@@ -110,7 +114,7 @@ public class WithdrawSchedule {
                 log.info("组装的资金记账参数:[{}]",amtTradeAcctReqDto);
                 // 下单成功后先去账户中心扣除提现金额
                 log.info("下单成功后先去账户中心扣除提现金额,记账，入参{}",amtTradeAcctReqDto);
-                R<AmtTradeAcctRespDto> rr = accountServiceFeign.tradeAcctRecord(amtTradeAcctReqDto, SecurityConstants.FROM_IN);
+                R<AmtTradeAcctRespDto> rr = tradeRecodManager.singleRecordAcctHandler(amtTradeAcctReqDto);
                 if (rr.isFail() || rr.getData() == null || StringUtils.equals("F", rr.getData().getResult())) {
                     throw new BusinessProcessFailException(SystemError.UNKNOWN_ERROR.getCode(), rr.getMsg());
                 }
@@ -131,7 +135,7 @@ public class WithdrawSchedule {
                 log.info("第[{}]笔同步判定结果为明确失败", i + "");
                 TransElecDto transElecDto=packBack(orderLogFundPo, bookQueryRespDto);
                 log.info("通道处理返回结果明确失败，资金回退(冻结转回余额)，入参{}",transElecDto);
-                accountServiceFeign.transElecBook(transElecDto,SecurityConstants.FROM_IN);
+                acctInfoElecBookService.transElecBook(transElecDto);
             }
 
         }

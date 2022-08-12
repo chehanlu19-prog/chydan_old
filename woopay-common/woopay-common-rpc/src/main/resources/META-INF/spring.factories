@@ -1,0 +1,1 @@
+org.springframework.boot.autoconfigure.EnableAutoConfiguration=com.sunyard.woopay.common.rpc.service.impl.RpcServiceImpl
