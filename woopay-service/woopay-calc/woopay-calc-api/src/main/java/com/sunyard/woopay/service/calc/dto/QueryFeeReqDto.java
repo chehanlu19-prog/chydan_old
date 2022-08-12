@@ -1,3 +1,4 @@
+/*
 package com.sunyard.woopay.service.calc.dto;
 
 import io.swagger.annotations.ApiModel;
@@ -6,11 +7,13 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+*/
 /**
  * @author ali.lv
  * @description
  * @date 2022/04/28 16:34
- */
+ *//*
+
 @ApiModel(value = "查询计费信息请求")
 @AllArgsConstructor
 @NoArgsConstructor
@@ -39,3 +42,4 @@ public class QueryFeeReqDto {
 	private String category;
 
 }
+*/

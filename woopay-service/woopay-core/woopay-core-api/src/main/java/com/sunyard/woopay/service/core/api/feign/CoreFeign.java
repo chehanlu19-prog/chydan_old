@@ -13,14 +13,13 @@ import com.sunyard.woopay.service.core.dto.PayMethQueryDto;
 import com.sunyard.woopay.service.core.dto.req.*;
 import com.sunyard.woopay.service.core.dto.resp.CoreOrganResultDto;
 import com.sunyard.woopay.service.core.dto.resp.CoreStoreResultDto;
+import com.sunyard.woopay.service.core.dto.resp.QueryFeeRespDto;
 import com.sunyard.woopay.service.core.dto.resp.EntEsealQueryRespDto;
 import com.sunyard.woopay.service.core.dto.resp.CreditQuotaQueryRespDto;
 import com.sunyard.woopay.service.core.dto.resp.CustEsealQueryRespDto;
 import org.springframework.cloud.openfeign.FeignClient;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
+import com.sunyard.woopay.service.core.entity.SysFile;
 
 import java.util.List;
 
@@ -177,4 +176,41 @@ public interface CoreFeign {
 
 
 
+	/**
+	 * 计费计算接口
+	 * @param calcuFeeReqDto
+	 * @return
+	 */
+	//GalleryOrderManager
+	@PostMapping(value = "/corecalculate/calcfee")
+	R calclateFee(@RequestBody CalcuFeeReqDto calcuFeeReqDto);
+
+	/**
+	 * 计费计算接口
+	 * @param
+	 * @return
+	 */
+	//未使用，建议保留
+	@PostMapping(value = "/corecalculate/query/calcfeeinfo")
+	R<QueryFeeRespDto> feeQuery(@RequestBody QueryFeeReqDto queryFeeReqDto, @RequestHeader(SecurityConstants.FROM_IN) String from);
+
+	/**
+	 * 通过系统编号和用户编号查询黑名单信息
+	 * @param bizSysId
+	 * @param bizUsrId
+	 * @return
+	 */
+	//exchange模块的LogAspect，但是该方法没有对应controller
+	@GetMapping("/bizblacklist/selectBlacklistByBizSysIdAndBizUsrId" )
+	R selectBlacklistByBizSysIdAndBizUsrId(@RequestParam("bizSysId" ) String bizSysId,@RequestParam("bizUsrId" ) String bizUsrId);
+
+	/**
+	 * 记录文件上传
+	 *
+	 * @param sysFile
+	 * @return
+	 */
+	//credit模块IntoManager引入了该方法，但是并未真正使用，而且该方法没有对应的controller方法，没有真正实现
+	@PostMapping("/sysfileinfo")
+	R filerecordSave(@RequestBody SysFile sysFile);
 }
