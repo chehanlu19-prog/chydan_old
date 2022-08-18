@@ -1,4 +1,4 @@
-package com.sunyard.woopay.exchange.dto.order.Query;
+package com.sunyard.woopay.exchange.dto.order.query;
 
 import com.kuye.chydan.common.core.dto.ApiReqContentDto;
 import com.sunyard.woopay.common.core.annotation.IsInteger;
@@ -6,6 +6,7 @@ import com.sunyard.woopay.common.core.annotation.NotContainSpecialChar;
 import com.sunyard.woopay.common.core.annotation.NotNull;
 import com.sunyard.woopay.common.core.util.ParamValidateUtils;
 import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
 
 /**
  * @author taoye
@@ -13,6 +14,7 @@ import io.swagger.annotations.ApiModelProperty;
  * @desc
  * @date 2022/8/18 11:25
  */
+@Data
 public class PayingQueryOrderReqDto implements ApiReqContentDto {
 
 	/**

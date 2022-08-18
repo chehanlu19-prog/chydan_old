@@ -3,7 +3,6 @@ package com.sunyard.woopay.exchange.controller.outer;
 import com.alibaba.fastjson.JSON;
 import com.kuye.chydan.common.core.dto.NewApiReqDto;
 import com.kuye.chydan.common.core.dto.NewApiRespDto;
-import com.kuye.chydan.service.order.dto.resp.orderbizinfo.QueryPagingOrderRes;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
@@ -17,7 +16,8 @@ import com.sunyard.woopay.common.sign.annotation.NewApiSign;
 import com.sunyard.woopay.exchange.dto.*;
 import com.sunyard.woopay.exchange.dto.core.customer.CustomerLoginReqDto;
 import com.sunyard.woopay.exchange.dto.core.customer.CustomerLoginResDto;
-import com.sunyard.woopay.exchange.dto.order.Query.PayingQueryOrderReqDto;
+import com.sunyard.woopay.exchange.dto.order.query.PayingQueryOrderReqDto;
+import com.sunyard.woopay.exchange.dto.order.query.PayingQueryOrderRespDto;
 import com.sunyard.woopay.exchange.dto.staticdto.PrecreatePayOrderStaticReqDto;
 import com.sunyard.woopay.exchange.manager.*;
 import com.sunyard.woopay.exchange.service.AbstractCommonReqService;
@@ -721,7 +721,7 @@ public class ExchangeApiController {
 	@NewApiSign
 	@Inner(value = false)
 	@PostMapping("/order/pay/paging/query")
-	public NewApiRespDto<QueryPagingOrderRes> payingQuery(@RequestBody NewApiReqDto<PayingQueryOrderReqDto> dto){
+	public NewApiRespDto<PayingQueryOrderRespDto> payingQuery(@RequestBody NewApiReqDto<PayingQueryOrderReqDto> dto){
 	log.info("用户订单列表查询:{}",JSON.toJSON(dto));
  	return payingQueryManager.payingQuery(dto.getContent());
 	}
