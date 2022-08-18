@@ -1,14 +1,16 @@
 package com.sunyard.woopay.service.core.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.kuye.chydan.service.core.dto.req.PayMethQueryReqDto;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
-import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.CoreOrganBizConf;
 import com.sunyard.woopay.data.entity.CorePayMethInfo;
 import com.sunyard.woopay.data.mapper.CoreOrganBizConfMapper;
+import com.sunyard.woopay.data.mapper.CorePayMethInfoMapper;
 import com.sunyard.woopay.data.po.PayMethResultDto;
 import com.sunyard.woopay.service.core.dto.PayMethQueryDto;
 import com.sunyard.woopay.service.core.service.PayMethodService;
@@ -29,6 +31,9 @@ public class CorePayMethodServiceImpl implements PayMethodService {
 
     @Autowired
     private CoreOrganBizConfMapper coreOrganBizConfMapper;
+
+	@Autowired
+	private CorePayMethInfoMapper corePayMethInfoMapper;
 
     @Override
     public ApiRespDto<PayMethResultDto> queryPayMethods(ApiReqDto<PayMethQueryDto> apiReqDto) {
@@ -54,4 +59,12 @@ public class CorePayMethodServiceImpl implements PayMethodService {
         return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("F", "查询失败")));
 
     }
+
+	@Override
+	public String queryPayMethName(PayMethQueryReqDto reqDto) {
+		QueryWrapper qw = new QueryWrapper();
+		qw.eq("pay_meth_id",reqDto.getPayMethId());
+		CorePayMethInfo corePayMethInfo = corePayMethInfoMapper.selectOne(qw);
+		return corePayMethInfo.getPayMethName();
+	}
 }

@@ -18,12 +18,12 @@ import org.springframework.context.annotation.Import;
  *         项目启动类
  */
 @EnableWoopaySwagger2
-//@EnableWoopayXxlJob
+@EnableWoopayXxlJob
 @SpringCloudApplication
 @EnableWoopayFeignClients
 @EnableWoopayResourceServer
 @Import(SpringContextHolder.class)
-@MapperScan(basePackages={"com.sunyard.woopay.data.mapper"})
+@MapperScan(basePackages={"com.sunyard.woopay.data.mapper","com.sunyard.woopay.common.rpc"})
 public class WoopayCoreApplication {
     public static void main(String[] args) {
         System.setProperty("nacos.logging.default.config.enabled","false");
