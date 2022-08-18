@@ -1,6 +1,9 @@
 package com.sunyard.woopay.exchange.controller.outer;
 
 import com.alibaba.fastjson.JSON;
+import com.kuye.chydan.common.core.dto.NewApiReqDto;
+import com.kuye.chydan.common.core.dto.NewApiRespDto;
+import com.kuye.chydan.service.order.dto.resp.orderbizinfo.QueryPagingOrderRes;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
@@ -10,9 +13,11 @@ import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.sign.annotation.ApiSign;
+import com.sunyard.woopay.common.sign.annotation.NewApiSign;
 import com.sunyard.woopay.exchange.dto.*;
 import com.sunyard.woopay.exchange.dto.core.customer.CustomerLoginReqDto;
 import com.sunyard.woopay.exchange.dto.core.customer.CustomerLoginResDto;
+import com.sunyard.woopay.exchange.dto.order.Query.PayingQueryOrderReqDto;
 import com.sunyard.woopay.exchange.dto.staticdto.PrecreatePayOrderStaticReqDto;
 import com.sunyard.woopay.exchange.manager.*;
 import com.sunyard.woopay.exchange.service.AbstractCommonReqService;
@@ -164,6 +169,8 @@ public class ExchangeApiController {
 	@Autowired
 	private CustomerLoginManager customerLoginManager;
 
+	@Autowired
+	private PayingQueryManager payingQueryManager;
 	/**
 	 * 支付订单预创建
 	 *
@@ -464,7 +471,7 @@ public class ExchangeApiController {
 	 */
 	@ApiSign
 	@Inner(value = false)
-	@PostMapping(value = "/order/pay/paging/query")
+	//@PostMapping(value = "/order/pay/paging/query")
 	public ApiRespDto<String> pagingQueryPayOrder(@RequestBody ApiReqDto<PagingQueryPayOrderReqDto> reqDto) {
 		log.info("用户订单列表查询请求参数:{}", JSON.toJSON(reqDto));
 		return pagingQueryPayOrderService.service(reqDto);
@@ -710,4 +717,12 @@ public class ExchangeApiController {
 		return customerLoginManager.service(reqDto.getContent());
 	}
 
+
+	@NewApiSign
+	@Inner(value = false)
+	@PostMapping("/order/pay/paging/query")
+	public NewApiRespDto<QueryPagingOrderRes> payingQuery(@RequestBody NewApiReqDto<PayingQueryOrderReqDto> dto){
+	log.info("用户订单列表查询:{}",JSON.toJSON(dto));
+ 	return payingQueryManager.payingQuery(dto.getContent());
+	}
 }
