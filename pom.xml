@@ -212,6 +212,11 @@
             <!--spring cloud 公共版本定义-->
             <!--web 模块-->
             <!--woopay 公共版本定义-->
+			<dependency>
+				<groupId>com.kuye</groupId>
+				<artifactId>chydan-order-api</artifactId>
+				<version>1.0.3-SNAPSHOT</version>
+			</dependency>
             <dependency>
                 <artifactId>
                     mybatis-generator-core
@@ -458,6 +463,7 @@
         <ureport.version>2.2.9</ureport.version>
         <velocity.version>1.7</velocity.version>
         <xxl.job.version>2.3.0</xxl.job.version>
+		<chydan-api.version>1.0.3-SNAPSHOT</chydan-api.version>
     </properties>
     <repositories>
         <!--阿里云代理-->
