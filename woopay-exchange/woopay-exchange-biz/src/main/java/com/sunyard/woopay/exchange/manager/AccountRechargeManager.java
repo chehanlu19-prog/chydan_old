@@ -1,12 +1,11 @@
 package com.sunyard.woopay.exchange.manager;
 
-import com.sunyard.woopay.common.core.util.R;
+import com.kuye.chydan.common.core.constant.R;
+import com.kuye.chydan.service.channel.dto.request.RechargeDto;
+import com.kuye.chydan.service.channel.feign.ChydanCpcnServiceFeign;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.AcctInfoMain;
-import com.sunyard.woopay.service.channel.dto.request.RechargeDto;
-import com.sunyard.woopay.service.channel.dto.request.WithDrawalDto;
-import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -22,7 +21,7 @@ import org.springframework.stereotype.Service;
 public class AccountRechargeManager {
 
 	@Autowired
-	private CpcnServiceFeign cpcnServiceFeign;
+	private ChydanCpcnServiceFeign cpcnServiceFeign;
 
 	@Autowired
 	@Qualifier("snowflakeSequence")

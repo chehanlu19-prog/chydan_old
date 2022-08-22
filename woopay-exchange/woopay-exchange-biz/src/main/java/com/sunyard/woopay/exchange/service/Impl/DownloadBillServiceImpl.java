@@ -1,19 +1,21 @@
 package com.sunyard.woopay.exchange.service.Impl;
 
 import cn.hutool.json.JSONUtil;
+import com.kuye.chydan.common.core.constant.R;
+import com.kuye.chydan.service.core.api.feign.ChydanCoreFeign;
+import com.kuye.chydan.service.core.dto.req.OrganInfoQueryDto;
+import com.kuye.chydan.service.core.dto.resp.CoreOrganInfoResDto;
+import com.kuye.chydan.service.recon.api.feign.ChydanReconFeign;
+import com.kuye.chydan.service.recon.dto.DownloadBillReqDto;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
-import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.OrderPayDealError;
-import com.sunyard.woopay.data.entity.CoreOrganInfo;
+import com.sunyard.woopay.exchange.dto.DownloadReconBillReqDto;
 import com.sunyard.woopay.exchange.service.AbstractCommonReqService;
-import com.sunyard.woopay.service.core.api.feign.CoreFeign;
-import com.sunyard.woopay.service.core.dto.req.OrganInfoQueryDto;
-import com.sunyard.woopay.service.recon.api.feign.WoopayReconfeign;
-import com.sunyard.woopay.service.recon.dto.DownloadBillReqDto;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -27,16 +29,16 @@ import java.util.Map;
  */
 @Slf4j
 @Service("downloadBillService")
-public class DownloadBillServiceImpl extends AbstractCommonReqService<DownloadBillReqDto> {
+public class DownloadBillServiceImpl extends AbstractCommonReqService<DownloadReconBillReqDto> {
 
 	@Autowired(required = false)
-	private CoreFeign coreFeign;
+	private ChydanCoreFeign coreFeign;
 
 	@Autowired
-	private WoopayReconfeign woopayReconfeign;
+	private ChydanReconFeign chydanReconFeign;
 
 	@Override
-	public void bizValidate(ApiReqDto request, DownloadBillReqDto reqContentDto, Map<String, Object> context) {
+	public void bizValidate(ApiReqDto request, DownloadReconBillReqDto reqContentDto, Map<String, Object> context) {
 		//请求业务参数校验
 		reqContentDto.validateParam();
 		// 检验商户
@@ -44,10 +46,12 @@ public class DownloadBillServiceImpl extends AbstractCommonReqService<DownloadBi
 	}
 
 	@Override
-	public ApiRespDto doBiz(ApiReqDto request, DownloadBillReqDto reqContentDto, Map<String, Object> context) {
+	public ApiRespDto doBiz(ApiReqDto request, DownloadReconBillReqDto reqContentDto, Map<String, Object> context) {
 		//调用对账服务获取对账单文件的下载链接
 		log.info("请求对账服务获取对账单下载链接的请求参数：{}", JSONUtil.toJsonStr(reqContentDto));
-		R r = woopayReconfeign.getReOrganBillFileLog(reqContentDto);
+		DownloadBillReqDto reqDto = new DownloadBillReqDto();
+		BeanUtils.copyProperties(reqContentDto,reqDto);
+		R r = chydanReconFeign.getReOrganBillFileLog(reqDto);
 		log.info("接收到对账服务返回的对账单下载链接的结果为：{}",JSONUtil.toJsonStr(r));
 		ResponseDto responseDto = null;
 		if(r.isFail()){
@@ -64,7 +68,7 @@ public class DownloadBillServiceImpl extends AbstractCommonReqService<DownloadBi
 	 */
 	private void verifyOrgInfo(String merchantId) {
 		// 查询商户信息
-		R<CoreOrganInfo> result = coreFeign.queryOrgInfoByCondition(OrganInfoQueryDto.build("M", merchantId));
+		R<CoreOrganInfoResDto> result = coreFeign.queryOrgInfoByCondition(OrganInfoQueryDto.build("M", merchantId));
 		if (result.isFail() || result==null || result.getData()==null) {
 			throw new BusinessProcessFailException(OrderPayDealError.MERCHANT_NOT_EXIST);
 		}

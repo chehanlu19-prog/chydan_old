@@ -12,7 +12,6 @@
     <packaging>pom</packaging>
 
     <modules>
-        <module>woopay-channel-api</module>
         <module>woopay-channel-cpcn</module>
     </modules>
 

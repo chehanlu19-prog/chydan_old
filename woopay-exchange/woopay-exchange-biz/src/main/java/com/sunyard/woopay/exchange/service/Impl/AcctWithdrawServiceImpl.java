@@ -1,5 +1,16 @@
 package com.sunyard.woopay.exchange.service.Impl;
 
+import com.kuye.chydan.common.core.constant.R;
+import com.kuye.chydan.service.core.api.feign.ChydanCoreFeign;
+import com.kuye.chydan.service.core.dto.req.OrganInfoQueryDto;
+import com.kuye.chydan.service.core.dto.resp.CoreOrganInfoResDto;
+import com.kuye.chydan.service.order.dto.BankAcctBindInfoDto;
+import com.kuye.chydan.service.order.dto.OrderLogFundDto;
+import com.kuye.chydan.service.order.dto.builder.OrderLogFundBuilder;
+import com.kuye.chydan.service.order.dto.req.account.BookQueryReqDto;
+import com.kuye.chydan.service.order.dto.req.account.TransElecDto;
+import com.kuye.chydan.service.order.dto.resp.account.BookQueryRespDto;
+import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.AcctBookStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.AcctBookTypeEnum;
@@ -10,30 +21,18 @@ import com.sunyard.woopay.common.core.exception.AuthValidateException;
 import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
 import com.sunyard.woopay.common.core.exception.OrderPayDealException;
 import com.sunyard.woopay.common.core.util.ParamValidateUtils;
-import com.sunyard.woopay.common.core.util.R;
-import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.OrderPayDealError;
 import com.sunyard.woopay.common.core.util.enums.SystemError;
 import com.sunyard.woopay.common.security.service.WoopayUser;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
-import com.sunyard.woopay.data.builder.OrderLogFundBuilder;
 import com.sunyard.woopay.data.entity.BankAcctBindInfo;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
-import com.sunyard.woopay.data.entity.OrderLogFund;
 import com.sunyard.woopay.exchange.dto.AcctWithdrawReqDto;
 import com.sunyard.woopay.exchange.dto.AcctWithdrawRespDto;
 import com.sunyard.woopay.exchange.service.AbstractCommonReqService;
-import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
-import com.sunyard.woopay.service.account.dto.req.AmtTradeAcctReqDto;
-import com.sunyard.woopay.service.account.dto.req.BookQueryReqDto;
-import com.sunyard.woopay.service.account.dto.req.TransElecDto;
-import com.sunyard.woopay.service.account.dto.resp.AmtTradeAcctRespDto;
-import com.sunyard.woopay.service.account.dto.resp.BookQueryRespDto;
-import com.sunyard.woopay.service.core.api.feign.CoreFeign;
-import com.sunyard.woopay.service.core.dto.req.OrganInfoQueryDto;
-import com.sunyard.woopay.service.order.feign.WoopayOrderFeign;
+import com.sunyard.woopay.service.order.dto.acct.AmtTradeAcctReqDto;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -53,13 +52,10 @@ import java.util.Map;
 public class AcctWithdrawServiceImpl extends AbstractCommonReqService<AcctWithdrawReqDto> {
 
     @Autowired(required = false)
-    private AccountServiceFeign accountServiceFeign;
-
-    @Autowired(required = false)
-    private CoreFeign coreFeign;
+    private ChydanCoreFeign coreFeign;
 
     @Autowired
-    private WoopayOrderFeign woopayOrderFeign;
+    private ChydanOrderFeign chydanOrderFeign;
 
     @Autowired
     @Qualifier("snowflakeSequence")
@@ -85,18 +81,18 @@ public class AcctWithdrawServiceImpl extends AbstractCommonReqService<AcctWithdr
                 throw new AuthValidateException(com.sunyard.woopay.common.core.util.enums.OrderPayDealError.USER_NO_AUTH);
             }
         }
-        R<CoreOrganInfo> r = coreFeign.queryOrgInfoByCondition(OrganInfoQueryDto.build(reqContentDto.getBlngSrcTp(), reqContentDto.getBlngSrcId()));
+        R<CoreOrganInfoResDto> r = coreFeign.queryOrgInfoByCondition(OrganInfoQueryDto.build(reqContentDto.getBlngSrcTp(), reqContentDto.getBlngSrcId()));
         if (r.isFail() || r.getData() == null) {
             throw new BusinessProcessFailException(SystemError.UNKNOWN_ERROR.getCode(), r.getMsg());
         }
         context.put("coreOrganInfo", r.getData());
-        R<BankAcctBindInfo> rr = accountServiceFeign.queryById(reqContentDto.getBindLogId(), SecurityConstants.FROM_IN);
+        R<BankAcctBindInfoDto> rr = chydanOrderFeign.queryById(reqContentDto.getBindLogId(), SecurityConstants.FROM_IN);
         if (rr.isFail() || rr.getData() == null) {
             throw new BusinessProcessFailException(SystemError.UNKNOWN_ERROR.getCode(), rr.getMsg());
         }
         context.put("bankAcctBindInfo", rr.getData());
         // 所有来源需校验账户余额---当前流程首次判断余额是否足够(高并发时不可靠, 所以在账户中心还有一次控制)
-        R<BookQueryRespDto> resp = accountServiceFeign.findElecBook(new BookQueryReqDto(reqContentDto.getBlngSrcId(), AcctBookTypeEnum.RECV_BOOK.getCode()), SecurityConstants.FROM_IN);
+        R<BookQueryRespDto> resp = chydanOrderFeign.findElecBook(new BookQueryReqDto(reqContentDto.getBlngSrcId(), AcctBookTypeEnum.RECV_BOOK.getCode()), SecurityConstants.FROM_IN);
         if (resp.isFail() || resp.getData() == null) {
             throw new BusinessProcessFailException(SystemError.UNKNOWN_ERROR.getCode(), resp.getMsg());
         }
@@ -137,7 +133,7 @@ public class AcctWithdrawServiceImpl extends AbstractCommonReqService<AcctWithdr
         if (StringUtils.isEmpty(outOrderId)) {
             ParamValidateUtils.throwMissParamException("outWithdrawId");
         }
-        R<OrderLogFund> r = woopayOrderFeign.queryWithdraw(outOrderId);
+        R<OrderLogFundDto> r = chydanOrderFeign.queryWithdraw(outOrderId);
         if (r.isFail()) {
             log.error("查询提现订单失败, 应答码[{}], 应答信息[{}]", r.getCode(), r.getMsg());
             // 查询失败, 订单服务异常
@@ -156,25 +152,25 @@ public class AcctWithdrawServiceImpl extends AbstractCommonReqService<AcctWithdr
         CoreOrganInfo coreOrganInfo = (CoreOrganInfo) context.get("coreOrganInfo");
         BankAcctBindInfo bankAcctBindInfo = (BankAcctBindInfo) context.get("bankAcctBindInfo");
         // 组装提现订单
-        OrderLogFund orderLogFund = pack(request, reqContentDto, bookQueryRespDto, coreOrganInfo, bankAcctBindInfo);
-        R<Boolean> r = woopayOrderFeign.saveWithdraw(orderLogFund);
+        OrderLogFundDto orderLogFund = pack(request, reqContentDto, bookQueryRespDto, coreOrganInfo, bankAcctBindInfo);
+        R<Boolean> r = chydanOrderFeign.saveWithdraw(orderLogFund);
         if (r.isFail() || !r.getData()) {
             log.error("订单服务下单-(提现)失败:{}", r.getMsg());
             throw new BusinessProcessFailException(SystemError.UNKNOWN_ERROR.getCode(), r.getMsg());
         }
 //        AmtTradeAcctReqDto amtTradeAcctReqDto = pack(orderLogFund, bookQueryRespDto);
 //        // 下单成功后先去账户中心扣除提现金额
-//        R<AmtTradeAcctRespDto> rr = accountServiceFeign.tradeAcctRecord(amtTradeAcctReqDto, SecurityCon   stants.FROM_IN);
+//        R<AmtTradeAcctRespDto> rr = chydanOrderFeign.tradeAcctRecord(amtTradeAcctReqDto, SecurityCon   stants.FROM_IN);
 //        if (rr.isFail() || rr.getData() == null || StringUtils.equals("F", rr.getData().getResult())) {
 //            throw new BusinessProcessFailException(SystemError.UNKNOWN_ERROR.getCode(), rr.getMsg());
 //        }
 //        // 记账成功更新提现状态
 //        orderLogFund.setAcctStatus("1");
-//        woopayOrderFeign.updateWithdraw(orderLogFund);
+//        chydanOrderFeign.updateWithdraw(orderLogFund);
 
         //TODO 修改为 先从账簿内做资金划转，可用转冻结
         TransElecDto transElecDto=packElec(orderLogFund,bookQueryRespDto);
-        R rr=accountServiceFeign.transElecBook(transElecDto,SecurityConstants.FROM_IN);
+        R rr=chydanOrderFeign.transElecBook(transElecDto,SecurityConstants.FROM_IN);
         if (rr.isFail()) {
             log.info("调账户中心可用余额转冻结-失败");
             throw new BusinessProcessFailException(SystemError.UNKNOWN_ERROR.getCode(), r.getMsg());
@@ -185,7 +181,7 @@ public class AcctWithdrawServiceImpl extends AbstractCommonReqService<AcctWithdr
         return ApiRespDto.success().build(result);
     }
 
-    private AmtTradeAcctReqDto pack(OrderLogFund orderLogFund, BookQueryRespDto bookQueryRespDto) {
+    private AmtTradeAcctReqDto pack(OrderLogFundDto orderLogFund, BookQueryRespDto bookQueryRespDto) {
         AmtTradeAcctReqDto condition = new AmtTradeAcctReqDto();
         condition.setBlngSrcTp(orderLogFund.getBlngSrcTp());
         condition.setBlngSrcId(orderLogFund.getBlngSrcId());
@@ -197,7 +193,7 @@ public class AcctWithdrawServiceImpl extends AbstractCommonReqService<AcctWithdr
         return condition;
     }
 
-    private OrderLogFund pack(ApiReqDto request, AcctWithdrawReqDto reqContentDto, BookQueryRespDto bookQueryRespDto, CoreOrganInfo coreOrganInfo, BankAcctBindInfo bankAcctBindInfo) {
+    private OrderLogFundDto pack(ApiReqDto request, AcctWithdrawReqDto reqContentDto, BookQueryRespDto bookQueryRespDto, CoreOrganInfo coreOrganInfo, BankAcctBindInfo bankAcctBindInfo) {
         String orderId = sequence.nextNo();
         OrderLogFundBuilder builder = OrderLogFundBuilder.init()
                 .orderId(orderId)
@@ -251,7 +247,7 @@ public class AcctWithdrawServiceImpl extends AbstractCommonReqService<AcctWithdr
                 .build();
     }
 
-    private TransElecDto packElec(OrderLogFund orderLogFund, BookQueryRespDto bookQueryRespDto) {
+    private TransElecDto packElec(OrderLogFundDto orderLogFund, BookQueryRespDto bookQueryRespDto) {
         TransElecDto condition = new TransElecDto();
         condition.setBlngSrcTp(orderLogFund.getBlngSrcTp());
         condition.setBlngSrcId(orderLogFund.getBlngSrcId());

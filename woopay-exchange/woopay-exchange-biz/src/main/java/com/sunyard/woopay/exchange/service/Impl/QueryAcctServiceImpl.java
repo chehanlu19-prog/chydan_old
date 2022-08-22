@@ -1,20 +1,20 @@
 package com.sunyard.woopay.exchange.service.Impl;
 
+import com.kuye.chydan.common.core.constant.R;
+import com.kuye.chydan.service.core.api.feign.ChydanCoreFeign;
+import com.kuye.chydan.service.core.dto.req.AcqRuleQueryDto;
+import com.kuye.chydan.service.core.dto.req.CoreAcqRouteReqDto;
+import com.kuye.chydan.service.order.dto.req.account.ElecBookBatchQueryReqDto;
+import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
-import com.sunyard.woopay.common.core.util.R;
-import com.sunyard.woopay.data.entity.CoreAcqRoute;
 import com.sunyard.woopay.exchange.dto.QueryAcctReqDto;
 import com.sunyard.woopay.exchange.dto.QueryAcctRespDto;
 import com.sunyard.woopay.exchange.service.AbstractCommonReqService;
-import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
-import com.sunyard.woopay.service.account.dto.req.ElecBookBatchQueryReqDto;
-import com.sunyard.woopay.service.account.dto.resp.ElecBookBatchQueryRespDto;
-import com.sunyard.woopay.service.core.api.feign.CoreFeign;
-import com.sunyard.woopay.service.core.dto.req.AcqRuleQueryDto;
+import com.sunyard.woopay.service.order.dto.acct.ElecBookBatchQueryRespDto;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -36,10 +36,10 @@ import java.util.Map;
 public class QueryAcctServiceImpl extends AbstractCommonReqService<QueryAcctReqDto> {
 
 	@Autowired(required = false)
-	private AccountServiceFeign accountServiceFeign;
+	private ChydanOrderFeign chydanOrderFeign;
 
 	@Autowired(required = false)
-	private CoreFeign coreFeign;
+	private ChydanCoreFeign coreFeign;
 
 	@Override
 	public void bizValidate(ApiReqDto request, QueryAcctReqDto reqContentDto, Map<String, Object> context) {
@@ -53,7 +53,7 @@ public class QueryAcctServiceImpl extends AbstractCommonReqService<QueryAcctReqD
 		String galleryId = null;
 		//当查询者为商户时，查询该所属源所用渠道
 		if(reqContentDto.getBlngSrcTp().equals("M")){
-			R<CoreAcqRoute> coreAcqRouteR = coreFeign.queryAcqRouteInfByMerchantId(AcqRuleQueryDto.build(reqContentDto.getBlngSrcId()));
+			R<CoreAcqRouteReqDto> coreAcqRouteR = coreFeign.queryAcqRouteInfByMerchantId(AcqRuleQueryDto.build(reqContentDto.getBlngSrcId()));
 			if (coreAcqRouteR.isSuccess()) {
 				galleryId = coreAcqRouteR.getData().getGalleryId();
 			}else {
@@ -70,7 +70,7 @@ public class QueryAcctServiceImpl extends AbstractCommonReqService<QueryAcctReqD
 			elecBookBatchQueryReqDto.setBlngSrcId(reqContentDto.getBlngSrcId());
 			elecBookBatchQueryReqDto.setGalleryId(galleryId);
 			elecBookBatchQueryReqDto.setBookType(reqContentDto.getType());
-			result = accountServiceFeign.queryElecBook(elecBookBatchQueryReqDto,SecurityConstants.FROM_IN);
+			result = chydanOrderFeign.queryElecBook(elecBookBatchQueryReqDto,SecurityConstants.FROM_IN);
 			if(result.isFail()){
 				queryAcctRespDto.setResult("F");
 				queryAcctRespDto.setResultMsg(result.getMsg());

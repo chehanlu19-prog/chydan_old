@@ -1,16 +1,16 @@
 package com.sunyard.woopay.exchange.manager;
 
+import com.kuye.chydan.common.core.constant.R;
+import com.kuye.chydan.service.order.dto.req.account.ElecAcctQueryReqDto;
+import com.kuye.chydan.service.order.dto.resp.account.ElecAcctQueryRespDto;
+import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
-import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.exchange.dto.QueryFunderAccountReqDto;
 import com.sunyard.woopay.exchange.dto.QueryFunderAccountRespDto;
-import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
-import com.sunyard.woopay.service.account.dto.req.ElecAcctQueryReqDto;
-import com.sunyard.woopay.service.account.dto.resp.ElecAcctQueryRespDto;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,7 +27,7 @@ import org.springframework.stereotype.Service;
 public class QueryFunderAccountManager {
 
 	@Autowired(required = false)
-	private AccountServiceFeign accountServiceFeign;
+	private ChydanOrderFeign chydanOrderFeign;
 
     /**
      * 资金方账户信息查询
@@ -47,7 +47,7 @@ public class QueryFunderAccountManager {
 		ElecAcctQueryReqDto elecAcctQueryReqDto = new ElecAcctQueryReqDto();
 		elecAcctQueryReqDto.setBlngSrcTp(reqContentDto.getBlngSrcTp());
 		elecAcctQueryReqDto.setBlngSrcId(reqContentDto.getBlngSrcId());
-		result = accountServiceFeign.queryElecAcct(elecAcctQueryReqDto);
+		result = chydanOrderFeign.queryElecAcct(elecAcctQueryReqDto);
 		if(result.isFail()){
 			return ApiRespDto.fail(ResponseDto.failureResp(result.getCode()+"",result.getMsg()));
 //			return ApiRespDto.fail(result.getCode()+"",result.getMsg());

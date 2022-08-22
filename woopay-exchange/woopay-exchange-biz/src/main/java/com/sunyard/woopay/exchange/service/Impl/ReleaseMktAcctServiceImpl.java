@@ -1,22 +1,19 @@
 package com.sunyard.woopay.exchange.service.Impl;
 
+import com.kuye.chydan.common.core.constant.R;
+import com.kuye.chydan.service.order.dto.req.account.BookQueryReqDto;
+import com.kuye.chydan.service.order.dto.req.account.MktPoolReqDto;
+import com.kuye.chydan.service.order.dto.resp.account.BookQueryRespDto;
+import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.AcctBookTypeEnum;
 import com.sunyard.woopay.common.core.constant.errorCodeEnums.BizDealError;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
-import com.sunyard.woopay.common.core.util.BeanUtils;
-import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.exchange.dto.MktReleaseReqDto;
 import com.sunyard.woopay.exchange.dto.MktRespDto;
-import com.sunyard.woopay.exchange.dto.QueryMktAcctRespDto;
 import com.sunyard.woopay.exchange.service.AbstractCommonReqService;
-import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
-import com.sunyard.woopay.service.account.dto.req.BookQueryReqDto;
-import com.sunyard.woopay.service.account.dto.req.MktPoolReqDto;
-import com.sunyard.woopay.service.account.dto.resp.BookQueryRespDto;
-import com.sunyard.woopay.service.core.api.feign.CoreFeign;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -35,10 +32,7 @@ import java.util.Map;
 public class ReleaseMktAcctServiceImpl extends AbstractCommonReqService<MktReleaseReqDto> {
 
 	@Autowired(required = false)
-	private AccountServiceFeign accountServiceFeign;
-
-	@Autowired(required = false)
-	private CoreFeign coreFeign;
+	private ChydanOrderFeign chydanOrderFeign;
 
 	@Override
 	public void bizValidate(ApiReqDto request, MktReleaseReqDto reqContentDto, Map<String, Object> context) {
@@ -52,7 +46,7 @@ public class ReleaseMktAcctServiceImpl extends AbstractCommonReqService<MktRelea
 		BookQueryReqDto bookQueryReqDto = new BookQueryReqDto();
 		bookQueryReqDto.setBlngSrcId(reqContentDto.getOrganId());
 		bookQueryReqDto.setBookType(AcctBookTypeEnum.MKT_BOOK.getCode());
-		R<BookQueryRespDto> bookQueryRespDtoR = accountServiceFeign.findElecBook(bookQueryReqDto, SecurityConstants.FROM_IN);
+		R<BookQueryRespDto> bookQueryRespDtoR = chydanOrderFeign.findElecBook(bookQueryReqDto, SecurityConstants.FROM_IN);
 		if(bookQueryRespDtoR.isFail()){
 			log.info("查询机构的营销账簿信息异常");
 			mktRespDto.setResult(BizDealError.MKT_BOOK_NO_ACCT.getCode());
@@ -66,7 +60,7 @@ public class ReleaseMktAcctServiceImpl extends AbstractCommonReqService<MktRelea
 		mktPoolReqDto.setMktId(reqContentDto.getMktId());
 		mktPoolReqDto.setMktType("3");//资金释放
 		log.info("【营销池资金释放】调账户中心入参数{}",mktPoolReqDto);
-		R result=accountServiceFeign.releaseElecBook(mktPoolReqDto);
+		R result=chydanOrderFeign.releaseElecBook(mktPoolReqDto);
 		log.info("【营销池资金释放】调账户中心出参数{}",result);
 		if(result.isFail()){
 			if("release".equals(result.getMsg())){

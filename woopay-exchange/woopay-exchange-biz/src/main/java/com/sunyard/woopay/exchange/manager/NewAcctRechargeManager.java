@@ -1,33 +1,34 @@
 package com.sunyard.woopay.exchange.manager;
 
-import com.sunyard.woopay.common.core.annotation.*;
+import com.kuye.chydan.common.core.constant.R;
+import com.kuye.chydan.common.core.constant.Rresult;
+import com.kuye.chydan.service.channel.dto.builder.RechargeDtoBuilder;
+import com.kuye.chydan.service.channel.dto.request.RechargeDto;
+import com.kuye.chydan.service.channel.dto.response.RechargeResDto;
+import com.kuye.chydan.service.channel.feign.ChydanCpcnServiceFeign;
+import com.kuye.chydan.service.order.dto.OrderLogFundDto;
+import com.kuye.chydan.service.order.dto.builder.GalleryCreateReqDtoBuilder;
+import com.kuye.chydan.service.order.dto.builder.OrderLogFundBuilder;
+import com.kuye.chydan.service.order.dto.req.GalleryCreateReqDto;
+import com.kuye.chydan.service.order.dto.req.GalleryLogUpdateReqDto;
+import com.kuye.chydan.service.order.dto.req.account.ElecBookPo;
+import com.kuye.chydan.service.order.dto.resp.GalleryCreateRespDto;
+import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
+import com.sunyard.woopay.common.core.annotation.MaxLength;
+import com.sunyard.woopay.common.core.annotation.NotNull;
+import com.sunyard.woopay.common.core.annotation.RangeValues;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
-import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.exception.AuthValidateException;
 import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
-import com.sunyard.woopay.common.core.exception.UnknownException;
-import com.sunyard.woopay.common.core.util.*;
+import com.sunyard.woopay.common.core.util.DateUtils;
+import com.sunyard.woopay.common.core.util.ParamValidateUtils;
+import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.OrderPayDealError;
-import com.sunyard.woopay.common.core.util.enums.SystemError;
 import com.sunyard.woopay.common.security.service.WoopayUser;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
-import com.sunyard.woopay.data.builder.OrderLogFundBuilder;
-import com.sunyard.woopay.data.entity.OrderLogFund;
-import com.sunyard.woopay.data.po.ElecBookPo;
 import com.sunyard.woopay.exchange.dto.AcctRechargeReqContent;
-import com.sunyard.woopay.exchange.dto.OrderPayRechargeReqContent;
 import com.sunyard.woopay.exchange.dto.OrderPayRechargeRespContent;
-import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
-import com.sunyard.woopay.service.channel.builder.RechargeDtoBuilder;
-import com.sunyard.woopay.service.channel.dto.request.RechargeDto;
-import com.sunyard.woopay.service.channel.dto.response.RechargeResDto;
-import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
-import com.sunyard.woopay.service.order.builder.GalleryCreateReqDtoBuilder;
-import com.sunyard.woopay.service.order.dto.req.GalleryCreateReqDto;
-import com.sunyard.woopay.service.order.dto.req.GalleryLogUpdateReqDto;
-import com.sunyard.woopay.service.order.dto.resp.GalleryCreateRespDto;
-import com.sunyard.woopay.service.order.feign.WoopayOrderFeign;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -45,13 +46,10 @@ import java.math.BigDecimal;
 public class NewAcctRechargeManager {
 
     @Autowired
-    private WoopayOrderFeign woopayOrderFeign;
+    private ChydanOrderFeign chydanOrderFeign;
 
     @Autowired
-    private AccountServiceFeign accountServiceFeign;
-
-    @Autowired
-    private CpcnServiceFeign cpcnServiceFeign;
+    private ChydanCpcnServiceFeign cpcnServiceFeign;
 
     @Autowired
     @Qualifier("snowflakeSequence")
@@ -81,8 +79,8 @@ public class NewAcctRechargeManager {
         // 验证账户所属源+所属源编号与接口传递是否一致
         validateBlngSrc(elecBookPo, reqDto);
         // 记录订单,订单状态为待充值
-        OrderLogFund orderLogFund = packOrderLog(reqDto, elecBookPo);
-        R<Boolean> r = woopayOrderFeign.saveOrderLogFund(orderLogFund);
+		OrderLogFundDto orderLogFund = packOrderLog(reqDto, elecBookPo);
+        R<Boolean> r = chydanOrderFeign.saveOrderLogFund(orderLogFund);
         if (r.isFail() || !r.getData()) {
 //            throw new BusinessProcessFailException(OrderPayDealError.ORDER_RECORD_FAIL.getCode(), r.getMsg());
             log.info("记录订单,订单状态为待充值————失败：",r.getMsg());
@@ -90,7 +88,7 @@ public class NewAcctRechargeManager {
         }
         // 记录通道流水表,调用通道充值接口
         GalleryCreateReqDto orderLogGallery = packOrderLogGallery(orderLogFund, elecBookPo);
-        R<GalleryCreateRespDto> r2 = woopayOrderFeign.galleryCreate(orderLogGallery);
+        R<GalleryCreateRespDto> r2 = chydanOrderFeign.galleryCreate(orderLogGallery);
         if (r2.isFail()) {
 //            throw new BusinessProcessFailException(OrderPayDealError.GALLERY_ORDER_RECORD_FAIL.getCode(), r2.getMsg());
             log.info("记录通道流水表,调用通道充值接口————失败：",r.getMsg());
@@ -109,7 +107,7 @@ public class NewAcctRechargeManager {
         galleryLogUpdateReqDto.setGalleryOrderId(r2.getData().getGalleryOrderId());
         // 支付中
         galleryLogUpdateReqDto.setTrxStatus("2");
-        R r4 = woopayOrderFeign.galleryLogUpdate(galleryLogUpdateReqDto);
+        R r4 = chydanOrderFeign.galleryLogUpdate(galleryLogUpdateReqDto);
         if (r4.isFail()) {
 //            throw new UnknownException(OrderPayDealError.GALLERY_ORDER_UPDATE_FAIL.getCode(), r4.getMsg());
             log.info("更新订单支付通道流水失败：",r.getMsg());
@@ -119,7 +117,7 @@ public class NewAcctRechargeManager {
         orderLogFund.setOrderStatus("1");
         orderLogFund.setOrderStatusDesc("支付中");
         orderLogFund.setEbankPayUrl(r3.getData().getEBankPayURL());
-        R<Boolean> r5 = woopayOrderFeign.updateOrderLogFund(orderLogFund);
+        R<Boolean> r5 = chydanOrderFeign.updateOrderLogFund(orderLogFund);
         if (r5.isFail() || !r5.getData()) {
 //            throw new UnknownException(OrderPayDealError.ORDER_UPDATE_FAIL.getCode(), r5.getMsg());
             log.info("更新订单流水失败：",r.getMsg());
@@ -143,11 +141,11 @@ public class NewAcctRechargeManager {
                 .build();
     }
 
-    private GalleryCreateReqDto packOrderLogGallery(OrderLogFund orderLogFund, ElecBookPo elecBookPo) {
+    private GalleryCreateReqDto packOrderLogGallery(OrderLogFundDto orderLogFund, ElecBookPo elecBookPo) {
         return GalleryCreateReqDtoBuilder.initRecharge(orderLogFund, elecBookPo).build();
     }
 
-    private OrderLogFund packOrderLog(AcctRechargeReqContent content, ElecBookPo elecBookPo) {
+    private OrderLogFundDto packOrderLog(AcctRechargeReqContent content, ElecBookPo elecBookPo) {
 
         String orderId = sequence.nextNo();
         return OrderLogFundBuilder.init()
@@ -183,7 +181,7 @@ public class NewAcctRechargeManager {
     }
 
     private ElecBookPo queryAndValidate(@NotNull @MaxLength(64) String acctNo, @NotNull @RangeValues({"01", "02", "03", "04", "05"}) String bookType) {
-        R<ElecBookPo> r = accountServiceFeign.findOne(acctNo, bookType, SecurityConstants.FROM_IN);
+        R<ElecBookPo> r = chydanOrderFeign.findOne(acctNo, bookType, SecurityConstants.FROM_IN);
         if (r.isFail()) {
             throw new BusinessProcessFailException(OrderPayDealError.BOOK_QUERY_FAIL);
         }

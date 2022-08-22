@@ -1,19 +1,20 @@
 package com.sunyard.woopay.exchange.manager;
 
 
+import com.kuye.chydan.common.core.constant.R;
+import com.kuye.chydan.service.order.dto.OrderContractInfoDto;
+import com.kuye.chydan.service.order.dto.req.ContractFIleReqDto;
+import com.kuye.chydan.service.order.dto.req.QueryTsContractReqDto;
+import com.kuye.chydan.service.order.dto.req.TsContractReqDto;
+import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
-import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.oss.service.OssService;
 import com.sunyard.woopay.data.entity.OrderContractInfo;
 import com.sunyard.woopay.exchange.dto.*;
 import com.sunyard.woopay.exchange.enums.ContractResEnum;
 import com.sunyard.woopay.exchange.util.HttpUtil;
-import com.sunyard.woopay.service.order.dto.req.ContractFIleReqDto;
-import com.sunyard.woopay.service.order.dto.req.QueryTsContractReqDto;
-import com.sunyard.woopay.service.order.dto.req.TsContractReqDto;
-import com.sunyard.woopay.service.order.feign.WoopayOrderFeign;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -35,7 +36,7 @@ import java.util.List;
 public class UserContractManager {
 
 	@Autowired(required = false)
-	private WoopayOrderFeign woopayOrderFeign;
+	private ChydanOrderFeign chydanOrderFeign;
 
 	@Autowired
 	private OssService ossService;
@@ -62,7 +63,7 @@ public class UserContractManager {
 		queryTsContractReqDto.setPageSize(userContractQueryReqDto.getPageSize());
 		queryTsContractReqDto.setPageNo(userContractQueryReqDto.getPageNo());
 		queryTsContractReqDto.setCustomerId(userContractQueryReqDto.getCustomerId());
-		R<List<OrderContractInfo>> r = woopayOrderFeign.queryTsPageByCustomer(queryTsContractReqDto);
+		R<List<OrderContractInfoDto>> r = chydanOrderFeign.queryTsPageByCustomer(queryTsContractReqDto);
 		if (r.isFail()) {
 			//说明业务响应失败
 			log.info("用户分期合同列表查询结果为空,暂无相关合同数据");
@@ -76,7 +77,7 @@ public class UserContractManager {
 		UserContractQueryRespDto userContractQueryRespDto = new UserContractQueryRespDto();
 		//fegin响应结果
 		log.info("用户根据用户号查询合同列表,返回的信息{}", r.getData());
-		List<OrderContractInfo> orderContractInfo = r.getData();
+		List<OrderContractInfoDto> orderContractInfo = r.getData();
 		if (null == orderContractInfo) {
 			log.error("用户根据用户号查询合同列表,暂无相关合同数据");
 			return ResponseDto.failureResp(ContractResEnum.OD_CONTRACT_NOT_FOUND.getCode(), ContractResEnum.OD_CONTRACT_NOT_FOUND.getMsg());
@@ -84,7 +85,7 @@ public class UserContractManager {
 
 		//localDateTime转string格式化
 		DateTimeFormatter dtf = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-		for (OrderContractInfo contractInfo : orderContractInfo) {
+		for (OrderContractInfoDto contractInfo : orderContractInfo) {
 
 			userContractDto = new UserContractDto();
 			userContractDto.setCreateTime(dtf.format(contractInfo.getTsValidDate()));
@@ -111,7 +112,7 @@ public class UserContractManager {
 		contractFIleReqDto.setOrderId(apiReqContractDto.getOrderId());
 		contractFIleReqDto.setCustomerId(apiReqContractDto.getCustomerId());
 
-		R<String> resDto = woopayOrderFeign.downloadByOrder(contractFIleReqDto, SecurityConstants.FROM);
+		R<String> resDto = chydanOrderFeign.downloadByOrder(contractFIleReqDto, SecurityConstants.FROM);
 
 		if (resDto.isSuccess()) {
 			String fileName = resDto.getData();
@@ -149,7 +150,7 @@ public class UserContractManager {
 		//fegin参数
 		TsContractReqDto tsContractReqDto = new TsContractReqDto();
 		tsContractReqDto.setContractId(contractDownReqDto.getContractId());
-		R<String> r = woopayOrderFeign.downloadByContract(tsContractReqDto, SecurityConstants.FROM);
+		R<String> r = chydanOrderFeign.downloadByContract(tsContractReqDto, SecurityConstants.FROM);
 		if (r.isSuccess()) {
 			String fileName = r.getData();
 

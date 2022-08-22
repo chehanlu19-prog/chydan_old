@@ -1,9 +1,9 @@
 package com.sunyard.woopay.exchange.manager;
 
-import com.kuye.chydan.common.core.util.R;
+import com.kuye.chydan.common.core.constant.R;
 import com.kuye.chydan.service.order.dto.req.orderbizinfo.FirstPayResultQueryReq;
 import com.kuye.chydan.service.order.dto.resp.FirstPayResultQueryRes;
-import com.kuye.chydan.service.order.feign.WoopayOrderFeign;
+import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
 import com.sunyard.woopay.common.core.constant.errorCodeEnums.BizDealError;
 import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.core.dto.NewResponseDto;
@@ -25,14 +25,14 @@ import org.springframework.stereotype.Service;
 public class FirstPayResultQueryManager {
 
 	@Autowired(required = false)
-	private WoopayOrderFeign woopayOrderFeign;
+	private ChydanOrderFeign chydanOrderFeign;
 
 	public NewApiRespDto firstPayResultQuery(FirstPayResultQueryReqDto req){
 		//校验参数
 		req.validateParam();
 		FirstPayResultQueryResDto firstPayResultQueryResDto = new FirstPayResultQueryResDto();
 		//查询订单信息
-		R resDto = woopayOrderFeign.firstPayResultQuery(FirstPayResultQueryReq.build(req.getOrderId()));
+		R resDto = chydanOrderFeign.firstPayResultQuery(FirstPayResultQueryReq.build(req.getOrderId()));
 		if(resDto.isFail()){
 			firstPayResultQueryResDto.setResult(BizDealError.ORDER_QUERY_ERROR.getCode());
 			firstPayResultQueryResDto.setResultMsg(resDto.getMsg());

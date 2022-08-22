@@ -1,6 +1,9 @@
 package com.sunyard.woopay.exchange.manager;
 
 import com.alibaba.fastjson.JSONObject;
+import com.kuye.chydan.service.message.api.feign.ChydanMessageNotifyFeign;
+import com.kuye.chydan.service.message.dto.EventParam;
+import com.kuye.chydan.service.message.dto.MessageNotifyRequestDto;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
@@ -12,7 +15,6 @@ import com.sunyard.woopay.credit.dto.req.DepositCancelNotifyReqDto;
 import com.sunyard.woopay.credit.dto.req.DepositNotifyReqDto;
 import com.sunyard.woopay.credit.dto.req.EmailInfoDto;
 import com.sunyard.woopay.credit.dto.resp.ResultRespDto;
-import com.sunyard.woopay.service.message.api.feign.MessageNotifyFeign;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
@@ -35,7 +37,7 @@ public class DepositManager {
 	private Environment env;
 
 	@Autowired(required = false)
-	private MessageNotifyFeign messageNotifyFeign;
+	private ChydanMessageNotifyFeign messageNotifyFeign;
 
 	/**
 	 * 资方保证金变动通知

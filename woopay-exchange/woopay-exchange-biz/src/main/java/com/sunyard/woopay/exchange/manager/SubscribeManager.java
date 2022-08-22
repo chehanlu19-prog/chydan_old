@@ -1,20 +1,19 @@
 package com.sunyard.woopay.exchange.manager;
 
+import com.kuye.chydan.service.core.api.feign.ChydanCoreFeign;
+import com.kuye.chydan.service.core.dto.req.CustNameQueryDto;
+import com.kuye.chydan.service.core.dto.resp.CustNameResultDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.exception.OrderPayDealException;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
-import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.credit.dto.req.SubscribeList;
 import com.sunyard.woopay.credit.dto.req.SubscribeReqDto;
-import com.sunyard.woopay.data.po.CustNameResultDto;
 import com.sunyard.woopay.exchange.dto.SubscribeDto;
 import com.sunyard.woopay.exchange.dto.SubscribeRespDto;
 import com.sunyard.woopay.exchange.enums.OrderPayDealError;
-import com.sunyard.woopay.service.core.api.feign.CoreFeign;
-import com.sunyard.woopay.service.core.dto.req.CustNameQueryDto;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -34,7 +33,7 @@ public class SubscribeManager {
 	private IntoFeign intoFeign;
 
 	@Autowired(required = false)
-	private CoreFeign coreFeign;
+	private ChydanCoreFeign coreFeign;
 
 
 	/**
@@ -56,7 +55,7 @@ public class SubscribeManager {
 				throw new OrderPayDealException(OrderPayDealError.SUBSCRIBE_FAILD_PARAM_ERROR.getCode(),OrderPayDealError.SUBSCRIBE_FAILD_PARAM_ERROR.getMsg());
 			}
 			//判断用户是否存在
-			R<CustNameResultDto> r1 = coreFeign.queryCustNameById(CustNameQueryDto.build(subscribe.getCustomerId()));
+			com.kuye.chydan.common.core.constant.R<CustNameResultDto> r1 = coreFeign.queryCustNameById(CustNameQueryDto.build(subscribe.getCustomerId()));
 			if(null == r1.getData()){
 				throw new OrderPayDealException(OrderPayDealError.CUSTOMER_INFO_NOT_FUNDER.getCode(),OrderPayDealError.CUSTOMER_INFO_NOT_FUNDER.getMsg());
 			}
