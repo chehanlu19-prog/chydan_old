@@ -1,12 +1,12 @@
 import cn.hutool.http.HttpUtil;
 import cn.hutool.json.JSONUtil;
+import com.kuye.chydan.service.channel.dto.notify.PayNotifyDto;
 import com.sunyard.woopay.common.mq.servcie.RabbitService;
 import com.sunyard.woopay.service.channel.cpcn.WoopayChannelCpcnApplication;
 import com.sunyard.woopay.service.channel.cpcn.config.MqExchangeConfig;
 import com.sunyard.woopay.service.channel.cpcn.config.OrderNotifyQueueConfig;
 import com.sunyard.woopay.service.channel.cpcn.service.NotifyService;
 import com.sunyard.woopay.service.channel.cpcn.tools.PageMessageTool;
-import com.sunyard.woopay.service.channel.dto.notify.PayNotifyDto;
 import cpcn.institution.tools.util.Base64;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;

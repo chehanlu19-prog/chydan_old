@@ -1,12 +1,12 @@
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.http.HttpUtil;
 import cn.hutool.json.JSONUtil;
+import com.kuye.chydan.service.channel.dto.request.*;
 import com.sunyard.woopay.service.channel.cpcn.WoopayChannelCpcnApplication;
 import com.sunyard.woopay.service.channel.cpcn.config.WoopayConfig;
 import com.sunyard.woopay.service.channel.cpcn.controller.OpenAccountController;
 import com.sunyard.woopay.service.channel.cpcn.manager.OpenAccountManage;
 import com.sunyard.woopay.service.channel.cpcn.service.TxnSendService;
-import com.sunyard.woopay.service.channel.dto.request.*;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

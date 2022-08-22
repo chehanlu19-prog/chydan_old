@@ -1,8 +1,8 @@
 import cn.hutool.http.HttpUtil;
 import cn.hutool.json.JSONUtil;
-import com.sunyard.woopay.service.channel.dto.request.PayApiDto;
-import com.sunyard.woopay.service.channel.dto.request.UserInfoQueryDto;
-import com.sunyard.woopay.service.channel.dto.response.UserAccountQueryResDto;
+import com.kuye.chydan.service.channel.dto.request.PayApiDto;
+import com.kuye.chydan.service.channel.dto.request.UserInfoQueryDto;
+import com.kuye.chydan.service.channel.dto.response.UserAccountQueryResDto;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 import org.springframework.stereotype.Component;

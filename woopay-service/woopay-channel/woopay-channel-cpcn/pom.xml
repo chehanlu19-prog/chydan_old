@@ -18,11 +18,6 @@
             <artifactId>bcprov-jdk15on</artifactId>
             <version>1.61</version>
         </dependency>
-        <dependency>
-            <groupId>com.sunyard</groupId>
-            <artifactId>woopay-channel-api</artifactId>
-            <version>1.0.0-SNAPSHOT</version>
-        </dependency>
         <!--日志处理-->
         <dependency>
             <groupId>com.sunyard</groupId>
@@ -72,6 +67,14 @@
             <groupId>com.sunyard</groupId>
             <artifactId>woopay-common-sentinel</artifactId>
         </dependency>
+		<dependency>
+			<groupId>com.kuye</groupId>
+			<artifactId>chydan-channel-api</artifactId>
+		</dependency>
+<!--		<dependency>
+			<groupId>com.kuye</groupId>
+			<artifactId>chydan-core-api</artifactId>
+		</dependency>-->
         <!--路由控制-->
         <dependency>
             <groupId>com.sunyard</groupId>
@@ -112,12 +115,12 @@
             <groupId>com.sunyard</groupId>
             <artifactId>woopay-common-sequence</artifactId>
         </dependency>
-        <dependency>
+ <!--       <dependency>
             <groupId>com.sunyard</groupId>
             <artifactId>woopay-calc-api</artifactId>
             <version>1.0.0-SNAPSHOT</version>
             <scope>compile</scope>
-        </dependency>
+        </dependency>-->
         <dependency>
             <groupId>commons-codec</groupId>
             <artifactId>commons-codec</artifactId>

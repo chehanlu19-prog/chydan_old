@@ -1,6 +1,7 @@
 package com.sunyard.woopay.service.channel.cpcn.service.impl;
 
 import cn.hutool.json.JSONUtil;
+import com.kuye.chydan.service.channel.dto.notify.PayNotifyDto;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.NumberUtils;
 import com.sunyard.woopay.common.core.util.StringUtils;
@@ -9,7 +10,6 @@ import com.sunyard.woopay.service.channel.cpcn.config.MqExchangeConfig;
 import com.sunyard.woopay.service.channel.cpcn.config.PayNotifyQueueConfig;
 import com.sunyard.woopay.service.channel.cpcn.service.NotifyService;
 import com.sunyard.woopay.service.channel.cpcn.tools.PageMessageTool;
-import com.sunyard.woopay.service.channel.dto.notify.PayNotifyDto;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
