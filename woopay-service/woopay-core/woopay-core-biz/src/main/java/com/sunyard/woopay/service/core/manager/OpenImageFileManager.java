@@ -44,7 +44,7 @@ public class OpenImageFileManager {
 	private Sequence sequence;
 	@Autowired
 	private OssService ossService;
-	@Autowired
+	@Autowired(required = false)
 	private CpcnServiceFeign cpcnServiceFeign;
 //	@Autowired
 //	private AcctInfoMainService acctInfoMainService;

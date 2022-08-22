@@ -40,10 +40,10 @@ public class OpenSignApplyManager {
     @Qualifier("snowflakeSequence")
     private Sequence sequence;
 
-    @Autowired
+    @Autowired(required = false)
     private CpcnServiceFeign cpcnServiceFeign;
 
-    @Autowired
+    @Autowired(required = false)
     private ChydanAcctFeign chydanAcctFeign;
 
     @Autowired
