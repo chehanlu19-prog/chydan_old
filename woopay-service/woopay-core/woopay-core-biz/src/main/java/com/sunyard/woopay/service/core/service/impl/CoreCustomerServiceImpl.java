@@ -5,6 +5,8 @@ import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
+import com.kuye.chydan.service.core.dto.req.CustomerPhoneUpdDto;
+import com.kuye.chydan.service.core.dto.resp.CreditQuotaQueryRespDto;
 import com.sunyard.woopay.common.core.constant.enums.CreditStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.constant.enums.InvokeTypeEnum;
@@ -22,10 +24,12 @@ import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.common.oss.service.OssService;
 import com.sunyard.woopay.common.risk.dto.CommonDateDto;
 import com.sunyard.woopay.common.risk.dto.req.RiskInterfaceReqDto;
+import com.sunyard.woopay.common.risk.dto.resp.AccessRespDto;
 import com.sunyard.woopay.common.risk.dto.resp.RiskInterfaceRespDto;
 import com.sunyard.woopay.common.risk.service.RiskService;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
+import com.sunyard.woopay.credit.dto.req.CustOperateLogReqDto;
 import com.sunyard.woopay.data.entity.CoreCustomerInf;
 import com.sunyard.woopay.data.entity.CoreInvokeLog;
 import com.sunyard.woopay.data.entity.CrCustomerOperateLog;
@@ -35,10 +39,8 @@ import com.sunyard.woopay.data.po.CustNameResultDto;
 import com.sunyard.woopay.data.po.CustResultDto;
 import com.sunyard.woopay.data.po.CustomerResultDto;
 import com.sunyard.woopay.service.core.dto.*;
-import com.sunyard.woopay.service.core.dto.req.CreditQuotaQueryReqDto;
-import com.sunyard.woopay.service.core.dto.req.CustOperateLogReqDto;
-import com.sunyard.woopay.service.core.dto.resp.AccessRespDto;
-import com.sunyard.woopay.service.core.dto.resp.CreditQuotaQueryRespDto;
+
+import com.sunyard.woopay.service.core.dto.req.*;
 import com.sunyard.woopay.service.core.enums.CoreBizError;
 import com.sunyard.woopay.service.core.manager.CustomerOperateManager;
 import com.sunyard.woopay.service.core.service.CrCustomerOperateLogService;
@@ -73,8 +75,6 @@ import static org.apache.commons.lang.StringUtils.isNotBlank;
 @Service
 public class CoreCustomerServiceImpl implements CustomerService {
 
-    @Autowired
-    private IntoFeign intoFeign;
 
 	@Autowired
 	private CustomerOperateManager customerOperateManager;

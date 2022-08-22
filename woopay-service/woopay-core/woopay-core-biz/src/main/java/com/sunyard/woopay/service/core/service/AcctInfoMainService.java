@@ -18,12 +18,12 @@
 package com.sunyard.woopay.service.core.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.extension.service.IService;
-import com.sunyard.woopay.common.core.util.R;
+import com.kuye.chydan.common.core.constant.R;
+import com.kuye.chydan.service.channel.dto.request.AcctInfoRespDto;
+import com.kuye.chydan.service.order.dto.req.account.AcctInfoMainBookDto;
+import com.kuye.chydan.service.order.dto.req.account.AcctInfoMainDto;
 import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.data.entity.AcctInfoMain;
-import com.sunyard.woopay.data.uidto.AcctInfoMainBookDto;
-import com.sunyard.woopay.service.order.dto.acct.AcctInfoRespDto;
 
 /**
  * 账户信息表
@@ -44,12 +44,12 @@ public interface AcctInfoMainService {
 
 	Page<AcctInfoMainBookDto> pageInfoMorF(Page page, AcctInfoMainBookDto acctInfoMain) throws Exception;
 
-    R<AcctInfoMain> findOne(String blngSrcId, String blngSrcTp, String galleryId,String outUserId);
+    R<AcctInfoMainDto> findOne(String blngSrcId, String blngSrcTp, String galleryId, String outUserId);
 
-	R<AcctInfoRespDto> queryAcctBanlance(String outUserId);
+	com.sunyard.woopay.common.core.util.R<AcctInfoRespDto> queryAcctBanlance(String outUserId);
 
     Rresult getDetailPlat();
 
-    Rresult nonWithdraw(AcctInfoMain acctInfoMain);
+    Rresult nonWithdraw(AcctInfoMainDto acctInfoMain);
 
 }

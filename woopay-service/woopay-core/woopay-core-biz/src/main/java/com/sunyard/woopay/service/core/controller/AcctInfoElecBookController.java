@@ -17,13 +17,10 @@
 
 package com.sunyard.woopay.service.core.controller;
 
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.kuye.chydan.service.order.dto.req.account.ElecBookCreateReqDto;
+import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
-import com.sunyard.woopay.data.entity.AcctInfoElecBook;
-import com.sunyard.woopay.service.order.dto.acct.ElecBookCreateReqDto;
-import com.sunyard.woopay.service.order.feign.ChydanAcctFeign;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
@@ -45,7 +42,7 @@ import org.springframework.web.bind.annotation.*;
 public class AcctInfoElecBookController {
 
     @Autowired
-    private ChydanAcctFeign chydanAcctFeign;
+    private ChydanOrderFeign orderFeign;
 
 //    private final AcctInfoElecBookService acctInfoElecBookService;
 //
@@ -74,7 +71,7 @@ public class AcctInfoElecBookController {
     @GetMapping("/{bookNo}" )
     @PreAuthorize("@pms.hasPermission('account_acctinfoelecbook_view')" )
     public R getById(@PathVariable("bookNo" ) String bookNo) {
-        return R.ok(chydanAcctFeign.queryElecBook(bookNo));
+        return R.ok(orderFeign.queryElecBook(bookNo));
     }
 //
 //    /**
@@ -112,8 +109,8 @@ public class AcctInfoElecBookController {
     @SysLog("通过id删除电子账簿信息表" )
     @DeleteMapping("/{bookNo}" )
     @PreAuthorize("@pms.hasPermission('account_acctinfoelecbook_del')" )
-    public R removeById(@PathVariable String bookNo) {
-        return chydanAcctFeign.removeAcctBook(bookNo);
+    public com.kuye.chydan.common.core.constant.R removeById(@PathVariable String bookNo) {
+        return orderFeign.removeAcctBook(bookNo);
     }
 
 
@@ -127,7 +124,7 @@ public class AcctInfoElecBookController {
 	@PreAuthorize("@pms.hasPermission('account_acctinfoelecbook_open')")
 	@SysLog("电子账簿开通")
 //	@Inner(value = false)
-	public R queryByBookNo(@RequestBody ElecBookCreateReqDto elecBookCreateReqDto) {
-		return chydanAcctFeign.createElecBook(elecBookCreateReqDto);
+	public com.kuye.chydan.common.core.constant.R queryByBookNo(@RequestBody ElecBookCreateReqDto elecBookCreateReqDto) {
+		return orderFeign.createElecBook(elecBookCreateReqDto);
 	}
 }

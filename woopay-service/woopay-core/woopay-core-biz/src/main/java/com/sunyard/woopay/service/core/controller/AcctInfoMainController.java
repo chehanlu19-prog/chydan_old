@@ -18,13 +18,13 @@
 package com.sunyard.woopay.service.core.controller;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.kuye.chydan.service.order.dto.req.account.AcctInfoMainBookDto;
+import com.kuye.chydan.service.order.dto.req.account.AcctInfoMainDto;
+import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.log.annotation.SysLog;
-import com.sunyard.woopay.data.entity.AcctInfoMain;
-import com.sunyard.woopay.data.uidto.AcctInfoMainBookDto;
 import com.sunyard.woopay.service.core.service.AcctInfoMainService;
-import com.sunyard.woopay.service.order.feign.ChydanAcctFeign;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
@@ -41,44 +41,47 @@ import org.springframework.web.bind.annotation.*;
  */
 @RestController
 @AllArgsConstructor
-@RequestMapping("/acctinfomain" )
+@RequestMapping("/acctinfomain")
 @Api(value = "acctinfomain", tags = "账户信息表管理")
 public class AcctInfoMainController {
 
-    private final AcctInfoMainService acctInfoMainService;
+	private final AcctInfoMainService acctInfoMainService;
 
-    @Autowired
-    private ChydanAcctFeign chydanAcctFeign;
-    /**
-     * 分页查询
-     * @param page 分页对象
-     * @param acctInfoMain 账户信息表
-     * @return
-     */
-    @ApiOperation(value = "分页查询", notes = "分页查询")
-    @GetMapping("/page" )
-    @PreAuthorize("@pms.hasPermission('account_acctinfomain_view')" )
-    public R getAcctInfoMainPage(Page page, AcctInfoMainBookDto acctInfoMain) {
-        return R.ok(acctInfoMainService.pageInfo(page, acctInfoMain));
-    }
+	@Autowired
+	private ChydanOrderFeign orderFeign;
 
-    /**
-     * 通过id查询账户信息表
-     * @param acctNo id
-     * @return R
-     */
-    @ApiOperation(value = "通过id查询", notes = "通过id查询")
-    @GetMapping("/{acctNo}" )
-    @PreAuthorize("@pms.hasPermission('account_acctinfomain_view')" )
-    public R getById(@PathVariable("acctNo" ) String acctNo) {
-        return chydanAcctFeign.getByAcctNo(acctNo);
-    }
+	/**
+	 * 分页查询
+	 *
+	 * @param page         分页对象
+	 * @param acctInfoMain 账户信息表
+	 * @return
+	 */
+	@ApiOperation(value = "分页查询", notes = "分页查询")
+	@GetMapping("/page")
+	@PreAuthorize("@pms.hasPermission('account_acctinfomain_view')")
+	public R getAcctInfoMainPage(Page page, AcctInfoMainBookDto acctInfoMain) {
+		return R.ok(acctInfoMainService.pageInfo(page, acctInfoMain));
+	}
 
-    /**
-     * 新增账户信息表
-     * @param acctInfoMain 账户信息表
-     * @return R
-     */
+	/**
+	 * 通过id查询账户信息表
+	 *
+	 * @param acctNo id
+	 * @return R
+	 */
+	@ApiOperation(value = "通过id查询", notes = "通过id查询")
+	@GetMapping("/{acctNo}")
+	@PreAuthorize("@pms.hasPermission('account_acctinfomain_view')")
+	public com.kuye.chydan.common.core.constant.R getById(@PathVariable("acctNo") String acctNo) {
+		return orderFeign.getByAcctNo(acctNo);
+	}
+
+	/**
+	 * 新增账户信息表
+	 * @param acctInfoMain 账户信息表
+	 * @return R
+	 */
 //    @ApiOperation(value = "新增账户信息表", notes = "新增账户信息表")
 //    @SysLog("新增账户信息表" )
 //    @PostMapping
@@ -87,78 +90,84 @@ public class AcctInfoMainController {
 //        return R.ok(acctInfoMainService.save(acctInfoMain));
 //    }
 
-    /**
-     * 修改账户信息表
-     * @param acctInfoMain 账户信息表
-     * @return R
-     */
-    @ApiOperation(value = "修改账户信息表", notes = "修改账户信息表")
-    @SysLog("修改账户信息表" )
-    @PutMapping
-    @PreAuthorize("@pms.hasPermission('account_acctinfomain_edit')" )
-    public R updateById(@RequestBody AcctInfoMain acctInfoMain) {
-        return chydanAcctFeign.updateAcct(acctInfoMain);
-    }
+	/**
+	 * 修改账户信息表
+	 *
+	 * @param dto 账户信息表
+	 * @return R
+	 */
+	@ApiOperation(value = "修改账户信息表", notes = "修改账户信息表")
+	@SysLog("修改账户信息表")
+	@PutMapping
+	@PreAuthorize("@pms.hasPermission('account_acctinfomain_edit')")
+	public com.kuye.chydan.common.core.constant.R updateById(@RequestBody AcctInfoMainDto dto) {
+		return orderFeign.updateAcct(dto);
+	}
 
-    /**
-     * 通过id删除账户信息表
-     * @param acctNo id
-     * @return R
-     */
-    @ApiOperation(value = "通过id删除账户信息表", notes = "通过id删除账户信息表")
-    @SysLog("通过id删除账户信息表" )
-    @DeleteMapping("/{acctNo}" )
-    @PreAuthorize("@pms.hasPermission('account_acctinfomain_del')" )
-    public R removeById(@PathVariable String acctNo) {
-        return chydanAcctFeign.removeAcct(acctNo);
-    }
+	/**
+	 * 通过id删除账户信息表
+	 *
+	 * @param acctNo id
+	 * @return R
+	 */
+	@ApiOperation(value = "通过id删除账户信息表", notes = "通过id删除账户信息表")
+	@SysLog("通过id删除账户信息表")
+	@DeleteMapping("/{acctNo}")
+	@PreAuthorize("@pms.hasPermission('account_acctinfomain_del')")
+	public com.kuye.chydan.common.core.constant.R removeById(@PathVariable String acctNo) {
+		return orderFeign.removeAcct(acctNo);
+	}
 
 
 	/**
 	 * 分页查询
-	 * @param page 分页对象
+	 *
+	 * @param page         分页对象
 	 * @param acctInfoMain 账户信息表-资方/商户
 	 * @return
 	 */
 	@ApiOperation(value = "分页查询-资方/商户", notes = "分页查询-资方/商户")
-	@GetMapping("/pageMorF" )
-	@PreAuthorize("@pms.hasPermission('account_acctinfomain_view_mf')" )
+	@GetMapping("/pageMorF")
+	@PreAuthorize("@pms.hasPermission('account_acctinfomain_view_mf')")
 	public R pageInfoMorF(Page page, AcctInfoMainBookDto acctInfoMain) throws Exception {
 		return R.ok(acctInfoMainService.pageInfoMorF(page, acctInfoMain));
 	}
 
 	/**
 	 * 通过外部用户号查询账户信息表
+	 *
 	 * @param outUserId
 	 * @return
 	 */
 	@ApiOperation(value = "通过外部用户号查询账户信息表", notes = "通过外部用户号查询账户信息表")
-	@GetMapping("/queryAcctBanlance/{outUserId}" )
-	@PreAuthorize("@pms.hasPermission('queryBanlance_view')" )
-	public R queryAcctBanlance(@PathVariable("outUserId" ) String outUserId) {
+	@GetMapping("/queryAcctBanlance/{outUserId}")
+	@PreAuthorize("@pms.hasPermission('queryBanlance_view')")
+	public R queryAcctBanlance(@PathVariable("outUserId") String outUserId) {
 		return R.ok(acctInfoMainService.queryAcctBanlance(outUserId));
 	}
 
-    /**
-     * 获取平台账户账簿信息(平台)
-     * @return
-     */
+	/**
+	 * 获取平台账户账簿信息(平台)
+	 *
+	 * @return
+	 */
 //    @Inner(value = false)
-    @ApiOperation(value = "获取平台账户账簿信息(平台)", notes = "获取平台账户账簿信息(平台)")
-    @GetMapping("/plat/getDetail" )
-    public Rresult queryPlatAcct() {
-        return acctInfoMainService.getDetailPlat();
-    }
+	@ApiOperation(value = "获取平台账户账簿信息(平台)", notes = "获取平台账户账簿信息(平台)")
+	@GetMapping("/plat/getDetail")
+	public Rresult queryPlatAcct() {
+		return acctInfoMainService.getDetailPlat();
+	}
 
-    /**
-     * 获取平台账户账簿信息(平台)
-     * @return
-     */
+	/**
+	 * 获取平台账户账簿信息(平台)
+	 *
+	 * @return
+	 */
 //    @Inner(value = false)
-    @ApiOperation(value = "不可提现余额(商户)", notes = "不可提现余额(商户)")
-    @PutMapping("/nonWithdraw" )
-    @PreAuthorize("@pms.hasPermission('nonWithdraw')" )
-    public Rresult nonWithdraw(@RequestBody AcctInfoMain acctInfoMain) {
-        return acctInfoMainService.nonWithdraw(acctInfoMain);
-    }
+	@ApiOperation(value = "不可提现余额(商户)", notes = "不可提现余额(商户)")
+	@PutMapping("/nonWithdraw")
+	@PreAuthorize("@pms.hasPermission('nonWithdraw')")
+	public Rresult nonWithdraw(@RequestBody AcctInfoMainDto acctInfoMain) {
+		return acctInfoMainService.nonWithdraw(acctInfoMain);
+	}
 }

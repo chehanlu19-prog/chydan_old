@@ -2,6 +2,11 @@ package com.sunyard.woopay.service.core.manager;
 
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.kuye.chydan.service.channel.dto.request.SignApplyDto;
+import com.kuye.chydan.service.channel.dto.response.SignApplyResDto;
+import com.kuye.chydan.service.channel.feign.ChydanCpcnServiceFeign;
+import com.kuye.chydan.service.order.dto.req.account.AcctInfoMainDto;
+import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
 import com.sunyard.woopay.common.core.constant.enums.AcctApplyStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.AcctOpenProcessEnum;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
@@ -13,15 +18,12 @@ import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.AcctInfoMain;
 import com.sunyard.woopay.data.entity.AcctLogApply;
-import com.sunyard.woopay.service.channel.dto.request.SignApplyDto;
-import com.sunyard.woopay.service.channel.dto.response.SignApplyResDto;
-import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
+
 import com.sunyard.woopay.service.core.dto.req.UserSignApplyReqDto;
 import com.sunyard.woopay.service.core.dto.resp.UserSignApplyRespDto;
 import com.sunyard.woopay.service.core.enums.AcctBizError;
 import com.sunyard.woopay.service.core.exception.AccountException;
 import com.sunyard.woopay.service.core.service.AcctLogApplyService;
-import com.sunyard.woopay.service.order.feign.ChydanAcctFeign;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -41,10 +43,10 @@ public class OpenSignApplyManager {
     private Sequence sequence;
 
     @Autowired(required = false)
-    private CpcnServiceFeign cpcnServiceFeign;
+    private ChydanCpcnServiceFeign cpcnServiceFeign;
 
     @Autowired(required = false)
-    private ChydanAcctFeign chydanAcctFeign;
+    private ChydanOrderFeign orderFeign;
 
     @Autowired
     private AcctLogApplyService acctLogApplyService;
@@ -67,11 +69,12 @@ public class OpenSignApplyManager {
 //                            .eq(AcctInfoMain::getBlngSrcTp, userSignApplyReqDto.getBlngSrcTp())
 //                            .eq(AcctInfoMain::getBlngSrcId, userSignApplyReqDto.getBlngSrcId())
 //                            .eq(AcctInfoMain::getGalleryId, userSignApplyReqDto.getGalleryId()));
-            AcctInfoMain acctInfoMain = chydanAcctFeign.findOneAcct(userSignApplyReqDto.getBlngSrcId(), userSignApplyReqDto.getBlngSrcTp(), userSignApplyReqDto.getGalleryId(),"").getData();
+            com.kuye.chydan.common.core.constant.R<AcctInfoMainDto> r1 = orderFeign.findOneAcct(userSignApplyReqDto.getBlngSrcId(), userSignApplyReqDto.getBlngSrcTp(), userSignApplyReqDto.getGalleryId(),"");
+            if(r1.isFail() || r1.getData() == null){
+				return R.failed("未查询到电子账户记录！");
+			}
+			AcctInfoMainDto acctInfoMain = r1.getData();
             log.info("查询电子账户记录：{}", JSONUtil.toJsonStr(acctInfoMain));
-            if(null == acctInfoMain){
-                return R.failed("未查询到电子账户记录！");
-            }
             // 校验开户状态，开户完成才能进行签约
             AcctLogApply acctLogApply1 = acctLogApplyService.getOne(
                     Wrappers.<AcctLogApply>query().lambda()
@@ -117,7 +120,7 @@ public class OpenSignApplyManager {
             SignApplyDto signApplyDto = buildSignApplyReqParam(userSignApplyReqDto,acctInfoMain,acctLogApply);
             log.info("发送签约申请请求至通道前置，参数：{}", JSONUtil.toJsonStr(signApplyDto));
             // 调用通道前置接口
-            R result = cpcnServiceFeign.signApply(signApplyDto);
+            com.kuye.chydan.common.core.constant.R<SignApplyResDto> result = cpcnServiceFeign.signApply(signApplyDto);
             log.info("发送签约申请请求至通道前置，回执：{}", JSONUtil.toJsonStr(result));
             // 处理回执结果，封装应答
             return buildResponse(result, acctLogApply);
@@ -134,7 +137,7 @@ public class OpenSignApplyManager {
      * @param acctLogApply
      * @return
      */
-    private R buildResponse(R result, AcctLogApply acctLogApply){
+    private R buildResponse(com.kuye.chydan.common.core.constant.R result, AcctLogApply acctLogApply){
         UserSignApplyRespDto userSignApplyRespDto = new UserSignApplyRespDto();
         if(result.isFail()){
             acctLogApply.setApplyStatus(AcctApplyStatusEnum.FAILED.getCode());
@@ -166,7 +169,7 @@ public class OpenSignApplyManager {
      * @param reqDto
      * @return
      */
-    private SignApplyDto buildSignApplyReqParam(UserSignApplyReqDto reqDto, AcctInfoMain acctInfoMain, AcctLogApply acctLogApply) {
+    private SignApplyDto buildSignApplyReqParam(UserSignApplyReqDto reqDto, AcctInfoMainDto acctInfoMain, AcctLogApply acctLogApply) {
         try {
             SignApplyDto signApplyDto = new SignApplyDto();
             BeanUtils.copyProperties(reqDto, signApplyDto);

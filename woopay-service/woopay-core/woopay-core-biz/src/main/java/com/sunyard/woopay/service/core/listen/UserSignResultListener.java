@@ -2,6 +2,7 @@ package com.sunyard.woopay.service.core.listen;
 
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.kuye.chydan.service.channel.dto.notify.UserSignNotifyDto;
 import com.rabbitmq.client.Channel;
 import com.sunyard.woopay.common.core.constant.enums.AcctApplyStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.AcctOpenProcessEnum;
@@ -9,7 +10,6 @@ import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.dto.MessageDto;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.data.entity.AcctLogApply;
-import com.sunyard.woopay.service.channel.dto.notify.UserSignNotifyDto;
 import com.sunyard.woopay.service.core.service.AcctLogApplyService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.core.Message;

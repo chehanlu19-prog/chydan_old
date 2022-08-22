@@ -2,6 +2,8 @@ package com.sunyard.woopay.common.sign.aspect;
 
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
+import com.kuye.chydan.common.core.constant.R;
+import com.kuye.chydan.service.core.api.feign.ChydanCoreFeign;
 import com.sunyard.woopay.common.core.annotation.IgnoreScan;
 import com.sunyard.woopay.common.core.annotation.SignField;
 import com.sunyard.woopay.common.core.dto.ApiReqContentDto;
@@ -12,14 +14,12 @@ import com.sunyard.woopay.common.core.exception.NewBizException;
 import com.sunyard.woopay.common.core.exception.ParamValidateIllegalException;
 import com.sunyard.woopay.common.core.exception.ParamValidateMissException;
 import com.sunyard.woopay.common.core.util.AnnotationUtils;
-import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.SpringContextHolder;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.sign.annotation.NewApiSign;
 import com.sunyard.woopay.common.sign.dto.SignKeys;
 import com.sunyard.woopay.common.sign.service.SignService;
 import com.sunyard.woopay.common.sign.service.impl.SignServiceMD5Impl;
-import com.sunyard.woopay.service.core.api.feign.CoreFeign;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
@@ -230,7 +230,7 @@ public class NewApiSignAspect {
      * @return
      */
     private String queryKeyConf(NewApiReqDto apiReqDto) {
-        CoreFeign coreFeign = SpringContextHolder.getBean(CoreFeign.class);
+        ChydanCoreFeign coreFeign = SpringContextHolder.getBean(ChydanCoreFeign.class);
         R<String> r = coreFeign.findOneKeyConf(apiReqDto.getSourceType(), apiReqDto.getSourceId(), StringUtils.upperCase(apiReqDto.getSignType()));
         if (r.isFail()) {
             throw new AuthValidateException("sign error", "密钥信息不存在");

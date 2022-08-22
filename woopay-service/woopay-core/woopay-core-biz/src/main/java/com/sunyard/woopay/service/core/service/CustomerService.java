@@ -1,5 +1,6 @@
 package com.sunyard.woopay.service.core.service;
 
+import com.kuye.chydan.service.core.dto.req.CustomerPhoneUpdDto;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
@@ -7,6 +8,10 @@ import com.sunyard.woopay.data.po.CustResultDto;
 import com.sunyard.woopay.data.po.CustomerResultDto;
 import com.sunyard.woopay.service.core.dto.*;
 import com.sunyard.woopay.data.po.CustNameResultDto;
+import com.sunyard.woopay.service.core.dto.req.CustomerAuthDto;
+import com.sunyard.woopay.service.core.dto.req.CustomerFaceDto;
+import com.sunyard.woopay.service.core.dto.req.CustomerQueryDto;
+import com.sunyard.woopay.service.core.dto.req.CustomerSyncDto;
 
 /**
  * @description: 客户相关Service
