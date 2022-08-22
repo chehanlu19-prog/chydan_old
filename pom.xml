@@ -229,12 +229,12 @@
 			</dependency>
 			<dependency>
 				<groupId>com.kuye</groupId>
-				<artifactId>chydan-message-api</artifactId>
+				<artifactId>chydan-channel-api</artifactId>
 				<version>${chydan-api.version}</version>
 			</dependency>
 			<dependency>
 				<groupId>com.kuye</groupId>
-				<artifactId>chydan-channel-api</artifactId>
+				<artifactId>chydan-message-api</artifactId>
 				<version>${chydan-api.version}</version>
 			</dependency>
             <dependency>
