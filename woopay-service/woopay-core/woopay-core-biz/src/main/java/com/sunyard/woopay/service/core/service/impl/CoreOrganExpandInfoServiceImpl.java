@@ -234,14 +234,14 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 			ImageFileCollectReqDto dto = buildImageDto(photoCopyPo, coreOrganInfo);
 //            dto.setIsRetry(isRetryUpload);
 
-			R r = null;
+			com.kuye.chydan.common.core.constant.R r = null;
 			if (StringUtils.equals("00", isRetryUpload)) {
 //                r = accountServiceFeign.retryImageFileCollect(dto);
-				r = openRetryImageFileManager.retryImageFileCollectHandler(dto);
+				 r = openRetryImageFileManager.retryImageFileCollectHandler(dto);
 				log.info("补发影印件采集，调用账户中心，回执：{}", JSONUtil.toJsonStr(dto));
 			} else {
 //                r = accountServiceFeign.imageFileCollect(dto);
-				r = openImageFileManager.imageFileCollectHandler(dto);
+				 r = openImageFileManager.imageFileCollectHandler(dto);
 				log.info("影印件采集，调用账户中心，回执：{}", JSONUtil.toJsonStr(dto));
 			}
 
@@ -277,7 +277,7 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 		try {
 			BindBankCardReqDto dto = buildBankCard(coreOrganExpandInfo, coreOrganInfo);
 			log.info("绑卡提交数据组装完成========================");
-			R r = openBindCardManager.bindBankCardHandler(dto);
+			com.kuye.chydan.common.core.constant.R r = openBindCardManager.bindBankCardHandler(dto);
 //            R r = accountServiceFeign.bindBankCard(dto);
 			log.info("绑卡提交，调用账户中心，回执：{}", JSONUtil.toJsonStr(dto));
 			if (r.isFail()) {
@@ -313,7 +313,7 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 			}
 			BindBankCardConfirmReqDto bindBankCardConfirmReqDto = buildConfirmBank(coreOrganInfo, bindConfirmDto);
 //            R r = accountServiceFeign.bindBankCardConfirm(bindBankCardConfirmReqDto);
-			R r = openBindCardManager.bindBankCardConfirmHandler(bindBankCardConfirmReqDto);
+			com.kuye.chydan.common.core.constant.R r = openBindCardManager.bindBankCardConfirmHandler(bindBankCardConfirmReqDto);
 			log.info("绑卡确认请求，调用账户中心，回执：{}", JSONUtil.toJsonStr(bindBankCardConfirmReqDto));
 
 			if (r.isFail()) {
@@ -352,7 +352,7 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 				return R.failed("未查询到商户记录！");
 			}
 //            R r = accountServiceFeign.openApply(dto);
-			R r = openApplyManager.openAccountHandler(dto);
+			com.kuye.chydan.common.core.constant.R r = openApplyManager.openAccountHandler(dto);
 			log.info("开户申请请求，调用账户中心，回执：{}", JSONUtil.toJsonStr(dto));
 			if (r.isFail()) {
 				log.error("开户申请失败，原因：{}", JSONUtil.toJsonStr(dto));

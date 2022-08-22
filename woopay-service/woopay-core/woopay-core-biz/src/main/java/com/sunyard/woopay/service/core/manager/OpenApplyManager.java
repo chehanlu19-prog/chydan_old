@@ -262,7 +262,7 @@ public class OpenApplyManager {
      * @param acctLogApply
      * @return
      */
-    private OpenAccountDto buildRequestParam(OpenAccountReqDto reqDto, OpenAccountDto openAccountDto, AcctInfoMain acctInfoMain, AcctLogApply acctLogApply) {
+    private OpenAccountDto buildRequestParam(OpenAccountReqDto reqDto, OpenAccountDto openAccountDto, AcctInfoMainDto acctInfoMain, AcctLogApply acctLogApply) {
         try {
             openAccountDto.setTxSN(acctLogApply.getGalleryReqId());
             openAccountDto.setUserID(acctInfoMain.getOutUserId());

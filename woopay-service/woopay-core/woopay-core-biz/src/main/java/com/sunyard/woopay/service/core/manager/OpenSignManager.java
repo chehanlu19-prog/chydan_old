@@ -171,7 +171,7 @@ public class OpenSignManager {
             log.info("商户进件申请，调用账户中心，参数：{}", JSONUtil.toJsonStr(userIncomeApplyReqDto));
             // 4、调用账户中心-商户进件申请接口
 //            R result = accountServiceFeign.incomeApply(userIncomeApplyReqDto);
-            R result=openIncomeManager.incomeApplyHandler(userIncomeApplyReqDto);
+			com.kuye.chydan.common.core.constant.R result=openIncomeManager.incomeApplyHandler(userIncomeApplyReqDto);
             log.info("微信进件申请，调用账户中心，回执：{}", JSONUtil.toJsonStr(result));
             if (result.isFail()) {
                 log.error("微信进件申请失败，原因：{}", JSONUtil.toJsonStr(result));

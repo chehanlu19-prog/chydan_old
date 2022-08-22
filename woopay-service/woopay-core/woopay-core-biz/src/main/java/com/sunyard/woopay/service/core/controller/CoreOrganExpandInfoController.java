@@ -192,7 +192,7 @@ public class CoreOrganExpandInfoController {
 //    @Inner(value = false)
     @PostMapping("/sign/apply")
     @ApiOperation(value = "签约申请", notes = "签约申请(organId必传)")
-    public R signApply(@RequestBody SignApplyInfoDto signApplyInfoDto){
+    public com.kuye.chydan.common.core.constant.R signApply(@RequestBody SignApplyInfoDto signApplyInfoDto){
 		log.info("签约申请：{}", JSONUtil.toJsonStr(signApplyInfoDto));
         return openSignManager.signApply(signApplyInfoDto);
     }
@@ -205,7 +205,7 @@ public class CoreOrganExpandInfoController {
 //    @Inner(value = false)
     @PostMapping("/income/apply")
     @ApiOperation(value = "进件申请", notes = "进件申请(organId必传)")
-    public R incomeApply(@RequestBody IncomeApplyInfoDto incomeApplyInfoDto){
+    public com.kuye.chydan.common.core.constant.R incomeApply(@RequestBody IncomeApplyInfoDto incomeApplyInfoDto){
 		log.info("进件申请：{}", JSONUtil.toJsonStr(incomeApplyInfoDto));
         return openSignManager.incomeApply(incomeApplyInfoDto);
     }
