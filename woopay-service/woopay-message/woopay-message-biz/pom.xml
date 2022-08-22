@@ -14,9 +14,9 @@
 
     <dependencies>
         <dependency>
-            <groupId>com.sunyard</groupId>
-            <artifactId>woopay-message-api</artifactId>
-            <version>1.0.0-SNAPSHOT</version>
+            <groupId>com.kuye</groupId>
+            <artifactId>chydan-message-api</artifactId>
+            <version>1.0.3-SNAPSHOT</version>
         </dependency>
         <!--日志处理-->
         <dependency>
