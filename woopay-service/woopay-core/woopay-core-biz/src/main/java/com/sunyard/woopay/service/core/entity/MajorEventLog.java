@@ -28,16 +28,16 @@ import lombok.EqualsAndHashCode;
 import java.time.LocalDateTime;
 
 /**
- * 风控信息记录表
- *
+ * 重要事件记录表
+ * 没有用到
  * @author wd
- * @date 2021-07-22 09:52:50
+ * @date 2021-07-19 20:20:28
  */
 @Data
-@TableName("risk_manage_error_log")
+@TableName("major_event_log")
 @EqualsAndHashCode(callSuper = true)
-@ApiModel(value = "风控信息记录表")
-public class RiskManageErrorLog extends Model<RiskManageErrorLog> {
+@ApiModel(value = "重要事件记录表")
+public class MajorEventLog extends Model<MajorEventLog> {
 private static final long serialVersionUID = 1L;
 
     /**
@@ -47,40 +47,43 @@ private static final long serialVersionUID = 1L;
     @ApiModelProperty(value="主键id")
     private String id;
     /**
-     * 风控类型（例如：黑名单）
+     * 任务开始时间
      */
-    @ApiModelProperty(value="风控类型（例如：黑名单）")
-    private String riskManageType;
+    @ApiModelProperty(value="任务开始时间")
+    private LocalDateTime startTime;
     /**
-     * 系统编号
+     * 任务结束时间
      */
-    @ApiModelProperty(value="系统编号")
-    private String bizSysId;
-    /**
-     * 用户编号
-     */
-    @ApiModelProperty(value="用户编号")
-    private String bizUsrId;
-    /**
-     * 交易类型
-     */
-    @ApiModelProperty(value="交易类型")
-    private String transType;
-    /**
-     * 交易时间
-     */
-    @ApiModelProperty(value="交易时间")
-    private LocalDateTime transTime;
-    /**
-     * 交易请求报文参数内容
-     */
-    @ApiModelProperty(value="交易请求报文参数内容")
-    private String reqParams;
-
+    @ApiModelProperty(value="任务结束时间")
+    private LocalDateTime endTime;
 	/**
-	 * 交易响应报文参数内容
+	 * 事件代码
 	 */
-	@ApiModelProperty(value="交易请求报文参数内容")
-	private String respParams;
-
+	@ApiModelProperty(value="事件代码")
+	private String eventCode;
+    /**
+     * 事件名称
+     */
+    @ApiModelProperty(value="事件名称")
+    private String eventName;
+    /**
+     * 事件结果 （S-成功 F-失败）
+     */
+    @ApiModelProperty(value="事件结果 （S-成功 F-失败）")
+    private String result;
+    /**
+     * 错误码 （当事件结果为失败时记录）
+     */
+    @ApiModelProperty(value="错误码 （当事件结果为失败时记录）")
+    private String errorCode;
+    /**
+     * 错误信息
+     */
+    @ApiModelProperty(value="错误信息")
+    private String errorMsg;
+    /**
+     * 是否发送通知（Y-是 N-否）
+     */
+    @ApiModelProperty(value="是否发送通知（Y-是 N-否）")
+    private String sendMessageFlag;
     }
