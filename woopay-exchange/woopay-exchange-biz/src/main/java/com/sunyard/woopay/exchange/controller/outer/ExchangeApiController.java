@@ -16,6 +16,8 @@ import com.sunyard.woopay.common.sign.annotation.NewApiSign;
 import com.sunyard.woopay.exchange.dto.*;
 import com.sunyard.woopay.exchange.dto.core.customer.CustomerLoginReqDto;
 import com.sunyard.woopay.exchange.dto.core.customer.CustomerLoginResDto;
+import com.sunyard.woopay.exchange.dto.order.query.PayQueryByAppReqDto;
+import com.sunyard.woopay.exchange.dto.order.query.PayQueryByAppRespDto;
 import com.sunyard.woopay.exchange.dto.order.query.PayingQueryOrderReqDto;
 import com.sunyard.woopay.exchange.dto.order.query.PayingQueryOrderRespDto;
 import com.sunyard.woopay.exchange.dto.staticdto.PrecreatePayOrderStaticReqDto;
@@ -724,5 +726,13 @@ public class ExchangeApiController {
 	public NewApiRespDto<PayingQueryOrderRespDto> payingQuery(@RequestBody NewApiReqDto<PayingQueryOrderReqDto> dto){
 	log.info("用户订单列表查询:{}",JSON.toJSON(dto));
  	return payingQueryManager.payingQuery(dto.getContent());
+	}
+
+	@NewApiSign
+	@Inner(value = false)
+	@PostMapping("/order/pay/queryByApp")
+	public NewApiRespDto<PayQueryByAppRespDto> queryByApp(@RequestBody NewApiReqDto<PayQueryByAppReqDto> dto){
+		log.info("支付订单查询—小程序:{}",JSON.toJSON(dto));
+		return payingQueryManager.queryByApp(dto.getContent());
 	}
 }

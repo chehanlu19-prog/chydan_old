@@ -17,7 +17,7 @@ import com.sunyard.woopay.data.entity.AcctLogApply;
 import com.sunyard.woopay.service.channel.dto.request.OpenAccountDto;
 import com.sunyard.woopay.service.channel.dto.response.OpenAccountResDto;
 import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
-import com.sunyard.woopay.service.core.dto.data.*;
+import com.sunyard.woopay.service.core.dto.data.ConsigneePersonInfo;
 import com.sunyard.woopay.service.core.dto.req.OpenAccountReqDto;
 import com.sunyard.woopay.service.core.dto.resp.OpenAccountRespDto;
 import com.sunyard.woopay.service.core.enums.AcctBizError;
@@ -45,13 +45,13 @@ public class OpenApplyManager {
     @Qualifier("snowflakeSequence")
     private Sequence sequence;
 
-    @Autowired
+    @Autowired(required = false)
     private CpcnServiceFeign cpcnServiceFeign;
 
     @Autowired
     private AcctLogApplyService acctLogApplyService;
 
-    @Autowired
+    @Autowired(required = false)
     private ChydanAcctFeign chydanAcctFeign;
 
     /**

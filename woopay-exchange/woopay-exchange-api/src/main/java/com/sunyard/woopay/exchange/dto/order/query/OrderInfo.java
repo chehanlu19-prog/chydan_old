@@ -13,6 +13,9 @@ import java.util.List;
 @Data
 class OrderInfo {
 
+	/**
+	 * 订单号
+	 */
 	private String orderId;
 	private String orderType;
 	private String customerId;

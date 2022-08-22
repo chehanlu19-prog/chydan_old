@@ -11,15 +11,9 @@ import com.sunyard.woopay.service.core.dto.CodeStoreDto;
 import com.sunyard.woopay.service.core.dto.CustomerPhoneUpdDto;
 import com.sunyard.woopay.service.core.dto.PayMethQueryDto;
 import com.sunyard.woopay.service.core.dto.req.*;
-import com.sunyard.woopay.service.core.dto.resp.CoreOrganResultDto;
-import com.sunyard.woopay.service.core.dto.resp.CoreStoreResultDto;
-import com.sunyard.woopay.service.core.dto.resp.QueryFeeRespDto;
-import com.sunyard.woopay.service.core.dto.resp.EntEsealQueryRespDto;
-import com.sunyard.woopay.service.core.dto.resp.CreditQuotaQueryRespDto;
-import com.sunyard.woopay.service.core.dto.resp.CustEsealQueryRespDto;
+import com.sunyard.woopay.service.core.dto.resp.*;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.*;
-import com.sunyard.woopay.service.core.entity.SysFile;
 
 import java.util.List;
 

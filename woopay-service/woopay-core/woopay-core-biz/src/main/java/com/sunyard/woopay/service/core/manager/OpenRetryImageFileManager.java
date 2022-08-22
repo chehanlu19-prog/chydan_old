@@ -46,10 +46,10 @@ public class OpenRetryImageFileManager {
     @Autowired
     private OssService ossService;
 
-    @Autowired
+    @Autowired(required = false)
     private CpcnServiceFeign cpcnServiceFeign;
 
-    @Autowired
+    @Autowired(required = false)
     private ChydanAcctFeign chydanAcctFeign;
 
     @Autowired
