@@ -8,8 +8,6 @@ import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.OrderLogAdjust;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.service.message.api.feign.MessageNotifyFeign;
-import com.sunyard.woopay.service.message.dto.EventParam;
-import com.sunyard.woopay.service.message.dto.MessageNotifyRequestDto;
 import com.sunyard.woopay.service.order.service.OrderLogAdjustService;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import lombok.extern.slf4j.Slf4j;

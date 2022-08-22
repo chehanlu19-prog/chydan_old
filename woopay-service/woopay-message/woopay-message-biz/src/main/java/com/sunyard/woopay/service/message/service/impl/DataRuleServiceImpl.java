@@ -21,7 +21,7 @@ import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.common.core.util.HttpTools;
 import com.sunyard.woopay.common.core.util.StringUtils;
-import com.sunyard.woopay.service.message.constant.enums.JudgeTyoeEnum;
+import com.sunyard.woopay.service.message.enums.JudgeTyoeEnum;
 import com.sunyard.woopay.service.message.dto.MessageNotify;
 import com.sunyard.woopay.service.message.dto.MessageNotifyResult;
 import com.sunyard.woopay.service.message.entity.DataRule;

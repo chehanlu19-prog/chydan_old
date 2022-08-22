@@ -3,7 +3,7 @@ package com.sunyard.woopay.service.message.manager;
 import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
-import com.sunyard.woopay.service.message.constant.enums.*;
+import com.sunyard.woopay.service.message.enums.*;
 import com.sunyard.woopay.service.message.dto.EmailUserDto;
 import com.sunyard.woopay.service.message.dto.MessageNotifyRequestDto;
 import com.sunyard.woopay.service.message.dto.MessageNotifyResponseDto;

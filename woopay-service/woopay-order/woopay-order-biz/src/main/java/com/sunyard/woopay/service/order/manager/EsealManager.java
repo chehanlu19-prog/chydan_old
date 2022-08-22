@@ -16,8 +16,6 @@ import com.sunyard.woopay.data.entity.OrderEsealCustInfo;
 import com.sunyard.woopay.service.core.api.feign.CoreFeign;
 import com.sunyard.woopay.service.core.dto.req.ExtDto;
 import com.sunyard.woopay.service.message.api.feign.MessageNotifyFeign;
-import com.sunyard.woopay.service.message.dto.EventParam;
-import com.sunyard.woopay.service.message.dto.MessageNotifyRequestDto;
 import com.sunyard.woopay.service.order.bestSign.BestSignManager;
 import com.sunyard.woopay.service.order.dto.req.CertInfoReqDto;
 import com.sunyard.woopay.service.order.dto.req.CustEsealQueryReqDto;

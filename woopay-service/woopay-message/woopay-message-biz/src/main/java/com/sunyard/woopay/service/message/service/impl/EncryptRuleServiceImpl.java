@@ -20,7 +20,7 @@ import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.common.core.util.StringUtils;
-import com.sunyard.woopay.service.message.constant.enums.EncryptTypeEnum;
+import com.sunyard.woopay.service.message.enums.EncryptTypeEnum;
 import com.sunyard.woopay.service.message.dto.SignRSAParam;
 import com.sunyard.woopay.service.message.entity.EncryptRule;
 import com.sunyard.woopay.service.message.exception.MessageNotifyException;

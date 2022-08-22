@@ -13,8 +13,6 @@ import com.sunyard.woopay.service.core.dto.resp.EntEsealQueryRespDto;
 import com.sunyard.woopay.service.core.dto.req.CustEsealQueryReqDto;
 import com.sunyard.woopay.service.core.dto.resp.CustEsealQueryRespDto;
 import com.sunyard.woopay.service.message.api.feign.MessageNotifyFeign;
-import com.sunyard.woopay.service.message.dto.EventParam;
-import com.sunyard.woopay.service.message.dto.MessageNotifyRequestDto;
 import com.sunyard.woopay.service.order.bestSign.BestSignManager;
 import com.sunyard.woopay.service.order.dto.order.ContractFlowDto;
 import com.sunyard.woopay.service.order.dto.order.ResultInfoDto;

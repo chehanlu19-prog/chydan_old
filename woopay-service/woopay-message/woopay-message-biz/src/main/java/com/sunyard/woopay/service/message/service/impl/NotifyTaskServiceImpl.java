@@ -21,7 +21,7 @@ import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.service.message.config.MessageNotifyMQConfig;
 import com.sunyard.woopay.service.message.config.SendMessageQueryConfig;
-import com.sunyard.woopay.service.message.constant.enums.TaskDealResultEnum;
+import com.sunyard.woopay.service.message.enums.TaskDealResultEnum;
 import com.sunyard.woopay.service.message.dto.MessageNotify;
 import com.sunyard.woopay.service.message.dto.MessageNotifyRequestDto;
 import com.sunyard.woopay.service.message.entity.MessageEvent;

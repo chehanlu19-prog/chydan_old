@@ -23,7 +23,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.common.core.annotation.SignField;
 import com.sunyard.woopay.common.core.util.AnnotationUtils;
 import com.sunyard.woopay.common.core.util.StringUtils;
-import com.sunyard.woopay.service.message.constant.enums.SignRuleEnum;
+import com.sunyard.woopay.service.message.enums.SignRuleEnum;
 import com.sunyard.woopay.service.message.dto.SignKeys;
 import com.sunyard.woopay.service.message.entity.SignRule;
 import com.sunyard.woopay.service.message.exception.MessageNotifyException;

@@ -23,9 +23,9 @@
             <artifactId>chydan-core-api</artifactId>
         </dependency>
         <dependency>
-            <groupId>com.sunyard</groupId>
-            <artifactId>woopay-recon-api</artifactId>
-            <version>1.0.0-SNAPSHOT</version>
+            <groupId>com.kuye</groupId>
+            <artifactId>chydan-recon-api</artifactId>
+            <version>1.0.3-SNAPSHOT</version>
         </dependency>
         <dependency>
             <groupId>com.sunyard</groupId>
@@ -160,16 +160,14 @@
             <version>5.3</version>
         </dependency>
         <dependency>
-            <groupId>com.sunyard</groupId>
-            <artifactId>woopay-channel-api</artifactId>
-			<version>1.0.0-SNAPSHOT</version>
+            <groupId>com.kuye</groupId>
+            <artifactId>chydan-channel-api</artifactId>
+			<version>1.0.3-SNAPSHOT</version>
             <scope>compile</scope>
         </dependency>
 		<dependency>
-			<groupId>com.sunyard</groupId>
-			<artifactId>woopay-message-api</artifactId>
-			<version>1.0.0-SNAPSHOT</version>
-			<scope>compile</scope>
+			<groupId>com.kuye</groupId>
+			<artifactId>chydan-message-api</artifactId>
 		</dependency>
         <dependency>
             <groupId>cn.keking</groupId>

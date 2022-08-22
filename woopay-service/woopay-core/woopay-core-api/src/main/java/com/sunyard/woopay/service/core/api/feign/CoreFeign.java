@@ -207,4 +207,12 @@ public interface CoreFeign {
 	//credit模块IntoManager引入了该方法，但是并未真正使用，而且该方法没有对应的controller方法，没有真正实现
 	@PostMapping("/sysfileinfo")
 	R filerecordSave(@RequestBody SysFile sysFile);
+
+	/**
+	 * 查询支付方式名称
+	 * @param
+	 * @return
+	 */
+//	@PostMapping(value = "/core/organ/pay/meth/name")
+//	R<String> queryPayMethName(@RequestBody PayMethQueryReqDto reqDto);
 }

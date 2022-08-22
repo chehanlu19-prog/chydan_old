@@ -1,24 +1,16 @@
 package com.sunyard.woopay.service.message.service.impl;
 
-import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.core.util.JsonUtil;
 import com.sunyard.woopay.common.core.util.StringUtils;
-import com.sunyard.woopay.service.message.constant.enums.EventTypeEnum;
-import com.sunyard.woopay.service.message.constant.enums.UserTypeEnum;
 import com.sunyard.woopay.service.message.dto.EmailUserDto;
 import com.sunyard.woopay.service.message.dto.MessageNotify;
 import com.sunyard.woopay.service.message.dto.MessageNotifyResult;
-import com.sunyard.woopay.service.message.entity.UserInfo;
-import com.sunyard.woopay.service.message.service.DataRuleService;
 import com.sunyard.woopay.service.message.service.SendMessageByRouteService;
 import com.sunyard.woopay.service.message.service.SendMessageService;
 import com.sunyard.woopay.service.message.util.MailUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * @author wd
