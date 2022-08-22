@@ -17,9 +17,7 @@ import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
-import com.sunyard.woopay.data.entity.AcctInfoMain;
 import com.sunyard.woopay.data.entity.AcctLogApply;
-
 import com.sunyard.woopay.service.core.dto.req.UserIncomeApplyReqDto;
 import com.sunyard.woopay.service.core.dto.resp.UserIncomeApplyRespDto;
 import com.sunyard.woopay.service.core.service.AcctLogApplyService;
@@ -43,10 +41,10 @@ public class OpenIncomeManager {
     @Qualifier("snowflakeSequence")
     private Sequence sequence;
 
-    @Autowired
+    @Autowired(required = false)
     private ChydanCpcnServiceFeign cpcnServiceFeign;
 
-    @Autowired
+    @Autowired(required = false)
     private ChydanOrderFeign chydanOrderFeign;
 
     @Autowired
@@ -84,7 +82,7 @@ public class OpenIncomeManager {
             log.info("电子账户开户进度：{}", JSONUtil.toJsonStr(acctLogApply));
             if(null != acctLogApply){
                 if(StringUtils.equals(acctLogApply.getApplyStatus(), AcctApplyStatusEnum.SUCCESS.getCode())){
-                    return R.failed("电子账户已经完成签约申请操作！");
+                    return com.kuye.chydan.common.core.constant.R.failed("电子账户已经完成签约申请操作！");
                 }
                 // 再次提交，先伪删除上次申请记录，再新增本次申请记录
                 AcctLogApply newAcctLogApply = new AcctLogApply();

@@ -1,6 +1,12 @@
 package com.sunyard.woopay.service.core.manager;
 
+import com.kuye.chydan.common.core.util.BeanUtils;
 import com.kuye.chydan.service.core.dto.req.OrganInfoQueryDto;
+import com.kuye.chydan.service.order.dto.OrderLogFundDto;
+import com.kuye.chydan.service.order.dto.req.account.BookQueryReqDto;
+import com.kuye.chydan.service.order.dto.req.account.TransElecDto;
+import com.kuye.chydan.service.order.dto.resp.account.BookQueryRespDto;
+import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.AcctBookStatusEnum;
 import com.sunyard.woopay.common.core.exception.AuthValidateException;
@@ -42,13 +48,11 @@ import java.util.Map;
 @Service
 @RequiredArgsConstructor
 public class PlatWithdrawManager {
+	@Autowired
+	private CoreInnerInvokeManager coreInnerInvokeManager;
 
-    @Autowired
-    private ChydanAcctFeign chydanAcctFeign;
-
-
-    @Autowired
-    private WoopayOrderFeign woopayOrderFeign;
+    @Autowired(required = false)
+    private ChydanOrderFeign woopayOrderFeign;
 
     @Autowired
     private BankAcctBindInfoService bankAcctBindInfoService;
@@ -108,8 +112,9 @@ public class PlatWithdrawManager {
         if(!user.getOrganType().equals("P")){
             return Rresult.failed("FAIL","非平台操作员，无权提现操作！");
         }
-        R<CoreOrganInfo> r = coreFeign.queryOrgInfoByCondition(OrganInfoQueryDto.build(reqContentDto.getBlngSrcTp(), reqContentDto.getBlngSrcId()));
-        if (r.isFail() || r.getData() == null) {
+        //R<CoreOrganInfo> r = woopayOrderFeign.queryOrgInfoByCondition(OrganInfoQueryDto.build(reqContentDto.getBlngSrcTp(), reqContentDto.getBlngSrcId()));
+		R<CoreOrganInfo> r = coreInnerInvokeManager.queryOrgInfoByCondition(OrganInfoQueryDto.build(reqContentDto.getBlngSrcTp(), reqContentDto.getBlngSrcId()));
+		if (r.isFail() || r.getData() == null) {
             log.info("调用核心服务查询机构信息异常:",r.getMsg());
             return Rresult.failed(SystemError.UNKNOWN_ERROR.getCode(), r.getMsg());
         }
@@ -123,8 +128,8 @@ public class PlatWithdrawManager {
         log.info("调用账户中心服务查询绑定银行卡信息:{}",bankAcctBindInfo);
         context.put("bankAcctBindInfo", bankAcctBindInfo);
         // 所有来源需校验账户余额---当前流程首次判断余额是否足够(高并发时不可靠, 所以在账户中心还有一次控制)
-        R<BookQueryRespDto> resp = chydanAcctFeign.findElecBook(new BookQueryReqDto(reqContentDto.getBlngSrcId(), reqContentDto.getBookType()), SecurityConstants.FROM_IN);
-        if (resp.isFail() || resp.getData() == null) {
+		woopayOrderFeign.findElecBook(new BookQueryReqDto(reqContentDto.getBlngSrcId(), reqContentDto.getBookType()), SecurityConstants.FROM_IN)
+		if (resp.isFail() || resp.getData() == null) {
             log.info("调用账户中心服务查询电子账簿信息异常:",resp.getMsg());
             return Rresult.failed(SystemError.UNKNOWN_ERROR.getCode(), resp.getMsg());
         }
@@ -162,8 +167,9 @@ public class PlatWithdrawManager {
         // 组装提现订单
         OrderLogFund orderLogFund = pack(reqContentDto, bookQueryRespDto, coreOrganInfo, bankAcctBindInfo);
         log.info("组装的提现订单参数:[{}]",orderLogFund);
-        R<Boolean> r = woopayOrderFeign.saveWithdraw(orderLogFund);
-        if (r.isFail() || !r.getData()) {
+		OrderLogFundDto orderLogFundDto = BeanUtils.copyProperties(orderLogFund, OrderLogFundDto.class);
+		com.kuye.chydan.common.core.constant.R<Boolean> r = woopayOrderFeign.saveWithdraw(orderLogFundDto);
+		if (r.isFail() || !r.getData()) {
             log.info("订单服务下单-(提现)失败:{}", r.getMsg());
             return Rresult.failed(SystemError.UNKNOWN_ERROR.getCode(), r.getMsg());
         }
@@ -173,8 +179,8 @@ public class PlatWithdrawManager {
 //        R<AmtTradeAcctRespDto> rr = accountServiceFeign.tradeAcctRecord(amtTradeAcctReqDto, SecurityConstants.FROM_IN);
         //TODO 修改为 先从账簿内做资金划转，可用转冻结
         TransElecDto transElecDto=pack(orderLogFund,bookQueryRespDto);
-        R rr=chydanAcctFeign.transElecBook(transElecDto,SecurityConstants.FROM_IN);
-        if (rr.isFail()) {
+		com.kuye.chydan.common.core.constant.R rr = woopayOrderFeign.transElecBook(transElecDto, SecurityConstants.FROM_IN);
+		if (rr.isFail()) {
             log.info("调账户中心可用余额转冻结-失败");
             return Rresult.failed(SystemError.UNKNOWN_ERROR.getCode(), "系统异常");
         }

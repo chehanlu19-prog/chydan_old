@@ -1,14 +1,17 @@
 package com.sunyard.woopay.service.core.manager;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.sunyard.woopay.common.core.util.R;
+import com.kuye.chydan.common.core.constant.R;
+import com.kuye.chydan.common.core.util.BeanUtils;
+import com.kuye.chydan.service.order.dto.req.account.AcctInfoMainDto;
+import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
 import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.data.entity.AcctInfoElecBook;
 import com.sunyard.woopay.data.entity.AcctInfoMain;
 import com.sunyard.woopay.data.entity.BankAcctBindInfo;
-import com.sunyard.woopay.service.core.dto.resp.PayeeAndPayeeRespDto;
 import com.sunyard.woopay.service.core.dto.req.PayeeAndPayerReqDto;
+import com.sunyard.woopay.service.core.dto.resp.PayeeAndPayeeRespDto;
 import com.sunyard.woopay.service.core.service.AcctInfoElecBookService;
 import com.sunyard.woopay.service.core.service.AcctInfoMainService;
 import com.sunyard.woopay.service.core.service.BankAcctBindInfoService;
@@ -30,8 +33,6 @@ import java.util.List;
 public class PayerWithPayeeManager {
 
 
-
-
 	@Autowired(required = false)
 	private AcctInfoMainService acctInfoMainService;
 
@@ -41,6 +42,8 @@ public class PayerWithPayeeManager {
 	@Autowired
 	private BankAcctBindInfoService bankAcctBindInfoService;
 
+	@Autowired(required = false)
+	private ChydanOrderFeign orderFeign;
 
 	/**
 	 * 平台提现，根据organId和通道号获取收付款人信息
@@ -58,18 +61,18 @@ public class PayerWithPayeeManager {
 
 		QueryWrapper<AcctInfoMain> acctInfoMainQueryWrapper = new QueryWrapper<>();
 		acctInfoMainQueryWrapper.eq("BLNG_SRC_ID", dto.getOrganId());
-		acctInfoMainQueryWrapper.eq("DELETED_FLAG","0");
-		AcctInfoMain acctInfoMain=new AcctInfoMain();
+		acctInfoMainQueryWrapper.eq("DELETED_FLAG", "0");
+		AcctInfoMain acctInfoMain = new AcctInfoMain();
 		if (StringUtils.isNotEmpty(dto.getGalleryId())) {
 			acctInfoMainQueryWrapper.eq("GALLERY_ID", dto.getGalleryId());
 		}
-		AcctInfoMain acctInfoMain = acctInfoMainService.getOne(acctInfoMainQueryWrapper);
+//		AcctInfoMain acctInfoMain = acctInfoMainService.getOne(acctInfoMainQueryWrapper);
 		if (StringUtils.isNotEmpty(dto.getGalleryId())) {
-			R<AcctInfoMain> r=chydanAcctFeign.findOneAcct(dto.getOrganId(),"", dto.getGalleryId(),"");
-			acctInfoMain=r.getData();
-		}else{
-			R<AcctInfoMain> r=chydanAcctFeign.findOneAcct(dto.getOrganId(),"","","");
-			acctInfoMain=r.getData();
+			com.kuye.chydan.common.core.constant.R<AcctInfoMainDto> r = orderFeign.findOneAcct(dto.getOrganId(), "", dto.getGalleryId(), "");
+			acctInfoMain = BeanUtils.copyProperties(r.getData(),AcctInfoMain.class);
+		} else {
+			com.kuye.chydan.common.core.constant.R<AcctInfoMainDto> r = orderFeign.findOneAcct(dto.getOrganId(), "", "", "");
+			acctInfoMain = BeanUtils.copyProperties(r.getData(),AcctInfoMain.class);
 		}
 
 		//根据acctInfoMain的ACCT_NO查 acct_info_elec_book表
@@ -79,9 +82,10 @@ public class PayerWithPayeeManager {
 //		acctInfoElecBookQueryWrapper.eq("ACCT_NO", acctInfoMain.getAcctNo());
 
 //		List<AcctInfoElecBook> acctInfoElecBooks = acctInfoElecBookService.list(acctInfoElecBookQueryWrapper);
-		R<List<AcctInfoElecBook>> resultBooks=chydanAcctFeign.listBooks(acctInfoMain.getAcctNo(),"");
-		List<AcctInfoElecBook> acctInfoElecBooks=resultBooks.getData();
-		for (AcctInfoElecBook acctInfoElecBook : acctInfoElecBooks) {
+		R<List<com.kuye.chydan.service.order.dto.req.account.AcctInfoElecBook>> resultBooks = orderFeign.listBooks(acctInfoMain.getAcctNo(), "");
+//		List<AcctInfoElecBook> acctInfoElecBooks = resultBooks.getData();
+		List<com.kuye.chydan.service.order.dto.req.account.AcctInfoElecBook> acctInfoElecBooks = resultBooks.getData();
+		for (com.kuye.chydan.service.order.dto.req.account.AcctInfoElecBook acctInfoElecBook : acctInfoElecBooks) {
 
 			PayeeAndPayeeRespDto payeeAndPayeeRespDto = PayeeAndPayeeRespDto.build(acctInfoElecBook.getBookNo(), acctInfoElecBook.getBookName());
 			payers.add(payeeAndPayeeRespDto);

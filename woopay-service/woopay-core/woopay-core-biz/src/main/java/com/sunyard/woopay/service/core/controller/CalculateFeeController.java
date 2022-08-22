@@ -1,13 +1,9 @@
 package com.sunyard.woopay.service.core.controller;
 
 import com.alibaba.fastjson.JSON;
-import com.kuye.chydan.service.core.dto.req.CalcuFeeReqDto;
-import com.sunyard.woopay.common.core.util.R;
-
 import com.kuye.chydan.common.core.constant.R;
 import com.kuye.chydan.service.core.dto.req.CalcuFeeReqDto;
 import com.sunyard.woopay.common.security.annotation.Inner;
-import com.sunyard.woopay.service.core.dto.req.QueryFeeReqDto;
 import com.sunyard.woopay.service.core.manager.CalculateFeeManage;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;

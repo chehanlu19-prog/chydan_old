@@ -36,7 +36,7 @@ import java.util.List;
 @Service
 public class AcctEsealEntInfoServiceImpl extends ServiceImpl<AcctEsealEntInfoMapper, AcctEsealEntInfo> implements AcctEsealEntInfoService {
 
-	@Autowired
+	@Autowired(required = false)
 	private AcctEsealEntInfoMapper acctEsealEntInfoMapper;
 
 	/**

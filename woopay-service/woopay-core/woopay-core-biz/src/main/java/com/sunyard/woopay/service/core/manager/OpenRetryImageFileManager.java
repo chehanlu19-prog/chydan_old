@@ -21,7 +21,6 @@ import com.sunyard.woopay.common.core.util.ImageBase64Converter;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.common.oss.service.OssService;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
-import com.sunyard.woopay.data.entity.AcctInfoMain;
 import com.sunyard.woopay.data.entity.AcctLogApply;
 import com.sunyard.woopay.service.core.dto.req.ImageFileCollectReqDto;
 import com.sunyard.woopay.service.core.dto.resp.ImageFileCollectRespDto;

@@ -35,7 +35,7 @@ import java.util.List;
 @Service
 public class QuerySchedule {
 
-	@Autowired
+	@Autowired(required = false)
 	private ChydanCpcnServiceFeign cpcnServiceFeign;
 
 	@Autowired
@@ -44,7 +44,7 @@ public class QuerySchedule {
 	@Autowired
 	private AcctInfoMainService acctInfoMainService;
 
-	@Autowired
+	@Autowired(required = false)
 	private ChydanOrderFeign chydanAcctFeign;
 
 	/**

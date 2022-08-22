@@ -1,9 +1,9 @@
 package com.sunyard.woopay.service.core.sendFunder.config;
 
+import com.sunyard.woopay.service.core.sendFunder.enums.PaymentError;
 import com.sunyard.woopay.service.core.sendFunder.exception.ApiException;
 import com.sunyard.woopay.service.core.sendFunder.util.StringUtil;
 import com.sunyard.woopay.service.core.sendFunder.util.Validate;
-import com.sunyard.woopay.service.core.sendFunder.enums.PaymentError;
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Service;

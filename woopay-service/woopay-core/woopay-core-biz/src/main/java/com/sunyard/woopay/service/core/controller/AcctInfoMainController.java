@@ -47,7 +47,7 @@ public class AcctInfoMainController {
 
 	private final AcctInfoMainService acctInfoMainService;
 
-	@Autowired
+	@Autowired(required = false)
 	private ChydanOrderFeign orderFeign;
 
 	/**

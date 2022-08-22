@@ -4,13 +4,10 @@ import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.kuye.chydan.common.core.constant.R;
 import com.kuye.chydan.service.core.dto.req.CalcuFeeReqDto;
-import com.kuye.chydan.service.core.dto.req.CalcuFeeReqDto;
 import com.sunyard.woopay.common.core.constant.enums.BizScenesEnum;
 import com.sunyard.woopay.common.core.fee.FeeUtils;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.data.entity.CalcCostRule;
-import com.sunyard.woopay.service.core.dto.req.QueryFeeReqDto;
-import com.sunyard.woopay.service.core.dto.resp.QueryFeeRespDto;
 import com.sunyard.woopay.service.core.enums.CalcFeeError;
 import com.sunyard.woopay.service.core.service.CalcCostRuleService;
 import lombok.AllArgsConstructor;
@@ -25,7 +22,10 @@ import static com.sunyard.woopay.common.core.util.StringUtils.isEmpty;
 import static com.sunyard.woopay.service.core.constant.BlngSrcTypeConst.SRC_TYPE_MERCHANT;
 import static com.sunyard.woopay.service.core.constant.BlngSrcTypeConst.SRC_TYPE_PLATFORM;
 import static com.sunyard.woopay.service.core.constant.CalcFeeRuleStatusConst.OPEN;
-import static com.sunyard.woopay.service.core.constant.CalcFeeTypeConst.*;
+import static com.sunyard.woopay.service.core.constant.CalcFeeTypeConst.GALLERY_FEE_TYPE;
+import static com.sunyard.woopay.service.core.constant.CalcFeeTypeConst.PALT_FEE_TYPE;
+import static com.sunyard.woopay.service.core.constant.CalcFeeTypeConst.REFUND_FEE_TYPE;
+import static com.sunyard.woopay.service.core.constant.CalcFeeTypeConst.WITHDRAWAL_FEE_TYPE;
 
 /**
  * @author jiy.fang

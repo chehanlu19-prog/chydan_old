@@ -68,19 +68,19 @@ public class AcctInfoMainServiceImpl implements AcctInfoMainService {
 //	@Autowired
 //	private AcctInfoElecBookMapper acctInfoElecBookMapper;
 
-	@Autowired
+	@Autowired(required = false)
 	private ChydanCpcnServiceFeign cpcnServiceFeign;
 
-	@Autowired
+	@Autowired(required = false)
 	private CoreAcqGalleryInfoService coreAcqGalleryInfoService;
 
-	@Autowired
+	@Autowired(required = false)
 	private ChydanMessageNotifyFeign messageNotifyFeign;
 
 	@Autowired
 	private CoreInnerInvokeManager coreInnerInvokeManager;
 
-	@Autowired
+	@Autowired(required = false)
 	private ChydanOrderFeign chydanAcctFeign;
 
 	/**

@@ -1,25 +1,26 @@
 package com.sunyard.woopay.service.core.service.impl;
 
+import com.kuye.chydan.common.core.constant.R;
+import com.kuye.chydan.common.core.util.BeanUtils;
+import com.kuye.chydan.common.core.util.StringUtils;
+import com.kuye.chydan.service.channel.dto.builder.WithdrawDtoBuilder;
+import com.kuye.chydan.service.channel.dto.request.WithDrawalDto;
+import com.kuye.chydan.service.channel.dto.response.WithDrawalResDto;
+import com.kuye.chydan.service.channel.feign.ChydanCpcnServiceFeign;
+import com.kuye.chydan.service.order.dto.OrderLogFundDto;
+import com.kuye.chydan.service.order.dto.req.GalleryCreateReqDto;
+import com.kuye.chydan.service.order.dto.req.GalleryLogUpdateReqDto;
+import com.kuye.chydan.service.order.dto.req.account.TransElecDto;
+import com.kuye.chydan.service.order.dto.resp.GalleryCreateRespDto;
+import com.kuye.chydan.service.order.dto.resp.account.BookQueryRespDto;
+import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
 import com.sunyard.woopay.common.core.exception.UnknownException;
-import com.sunyard.woopay.common.core.util.R;
-import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.OrderPayDealError;
 import com.sunyard.woopay.common.core.util.enums.SystemError;
 import com.sunyard.woopay.data.entity.OrderLogFund;
-import com.sunyard.woopay.service.channel.builder.WithdrawDtoBuilder;
-import com.sunyard.woopay.service.channel.dto.request.WithDrawalDto;
-import com.sunyard.woopay.service.channel.dto.response.WithDrawalResDto;
-import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
-import com.sunyard.woopay.service.order.builder.GalleryCreateReqDtoBuilder;
-import com.sunyard.woopay.service.order.dto.acct.BookQueryRespDto;
-import com.sunyard.woopay.service.order.dto.acct.TransElecDto;
-import com.sunyard.woopay.service.order.dto.req.GalleryCreateReqDto;
-import com.sunyard.woopay.service.order.dto.req.GalleryLogUpdateReqDto;
-import com.sunyard.woopay.service.order.dto.resp.GalleryCreateRespDto;
-import com.sunyard.woopay.service.order.feign.ChydanAcctFeign;
-import com.sunyard.woopay.service.order.feign.WoopayOrderFeign;
+import com.sunyard.woopay.service.core.builder.GalleryCreateReqDtoBuilder;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
@@ -35,14 +36,14 @@ import org.springframework.stereotype.Service;
 @Slf4j
 public class AsynWithdrawService {
 
-    @Autowired
-    private WoopayOrderFeign woopayOrderFeign;
+    @Autowired(required = false)
+    private ChydanOrderFeign woopayOrderFeign;
 
-    @Autowired
-    private CpcnServiceFeign cpcnServiceFeign;
+    @Autowired(required = false)
+    private ChydanCpcnServiceFeign cpcnServiceFeign;
 
-    @Autowired
-    private ChydanAcctFeign chydanAcctFeign;
+//    @Autowired
+//    private ChydanAcctFeign chydanAcctFeign;
 
     @Async
     public void execute(OrderLogFund orderLogFund, BookQueryRespDto bookQueryRespDto) {
@@ -92,7 +93,9 @@ public class AsynWithdrawService {
         // 更新充值订单状态
         orderLogFund.setOrderStatus("1");
         orderLogFund.setOrderStatusDesc("处理中");
-        R<Boolean> r2 = woopayOrderFeign.updateOrderLogFund(orderLogFund);
+        //入参转换
+		OrderLogFundDto orderLogFundReqDto = BeanUtils.copyProperties(orderLogFund, OrderLogFundDto.class);
+		R<Boolean> r2 = woopayOrderFeign.updateOrderLogFund(orderLogFundReqDto);
         if (r2.isFail() || !r2.getData()) {
             throw new UnknownException(OrderPayDealError.ORDER_UPDATE_FAIL.getCode(), r2.getMsg());
         }
@@ -110,7 +113,9 @@ public class AsynWithdrawService {
         // 更新提现订单状态
         orderLogFund.setOrderStatus("6");
         orderLogFund.setOrderStatusDesc("已失败");
-        R<Boolean> r2 = woopayOrderFeign.updateOrderLogFund(orderLogFund);
+        //入参转换
+		OrderLogFundDto orderLogFundReqDto = BeanUtils.copyProperties(orderLogFund, OrderLogFundDto.class);
+		R<Boolean> r2 = woopayOrderFeign.updateOrderLogFund(orderLogFundReqDto);
         if (r2.isFail() || !r2.getData()) {
             throw new UnknownException(OrderPayDealError.ORDER_UPDATE_FAIL.getCode(), r2.getMsg());
         }
@@ -140,13 +145,15 @@ public class AsynWithdrawService {
     private void dealError(OrderLogFund orderLogFund, BookQueryRespDto bookQueryRespDto) {
         log.info("通道处理失败，资金回退");
         TransElecDto transElecDto=pack(orderLogFund,bookQueryRespDto);
-        R rr=chydanAcctFeign.transElecBook(transElecDto, SecurityConstants.FROM_IN);
+        R rr=woopayOrderFeign.transElecBook(transElecDto, SecurityConstants.FROM_IN);
         if (rr.isFail() || rr.getData()==null) {
             throw new UnknownException(SystemError.UNKNOWN_ERROR.getCode(),"资金回退失败！");
         }
         orderLogFund.setOrderStatus("6");
         orderLogFund.setOrderStatusDesc("已失败");
-        R<Boolean> r = woopayOrderFeign.updateOrderLogFund(orderLogFund);
+        //入参转换
+		OrderLogFundDto orderLogFundReqDto = BeanUtils.copyProperties(orderLogFund, OrderLogFundDto.class);
+		R<Boolean> r = woopayOrderFeign.updateOrderLogFund(orderLogFundReqDto);
         if (r.isFail() || !r.getData()) {
             throw new UnknownException(OrderPayDealError.ORDER_UPDATE_FAIL.getCode(), r.getMsg());
         }
