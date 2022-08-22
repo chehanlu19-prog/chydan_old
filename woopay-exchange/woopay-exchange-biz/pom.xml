@@ -12,11 +12,11 @@
 
     <artifactId>woopay-exchange-biz</artifactId>
     <dependencies>
-<!--        <dependency>-->
-<!--            <groupId>com.sunyard</groupId>-->
-<!--            <artifactId>woopay-calc-api</artifactId>-->
-<!--            <version>1.0.0-SNAPSHOT</version>-->
-<!--        </dependency>-->
+        <dependency>
+            <groupId>com.sunyard</groupId>
+            <artifactId>woopay-exchange-api</artifactId>
+            <version>1.0.0-SNAPSHOT</version>
+        </dependency>
         <dependency>
             <groupId>com.kuye</groupId>
             <artifactId>chydan-core-api</artifactId>
@@ -27,11 +27,11 @@
 		</dependency>
 		<dependency>
 			<groupId>com.kuye</groupId>
-			<artifactId>woopay-message-api</artifactId>
+			<artifactId>chydan-message-api</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>com.kuye</groupId>
-			<artifactId>woopay-channel-api</artifactId>
+			<artifactId>chydan-channel-api</artifactId>
 		</dependency>
         <!--日志处理-->
         <dependency>
