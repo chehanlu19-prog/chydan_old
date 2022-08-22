@@ -17,7 +17,6 @@
 
     <!--项目子模块-->
     <modules>
-        <module>woopay-recon-api</module>
         <module>woopay-recon-biz</module>
     </modules>
 
