@@ -2,26 +2,28 @@ package com.sunyard.woopay.service.core.manager;
 
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.kuye.chydan.service.core.dto.req.CustEsealQueryReqDto;
+import com.kuye.chydan.service.core.dto.resp.CustEsealQueryRespDto;
+import com.kuye.chydan.service.message.api.feign.ChydanMessageNotifyFeign;
+import com.kuye.chydan.service.message.dto.EventParam;
+import com.kuye.chydan.service.message.dto.MessageNotifyRequestDto;
+import com.kuye.chydan.service.order.dto.req.CertInfoReqDto;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.CertApplyStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.CertDownloadStatusEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.DateUtils;
-import com.sunyard.woopay.common.core.util.R;
+import com.kuye.chydan.common.core.constant.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.oss.service.OssService;
 import com.sunyard.woopay.common.rpc.service.BestSignService;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.data.entity.CoreCustomerInf;
 import com.sunyard.woopay.data.entity.OrderEsealCustInfo;
+import com.sunyard.woopay.service.core.dto.req.CustEsealRegDto;
 import com.sunyard.woopay.service.core.dto.req.ExtDto;
 import com.sunyard.woopay.service.core.service.CoreCustomerInfService;
 import com.sunyard.woopay.service.core.service.OrderEsealCustInfoService;
-import com.sunyard.woopay.service.message.api.feign.MessageNotifyFeign;
-import com.sunyard.woopay.service.order.dto.req.CertInfoReqDto;
-import com.sunyard.woopay.service.order.dto.req.CustEsealQueryReqDto;
-import com.sunyard.woopay.service.order.dto.req.CustEsealRegDto;
-import com.sunyard.woopay.service.order.dto.resp.CustEsealQueryRespDto;
 import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -45,7 +47,7 @@ public class EsealManager {
 	@Autowired
 	private OrderEsealCustInfoService orderEsealCustInfoService;
 
-	@Autowired
+	@Autowired(required = false)
 	private BestSignService bestSignService;
 
 	@Autowired
@@ -55,7 +57,7 @@ public class EsealManager {
 	private OssService ossService;
 
 	@Autowired(required = false)
-	private MessageNotifyFeign messageNotifyFeign;
+	private ChydanMessageNotifyFeign messageNotifyFeign;
 
 	@Autowired(required = false)
 	private IntoFeign intoFeign;
@@ -74,6 +76,9 @@ public class EsealManager {
 
 	@Value("${bestSign.tempDir}")
 	private String tempDir;
+
+	@Autowired
+	private WechatManager wechatManager;
 
 	/**
 	 * 注册个人用户并申请证书
@@ -188,16 +193,16 @@ public class EsealManager {
 			Map<String, Object> paramMap = new HashMap<>(2);
 			//两个参数
 
-			R<String> linkUrl = intoFeign.getLinkUrl(SecurityConstants.FROM_IN);
-			if (linkUrl.isFail()) {
+			String linkUrlStr = wechatManager.getUrlLink();
+			/*if (linkUrl.isFail()) {
 				//这里就短信发送失败
 				log.error("获取跳转链接地址失败,新用户短信通知失败,流程结束.{}", linkUrl.getData());
 				return;
-			}
+			}*/
 			//首页跳转链接
-			String linkUrlStr = linkUrl.getData();
+//			String linkUrlStr = linkUrl.getData();
 			if (StringUtils.isNotEmpty(linkUrlStr)) {
-				paramMap.put("homeAddr", linkUrl.getData());
+				paramMap.put("homeAddr", linkUrlStr);
 				//商户名称
 				paramMap.put("merchantName", reqDto.getMerchantName());
 				log.info("客户新用户短信通知发送,参数信息:{}", paramMap);

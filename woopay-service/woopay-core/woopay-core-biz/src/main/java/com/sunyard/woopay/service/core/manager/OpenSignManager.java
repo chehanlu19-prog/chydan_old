@@ -5,7 +5,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.enums.AcctOpenProcessEnum;
 import com.sunyard.woopay.common.core.constant.enums.AcctPayTypeEnum;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
-import com.sunyard.woopay.common.core.util.R;
+import com.kuye.chydan.common.core.constant.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.data.entity.CoreAcqGalleryInfo;
@@ -84,8 +84,8 @@ public class OpenSignManager {
             log.info("签约请求，调用账户中心，参数：{}", JSONUtil.toJsonStr(userSignApplyReqDto));
             // 4、调用账户中心-签约申请接口
 //            R result = accountServiceFeign.signApply(userSignApplyReqDto);
-            R result=openSignApplyManager.signApplyHandler(userSignApplyReqDto);
-            if (result.isFail()) {
+			R result = openSignApplyManager.signApplyHandler(userSignApplyReqDto);
+			if (result.isFail()) {
                 log.error("签约申请失败，原因：{}", JSONUtil.toJsonStr(result));
                 return R.failed(result.getMsg());
             }

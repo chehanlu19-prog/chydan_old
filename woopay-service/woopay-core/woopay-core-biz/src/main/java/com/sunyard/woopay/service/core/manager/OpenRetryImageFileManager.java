@@ -3,25 +3,31 @@ package com.sunyard.woopay.service.core.manager;
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.kuye.chydan.common.core.constant.R;
+import com.kuye.chydan.common.core.util.BeanUtils;
+import com.kuye.chydan.common.core.util.StringUtils;
+import com.kuye.chydan.service.channel.dto.request.ImageInfo;
+import com.kuye.chydan.service.channel.dto.request.PhotoCopyCollectDto;
+import com.kuye.chydan.service.channel.dto.response.PhotoCopyCollectResDto;
+import com.kuye.chydan.service.channel.feign.ChydanCpcnServiceFeign;
+import com.kuye.chydan.service.order.dto.req.account.AcctInfoMainDto;
+import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
 import com.sunyard.woopay.common.core.constant.enums.AcctApplyStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.AcctOpenProcessEnum;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.exception.AccountException;
-import com.sunyard.woopay.common.core.util.*;
+import com.sunyard.woopay.common.core.util.ConvertUtils;
+import com.sunyard.woopay.common.core.util.ImageBase64Converter;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.common.oss.service.OssService;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.AcctInfoMain;
 import com.sunyard.woopay.data.entity.AcctLogApply;
-import com.sunyard.woopay.service.channel.dto.request.ImageInfo;
-import com.sunyard.woopay.service.channel.dto.request.PhotoCopyCollectDto;
-import com.sunyard.woopay.service.channel.dto.response.PhotoCopyCollectResDto;
-import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
 import com.sunyard.woopay.service.core.dto.req.ImageFileCollectReqDto;
 import com.sunyard.woopay.service.core.dto.resp.ImageFileCollectRespDto;
 import com.sunyard.woopay.service.core.enums.AcctBizError;
+import com.sunyard.woopay.service.core.service.AcctInfoMainService;
 import com.sunyard.woopay.service.core.service.AcctLogApplyService;
-import com.sunyard.woopay.service.order.feign.ChydanAcctFeign;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -47,10 +53,12 @@ public class OpenRetryImageFileManager {
     private OssService ossService;
 
     @Autowired(required = false)
-    private CpcnServiceFeign cpcnServiceFeign;
+    private ChydanCpcnServiceFeign cpcnServiceFeign;
 
     @Autowired(required = false)
-    private ChydanAcctFeign chydanAcctFeign;
+    private ChydanOrderFeign orderFeign;
+	@Autowired
+	private AcctInfoMainService acctInfoMainService;
 
     @Autowired
     private AcctLogApplyService acctLogApplyService;
@@ -171,7 +179,7 @@ public class OpenRetryImageFileManager {
 //                            .eq(AcctInfoMain::getBlngSrcTp, reqDto.getBlngSrcTp())
 //                            .eq(AcctInfoMain::getBlngSrcId, reqDto.getBlngSrcId())
 //                            .eq(AcctInfoMain::getGalleryId, reqDto.getGalleryId()));
-            AcctInfoMain acctInfoMain = chydanAcctFeign.findOneAcct(reqDto.getBlngSrcId(), reqDto.getBlngSrcTp(), reqDto.getGalleryId(),"").getData();
+            AcctInfoMainDto acctInfoMain = orderFeign.findOneAcct(reqDto.getBlngSrcId(), reqDto.getBlngSrcTp(), reqDto.getGalleryId(),"").getData();
             if(null==acctInfoMain || StringUtils.isEmpty(acctInfoMain.getOutUserId())){
                 throw new RuntimeException("电子账户查询异常失败");
             }

@@ -1,16 +1,19 @@
 package com.sunyard.woopay.service.core.manager;
 
 import cn.hutool.json.JSONUtil;
+import com.kuye.chydan.common.core.constant.R;
+import com.kuye.chydan.service.message.api.feign.ChydanMessageNotifyFeign;
+import com.kuye.chydan.service.message.dto.EventParam;
+import com.kuye.chydan.service.message.dto.MessageNotifyRequestDto;
+import com.kuye.chydan.service.message.dto.MessageNotifyResponseDto;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
-import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.security.service.WoopayUser;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.service.core.dto.req.WithdrawalSmsReqDto;
-import com.sunyard.woopay.service.message.api.feign.MessageNotifyFeign;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,8 +36,8 @@ import java.util.concurrent.TimeUnit;
 @RequiredArgsConstructor
 public class SmsCodeManager {
 
-    @Autowired
-    private MessageNotifyFeign messageNotifyFeign;
+    @Autowired(required = false)
+    private ChydanMessageNotifyFeign messageNotifyFeign;
 
 
 

@@ -2,29 +2,29 @@ package com.sunyard.woopay.service.core.manager;
 
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.kuye.chydan.common.core.constant.R;
+import com.kuye.chydan.service.channel.dto.request.CardBindConfirmDto;
+import com.kuye.chydan.service.channel.dto.request.CardBindDto;
+import com.kuye.chydan.service.channel.dto.response.CardBindConfirmResDto;
+import com.kuye.chydan.service.channel.dto.response.CardBindResDto;
+import com.kuye.chydan.service.channel.feign.ChydanCpcnServiceFeign;
+import com.kuye.chydan.service.order.dto.req.account.AcctInfoMainDto;
 import com.sunyard.woopay.common.core.constant.enums.AcctApplyStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.AcctOpenProcessEnum;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
-import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.AcctInfoMain;
 import com.sunyard.woopay.data.entity.AcctLogApply;
-import com.sunyard.woopay.service.channel.dto.request.CardBindConfirmDto;
-import com.sunyard.woopay.service.channel.dto.request.CardBindDto;
-import com.sunyard.woopay.service.channel.dto.response.CardBindConfirmResDto;
-import com.sunyard.woopay.service.channel.dto.response.CardBindResDto;
-import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
 import com.sunyard.woopay.service.core.dto.req.BindBankCardConfirmReqDto;
 import com.sunyard.woopay.service.core.dto.req.BindBankCardReqDto;
 import com.sunyard.woopay.service.core.dto.resp.BindBankCardConfirmRespDto;
 import com.sunyard.woopay.service.core.dto.resp.BindBankCardRespDto;
 import com.sunyard.woopay.service.core.service.AcctInfoMainService;
 import com.sunyard.woopay.service.core.service.AcctLogApplyService;
-import com.sunyard.woopay.service.order.feign.ChydanAcctFeign;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -43,14 +43,14 @@ public class OpenBindCardManager {
 	@Qualifier("snowflakeSequence")
 	private Sequence sequence;
 
-	@Autowired
-	private CpcnServiceFeign cpcnServiceFeign;
+	@Autowired(required = false)
+	private ChydanCpcnServiceFeign cpcnServiceFeign;
 
 	@Autowired
 	private AcctLogApplyService acctLogApplyService;
 
 	@Autowired
-	private ChydanAcctFeign chydanAcctFeign;
+	private AcctInfoMainService acctInfoMainService;
 
 	@Autowired
 	private AcctInfoMainService acctInfoMainService;
@@ -67,7 +67,9 @@ public class OpenBindCardManager {
 			// 请求参数校验
 			reqDto.validateParam();
 			// 查询电子账户
-			AcctInfoMain acctInfoMain = chydanAcctFeign.findOneAcct(reqDto.getBlngSrcId(), reqDto.getBlngSrcTp(), reqDto.getGalleryId(),"").getData();
+			//AcctInfoMain acctInfoMain = chydanAcctFeign.findOneAcct(reqDto.getBlngSrcId(), reqDto.getBlngSrcTp(), reqDto.getGalleryId(),"").getData();
+			AcctInfoMainDto acctInfoMainDto = acctInfoMainService.findOne(reqDto.getBlngSrcId(), reqDto.getBlngSrcTp(), reqDto.getGalleryId(), "").getData();
+			AcctInfoMain acctInfoMain = BeanUtils.copyProperties(acctInfoMainDto, AcctInfoMain.class);
 			log.info("查询电子账户记录：{}", JSONUtil.toJsonStr(acctInfoMain));
 			if (null == acctInfoMain) {
 				// 创建电子账户信息

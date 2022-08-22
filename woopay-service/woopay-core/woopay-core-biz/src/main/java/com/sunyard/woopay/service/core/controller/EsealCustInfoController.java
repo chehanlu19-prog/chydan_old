@@ -17,9 +17,9 @@
 
 package com.sunyard.woopay.service.core.controller;
 
+import com.kuye.chydan.common.core.constant.R;
 import com.kuye.chydan.service.core.dto.req.CustEsealQueryReqDto;
 import com.kuye.chydan.service.core.dto.resp.CustEsealQueryRespDto;
-import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.security.annotation.ParamVerify;
 import com.sunyard.woopay.service.core.manager.EsealManager;

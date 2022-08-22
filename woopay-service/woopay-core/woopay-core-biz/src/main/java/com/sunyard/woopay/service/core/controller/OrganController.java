@@ -17,8 +17,8 @@
 
 package com.sunyard.woopay.service.core.controller;
 
+import com.kuye.chydan.common.core.constant.R;
 import com.sunyard.woopay.common.core.constant.enums.BlngSrcTpEnum;
-import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.data.entity.CoreAcqGalleryInfo;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;

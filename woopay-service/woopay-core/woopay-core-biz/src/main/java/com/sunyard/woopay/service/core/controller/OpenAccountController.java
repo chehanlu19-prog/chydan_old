@@ -17,10 +17,20 @@
 
 package com.sunyard.woopay.service.core.controller;
 
-import com.sunyard.woopay.common.core.util.R;
+import com.kuye.chydan.common.core.constant.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
-import com.sunyard.woopay.service.core.dto.req.*;
-import com.sunyard.woopay.service.core.manager.*;
+import com.sunyard.woopay.service.core.dto.req.BindBankCardConfirmReqDto;
+import com.sunyard.woopay.service.core.dto.req.BindBankCardReqDto;
+import com.sunyard.woopay.service.core.dto.req.ImageFileCollectReqDto;
+import com.sunyard.woopay.service.core.dto.req.OpenAccountReqDto;
+import com.sunyard.woopay.service.core.dto.req.UserIncomeApplyReqDto;
+import com.sunyard.woopay.service.core.dto.req.UserSignApplyReqDto;
+import com.sunyard.woopay.service.core.manager.OpenApplyManager;
+import com.sunyard.woopay.service.core.manager.OpenBindCardManager;
+import com.sunyard.woopay.service.core.manager.OpenImageFileManager;
+import com.sunyard.woopay.service.core.manager.OpenIncomeManager;
+import com.sunyard.woopay.service.core.manager.OpenRetryImageFileManager;
+import com.sunyard.woopay.service.core.manager.OpenSignApplyManager;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;

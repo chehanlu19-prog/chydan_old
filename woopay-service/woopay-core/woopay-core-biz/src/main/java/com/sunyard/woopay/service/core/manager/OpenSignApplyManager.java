@@ -2,6 +2,7 @@ package com.sunyard.woopay.service.core.manager;
 
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.kuye.chydan.common.core.constant.R;
 import com.kuye.chydan.service.channel.dto.request.SignApplyDto;
 import com.kuye.chydan.service.channel.dto.response.SignApplyResDto;
 import com.kuye.chydan.service.channel.feign.ChydanCpcnServiceFeign;
@@ -12,13 +13,10 @@ import com.sunyard.woopay.common.core.constant.enums.AcctOpenProcessEnum;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
-import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
-import com.sunyard.woopay.data.entity.AcctInfoMain;
 import com.sunyard.woopay.data.entity.AcctLogApply;
-
 import com.sunyard.woopay.service.core.dto.req.UserSignApplyReqDto;
 import com.sunyard.woopay.service.core.dto.resp.UserSignApplyRespDto;
 import com.sunyard.woopay.service.core.enums.AcctBizError;

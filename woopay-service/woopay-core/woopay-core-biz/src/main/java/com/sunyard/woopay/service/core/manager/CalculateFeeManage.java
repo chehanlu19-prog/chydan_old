@@ -2,11 +2,11 @@ package com.sunyard.woopay.service.core.manager;
 
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.kuye.chydan.common.core.constant.R;
+import com.kuye.chydan.service.core.dto.req.CalcuFeeReqDto;
 import com.kuye.chydan.service.core.dto.req.CalcuFeeReqDto;
 import com.sunyard.woopay.common.core.constant.enums.BizScenesEnum;
 import com.sunyard.woopay.common.core.fee.FeeUtils;
-import com.sunyard.woopay.common.core.util.BeanUtils;
-import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.data.entity.CalcCostRule;
 import com.sunyard.woopay.service.core.dto.req.QueryFeeReqDto;
@@ -22,8 +22,9 @@ import java.math.BigDecimal;
 import java.util.List;
 
 import static com.sunyard.woopay.common.core.util.StringUtils.isEmpty;
+import static com.sunyard.woopay.service.core.constant.BlngSrcTypeConst.SRC_TYPE_MERCHANT;
+import static com.sunyard.woopay.service.core.constant.BlngSrcTypeConst.SRC_TYPE_PLATFORM;
 import static com.sunyard.woopay.service.core.constant.CalcFeeRuleStatusConst.OPEN;
-import static com.sunyard.woopay.service.core.constant.BlngSrcTypeConst.*;
 import static com.sunyard.woopay.service.core.constant.CalcFeeTypeConst.*;
 
 /**
@@ -165,7 +166,7 @@ public class CalculateFeeManage {
 	/**
 	 * 查询计费信息
 	 */
-	public R feeQuery(QueryFeeReqDto reqDto){
+/*	public R feeQuery(QueryFeeReqDto reqDto){
 		try{
 			log.info("查询计费信息入参{}",reqDto);
 			QueryFeeRespDto queryFeeRespDto = new QueryFeeRespDto();
@@ -182,7 +183,7 @@ public class CalculateFeeManage {
 			log.info("查询计费信息异常");
 			return R.failed("查询计费信息异常");
 		}
-	}
+	}*/
 
 	public CalcCostRule checkCalc(QueryWrapper<CalcCostRule> queryWrapper,String category){
 		CalcCostRule calcCostRule=null;

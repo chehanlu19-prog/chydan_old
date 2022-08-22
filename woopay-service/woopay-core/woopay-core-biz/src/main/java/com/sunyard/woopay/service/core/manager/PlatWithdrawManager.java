@@ -1,5 +1,6 @@
 package com.sunyard.woopay.service.core.manager;
 
+import com.kuye.chydan.service.core.dto.req.OrganInfoQueryDto;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.AcctBookStatusEnum;
 import com.sunyard.woopay.common.core.exception.AuthValidateException;
@@ -16,16 +17,9 @@ import com.sunyard.woopay.data.builder.OrderLogFundBuilder;
 import com.sunyard.woopay.data.entity.BankAcctBindInfo;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.data.entity.OrderLogFund;
-import com.sunyard.woopay.exchange.dto.PlatWithdrawReqDto;
-import com.sunyard.woopay.service.core.api.feign.CoreFeign;
-import com.sunyard.woopay.service.core.dto.req.OrganInfoQueryDto;
+import com.sunyard.woopay.service.core.dto.req.PlatWithdrawReqDto;
 import com.sunyard.woopay.service.core.service.BankAcctBindInfoService;
 import com.sunyard.woopay.service.core.service.impl.AsynWithdrawService;
-import com.sunyard.woopay.service.order.dto.acct.BookQueryReqDto;
-import com.sunyard.woopay.service.order.dto.acct.BookQueryRespDto;
-import com.sunyard.woopay.service.order.dto.acct.TransElecDto;
-import com.sunyard.woopay.service.order.feign.ChydanAcctFeign;
-import com.sunyard.woopay.service.order.feign.WoopayOrderFeign;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -52,8 +46,6 @@ public class PlatWithdrawManager {
     @Autowired
     private ChydanAcctFeign chydanAcctFeign;
 
-    @Autowired
-    private CoreFeign coreFeign;
 
     @Autowired
     private WoopayOrderFeign woopayOrderFeign;

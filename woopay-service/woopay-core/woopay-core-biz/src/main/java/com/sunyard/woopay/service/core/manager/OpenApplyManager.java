@@ -2,28 +2,29 @@ package com.sunyard.woopay.service.core.manager;
 
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.kuye.chydan.common.core.constant.R;
+import com.kuye.chydan.service.channel.dto.request.OpenAccountDto;
+import com.kuye.chydan.service.channel.dto.response.OpenAccountResDto;
+import com.kuye.chydan.service.channel.feign.ChydanCpcnServiceFeign;
+import com.kuye.chydan.service.order.dto.req.account.AcctInfoMainDto;
+import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
 import com.sunyard.woopay.common.core.constant.enums.AcctApplyStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.AcctBookStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.AcctOpenProcessEnum;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
-import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.AcctInfoMain;
 import com.sunyard.woopay.data.entity.AcctLogApply;
-import com.sunyard.woopay.service.channel.dto.request.OpenAccountDto;
-import com.sunyard.woopay.service.channel.dto.response.OpenAccountResDto;
-import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
-import com.sunyard.woopay.service.core.dto.data.ConsigneePersonInfo;
+import com.sunyard.woopay.service.core.dto.req.ConsigneePersonInfo;
 import com.sunyard.woopay.service.core.dto.req.OpenAccountReqDto;
 import com.sunyard.woopay.service.core.dto.resp.OpenAccountRespDto;
 import com.sunyard.woopay.service.core.enums.AcctBizError;
 import com.sunyard.woopay.service.core.exception.AccountException;
 import com.sunyard.woopay.service.core.service.AcctLogApplyService;
-import com.sunyard.woopay.service.order.feign.ChydanAcctFeign;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -46,13 +47,13 @@ public class OpenApplyManager {
     private Sequence sequence;
 
     @Autowired(required = false)
-    private CpcnServiceFeign cpcnServiceFeign;
+    private ChydanCpcnServiceFeign cpcnServiceFeign;
 
     @Autowired
     private AcctLogApplyService acctLogApplyService;
 
     @Autowired(required = false)
-    private ChydanAcctFeign chydanAcctFeign;
+    private ChydanOrderFeign chydanAcctFeign;
 
     /**
      * 开户申请
@@ -71,7 +72,8 @@ public class OpenApplyManager {
 //                            .eq(AcctInfoMain::getBlngSrcTp, openAccountReqDto.getBlngSrcTp())
 //                            .eq(AcctInfoMain::getBlngSrcId, openAccountReqDto.getBlngSrcId())
 //                            .eq(AcctInfoMain::getGalleryId, openAccountReqDto.getGalleryId()));
-            AcctInfoMain acctInfoMain = chydanAcctFeign.findOneAcct(openAccountReqDto.getBlngSrcId(), openAccountReqDto.getBlngSrcTp(), openAccountReqDto.getGalleryId(),"").getData();
+            AcctInfoMainDto acctInfoMain = chydanAcctFeign.findOneAcct(openAccountReqDto.getBlngSrcId(), openAccountReqDto.getBlngSrcTp(), openAccountReqDto.getGalleryId(),"").getData();
+//            BeanUtils.copyProperties()
             if (null == acctInfoMain) {
                 return R.failed("开户前，须先完成影印件采集和账户绑卡！");
             }
@@ -212,7 +214,7 @@ public class OpenApplyManager {
      * @param acctLogApply
      * @return
      */
-    private R buildResponse(R result, AcctInfoMain acctInfoMain, AcctLogApply acctLogApply) {
+    private R buildResponse(R result, AcctInfoMainDto acctInfoMain, AcctLogApply acctLogApply) {
         OpenAccountRespDto openAccountRespDto = new OpenAccountRespDto();
         if (result.isFail()) {
             // 异常失败

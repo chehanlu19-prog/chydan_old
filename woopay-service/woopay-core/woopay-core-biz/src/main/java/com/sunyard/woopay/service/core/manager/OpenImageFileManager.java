@@ -3,18 +3,22 @@ package com.sunyard.woopay.service.core.manager;
 import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.kuye.chydan.common.core.util.BeanUtils;
+import com.kuye.chydan.common.core.util.StringUtils;
+import com.kuye.chydan.service.channel.dto.request.ImageInfo;
+import com.kuye.chydan.service.channel.dto.request.PhotoCopyCollectDto;
+import com.kuye.chydan.service.channel.dto.response.PhotoCopyCollectResDto;
+import com.kuye.chydan.service.channel.feign.ChydanCpcnServiceFeign;
 import com.sunyard.woopay.common.core.constant.enums.AcctApplyStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.AcctOpenProcessEnum;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
-import com.sunyard.woopay.common.core.util.*;
+//import com.sunyard.woopay.common.core.util.*;
+import com.sunyard.woopay.common.core.util.ConvertUtils;
+import com.sunyard.woopay.common.core.util.ImageBase64Converter;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.common.oss.service.OssService;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.AcctLogApply;
-import com.sunyard.woopay.service.channel.dto.request.ImageInfo;
-import com.sunyard.woopay.service.channel.dto.request.PhotoCopyCollectDto;
-import com.sunyard.woopay.service.channel.dto.response.PhotoCopyCollectResDto;
-import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
 import com.sunyard.woopay.service.core.dto.req.ImageFileCollectReqDto;
 import com.sunyard.woopay.service.core.dto.resp.ImageFileCollectRespDto;
 import com.sunyard.woopay.service.core.enums.AcctBizError;
@@ -24,7 +28,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
-
+import com.kuye.chydan.common.core.constant.R;
 import java.io.InputStream;
 import java.util.ArrayList;
 
@@ -45,7 +49,7 @@ public class OpenImageFileManager {
 	@Autowired
 	private OssService ossService;
 	@Autowired(required = false)
-	private CpcnServiceFeign cpcnServiceFeign;
+	private ChydanCpcnServiceFeign cpcnServiceFeign;
 //	@Autowired
 //	private AcctInfoMainService acctInfoMainService;
 	@Autowired
@@ -95,7 +99,7 @@ public class OpenImageFileManager {
 			log.info("发送影印件采集请求至通道前置，参数：{}", JSONUtil.toJsonStr(photoCopyCollectDto));
 
 			// 调用前置通道接口
-			R result = cpcnServiceFeign.photoCopyCollect(photoCopyCollectDto);
+			com.kuye.chydan.common.core.constant.R<PhotoCopyCollectResDto> result = cpcnServiceFeign.photoCopyCollect(photoCopyCollectDto);
 			log.info("发送影印件采集请求至通道前置，回执：{}", JSONUtil.toJsonStr(result));
 
 			// 处理回执结果，封装应答

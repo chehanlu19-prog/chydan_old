@@ -7,12 +7,11 @@ import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.data.entity.AcctInfoElecBook;
 import com.sunyard.woopay.data.entity.AcctInfoMain;
 import com.sunyard.woopay.data.entity.BankAcctBindInfo;
-import com.sunyard.woopay.service.core.dto.req.PayeeAndPayerReqDto;
 import com.sunyard.woopay.service.core.dto.resp.PayeeAndPayeeRespDto;
+import com.sunyard.woopay.service.core.dto.req.PayeeAndPayerReqDto;
+import com.sunyard.woopay.service.core.service.AcctInfoElecBookService;
 import com.sunyard.woopay.service.core.service.AcctInfoMainService;
 import com.sunyard.woopay.service.core.service.BankAcctBindInfoService;
-import com.sunyard.woopay.service.order.dto.acct.BookBatchQueryRespDto;
-import com.sunyard.woopay.service.order.feign.ChydanAcctFeign;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -31,11 +30,17 @@ import java.util.List;
 public class PayerWithPayeeManager {
 
 
-	@Autowired
-	private ChydanAcctFeign chydanAcctFeign;
+
+
+	@Autowired(required = false)
+	private AcctInfoMainService acctInfoMainService;
+
+	@Autowired(required = false)
+	private AcctInfoElecBookService acctInfoElecBookService;
 
 	@Autowired
 	private BankAcctBindInfoService bankAcctBindInfoService;
+
 
 	/**
 	 * 平台提现，根据organId和通道号获取收付款人信息
@@ -55,6 +60,10 @@ public class PayerWithPayeeManager {
 		acctInfoMainQueryWrapper.eq("BLNG_SRC_ID", dto.getOrganId());
 		acctInfoMainQueryWrapper.eq("DELETED_FLAG","0");
 		AcctInfoMain acctInfoMain=new AcctInfoMain();
+		if (StringUtils.isNotEmpty(dto.getGalleryId())) {
+			acctInfoMainQueryWrapper.eq("GALLERY_ID", dto.getGalleryId());
+		}
+		AcctInfoMain acctInfoMain = acctInfoMainService.getOne(acctInfoMainQueryWrapper);
 		if (StringUtils.isNotEmpty(dto.getGalleryId())) {
 			R<AcctInfoMain> r=chydanAcctFeign.findOneAcct(dto.getOrganId(),"", dto.getGalleryId(),"");
 			acctInfoMain=r.getData();
