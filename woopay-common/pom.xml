@@ -90,6 +90,8 @@
 		</module>
         <module>woopay-common-mq</module>
         <module>woopay-common-sign</module>
+		<module>woopay-common-rpc</module>
+		<module>woopay-common-risk</module>
     </modules>
 	<packaging>pom</packaging>
 	<parent>
