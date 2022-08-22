@@ -3,7 +3,6 @@ package com.sunyard.woopay.exchange.dto;
 import com.sunyard.woopay.common.core.annotation.NotNull;
 import com.sunyard.woopay.common.core.dto.ApiReqContentDto;
 import com.sunyard.woopay.common.core.util.ParamValidateUtils;
-import com.sunyard.woopay.credit.dto.req.SubscribeList;
 import io.swagger.annotations.ApiModel;
 import lombok.Data;
 
@@ -16,7 +15,7 @@ import java.util.List;
  **/
 @Data
 @ApiModel(value = "订阅通知请求业务参数")
-public class SubscribeDto implements ApiReqContentDto {
+public class SubscribeReqDto implements ApiReqContentDto {
 
 	@NotNull
 	private List<SubscribeList> subscribeList;

@@ -7,6 +7,7 @@ import com.kuye.chydan.service.core.dto.resp.CoreOrganInfoResDto;
 import com.kuye.chydan.service.order.dto.BankAcctBindInfoDto;
 import com.kuye.chydan.service.order.dto.OrderLogFundDto;
 import com.kuye.chydan.service.order.dto.builder.OrderLogFundBuilder;
+import com.kuye.chydan.service.order.dto.req.account.AmtTradeAcctReqDto;
 import com.kuye.chydan.service.order.dto.req.account.BookQueryReqDto;
 import com.kuye.chydan.service.order.dto.req.account.TransElecDto;
 import com.kuye.chydan.service.order.dto.resp.account.BookQueryRespDto;
@@ -27,12 +28,9 @@ import com.sunyard.woopay.common.core.util.enums.SystemError;
 import com.sunyard.woopay.common.security.service.WoopayUser;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
-import com.sunyard.woopay.data.entity.BankAcctBindInfo;
-import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.exchange.dto.AcctWithdrawReqDto;
 import com.sunyard.woopay.exchange.dto.AcctWithdrawRespDto;
 import com.sunyard.woopay.exchange.service.AbstractCommonReqService;
-import com.sunyard.woopay.service.order.dto.acct.AmtTradeAcctReqDto;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -149,8 +147,8 @@ public class AcctWithdrawServiceImpl extends AbstractCommonReqService<AcctWithdr
     public ApiRespDto doBiz(ApiReqDto request, AcctWithdrawReqDto reqContentDto, Map<String, Object> context) {
         // 参数校验时查询的账簿信息
         BookQueryRespDto bookQueryRespDto = (BookQueryRespDto) context.get("bookQueryRespDto");
-        CoreOrganInfo coreOrganInfo = (CoreOrganInfo) context.get("coreOrganInfo");
-        BankAcctBindInfo bankAcctBindInfo = (BankAcctBindInfo) context.get("bankAcctBindInfo");
+        CoreOrganInfoResDto coreOrganInfo = (CoreOrganInfoResDto) context.get("coreOrganInfo");
+        BankAcctBindInfoDto bankAcctBindInfo = (BankAcctBindInfoDto) context.get("bankAcctBindInfo");
         // 组装提现订单
         OrderLogFundDto orderLogFund = pack(request, reqContentDto, bookQueryRespDto, coreOrganInfo, bankAcctBindInfo);
         R<Boolean> r = chydanOrderFeign.saveWithdraw(orderLogFund);
@@ -193,7 +191,7 @@ public class AcctWithdrawServiceImpl extends AbstractCommonReqService<AcctWithdr
         return condition;
     }
 
-    private OrderLogFundDto pack(ApiReqDto request, AcctWithdrawReqDto reqContentDto, BookQueryRespDto bookQueryRespDto, CoreOrganInfo coreOrganInfo, BankAcctBindInfo bankAcctBindInfo) {
+    private OrderLogFundDto pack(ApiReqDto request, AcctWithdrawReqDto reqContentDto, BookQueryRespDto bookQueryRespDto, CoreOrganInfoResDto coreOrganInfo, BankAcctBindInfoDto bankAcctBindInfo) {
         String orderId = sequence.nextNo();
         OrderLogFundBuilder builder = OrderLogFundBuilder.init()
                 .orderId(orderId)

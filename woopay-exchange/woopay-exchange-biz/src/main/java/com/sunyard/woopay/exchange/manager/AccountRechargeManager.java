@@ -3,9 +3,9 @@ package com.sunyard.woopay.exchange.manager;
 import com.kuye.chydan.common.core.constant.R;
 import com.kuye.chydan.service.channel.dto.request.RechargeDto;
 import com.kuye.chydan.service.channel.feign.ChydanCpcnServiceFeign;
+import com.kuye.chydan.service.order.dto.req.account.AcctInfoMainDto;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
-import com.sunyard.woopay.data.entity.AcctInfoMain;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -35,7 +35,7 @@ public class AccountRechargeManager {
 	}
 
 
-	public RechargeDto buildRechargeDto(AcctInfoMain acctInfoMain){
+	public RechargeDto buildRechargeDto(AcctInfoMainDto acctInfoMain){
 		RechargeDto rechargeDto=new RechargeDto();
 
 

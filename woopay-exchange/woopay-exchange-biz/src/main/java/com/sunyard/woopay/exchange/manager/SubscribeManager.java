@@ -1,17 +1,17 @@
 package com.sunyard.woopay.exchange.manager;
 
+import com.kuye.chydan.common.core.constant.R;
 import com.kuye.chydan.service.core.api.feign.ChydanCoreFeign;
 import com.kuye.chydan.service.core.dto.req.CustNameQueryDto;
 import com.kuye.chydan.service.core.dto.resp.CustNameResultDto;
+import com.kuye.chydan.service.order.dto.req.SubscribeNotiyReqDto;
+import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.exception.OrderPayDealException;
 import com.sunyard.woopay.common.core.util.BeanUtils;
-import com.sunyard.woopay.common.core.util.R;
-import com.sunyard.woopay.credit.api.feign.IntoFeign;
-import com.sunyard.woopay.credit.dto.req.SubscribeList;
-import com.sunyard.woopay.credit.dto.req.SubscribeReqDto;
-import com.sunyard.woopay.exchange.dto.SubscribeDto;
+import com.sunyard.woopay.exchange.dto.SubscribeList;
+import com.sunyard.woopay.exchange.dto.SubscribeReqDto;
 import com.sunyard.woopay.exchange.dto.SubscribeRespDto;
 import com.sunyard.woopay.exchange.enums.OrderPayDealError;
 import lombok.extern.slf4j.Slf4j;
@@ -30,7 +30,7 @@ import java.util.List;
 public class SubscribeManager {
 
 	@Autowired(required = false)
-	private IntoFeign intoFeign;
+	private ChydanOrderFeign chydanOrderFeign;
 
 	@Autowired(required = false)
 	private ChydanCoreFeign coreFeign;
@@ -41,13 +41,13 @@ public class SubscribeManager {
 	 * @param subscribeDto
 	 * @return
 	 */
-	public ApiRespDto subscribe(SubscribeDto subscribeDto){
+	public ApiRespDto subscribe(SubscribeReqDto subscribeDto){
 		/*try {*/
 		SubscribeRespDto subscribeRespDto = new SubscribeRespDto();
-		subscribeDto.validateParam();
+		//subscribeDto.validateParam();
 		List<SubscribeList> subscribeDtoList = subscribeDto.getSubscribeList();
 		for(SubscribeList subscribe:subscribeDtoList){
-			subscribe.validateParam();
+			//subscribe.validateParam();
 			if(!"1".equals(subscribe.getSubscribeType()) && !"2".equals(subscribe.getSubscribeType())){
 				throw new OrderPayDealException(OrderPayDealError.SUBSCRIBE_FAILD_PARAM_ERROR.getCode(),OrderPayDealError.SUBSCRIBE_FAILD_PARAM_ERROR.getMsg());
 			}
@@ -61,10 +61,12 @@ public class SubscribeManager {
 			}
 		}
 		//去信贷中心保存订阅通知
-		SubscribeReqDto subscribeReqDto = BeanUtils.copyProperties(subscribeDto,SubscribeReqDto.class);
+		SubscribeReqDto subscribeReqDto = BeanUtils.copyProperties(subscribeDto, SubscribeReqDto.class);
 		subscribeReqDto.setSubscribeList(subscribeDtoList);
+		SubscribeNotiyReqDto reqDto = new SubscribeNotiyReqDto();
+		BeanUtils.copyProperties(subscribeReqDto,reqDto);
 		log.info("订阅通知信贷入参{}"+subscribeReqDto);
-		R r = intoFeign.subscribe(subscribeReqDto);
+		R r = chydanOrderFeign.subscribe(reqDto);
 		log.info("订阅通知信贷出参{}"+r.getData());
 		if (r.isFail()) {
 			throw new OrderPayDealException(OrderPayDealError.SUBSCRIBE_FAILD.getCode(),r.getMsg());

@@ -6,6 +6,7 @@ import com.kuye.chydan.service.order.dto.OrderLogFundDto;
 import com.kuye.chydan.service.order.dto.builder.OrderLogFundBuilder;
 import com.kuye.chydan.service.order.dto.req.account.AmtSplitAcctReqDto;
 import com.kuye.chydan.service.order.dto.resp.account.AmtSplitAcctRespDto;
+import com.kuye.chydan.service.order.dto.resp.account.ElecBookQueryRespDto;
 import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.AcctTrxScenesEnum;
@@ -18,7 +19,6 @@ import com.sunyard.woopay.common.security.service.WoopayUser;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.exchange.dto.PlatAcctTransReqDto;
-import com.sunyard.woopay.service.order.dto.acct.ElecBookQueryRespDto;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -97,7 +97,7 @@ public class PlatAcctTransManager{
 		if (bookNoResult.isFail() || bookNoResult.getData() == null ) {
 			throw new BusinessProcessFailException(SystemError.UNKNOWN_ERROR.getCode(), bookNoResult.getMsg());
 		}
-		ElecBookQueryRespDto respDto  = ConvertUtils.convertData(bookNoResult.getData(),ElecBookQueryRespDto.class);
+		ElecBookQueryRespDto respDto  = ConvertUtils.convertData(bookNoResult.getData(), ElecBookQueryRespDto.class);
 		R transBookNoResult = chydanOrderFeign.queryElecBook(reqContentDto.getTransBookNo());
 		if (transBookNoResult.isFail() || transBookNoResult.getData() == null) {
 			throw new BusinessProcessFailException(SystemError.UNKNOWN_ERROR.getCode(), transBookNoResult.getMsg());

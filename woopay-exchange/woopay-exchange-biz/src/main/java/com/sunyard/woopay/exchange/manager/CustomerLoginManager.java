@@ -6,6 +6,8 @@ import com.kuye.chydan.service.core.api.feign.ChydanCoreFeign;
 import com.kuye.chydan.service.core.dto.req.CustomerLoginDto;
 import com.kuye.chydan.service.core.dto.req.DevcInfo;
 import com.kuye.chydan.service.core.dto.req.LoginInfo;
+import com.kuye.chydan.service.order.dto.req.CustOperateLogReqDto;
+import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.InvokeTypeEnum;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
@@ -13,8 +15,6 @@ import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.ParamValidateUtils;
 import com.sunyard.woopay.common.core.util.enums.ApiRespCode;
-import com.sunyard.woopay.credit.api.feign.IntoFeign;
-import com.sunyard.woopay.credit.dto.req.CustOperateLogReqDto;
 import com.sunyard.woopay.exchange.dto.core.customer.CustomerLoginReqDto;
 import com.sunyard.woopay.exchange.dto.core.customer.CustomerLoginResDto;
 import lombok.extern.slf4j.Slf4j;
@@ -35,7 +35,7 @@ public class CustomerLoginManager {
 	private ChydanCoreFeign coreFeign;
 
 	@Autowired(required = false)
-	private IntoFeign intoFeign;
+	private ChydanOrderFeign chydanOrderFeign;
 
 
 	/**
@@ -103,7 +103,7 @@ public class CustomerLoginManager {
 		reqDto.setReqInfo(JSONUtil.toJsonStr(dto));
 		reqDto.setRespInfo(JSONUtil.toJsonStr(result));
 		log.info("用户登录》》》记录客户操作流水：{}", JSONUtil.toJsonStr(reqDto));
-		intoFeign.custOperate(reqDto);
+		chydanOrderFeign.custOperate(reqDto);
 	}
 
 }

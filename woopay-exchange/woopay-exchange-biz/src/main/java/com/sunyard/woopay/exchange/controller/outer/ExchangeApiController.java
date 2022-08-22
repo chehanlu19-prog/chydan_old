@@ -48,16 +48,8 @@ public class ExchangeApiController {
 	private AbstractCommonReqService queryAcctService;
 
 	@Autowired
-	@Qualifier(value = "queryBankacctService")
-	private AbstractCommonReqService queryBankacctService;
-
-	@Autowired
 	@Qualifier(value = "acctWithdrawService")
 	private AbstractCommonReqService acctWithdrawService;
-
-	@Autowired
-	@Qualifier(value = "queryWithdrawService")
-	private AbstractCommonReqService queryWithdrawService;
 
 	@Autowired
 	@Qualifier(value = "downloadBillService")
@@ -121,7 +113,7 @@ public class ExchangeApiController {
 	@ApiSign
 	@Inner(value = false)
 	@PostMapping(value = "subscribe")
-	public ApiRespDto<String> subscribe(@RequestBody ApiReqDto<SubscribeDto> reqDto) {
+	public ApiRespDto<String> subscribe(@RequestBody ApiReqDto<SubscribeReqDto> reqDto) {
 		log.info("订阅通知请求参数:{}", JSON.toJSON(reqDto));
 		return subscribeManager.subscribe(reqDto.getContent());
 	}
@@ -154,19 +146,6 @@ public class ExchangeApiController {
 		return queryAcctService.service(reqDto);
 	}
 
-	/**
-	 * 机构绑定银行账户查询
-	 *
-	 * @param reqDto
-	 * @return
-	 */
-	@ApiSign
-	@Inner(value = false)
-	@PostMapping(value = "/bankacct/query")
-	public ApiRespDto<String> queryBankacct(@RequestBody ApiReqDto<QueryBankacctReqDto> reqDto) {
-		log.info("机构绑定银行账户查询请求参数:{}", JSON.toJSON(reqDto));
-		return queryBankacctService.service(reqDto);
-	}
 
 	/**
 	 * 提现
@@ -207,19 +186,6 @@ public class ExchangeApiController {
 		return acctWithdrawService.service(reqDto);
 	}
 
-	/**
-	 * 提现查询
-	 *
-	 * @param reqDto
-	 * @return
-	 */
-	@ApiSign
-	@Inner(value = false)
-	@PostMapping(value = "/withdraw/query")
-	public ApiRespDto<String> queryWithdraw(@RequestBody ApiReqDto<QueryWithdrawReqDto> reqDto) {
-		log.info("提现查询请求参数:{}", JSON.toJSON(reqDto));
-		return queryWithdrawService.service(reqDto);
-	}
 
 	/**
 	 * 对账单下载

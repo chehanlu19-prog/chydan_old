@@ -11,7 +11,6 @@ import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.oss.service.OssService;
-import com.sunyard.woopay.data.entity.OrderContractInfo;
 import com.sunyard.woopay.exchange.dto.*;
 import com.sunyard.woopay.exchange.enums.ContractResEnum;
 import com.sunyard.woopay.exchange.util.HttpUtil;

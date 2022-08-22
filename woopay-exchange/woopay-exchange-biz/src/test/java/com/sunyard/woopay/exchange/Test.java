@@ -2,7 +2,6 @@ package com.sunyard.woopay.exchange;
 
 import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
-import com.sunyard.woopay.exchange.dto.PrecreatePayOrderReqDto;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -89,7 +88,7 @@ public class Test {
 				"}";
 		ApiReqDto apiReqDto = JSONUtil.toBean(jsonstr, ApiReqDto.class);
 
-		PrecreatePayOrderReqDto precreatePayOrderReqDto = JSONUtil.toBean(apiReqDto.getBizContent(), PrecreatePayOrderReqDto.class);
-		System.out.println(precreatePayOrderReqDto);
+		//PrecreatePayOrderReqDto precreatePayOrderReqDto = JSONUtil.toBean(apiReqDto.getBizContent(), PrecreatePayOrderReqDto.class);
+		//System.out.println(precreatePayOrderReqDto);
 	}
 }
