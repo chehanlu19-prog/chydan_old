@@ -1,4 +1,4 @@
-package com.sunyard.woopay.service.core.dto;
+package com.sunyard.woopay.service.core.dto.req;
 
 import com.sunyard.woopay.common.core.annotation.NotNull;
 import com.sunyard.woopay.common.core.dto.Validate;
