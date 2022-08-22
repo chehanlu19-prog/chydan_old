@@ -1,6 +1,7 @@
 package com.sunyard.woopay.service.core.controller;
 
 import cn.hutool.json.JSONUtil;
+
 import com.kuye.chydan.service.core.dto.req.PayMethQueryReqDto;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
@@ -10,7 +11,7 @@ import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.security.annotation.ParamVerify;
 import com.sunyard.woopay.common.sign.annotation.ApiSign;
 import com.sunyard.woopay.data.po.PayMethResultDto;
-import com.sunyard.woopay.service.core.dto.PayMethQueryDto;
+import com.sunyard.woopay.service.core.dto.req.PayMethQueryDto;
 import com.sunyard.woopay.service.core.service.PayMethodService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;

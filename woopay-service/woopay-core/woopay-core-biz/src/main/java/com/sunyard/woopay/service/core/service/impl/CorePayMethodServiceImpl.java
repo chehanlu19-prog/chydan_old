@@ -12,7 +12,7 @@ import com.sunyard.woopay.data.entity.CorePayMethInfo;
 import com.sunyard.woopay.data.mapper.CoreOrganBizConfMapper;
 import com.sunyard.woopay.data.mapper.CorePayMethInfoMapper;
 import com.sunyard.woopay.data.po.PayMethResultDto;
-import com.sunyard.woopay.service.core.dto.PayMethQueryDto;
+import com.sunyard.woopay.service.core.dto.req.PayMethQueryDto;
 import com.sunyard.woopay.service.core.service.PayMethodService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
