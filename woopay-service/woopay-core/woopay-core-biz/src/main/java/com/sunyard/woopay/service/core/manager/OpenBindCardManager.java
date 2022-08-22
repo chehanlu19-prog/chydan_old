@@ -52,8 +52,6 @@ public class OpenBindCardManager {
 	@Autowired
 	private AcctInfoMainService acctInfoMainService;
 
-	@Autowired
-	private AcctInfoMainService acctInfoMainService;
 
 	/**
 	 * 绑定银行卡
