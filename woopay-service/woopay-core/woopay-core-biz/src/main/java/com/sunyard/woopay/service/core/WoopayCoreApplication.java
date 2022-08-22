@@ -20,7 +20,7 @@ import org.springframework.context.annotation.Import;
 @EnableWoopaySwagger2
 @EnableWoopayXxlJob
 @SpringCloudApplication
-@EnableWoopayFeignClients
+@EnableWoopayFeignClients(basePackages ={"com.sunyard.woopay","com.kuye.chydan"} )
 @EnableWoopayResourceServer
 @Import(SpringContextHolder.class)
 @MapperScan(basePackages={"com.sunyard.woopay.data.mapper","com.sunyard.woopay.common.rpc"})
