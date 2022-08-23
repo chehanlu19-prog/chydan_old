@@ -4,6 +4,7 @@ import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.kuye.chydan.service.recon.dto.MessageNotifyDto;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.constant.enums.ReconProcessNodeEnum;
 import com.sunyard.woopay.common.core.constant.errorCodeEnums.ReconBizDealError;
@@ -19,7 +20,6 @@ import com.sunyard.woopay.data.dto.resp.RePlatBillFileLogRespDto;
 import com.sunyard.woopay.data.entity.*;
 import com.sunyard.woopay.data.mapper.*;
 import com.sunyard.woopay.data.po.CustNameResultDto;
-import com.sunyard.woopay.service.recon.dto.MessageNotifyDto;
 import com.sunyard.woopay.service.recon.service.*;
 import com.sunyard.woopay.service.recon.utils.ZipUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -645,7 +645,7 @@ public class MonthStatementManager {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    private void insertPlatReOrganBillFileLog(CoreOrganInfo coreOrganInfo,String billDate,String zipFileName, ReStatisticsPlat reStatisticsPlat){
+	public void insertPlatReOrganBillFileLog(CoreOrganInfo coreOrganInfo, String billDate, String zipFileName, ReStatisticsPlat reStatisticsPlat){
         LocalDate reconDay = LocalDate.now();
         DateTimeFormatter dtfs = DateTimeFormatter.ofPattern("yyyyMMdd");
         ReOrganBillFileLog robFLog = new ReOrganBillFileLog();
@@ -942,7 +942,7 @@ public class MonthStatementManager {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    private void insertFundReOrganBillFileLog(CoreOrganInfo coreOrganInfo,String billDate,String zipFileName, ReStatisticsFund reStatisticsFund, String startBillDate, String endBillDate){
+   	public void insertFundReOrganBillFileLog(CoreOrganInfo coreOrganInfo,String billDate,String zipFileName, ReStatisticsFund reStatisticsFund, String startBillDate, String endBillDate){
         LocalDate reconDay = LocalDate.now();
         DateTimeFormatter dtfs = DateTimeFormatter.ofPattern("yyyyMMdd");
         ReOrganBillFileLog robFLog = new ReOrganBillFileLog();
@@ -1276,7 +1276,7 @@ public class MonthStatementManager {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    private void insertMchReOrganBillFileLog(CoreOrganInfo orderDtlLog,String billMonth, String startBillDate, String endBillDate,String zipFileName){
+	public void insertMchReOrganBillFileLog(CoreOrganInfo orderDtlLog,String billMonth, String startBillDate, String endBillDate,String zipFileName){
         // 机构对账单文件
         LocalDate reconDay = LocalDate.now();
         DateTimeFormatter dtfs = DateTimeFormatter.ofPattern("yyyyMMdd");

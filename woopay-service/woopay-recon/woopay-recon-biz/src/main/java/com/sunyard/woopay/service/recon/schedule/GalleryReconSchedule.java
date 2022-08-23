@@ -1,6 +1,10 @@
 package com.sunyard.woopay.service.recon.schedule;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.kuye.chydan.common.core.constant.R;
+import com.kuye.chydan.service.core.api.feign.ChydanCoreFeign;
+import com.kuye.chydan.service.core.dto.resp.CoreAcqGalleryInfoResDto;
+import com.kuye.chydan.service.recon.dto.MessageNotifyDto;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.ReconGalleryTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.ReconProcessNodeEnum;
@@ -8,14 +12,10 @@ import com.sunyard.woopay.common.core.constant.enums.ReconProcessStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.ReconProgressEnum;
 import com.sunyard.woopay.common.core.constant.errorCodeEnums.ReconBizDealError;
 import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
-import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
-import com.sunyard.woopay.data.entity.CoreAcqGalleryInfo;
 import com.sunyard.woopay.data.entity.ReProcessDtlLog;
 import com.sunyard.woopay.data.entity.ReProcessLog;
-import com.sunyard.woopay.service.core.api.feign.CoreFeign;
-import com.sunyard.woopay.service.recon.dto.MessageNotifyDto;
 import com.sunyard.woopay.service.recon.manager.GalleryDataCompare;
 import com.sunyard.woopay.service.recon.manager.GalleryDownloadRecFile;
 import com.sunyard.woopay.service.recon.manager.SendMessageNotify;
@@ -47,7 +47,7 @@ public class GalleryReconSchedule {
 	private Sequence sequence;
 
 	@Autowired
-	private CoreFeign coreFeign;
+	private ChydanCoreFeign coreFeign;
 
 	@Autowired
 	private GalleryDownloadRecFile galleryDownloadRecFile;
@@ -95,12 +95,12 @@ public class GalleryReconSchedule {
 					throw new BusinessProcessFailException(ReconBizDealError.RE_UPDATE_TABLE_DATA_FAILD);
 				}
 				//调核心接口查询有那些通道编号
-				R<List<CoreAcqGalleryInfo>> result = coreFeign.queryGalleryInfos(SecurityConstants.FROM_IN);
+				R<List<CoreAcqGalleryInfoResDto>> result = coreFeign.queryGalleryInfos(SecurityConstants.FROM_IN);
 				if(!result.isSuccess()){
 					throw new BusinessProcessFailException(ReconBizDealError.RE_ORDER_RECON_QUERY_DATA_FAILD);
 				}
-				List<CoreAcqGalleryInfo> list = result.getData();
-				for(CoreAcqGalleryInfo coreAcqGalleryInfo : list){
+				List<CoreAcqGalleryInfoResDto> list = result.getData();
+				for(CoreAcqGalleryInfoResDto coreAcqGalleryInfo : list){
 					//根据进度编号，查询对账进度明细表  1
 					QueryWrapper queryWrapper = new QueryWrapper();
 					queryWrapper.eq("process_id",reProcessLog.getProcessId());
