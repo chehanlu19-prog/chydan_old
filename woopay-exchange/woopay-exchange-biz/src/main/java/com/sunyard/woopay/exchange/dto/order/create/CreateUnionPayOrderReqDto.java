@@ -45,12 +45,11 @@ public class CreateUnionPayOrderReqDto implements ApiReqContentDto {
 	@NotContainSpecialChar
 	@RangeLength(min = 2, max = 2)
 	@ApiModelProperty(value = "支付场景")
-	private String bizScenes;
+	private String bizCode;
 
 	/**
 	 * 设备信息
 	 */
-	@Validated
 	@ApiModelProperty(value = "设备信息")
 	private DevcInfo devcInfo;
 
@@ -137,12 +136,6 @@ public class CreateUnionPayOrderReqDto implements ApiReqContentDto {
 	public void validateParam() {
 		ParamValidateUtils.validate(this);
 
-		if (bizScenes.equals("00") && (merchantRemark == null || merchantRemark.getCustHstCspInfo() == null || StringUtils.isEmpty(merchantRemark.getCustHstCspInfo().getIsExistHisTrans()))) {
-			throw new ParamValidateMissException(ParamValidateError.IS_EXIST_HIS_TRANS_NO_ERROR);
-		}
-		if (bizScenes.equals("00") && (merchantRemark == null || merchantRemark.getMbrInfo() == null || StringUtils.isEmpty(merchantRemark.getMbrInfo().getMbrId()))) {
-			throw new ParamValidateMissException(ParamValidateError.MBR_ID_NO_ERROR);
-		}
 		if (returnUrl != null && !returnUrl.equals("") && (returnUrl.length() < 8 || returnUrl.length() > 255)) {
 			throw new ParamValidateMissException(ParamValidateError.RETURNURL_ILL_ERROR);
 		}

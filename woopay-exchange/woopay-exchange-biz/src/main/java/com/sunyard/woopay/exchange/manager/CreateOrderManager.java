@@ -20,8 +20,7 @@ import com.sunyard.woopay.common.sign.dto.WoopayTokenInfo;
 import com.sunyard.woopay.common.sign.service.TokenService;
 import com.sunyard.woopay.exchange.dto.PrecreatePayOrderDataDto;
 import com.sunyard.woopay.exchange.dto.PrecreatePayOrderRespDto;
-import com.sunyard.woopay.exchange.dto.order.create.CreatePayOrderReqDto;
-import com.sunyard.woopay.exchange.dto.order.create.PrecreatePayOrderReqDto;
+import com.sunyard.woopay.exchange.dto.order.create.*;
 import com.sunyard.woopay.exchange.enums.OrderSourceEnums;
 import com.sunyard.woopay.exchange.enums.OrderStageFlagEnum;
 import com.sunyard.woopay.exchange.enums.ProductCodeEnum;
@@ -88,12 +87,12 @@ public class CreateOrderManager {
 		SingleResponse<OrderInfoRes> orderResult = chydanOrderFeign.createOrder(createOrderReq, SecurityConstants.FROM_IN);
 		if (!orderResult.isSuccess()) {
 			log.info("创建订单失败：{}", JSONUtil.toJsonStr(orderResult));
-			return NewApiRespDto.fail(NewResponseDto.failureResp(orderResult.getErrCode(), orderResult.getErrMessage()))
+			return NewApiRespDto.fail(NewResponseDto.failureResp(orderResult.getErrCode(), orderResult.getErrMessage()));
 		}
 
 		OrderInfoRes orderResultData = orderResult.getData();
 		// 生成token
-		WoopayTokenInfo woopayTokenInfo = createTokenUserInfo(reqDto, reqDto.getContent(), orderResultData.getOrderId());
+		WoopayTokenInfo woopayTokenInfo = createTokenUserInfo(reqDto, JSONUtil.toJsonStr(reqDto.getContent().getDevcInfo()), orderResultData.getOrderId());
 		String token = tokenService.sign(woopayTokenInfo);
 		if (StringUtils.isEmpty(token)) {
 			log.error("token生成异常！");
@@ -102,7 +101,7 @@ public class CreateOrderManager {
 		}
 		//创建data信息
 
-		String data = createPrecreateOrderData(orderResult.getData(), token);
+		String data = createOrderData(orderResult.getData(), token);
 		String url = cashierUrl + "?data=" + data;
 		//返回成功信息
 		PrecreatePayOrderRespDto precreatePayOrderRespDto = new PrecreatePayOrderRespDto();
@@ -121,40 +120,27 @@ public class CreateOrderManager {
 	 * @param reqDto
 	 * @return
 	 */
-	public NewApiRespDto<String> createOrderOffline(ApiReqDto<PrecreatePayOrderReqDto> reqDto) {
+	public NewApiRespDto<String> createOrderOffline(ApiReqDto<CreateStaticPayOrderReqDto> reqDto) {
 
 		reqDto.validateParam();
 
 		// 组装参数
-		CreateOrderReq createOrderReq = createOrderBuildParams(reqDto.getContent());
-		log.info("线上创建订单入参：[{}]", JSONUtil.toJsonStr(createOrderReq));
+		CreateOrderReq createOrderReq = offlineBuildParams(reqDto.getContent());
+		log.info("线下创建订单入参：[{}]", JSONUtil.toJsonStr(createOrderReq));
 		SingleResponse<OrderInfoRes> orderResult = chydanOrderFeign.createOrder(createOrderReq, SecurityConstants.FROM_IN);
 		if (!orderResult.isSuccess()) {
 			log.info("创建订单失败：{}", JSONUtil.toJsonStr(orderResult));
-			return NewApiRespDto.fail(NewResponseDto.failureResp(orderResult.getErrCode(), orderResult.getErrMessage()))
+			return NewApiRespDto.fail(NewResponseDto.failureResp(orderResult.getErrCode(), orderResult.getErrMessage()));
 		}
 
 		OrderInfoRes orderResultData = orderResult.getData();
-		// 生成token
-		WoopayTokenInfo woopayTokenInfo = createTokenUserInfo(reqDto, reqDto.getContent(), orderResultData.getOrderId());
-		String token = tokenService.sign(woopayTokenInfo);
-		if (StringUtils.isEmpty(token)) {
-			log.error("token生成异常！");
-			return NewApiRespDto.fail(NewResponseDto.failureResp("40001015", "token生成异常"));
-//            return ApiRespDto.fail("40001015", "token生成异常");
-		}
-		//创建data信息
-
-		String data = createPrecreateOrderData(orderResult.getData(), token);
-		String url = cashierUrl + "?data=" + data;
+		log.info("响应信息为：{}", JSONUtil.toJsonStr(orderResultData));
 		//返回成功信息
-		PrecreatePayOrderRespDto precreatePayOrderRespDto = new PrecreatePayOrderRespDto();
-		precreatePayOrderRespDto.setResult("S");
-		precreatePayOrderRespDto.setResultMsg("通过");
-		precreatePayOrderRespDto.setAppId(appId);
-		precreatePayOrderRespDto.setUrl(url);
-
-		return NewApiRespDto.success(NewResponseDto.successResp(precreatePayOrderRespDto));
+		CreateStaticPayOrderRespDto respDto = new CreateStaticPayOrderRespDto();
+		respDto.setResult("SUCCESS");
+		respDto.setResultMsg("通过");
+		respDto.setOrderId(orderResultData.getOrderId());
+		return NewApiRespDto.success(NewResponseDto.successResp(respDto));
 	}
 
 
@@ -164,48 +150,46 @@ public class CreateOrderManager {
 	 * @param reqDto
 	 * @return
 	 */
-	public NewApiRespDto<String> createOrderUnifiedorder(ApiReqDto<CreatePayOrderReqDto> reqDto) {
+	public NewApiRespDto<String> createOrderUnifiedorder(ApiReqDto<CreateUnionPayOrderReqDto> reqDto) {
 
 		reqDto.validateParam();
 
 		// 组装参数
-		CreateOrderReq createOrderReq = createOrderBuildParams(reqDto.getContent());
-		log.info("线上创建订单入参：[{}]", JSONUtil.toJsonStr(createOrderReq));
+		CreateOrderReq createOrderReq = unifiedorderBuildParams(reqDto.getContent());
+		log.info("统一创建订单入参：[{}]", JSONUtil.toJsonStr(createOrderReq));
 		SingleResponse<OrderInfoRes> orderResult = chydanOrderFeign.createOrder(createOrderReq, SecurityConstants.FROM_IN);
 		if (!orderResult.isSuccess()) {
 			log.info("创建订单失败：{}", JSONUtil.toJsonStr(orderResult));
-			return NewApiRespDto.fail(NewResponseDto.failureResp(orderResult.getErrCode(), orderResult.getErrMessage()))
+			return NewApiRespDto.fail(NewResponseDto.failureResp(orderResult.getErrCode(), orderResult.getErrMessage()));
 		}
 
 		OrderInfoRes orderResultData = orderResult.getData();
 		// 生成token
-		WoopayTokenInfo woopayTokenInfo = createTokenUserInfo(reqDto, reqDto.getContent(), orderResultData.getOrderId());
+		WoopayTokenInfo woopayTokenInfo = createTokenUserInfo(reqDto, JSONUtil.toJsonStr(reqDto.getContent().getDevcInfo()), orderResultData.getOrderId());
 		String token = tokenService.sign(woopayTokenInfo);
 		if (StringUtils.isEmpty(token)) {
 			log.error("token生成异常！");
 			return NewApiRespDto.fail(NewResponseDto.failureResp("40001015", "token生成异常"));
-//            return ApiRespDto.fail("40001015", "token生成异常");
 		}
 		//创建data信息
-
-		String data = createPrecreateOrderData(orderResult.getData(), token);
+		String data = createOrderData(orderResult.getData(), token);
 		String url = cashierUrl + "?data=" + data;
 		//返回成功信息
-		PrecreatePayOrderRespDto precreatePayOrderRespDto = new PrecreatePayOrderRespDto();
-		precreatePayOrderRespDto.setResult("S");
-		precreatePayOrderRespDto.setResultMsg("通过");
-		precreatePayOrderRespDto.setAppId(appId);
-		precreatePayOrderRespDto.setUrl(url);
+		CreatePayOrderRespDto respDto = new CreatePayOrderRespDto();
+		respDto.setResult("SUCCESS");
+		respDto.setResultMsg("通过");
+		respDto.setAppId(appId);
+		respDto.setUrl(url);
 
-		return NewApiRespDto.success(NewResponseDto.successResp(precreatePayOrderRespDto));
+		return NewApiRespDto.success(NewResponseDto.successResp(respDto));
 	}
 
 	/**
 	 * token的User信息生成
 	 */
-	private WoopayTokenInfo createTokenUserInfo(ApiReqDto reqDto, CreatePayOrderReqDto reqContentDto, String orderId) {
+	private WoopayTokenInfo createTokenUserInfo(ApiReqDto reqDto, String devcInfoStr, String orderId) {
 		return new WoopayTokenInfo(reqDto.getSourceType(), reqDto.getSourceId(), orderId,
-				JSONUtil.toJsonStr(reqContentDto.getDevcInfo()), DateUtils.format(new Date(), DateUtils.STYLE_YYYYMMDDHHMMSS_24));
+				devcInfoStr, DateUtils.format(new Date(), DateUtils.STYLE_YYYYMMDDHHMMSS_24));
 	}
 
 	/**
@@ -262,7 +246,7 @@ public class CreateOrderManager {
 	/**
 	 * 创建参数：线下
 	 */
-	private CreateOrderReq OfflineBuildParams(CreatePayOrderReqDto reqDto) {
+	private CreateOrderReq offlineBuildParams(CreateStaticPayOrderReqDto reqDto) {
 		CreateOrderReq createOrderReq = new CreateOrderReq();
 		OrderInfo orderInfo = new OrderInfo();
 		orderInfo.setOutOrderId(sequence.nextNo());
@@ -271,12 +255,8 @@ public class CreateOrderManager {
 		orderInfo.setSubject(reqDto.getOrderInfo().getSubject());
 		orderInfo.setOrderSumAmt(reqDto.getOrderInfo().getSumAmt());
 		orderInfo.setDisableStg(OrderStageFlagEnum.FULL_PAY.getCode());
-		if (StringUtils.isNotEmpty(reqDto.getExtendParams())) {
-			try {
-				orderInfo.setExtendParams(JSONObject.parseObject(reqDto.getExtendParams()));
-			} catch (Exception e) {
-				log.info("扩展字段转换成json异常：{}", reqDto.getExtendParams());
-			}
+		if (reqDto.getExtendParams() != null) {
+			orderInfo.setExtendParams(JSONObject.parseObject(JSONObject.toJSONString(reqDto.getExtendParams())));
 		}
 		CustomerInfo customerInfo = new CustomerInfo();
 		customerInfo.setCustomerId(reqDto.getCustomerId());
@@ -311,18 +291,21 @@ public class CreateOrderManager {
 	/**
 	 * 创建参数：统一
 	 */
-	private CreateOrderReq unifiedorderBuildParams(CreatePayOrderReqDto reqDto) {
+	private CreateOrderReq unifiedorderBuildParams(CreateUnionPayOrderReqDto reqDto) {
 		CreateOrderReq createOrderReq = new CreateOrderReq();
 		OrderInfo orderInfo = new OrderInfo();
-		orderInfo.setOutOrderId(reqDto.getOutOrderId());
+		orderInfo.setOutOrderId(reqDto.getOrderInfo().getOutOrderId());
 		String var1 = OrderSourceEnums.getCodeByStr(reqDto.getBizChannel());
 		orderInfo.setOrderSource(var1 == null ? OrderSourceEnums.ORDER_WECHAT_APP.getCode() : var1);
-		String var2 = ProductCodeEnum.getCodeByStr(reqDto.());
+		String var2 = ProductCodeEnum.getCodeByStr(reqDto.getBizCode());
 		orderInfo.setProductCode(var2 == null ? ProductCodeEnum.ONLINE.getCode() : var2);
 		orderInfo.setSubject(reqDto.getOrderInfo().getSubject());
 		orderInfo.setOrderSumAmt(reqDto.getOrderInfo().getSumAmt());
 		orderInfo.setDisableStg(OrderStageFlagEnum.FULL_PAY.getCode());
 		orderInfo.setOverTime(reqDto.getOverTime());
+		if (reqDto.getExtendParams() != null) {
+			orderInfo.setExtendParams(JSONObject.parseObject(JSONObject.toJSONString(reqDto.getExtendParams())));
+		}
 		CustomerInfo customerInfo = new CustomerInfo();
 		customerInfo.setCustomerId(reqDto.getCustomerId());
 		if (reqDto.getMerchantRemark() != null) {
@@ -341,7 +324,6 @@ public class CreateOrderManager {
 					goodInfo.setQuantity(Integer.valueOf(i.getQuantity()));
 				}
 				list.add(goodInfo);
-
 			});
 			orderInfo.setGoodInfo(list);
 		}
@@ -362,8 +344,8 @@ public class CreateOrderManager {
 	/**
 	 * 组装data信息以及BASE64转码
 	 */
-	private String createPrecreateOrderData(OrderInfoRes orderInfoRes, String token) {
-		PrecreatePayOrderDataDto preDataDto = new PrecreatePayOrderDataDto();
+	private String createOrderData(OrderInfoRes orderInfoRes, String token) {
+		CreatePayOrderDataDto preDataDto = new CreatePayOrderDataDto();
 		preDataDto.setOrderId(orderInfoRes.getOrderId());
 		preDataDto.setOutOrderId(orderInfoRes.getOutOrderId());
 		preDataDto.setMerchantId(orderInfoRes.getMerchantId());
