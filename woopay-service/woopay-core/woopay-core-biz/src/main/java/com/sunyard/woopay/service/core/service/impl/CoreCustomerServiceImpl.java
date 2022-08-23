@@ -1,15 +1,19 @@
 package com.sunyard.woopay.service.core.service.impl;
 
-import cn.hutool.http.HttpUtil;
-import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
+import com.kuye.chydan.common.core.constant.R;
+import com.kuye.chydan.common.core.constant.SecurityConstants;
 import com.kuye.chydan.service.core.dto.req.CreditQuotaQueryReqDto;
 import com.kuye.chydan.service.core.dto.req.CustomerPhoneUpdDto;
+import com.kuye.chydan.service.core.dto.req.DevcInfo;
 import com.kuye.chydan.service.core.dto.resp.CreditQuotaQueryRespDto;
 import com.kuye.chydan.service.order.dto.req.CustOperateLogReqDto;
+import com.kuye.chydan.service.order.dto.req.QuotaQueryReq;
+import com.kuye.chydan.service.order.dto.resp.UserQuotaResp;
 import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
+import com.kuye.chydan.service.order.feign.WoopayQuotaFeign;
 import com.sunyard.woopay.common.core.constant.enums.CreditStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.constant.enums.InvokeTypeEnum;
@@ -126,6 +130,9 @@ public class CoreCustomerServiceImpl implements CustomerService {
 	@Autowired
 	private CrCustomerOperateLogService crCustomerOperateLogService;
 
+    @Autowired
+    private WoopayQuotaFeign quotaFeign;
+
 	@Override
     public ApiRespDto sync(ApiReqDto<CustomerSyncDto> apiReqDto) {
         CustomerSyncDto syncDto = apiReqDto.getContent();
@@ -164,123 +171,6 @@ public class CoreCustomerServiceImpl implements CustomerService {
         return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("F", "同步失败")));
     }
 
-    @Override
-    public ApiRespDto auth(ApiReqDto<CustomerAuthDto> apiReqDto) {
-        //校验参数
-        apiReqDto.validateParam();
-        CustomerAuthDto authDto = apiReqDto.getContent();
-        AuthInfo infoDto = authDto.getAuthInfo();
-
-        CoreCustomerInf coreCustomerInf = coreCustomerInfMapper.selectById(authDto.getCustomerId());
-        if (coreCustomerInf == null) {
-            return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("F", "客户信息不存在")));
-        }
-
-        //获取实名认证请求str
-        String reqStr = getAuthReqStr(infoDto);
-        //插入调用实名认证接口记录
-        String invokeId = insertInvokeLog(authDto.getCustomerId(), "01", reqStr);
-        try {
-            //发送实名认证请求
-            String result = HttpTools.doPostForm(url, reqStr);
-            JSONObject respJson = JSONObject.parseObject(result);
-            JSONObject data = null;
-            if (respJson.get("data") != null) {
-                data = JSONObject.parseObject(respJson.get("data").toString());
-            }
-            log.info("调用风控平台实名认证接口返回:{}", respJson);
-            //查询成功
-            if ("0000".equals(respJson.get("code"))) {
-                if (Boolean.parseBoolean(data.getString("result"))) {
-                    //调用成功，业务返回成功
-                    updateInvokeLog(invokeId, "01", result, "01");
-                    CoreCustomerInf inf = new CoreCustomerInf();
-                    inf.setCustomerId(authDto.getCustomerId());
-                    //身份信息
-                    inf.setIdCardInfo(JSONArray.toJSON(infoDto).toString());
-                    //实名认证状态改为成功
-                    inf.setRealNameStatus("00");
-                    if (coreCustomerInfMapper.updateById(inf) > 0) {
-                        return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("S", "实名认证成功")));
-                    }
-                }
-                //调用成功，业务返回失败
-                updateInvokeLog(invokeId, "01", result, "00");
-                return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("F", data.getString("resultMsg"))));
-            }
-            //调用成功,业务返回失败
-            updateInvokeLog(invokeId, "01", result, "00");
-            return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("F", respJson.getString("msg"))));
-        } catch (Exception e) {
-            log.error("系统异常:{}", e.getMessage());
-            //更新调用结果为失败
-            updateInvokeLog(invokeId, "00", null, "00");
-            throw new OrderPayDealException(CoreBizError.AUTH_FAIL);
-//            return ApiRespDto.fail(ResponseDto.failureResp(RespCode.UNKNOWN_ERROR.value(), "发送实名认证请求失败"));
-        }
-    }
-
-    @Override
-    public ApiRespDto face(ApiReqDto<CustomerFaceDto> apiReqDto) {
-        CustomerFaceDto faceDto = apiReqDto.getContent();
-
-        //校验实名认证是否成功
-        QueryWrapper<CoreCustomerInf> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("customer_id", faceDto.getCustomerId());
-        CoreCustomerInf coreCustomerInf = coreCustomerInfMapper.selectOne(queryWrapper);
-        if (coreCustomerInf == null || "01".equals(coreCustomerInf.getRealNameStatus())) {
-            return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("F", "实名认证未通过，无法进行人脸识别")));
-        }
-        //获取请求str
-        String reqStr = getFaceReqStr(faceDto);
-        //插入调用实名认证接口记录
-        String invokeId = insertInvokeLog(faceDto.getCustomerId(), "02", reqStr);
-        try {
-            //拼接请求
-            String reqUrl = url + reqStr;
-            log.info("拼接参数{}", reqUrl);
-            //发送人脸识别请求
-//            String result = HttpTools.sendFace(reqUrl, faceDto.getFaceInfo());
-            JSONObject jsonObject = new JSONObject();
-            jsonObject.put("image", faceDto.getFaceInfo());
-            String result = HttpUtil.post(reqUrl, jsonObject.toJSONString());
-            if (result == null) {
-                return ApiRespDto.fail(ResponseDto.failureResp(RespCode.UNKNOWN_ERROR.value(), "发送人脸识别请求失败"));
-            }
-            JSONObject respJson = JSONObject.parseObject(result);
-            log.info("调用风控平台人脸识别接口返回:{}", respJson);
-            JSONObject data = respJson.getJSONObject("data").getJSONObject("detail");
-            //查询成功
-            if ("0000".equals(respJson.get("code"))) {
-                if ("1001".equals(data.get("resultCode"))) {
-                    //调用成功，业务返回成功
-                    updateInvokeLog(invokeId, "01", result, "01");
-                    CoreCustomerInf inf = new CoreCustomerInf();
-                    inf.setCustomerId(faceDto.getCustomerId());
-                    //人脸识别结果改为成功
-                    inf.setFaceRecognition("00");
-                    if (coreCustomerInfMapper.updateById(inf) > 0) {
-                        return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("S", "人脸识别成功")));
-                    }
-                }
-                //调用成功，业务返回失败
-                updateInvokeLog(invokeId, "01", result, "00");
-                return ApiRespDto.success(ResponseDto.successResp(
-                        new ApiRespContentDto("F", "人脸识别失败,resultCode=" + data.get("resultCode")
-                                + ",resultMsg=" + data.get("resultMsg"))));
-            }
-            //调用成功，业务返回失败
-            updateInvokeLog(invokeId, "01", result, "00");
-            return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("F", respJson.getString("msg"))));
-            //参数异常
-        } catch (Exception e) {
-            log.error(e.getMessage());
-            //调用不成功
-            updateInvokeLog(invokeId, "00", null, "00");
-//            return ApiRespDto.fail(ResponseDto.failureResp(RespCode.UNKNOWN_ERROR.value(),e.getMessage()));
-            throw new OrderPayDealException(CoreBizError.FACE_AUTH_FAIL);
-        }
-    }
 
     @Override
     public ApiRespDto<CustomerResultDto> query(ApiReqDto<CustomerQueryDto> apiReqDto) {
@@ -564,6 +454,8 @@ public class CoreCustomerServiceImpl implements CustomerService {
 				// TODO: 2022/8/23 查询授信位置待定
 				ResponseDto<CreditQuotaQueryRespDto> responseDto = null;
 				log.info("调信贷中心查询用户授信结果：{}", responseDto);
+                ResponseDto<CreditQuotaQueryRespDto> responseDto = customerCreditQuery("PLAT_QUOTA",inf.getCustomerId());
+                log.info("调信贷中心查询用户授信结果：{}", responseDto);
                 // 查询授信失败
                 if (responseDto.isFail()) {
                     apiRespContentDto.setResult(BizDealError.CR_SYS_ERROR.getCode());
@@ -914,9 +806,7 @@ public class CoreCustomerServiceImpl implements CustomerService {
             custResultDto.setUsableQuota("0.00");
             return ApiRespDto.success(ResponseDto.successResp(custResultDto));
         }
-       // ResponseDto<CreditQuotaQueryRespDto> responseDto = coreUserQuotaService.customerCreditQuery(CreditQuotaQueryReqDto.build("C", customerInf.getCustomerId(), null, null));
-		// TODO: 2022/8/23 查询授信位置待定
-		ResponseDto<CreditQuotaQueryRespDto> responseDto = null;
+        ResponseDto<CreditQuotaQueryRespDto> responseDto = customerCreditQuery("CUSTOMER",customerInf.getCustomerId());
         log.info("调信贷中心查询用户授信结果：{}", responseDto);
         // 查询授信失败
         if (responseDto.isFail()) {
@@ -1212,5 +1102,45 @@ public class CoreCustomerServiceImpl implements CustomerService {
                 break;
         }
         return apiRespContentDto;
+    }
+
+
+    public ResponseDto customerCreditQuery(String quotaType,String customerId) {
+		try{
+			//根据客户号或者商户号查询授信信息表
+            UserQuotaResp userQuotaResp =queryUserCrInfo("CUSTOMER",customerId,quotaType);
+			CreditQuotaQueryRespDto respDto = new CreditQuotaQueryRespDto();
+			if(userQuotaResp==null){
+				return ResponseDto.successResp(new ApiRespContentDto("NO","未查询到该用户的授信记录"));
+			}
+			if(!CreditStatusEnum.CREDIT_FUNDER_SUCC.getCode().equals(userQuotaResp.getCreditStatus())){
+				return ResponseDto.successResp(new ApiRespContentDto(userQuotaResp.getCreditStatus(),"授信状态非最终状态"));
+			}
+			respDto.setDefaultQuota(String.valueOf(userQuotaResp.getCreditQuota()));
+			respDto.setUsableQuota(String.valueOf(userQuotaResp.getUsableQuota()));
+			respDto.setResult("S");
+			respDto.setResultMsg("查询成功");
+			return ResponseDto.successResp(respDto);
+		}catch (Exception e){
+			log.error("用户授信信息查询，发送请求失败！！！", e);
+			return ResponseDto.failureResp(RespCode.FAIL.value(),e.getMessage());
+		}
+	}
+
+    public UserQuotaResp queryUserCrInfo(String userType, String userId,String quotaType) {
+        QuotaQueryReq quotaQueryReq=new QuotaQueryReq();
+        quotaQueryReq.setUserId(userId);
+        quotaQueryReq.setQuotaType(quotaType);
+        if(userType.equals("C")){
+            quotaQueryReq.setUserType("CUSTOMER");
+        }else{
+            quotaQueryReq.setUserType("MERCHANT");
+        }
+        R<UserQuotaResp> r=quotaFeign.queryQuota(quotaQueryReq, SecurityConstants.FROM_IN);
+        if(r.isSuccess()){
+            return r.getData();
+        }else {
+            return null;
+        }
     }
 }

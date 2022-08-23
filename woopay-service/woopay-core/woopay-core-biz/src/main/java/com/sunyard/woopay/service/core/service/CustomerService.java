@@ -22,10 +22,6 @@ public interface CustomerService {
 
     ApiRespDto<ApiRespContentDto>  sync(ApiReqDto<CustomerSyncDto> apiReqDto);
 
-    ApiRespDto<ApiRespContentDto> auth(ApiReqDto<CustomerAuthDto> apiReqDto);
-
-    ApiRespDto<ApiRespContentDto> face(ApiReqDto<CustomerFaceDto> apiReqDto);
-
     ApiRespDto<CustomerResultDto> query(ApiReqDto<CustomerQueryDto> apiReqDto);
 
     CustNameResultDto queryCustNameById(String customerId);

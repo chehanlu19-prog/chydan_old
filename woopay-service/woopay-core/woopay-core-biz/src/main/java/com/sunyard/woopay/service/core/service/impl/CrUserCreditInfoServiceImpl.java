@@ -20,12 +20,18 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
+import com.kuye.chydan.common.core.constant.R;
+import com.kuye.chydan.service.order.dto.req.QuotaQueryReq;
+import com.kuye.chydan.service.order.dto.resp.UserQuotaResp;
+import com.kuye.chydan.service.order.feign.WoopayQuotaFeign;
+import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.CreditStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.CrUserCreditInfo;
 import com.sunyard.woopay.data.mapper.CrUserCreditInfoMapper;
 import com.sunyard.woopay.service.core.service.CrUserCreditInfoService;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
@@ -45,17 +51,23 @@ public class CrUserCreditInfoServiceImpl extends ServiceImpl<CrUserCreditInfoMap
 	@Qualifier("snowflakeSequence")
 	private Sequence sequence;
 
+	@Autowired
+	private WoopayQuotaFeign quotaFeign;
+
 	@Override
 	public CrUserCreditInfo queryUserCrInfo(String type, String userId) {
-		QueryWrapper queryWrapper = new QueryWrapper<>();
-		queryWrapper.eq("type",type);
-		queryWrapper.eq("deleted_flag","0");
+		CrUserCreditInfo crUserCreditInfo=new CrUserCreditInfo();
+		QuotaQueryReq quotaQueryReq=new QuotaQueryReq();
+		quotaQueryReq.setUserId(userId);
+		quotaQueryReq.setQuotaType("PLAT_QUOTA");
 		if(type.equals("C")){
-			queryWrapper.eq("customer_id",userId);
+			quotaQueryReq.setUserType("CUSTOMER");
 		}else{
-			queryWrapper.eq("merchant_id",userId);
+			quotaQueryReq.setUserType("MERCHANT");
 		}
-		return baseMapper.selectOne(queryWrapper);
+		R<UserQuotaResp> r=quotaFeign.queryQuota(quotaQueryReq, SecurityConstants.FROM_IN);
+		BeanUtils.copyProperties(r.getData(),crUserCreditInfo);
+		return crUserCreditInfo;
 	}
 
 	@Override
