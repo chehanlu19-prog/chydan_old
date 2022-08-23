@@ -1,8 +1,8 @@
 package com.sunyard.woopay.service.message.service;
 
 
-import com.kuye.chydan.service.message.dto.MessageNotifyDto;
-import com.kuye.chydan.service.message.dto.MessageNotifyResult;
+import com.sunyard.woopay.service.message.dto.MessageNotify;
+import com.sunyard.woopay.service.message.dto.MessageNotifyResult;
 
 /**
  * @author wd
@@ -13,7 +13,7 @@ import com.kuye.chydan.service.message.dto.MessageNotifyResult;
  */
 public interface SendMessageByRouteService {
 
-	MessageNotifyResult sendMessageByRoute(MessageNotifyDto messageNotify);
+	MessageNotifyResult sendMessageByRoute(MessageNotify messageNotify);
 
 
 

@@ -19,7 +19,11 @@ package com.sunyard.woopay.service.message.service;
 
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.kuye.chydan.service.message.dto.FailReasonPo;
+import com.kuye.chydan.service.message.dto.MsgSendCountReqDto;
 import com.sunyard.woopay.service.message.entity.MessageEvent;
+
+import java.util.List;
 
 /**
  * 消息事件
@@ -30,4 +34,10 @@ import com.sunyard.woopay.service.message.entity.MessageEvent;
 public interface MessageEventService extends IService<MessageEvent> {
 
 	MessageEvent findOne(String eventId);
+
+	int queryMsgTotal(MsgSendCountReqDto dto);
+	int queryWechatTotal(MsgSendCountReqDto dto);
+
+	List<FailReasonPo> smsFailReason(MsgSendCountReqDto dto);
+	List<FailReasonPo> wechatFailReason(MsgSendCountReqDto dto);
 }

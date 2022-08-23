@@ -119,5 +119,132 @@
 		  AND m.event_id=#{eventId}
 	</select>
 
+	<!--查询短信发送(成功/失败)总条数-->
+	<select id="queryMsgTotal" resultType="java.lang.Integer">
+		select count(task_id) from notify_task
+		<where>
+			1=1
+			<if test="query.type == 1">
+				AND event_id in('EventId_00006','EventId_00031')
+			</if>
+			<if test="query.type == 2">
+				AND event_id in('EventId_00007','EventId_00032')
+			</if>
+			<if test="query.type == 3">
+				AND event_id in('EventId_00008','EventId_00033')
+			</if>
+			<if test="query.type == 7">
+				AND event_id in('EventId_00038','EventId_00039')
+			</if>
+			<if test="query.startTime !=null">
+				AND updated_time  <![CDATA[>=]]>  #{query.startTime}
+			</if>
+			<if test="query.endTime !=null">
+				AND updated_time  <![CDATA[<=]]>  #{query.endTime}
+			</if>
+			<if test="query.startTime !=null">
+				AND created_time  <![CDATA[>=]]>  #{query.startTime}
+			</if>
+			<if test="query.result ==1">
+				AND result='D'
+			</if>
+			<if test="query.result ==2">
+				AND result !='D'
+			</if>
+		</where>
+	</select>
+
+	<!--查询订阅发送(成功/失败)总条数-->
+	<select id="queryWechatTotal" resultType="java.lang.Integer">
+		select count(task_id) from notify_task
+		<where>
+			1=1
+			<if test="query.type == 1">
+				AND event_id in('EventId_00001')
+			</if>
+			<if test="query.type == 2">
+				AND event_id in('EventId_00034')
+			</if>
+			<if test="query.type == 3">
+				AND event_id in('EventId_00035')
+			</if>
+			<if test="query.startTime !=null">
+				AND updated_time  <![CDATA[>=]]>  #{query.startTime}
+			</if>
+			<if test="query.endTime !=null">
+				AND updated_time  <![CDATA[<=]]>  #{query.endTime}
+			</if>
+			<if test="query.startTime !=null">
+				AND created_time  <![CDATA[>=]]>  #{query.startTime}
+			</if>
+			<if test="query.result ==1">
+				AND result='D'
+			</if>
+			<if test="query.result ==2">
+				AND result !='D'
+			</if>
+		</where>
+	</select>
+
+	<!--短信失败原因-->
+	<select id="smsFailReason" resultType="com.kuye.chydan.service.message.dto.FailReasonPo">
+		select count(result) num, any_value(msg) msg ,any_value(result) result from notify_log where log_id in(select max(l.log_id) from notify_log l,notify_task t
+		<where>
+			t.task_id=l.task_id
+			<if test="query.startTime !=null">
+				AND t.created_time  <![CDATA[>=]]>  #{query.startTime}
+			</if>
+			<if test="query.startTime !=null">
+				AND t.updated_time  <![CDATA[>=]]>  #{query.startTime}
+			</if>
+			<if test="query.endTime !=null">
+				AND t.updated_time  <![CDATA[<=]]>  #{query.endTime}
+			</if>
+			<if test="query.type == 1">
+				AND t.event_id in('EventId_00006','EventId_00031')
+			</if>
+			<if test="query.type == 2">
+				AND t.event_id in('EventId_00007','EventId_00032')
+			</if>
+			<if test="query.type == 3">
+				AND t.event_id in('EventId_00008','EventId_00033')
+			</if>
+			<if test="query.type == 7">
+				AND t.event_id in('EventId_00038','EventId_00039')
+			</if>
+			AND t.result !='D' group by t.task_id
+		</where>
+		)
+		group by result
+	</select>
+
+	<!--微信失败原因-->
+	<select id="wechatFailReason" resultType="com.kuye.chydan.service.message.dto.FailReasonPo">
+		select count(substring(resp_content,12,5)) num, any_value(substring(resp_content,12,5)) msg from notify_log where log_id in(select max(l.log_id) from notify_log l,notify_task t
+		<where>
+			t.task_id=l.task_id
+			<if test="query.startTime !=null">
+				AND t.created_time  <![CDATA[>=]]>  #{query.startTime}
+			</if>
+			<if test="query.startTime !=null">
+				AND t.updated_time  <![CDATA[>=]]>  #{query.startTime}
+			</if>
+			<if test="query.endTime !=null">
+				AND t.updated_time  <![CDATA[<=]]>  #{query.endTime}
+			</if>
+			<if test="query.type == 1">
+				AND t.event_id in('EventId_00001')
+			</if>
+			<if test="query.type == 2">
+				AND t.event_id in('EventId_00034')
+			</if>
+			<if test="query.type == 3">
+				AND t.event_id in('EventId_00035')
+			</if>
+			AND l.result='F' group by t.task_id
+		</where>
+		)
+		group by substring(resp_content,12,5)
+	</select>
 
 </mapper>

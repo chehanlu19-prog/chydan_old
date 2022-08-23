@@ -1,10 +1,12 @@
 package com.sunyard.woopay.service.message.service.impl;
 
-import com.kuye.chydan.service.message.dto.MessageNotifyDto;
-import com.kuye.chydan.service.message.dto.MessageNotifyResult;
+import cn.hutool.json.JSONObject;
+import cn.hutool.json.JSONUtil;
 import com.kuye.chydan.service.message.dto.SmsReqDto;
 import com.sunyard.woopay.common.core.util.JsonUtil;
 import com.sunyard.woopay.common.core.util.StringUtils;
+import com.sunyard.woopay.service.message.dto.MessageNotify;
+import com.sunyard.woopay.service.message.dto.MessageNotifyResult;
 import com.sunyard.woopay.service.message.service.DataRuleService;
 import com.sunyard.woopay.service.message.service.SendMessageByRouteService;
 import com.sunyard.woopay.service.message.service.SendMessageService;
@@ -48,7 +50,7 @@ public class SendMessageBySmsImpl implements SendMessageByRouteService {
 
 
 	@Override
-	public MessageNotifyResult sendMessageByRoute(MessageNotifyDto messageNotify) {
+	public MessageNotifyResult sendMessageByRoute(MessageNotify messageNotify) {
 		MessageNotifyResult result = null;
 		//1.组装短信发送请求参数
 		SmsReqDto smsReqDto = pageSmsReqDto(messageNotify);
@@ -63,6 +65,10 @@ public class SendMessageBySmsImpl implements SendMessageByRouteService {
 		log.info("=====》发送短信平台进行发短信通知给手机号为【{}】的请求信息：{}",messageNotify.getNotifyTask().getDestination(),reqJson);
 		result = dataRuleService.sendMessageByDataRule(messageNotify,reqJson);
 		String resultStr = result.getReturnMessage();
+		if(result.isResult()){//通知成功
+			JSONObject resultJsonObj = JSONUtil.parseObj(result.getReturnMessage());
+			messageNotify.setRespContent(String.valueOf(resultJsonObj.get("task_no")));
+		}
 		log.info("=====》收到短信平台的响应结果信息：{}",resultStr);
 		return sendMessageService.dealSendResult(result,messageNotify);
 	}
@@ -72,7 +78,7 @@ public class SendMessageBySmsImpl implements SendMessageByRouteService {
 	 * @param messageNotify
 	 * @return
 	 */
-	private SmsReqDto pageSmsReqDto(MessageNotifyDto messageNotify) {
+	private SmsReqDto pageSmsReqDto(MessageNotify messageNotify) {
 		SmsReqDto smsReqDto = new SmsReqDto();
 		String content = StringUtils.dealTemplate(messageNotify.getMessageEvent().getSmsTemplate().getTemplateContent(),messageNotify.getEventParam().getTemplateParam());
 		smsReqDto.setAppid(appid);

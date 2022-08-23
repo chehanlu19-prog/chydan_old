@@ -19,7 +19,6 @@ package com.sunyard.woopay.service.message.service;
 
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.kuye.chydan.service.message.dto.EncryptRuleDto;
 import com.kuye.chydan.service.message.dto.SignRSAParam;
 import com.sunyard.woopay.service.message.entity.EncryptRule;
 
@@ -48,5 +47,5 @@ public interface EncryptRuleService extends IService<EncryptRule> {
 	 * @param contentJson
 	 * @return
 	 */
-	String decryptRespParam(SignRSAParam signRSAParam, EncryptRuleDto encryptRule, String contentJson);
+	String decryptRespParam(SignRSAParam signRSAParam, EncryptRule encryptRule, String contentJson);
 }

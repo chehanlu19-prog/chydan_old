@@ -2,9 +2,9 @@ package com.sunyard.woopay.service.message.service.util;
 
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
-import com.kuye.chydan.service.message.dto.MessageNotifyDto;
 import com.sunyard.woopay.common.core.util.HttpTools;
 import com.sunyard.woopay.common.core.util.enums.RequestMethodEnum;
+import com.sunyard.woopay.service.message.dto.MessageNotify;
 import com.sunyard.woopay.service.message.exception.MessageNotifyException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -30,7 +30,7 @@ public class JsonDealUtil {
 	@Value("${wechat.jumpPageUrl}")
 	private  String getJumpPageUrl;
 
-	public Map<String,String> packageSendJson(MessageNotifyDto messageNotify) {
+	public Map<String,String> packageSendJson(MessageNotify messageNotify) {
 		Map<String,String> packageMap = new HashMap<>();
 		if(messageNotify.getEventParam() == null){
 			throw new MessageNotifyException("eventParam_not_error","eventParam不能为空！");

@@ -19,7 +19,6 @@ package com.sunyard.woopay.service.message.service;
 
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.kuye.chydan.service.message.dto.SignRuleDto;
 import com.sunyard.woopay.service.message.entity.SignRule;
 
 /**
@@ -33,5 +32,5 @@ public interface SignRuleService extends IService<SignRule> {
 
     String sign(SignRule signRule, String enventContent);
 
-    Boolean validateSign(SignRuleDto signRule, String resultJson);
+    Boolean validateSign(SignRule signRule, String resultJson);
 }

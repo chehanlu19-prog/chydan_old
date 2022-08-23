@@ -17,13 +17,11 @@
 
 package com.sunyard.woopay.service.message.entity;
 
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
-import com.baomidou.mybatisplus.extension.activerecord.Model;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
+import lombok.AllArgsConstructor;
 import lombok.Data;
-import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
@@ -34,17 +32,14 @@ import java.time.LocalDateTime;
  * @date 2022-01-10 08:59:58
  */
 @Data
-@TableName("message_event")
-@EqualsAndHashCode(callSuper = true)
+@AllArgsConstructor
+@NoArgsConstructor
 @ApiModel(value = "消息事件")
-public class MessageEvent extends Model<MessageEvent> {
-
-    private static final long serialVersionUID = 1L;
+public class MessageEvent {
 
     /**
      * 事件编号
      */
-    @TableId
     @ApiModelProperty(value="事件编号")
     private String eventId;
 

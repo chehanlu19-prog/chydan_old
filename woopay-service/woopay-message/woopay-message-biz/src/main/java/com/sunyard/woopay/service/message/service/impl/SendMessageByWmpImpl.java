@@ -1,8 +1,8 @@
 package com.sunyard.woopay.service.message.service.impl;
 
 import cn.hutool.json.JSONUtil;
-import com.kuye.chydan.service.message.dto.MessageNotifyDto;
-import com.kuye.chydan.service.message.dto.MessageNotifyResult;
+import com.sunyard.woopay.service.message.dto.MessageNotify;
+import com.sunyard.woopay.service.message.dto.MessageNotifyResult;
 import com.sunyard.woopay.service.message.service.DataRuleService;
 import com.sunyard.woopay.service.message.service.SendMessageByRouteService;
 import com.sunyard.woopay.service.message.service.SendMessageService;
@@ -34,7 +34,7 @@ public class SendMessageByWmpImpl implements SendMessageByRouteService {
 	private JsonDealUtil jsonDealUtil;
 
 	@Override
-	public MessageNotifyResult sendMessageByRoute(MessageNotifyDto messageNotify) {
+	public MessageNotifyResult sendMessageByRoute(MessageNotify messageNotify) {
 		MessageNotifyResult result = null;
 		//组装微信小程序通知消息请求参数
 		Map<String,String> packageMap = jsonDealUtil.packageSendJson(messageNotify);
