@@ -128,7 +128,7 @@ public class PlatWithdrawManager {
         log.info("调用账户中心服务查询绑定银行卡信息:{}",bankAcctBindInfo);
         context.put("bankAcctBindInfo", bankAcctBindInfo);
         // 所有来源需校验账户余额---当前流程首次判断余额是否足够(高并发时不可靠, 所以在账户中心还有一次控制)
-		woopayOrderFeign.findElecBook(new BookQueryReqDto(reqContentDto.getBlngSrcId(), reqContentDto.getBookType()), SecurityConstants.FROM_IN)
+		com.kuye.chydan.common.core.constant.R<BookQueryRespDto> resp =  woopayOrderFeign.findElecBook(new BookQueryReqDto(reqContentDto.getBlngSrcId(), reqContentDto.getBookType()), SecurityConstants.FROM_IN);
 		if (resp.isFail() || resp.getData() == null) {
             log.info("调用账户中心服务查询电子账簿信息异常:",resp.getMsg());
             return Rresult.failed(SystemError.UNKNOWN_ERROR.getCode(), resp.getMsg());
