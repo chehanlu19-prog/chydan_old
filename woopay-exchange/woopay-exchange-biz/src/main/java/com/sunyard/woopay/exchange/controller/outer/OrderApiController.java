@@ -92,10 +92,10 @@ public class OrderApiController {
 	 */
 	@NewApiSign
 	@Inner(value = false)
-	@PostMapping(value = "order/pay/unifiedorder")
+	@PostMapping(value = "order/pay/unifiedOrder")
 	public NewApiRespDto<String> payUnifiedorder(@RequestBody ApiReqDto<CreateUnionPayOrderReqDto> reqDto) {
 		log.info("统一订单创建请求参数:{}", JSON.toJSON(reqDto));
-		return createOrderManager.createOrderUnifiedorder(reqDto);
+		return createOrderManager.createOrderUnifiedOrder(reqDto);
 	}
 
 	@NewApiSign
