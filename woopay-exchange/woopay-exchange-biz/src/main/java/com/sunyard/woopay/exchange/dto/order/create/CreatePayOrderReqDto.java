@@ -105,7 +105,7 @@ public class CreatePayOrderReqDto implements ApiReqContentDto {
 	@NotNull
 	@Validated
 	@ApiModelProperty(value = "订单信息")
-	private PrecreatePayOrderReqOrderInfoDto orderInfo;
+	private CreateOrderInfoDto orderInfo;
 
 	/**
 	 * 商品信息
