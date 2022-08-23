@@ -202,7 +202,7 @@
 	</select>
 	<!--当日逾期订单数、当日逾期订单人数、当日逾期总金额-->
 	<!--查询在当日逾期的订单-->
-	<select id="repaymentList" resultType="com.sunyard.woopay.credit.entity.CrRepaymentPlan">
+	<select id="repaymentList" resultType="com.sunyard.woopay.data.entity.CrRepaymentPlan">
 		select crp.* from cr_repayment_plan crp,order_log_pay olp
 		<where>
 			crp.pay_order_id=olp.order_id and crp.OVERDUE_DAY>0 and (crp.ACTUAL_REPAY_DATE > #{exeDate} or crp.ACTUAL_REPAY_DATE is null)
@@ -218,7 +218,7 @@
 		</where>
 	</select>
 	<!--查询订单是否逾期过-->
-	<select id="ovdOrder" resultType="com.sunyard.woopay.credit.entity.CrRepaymentPlan">
+	<select id="ovdOrder" resultType="com.sunyard.woopay.data.entity.CrRepaymentPlan">
 		select * from cr_repayment_plan
 		<where>
 			overdue_day > 0
@@ -301,7 +301,7 @@
 	<select id="todayBaybackAmt" resultType="java.lang.String">
 		select sum(plan_repay_amt) from cr_repayment_plan where pay_order_id = #{payOrderId} and current_day>=#{currentDay}
 	</select>
-	<select id="repaymentBayBack" resultType="com.sunyard.woopay.credit.entity.CrRepaymentPlan">
+	<select id="repaymentBayBack" resultType="com.sunyard.woopay.data.entity.CrRepaymentPlan">
 		select crp.* from cr_repayment_plan crp,order_log_pay olp
 		<where>
 			crp.pay_order_id=olp.order_id and crp.OVERDUE_DAY>5 and (crp.ACTUAL_REPAY_DATE > #{exeDate} or crp.ACTUAL_REPAY_DATE is null)

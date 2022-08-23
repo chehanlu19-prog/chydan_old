@@ -8,6 +8,8 @@ import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
 import com.kuye.chydan.service.core.dto.req.CreditQuotaQueryReqDto;
 import com.kuye.chydan.service.core.dto.req.CustomerPhoneUpdDto;
 import com.kuye.chydan.service.core.dto.resp.CreditQuotaQueryRespDto;
+import com.kuye.chydan.service.order.dto.req.CustOperateLogReqDto;
+import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
 import com.sunyard.woopay.common.core.constant.enums.CreditStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.constant.enums.InvokeTypeEnum;
@@ -29,8 +31,6 @@ import com.sunyard.woopay.common.risk.dto.resp.AccessRespDto;
 import com.sunyard.woopay.common.risk.dto.resp.RiskInterfaceRespDto;
 import com.sunyard.woopay.common.risk.service.RiskService;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
-import com.sunyard.woopay.credit.api.feign.IntoFeign;
-import com.sunyard.woopay.credit.dto.req.CustOperateLogReqDto;
 import com.sunyard.woopay.data.entity.CoreCustomerInf;
 import com.sunyard.woopay.data.entity.CoreInvokeLog;
 import com.sunyard.woopay.data.entity.CrCustomerOperateLog;
@@ -39,9 +39,11 @@ import com.sunyard.woopay.data.mapper.CoreInvokeLogMapper;
 import com.sunyard.woopay.data.po.CustNameResultDto;
 import com.sunyard.woopay.data.po.CustResultDto;
 import com.sunyard.woopay.data.po.CustomerResultDto;
-import com.sunyard.woopay.service.core.dto.*;
-
-import com.sunyard.woopay.service.core.dto.req.*;
+import com.sunyard.woopay.service.core.dto.req.AuthInfo;
+import com.sunyard.woopay.service.core.dto.req.CustomerAuthDto;
+import com.sunyard.woopay.service.core.dto.req.CustomerFaceDto;
+import com.sunyard.woopay.service.core.dto.req.CustomerQueryDto;
+import com.sunyard.woopay.service.core.dto.req.CustomerSyncDto;
 import com.sunyard.woopay.service.core.enums.CoreBizError;
 import com.sunyard.woopay.service.core.manager.CustomerOperateManager;
 import com.sunyard.woopay.service.core.service.CrCustomerOperateLogService;
@@ -80,6 +82,8 @@ public class CoreCustomerServiceImpl implements CustomerService {
 	@Autowired
 	private CustomerOperateManager customerOperateManager;
 
+	@Autowired(required = false)
+	private ChydanOrderFeign orderFeign;
     /**
      * 实名认证/人脸识别地址
      */
@@ -105,10 +109,10 @@ public class CoreCustomerServiceImpl implements CustomerService {
     @Value("${ossFacePath}")
     private String ossFacePath;
 
-    @Autowired
+    @Autowired(required = false)
     private CoreCustomerInfMapper coreCustomerInfMapper;
 
-    @Autowired
+    @Autowired(required = false)
     private CoreInvokeLogMapper coreInvokeLogMapper;
 
     @Autowired
@@ -428,7 +432,7 @@ public class CoreCustomerServiceImpl implements CustomerService {
                     updateCustomerSucc(coreCustomerInf,infoDto,null);
                     apiRespContentDto.setResult("S");
                     log.info("认证成功，三要素信息{}，客户信息{}",infoDto,coreCustomerInf);
-                    customerOperateManager.custOperate(writeLog(coreCustomerInf,InvokeTypeEnum.REAL_NAME_AUTH.getCode(),"01",JSONObject.toJSONString(authDto),apiRespContentDto));
+                    orderFeign.custOperate(writeLog(coreCustomerInf,InvokeTypeEnum.REAL_NAME_AUTH.getCode(),"01",JSONObject.toJSONString(authDto),apiRespContentDto));
                     return ApiRespDto.success(ResponseDto.successResp(apiRespContentDto));
                 }else {
                     writeLog(coreCustomerInf,InvokeTypeEnum.REAL_NAME_AUTH.getCode(),"01",JSONObject.toJSONString(authDto),apiRespContentDto);
@@ -556,8 +560,10 @@ public class CoreCustomerServiceImpl implements CustomerService {
             queryWrapper.eq("FACE_RECOGNITION","00");
             List<CoreCustomerInf> customerInfList=coreCustomerInfMapper.selectList(queryWrapper);
             for(CoreCustomerInf inf:customerInfList){
-                ResponseDto<CreditQuotaQueryRespDto> responseDto = coreUserQuotaService.customerCreditQuery(CreditQuotaQueryReqDto.build("C", inf.getCustomerId(), null, null));
-                log.info("调信贷中心查询用户授信结果：{}", responseDto);
+                //ResponseDto<CreditQuotaQueryRespDto> responseDto = coreUserQuotaService.customerCreditQuery(CreditQuotaQueryReqDto.build("C", inf.getCustomerId(), null, null));
+				// TODO: 2022/8/23 查询授信位置待定
+				ResponseDto<CreditQuotaQueryRespDto> responseDto = null;
+				log.info("调信贷中心查询用户授信结果：{}", responseDto);
                 // 查询授信失败
                 if (responseDto.isFail()) {
                     apiRespContentDto.setResult(BizDealError.CR_SYS_ERROR.getCode());
@@ -908,7 +914,9 @@ public class CoreCustomerServiceImpl implements CustomerService {
             custResultDto.setUsableQuota("0.00");
             return ApiRespDto.success(ResponseDto.successResp(custResultDto));
         }
-        ResponseDto<CreditQuotaQueryRespDto> responseDto = coreUserQuotaService.customerCreditQuery(CreditQuotaQueryReqDto.build("C", customerInf.getCustomerId(), null, null));
+       // ResponseDto<CreditQuotaQueryRespDto> responseDto = coreUserQuotaService.customerCreditQuery(CreditQuotaQueryReqDto.build("C", customerInf.getCustomerId(), null, null));
+		// TODO: 2022/8/23 查询授信位置待定
+		ResponseDto<CreditQuotaQueryRespDto> responseDto = null;
         log.info("调信贷中心查询用户授信结果：{}", responseDto);
         // 查询授信失败
         if (responseDto.isFail()) {
