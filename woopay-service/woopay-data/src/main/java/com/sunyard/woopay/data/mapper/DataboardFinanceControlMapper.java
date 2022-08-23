@@ -19,8 +19,8 @@ package com.sunyard.woopay.data.mapper;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
-import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
 import com.sunyard.woopay.data.dto.resp.order.board.FinanceControlQueryListRespDto;
+import com.sunyard.woopay.data.entity.CrRepaymentPlan;
 import com.sunyard.woopay.data.entity.DataboardFinanceControl;
 import com.sunyard.woopay.data.entity.OrderLogRefund;
 import com.sunyard.woopay.data.po.FinanceControlQueryResultPo;
@@ -45,7 +45,7 @@ public interface DataboardFinanceControlMapper extends WoopayBaseMapper<Databoar
 	/**
 	 * 查询在当日逾期的订单
 	 */
-	List<CrRepaymentPlan> repaymentList(@Param("funderId")String funderId,@Param("merchantId")String merchantId, @Param("exeDate")String exeDate);
+	List<CrRepaymentPlan> repaymentList(@Param("funderId")String funderId, @Param("merchantId")String merchantId, @Param("exeDate")String exeDate);
 	/**
 	 * 查询当日在逾期状态的金额
 	 */
