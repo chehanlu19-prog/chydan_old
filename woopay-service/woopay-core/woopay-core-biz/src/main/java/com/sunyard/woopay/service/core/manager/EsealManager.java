@@ -17,7 +17,6 @@ import com.kuye.chydan.common.core.constant.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.oss.service.OssService;
 import com.sunyard.woopay.common.rpc.service.BestSignService;
-import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.data.entity.CoreCustomerInf;
 import com.sunyard.woopay.data.entity.OrderEsealCustInfo;
 import com.sunyard.woopay.service.core.dto.req.CustEsealRegDto;
@@ -59,8 +58,7 @@ public class EsealManager {
 	@Autowired(required = false)
 	private ChydanMessageNotifyFeign messageNotifyFeign;
 
-	@Autowired(required = false)
-	private IntoFeign intoFeign;
+
 
 	@Value("${bestSign.userRegUrl}")
 	private String userRegUrl;

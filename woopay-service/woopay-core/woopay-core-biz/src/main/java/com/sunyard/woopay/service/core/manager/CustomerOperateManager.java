@@ -2,10 +2,10 @@ package com.sunyard.woopay.service.core.manager;
 
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.kuye.chydan.service.order.dto.req.CustOperateLogReqDto;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
-import com.sunyard.woopay.credit.dto.req.CustOperateLogReqDto;
 import com.sunyard.woopay.data.entity.CrCustomerOperateLog;
 import com.sunyard.woopay.service.core.service.CrCustomerOperateLogService;
 import lombok.extern.slf4j.Slf4j;
@@ -41,7 +41,7 @@ public class CustomerOperateManager {
 	public R custOperate(CustOperateLogReqDto req) {
 		try{
 			log.info("新增客户操作流水日志入参{}"+req);
-			req.validateParam();
+			//req.validateParam();
 			CrCustomerOperateLog customerOperateLog = new CrCustomerOperateLog();
 			BeanUtils.copyProperties(req,customerOperateLog);
 			customerOperateLog.setOperateId(sequence.nextNo());
@@ -68,7 +68,7 @@ public class CustomerOperateManager {
 	public R<List> custOperateSearch(CustOperateLogReqDto req) {
 		try{
 			log.info("查询客户操作流水日志入参{}"+req);
-			req.validateParam();
+			//req.validateParam();
 			QueryWrapper<CrCustomerOperateLog> queryWrapper=new QueryWrapper<>();
 			queryWrapper.eq(req.getCustomerId()!=null,"customer_id",req.getCustomerId())
 					.eq(req.getInvokeType()!=null,"invoke_type",req.getInvokeType())

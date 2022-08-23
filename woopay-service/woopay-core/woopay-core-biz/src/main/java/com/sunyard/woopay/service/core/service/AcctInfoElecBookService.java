@@ -18,11 +18,11 @@
 package com.sunyard.woopay.service.core.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.kuye.chydan.service.order.dto.req.account.TransElecDto;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.AcctInfoElecBook;
 import com.sunyard.woopay.data.po.CollectionPo;
 import com.sunyard.woopay.data.po.ElecBookPo;
-import com.sunyard.woopay.service.account.dto.req.TransElecDto;
 
 import java.math.BigDecimal;
 import java.util.List;
