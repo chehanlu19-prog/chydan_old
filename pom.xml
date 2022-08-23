@@ -354,9 +354,6 @@
             woopay-common
         </module>
         <module>
-            woopay-credit
-        </module>
-        <module>
             woopay-exchange
         </module>
         <module>
