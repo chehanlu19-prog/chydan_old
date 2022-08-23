@@ -21,7 +21,6 @@ import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.kuye.chydan.service.message.dto.SignKeys;
-import com.kuye.chydan.service.message.dto.SignRuleDto;
 import com.sunyard.woopay.common.core.annotation.SignField;
 import com.sunyard.woopay.common.core.util.AnnotationUtils;
 import com.sunyard.woopay.common.core.util.StringUtils;
@@ -33,7 +32,6 @@ import com.sunyard.woopay.service.message.service.SignRuleService;
 import com.sunyard.woopay.service.message.service.SignService;
 import com.sunyard.woopay.service.message.tool.SignServiceFactory;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -71,18 +69,16 @@ public class SignRuleServiceImpl extends ServiceImpl<SignRuleMapper, SignRule> i
 				return enventContent;
 			}
 			//签名相关配置参数校验
-			SignRuleDto signRuleDto = new SignRuleDto();
-			BeanUtils.copyProperties(signRule,signRuleDto);
-			validateParam(signRuleDto,enventContent);
+			validateParam(signRule,enventContent);
 			//获取对应签名实现类
-			SignService signService = SignServiceFactory.getService(signRuleDto.getSignType());
+			SignService signService = SignServiceFactory.getService(signRule.getSignType());
 			//json字符串转化为map
 			Map<String,String> contentMap = JSON.parseObject(enventContent,Map.class);
-			SignKeys signKeys = pageSignKeys(signRuleDto);
+			SignKeys signKeys = pageSignKeys(signRule);
 			// 签名
 			String sign = signService.sign(contentMap,signKeys);
 			//将签名放入签名字段
-			contentMap.put(signRuleDto.getSignColumn(),sign);
+			contentMap.put(signRule.getSignColumn(),sign);
 			log.info("签名密文为:{}", sign);
 			enventContent = JSONUtil.toJsonStr(contentMap);
 		}
@@ -94,7 +90,7 @@ public class SignRuleServiceImpl extends ServiceImpl<SignRuleMapper, SignRule> i
 	 * @param signRule
 	 * @return
 	 */
-	private SignKeys pageSignKeys(SignRuleDto signRule) {
+	private SignKeys pageSignKeys(SignRule signRule) {
 		SignKeys signKeys = new SignKeys();
 		signKeys.setKey(signRule.getSignKey());
 		signKeys.setOrderRule(signRule.getOrderRule());
@@ -109,7 +105,7 @@ public class SignRuleServiceImpl extends ServiceImpl<SignRuleMapper, SignRule> i
 	 * @param enventContent
 	 * @return
 	 */
-	private void validateParam(SignRuleDto signRule, String enventContent) {
+	private void validateParam(SignRule signRule, String enventContent) {
 		if(SignRuleEnum.get(signRule.getSignRule())==null){
 			throw new MessageNotifyException("signRule_error","签名规则字段配置有误");
 		}
@@ -128,7 +124,7 @@ public class SignRuleServiceImpl extends ServiceImpl<SignRuleMapper, SignRule> i
 	 * @return
 	 */
 	@Override
-	public Boolean validateSign(SignRuleDto signRule, String resultJson) {
+	public Boolean validateSign(SignRule signRule, String resultJson) {
 		if(SignRuleEnum.NO_SIGN.getCode().equals(signRule.getSignRule()) || SignRuleEnum.SIGN_REQ.getCode().equals(signRule.getSignRule())){
 			//无需签名或只对请求参数进行签名
 			return true;

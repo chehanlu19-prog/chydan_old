@@ -1,7 +1,7 @@
 package com.sunyard.woopay.service.message.service.impl;
 
-import com.kuye.chydan.service.message.dto.MessageNotifyDto;
-import com.kuye.chydan.service.message.dto.MessageNotifyResult;
+import com.sunyard.woopay.service.message.dto.MessageNotify;
+import com.sunyard.woopay.service.message.dto.MessageNotifyResult;
 import com.sunyard.woopay.service.message.service.DataRuleService;
 import com.sunyard.woopay.service.message.service.SendMessageByRouteService;
 import com.sunyard.woopay.service.message.service.SendMessageService;
@@ -27,7 +27,7 @@ public class SendMessageByHttpImpl implements SendMessageByRouteService {
 	private DataRuleService dataRuleService;
 
 	@Override
-	public MessageNotifyResult sendMessageByRoute(MessageNotifyDto messageNotify) {
+	public MessageNotifyResult sendMessageByRoute(MessageNotify messageNotify) {
 		// 发送数据
 		String sendData = messageNotify.getEventContent();
 		MessageNotifyResult result = dataRuleService.sendMessageByDataRule(messageNotify,sendData);

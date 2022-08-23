@@ -19,9 +19,11 @@ public enum TaskDealResultEnum implements EnumAware {
 	EXECUTETING("B","执行中"),
 	NOTIFY_FAIL("C","通知失败"),
 	NOTIFY_SUCCESS("D","通知成功"),
+	WAIT_NOTIFY_RESULT("W","等待接受通知结果"),
 	RETURN_FAIL("E","回写业务系统失败"),
 	TASK_FINISH("F","任务完成"),
 	WAIT_NEXT_NOTIFY("G","等待下次通知"),
+	EXCEED_DAY("H","接收短信平台结果超天数"),
 	;
 
 	private String code;
@@ -30,7 +32,7 @@ public enum TaskDealResultEnum implements EnumAware {
 
 	private static Map<String, TaskDealResultEnum> map;
 
-	TaskDealResultEnum (String code,String msg){
+	TaskDealResultEnum(String code, String msg){
 		this.code = code;
 		this.msg = msg;
 		put(code,this);

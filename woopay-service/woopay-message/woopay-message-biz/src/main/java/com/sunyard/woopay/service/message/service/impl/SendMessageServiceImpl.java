@@ -2,12 +2,11 @@ package com.sunyard.woopay.service.message.service.impl;
 
 import cn.hutool.core.util.NumberUtil;
 import cn.hutool.json.JSONUtil;
-import com.kuye.chydan.service.message.dto.MessageNotifyDto;
-import com.kuye.chydan.service.message.dto.MessageNotifyResult;
-import com.kuye.chydan.service.message.dto.NotifyTaskDto;
 import com.sunyard.woopay.common.core.util.DateUtils;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
+import com.sunyard.woopay.service.message.dto.MessageNotify;
+import com.sunyard.woopay.service.message.dto.MessageNotifyResult;
 import com.sunyard.woopay.service.message.entity.NotifyLog;
 import com.sunyard.woopay.service.message.entity.NotifyTask;
 import com.sunyard.woopay.service.message.enums.NotifyResultEnum;
@@ -54,7 +53,7 @@ public class SendMessageServiceImpl implements SendMessageService {
 
 
 	@Override
-    public MessageNotifyResult dealSendResult(MessageNotifyResult result, MessageNotifyDto messageNotify) {
+    public MessageNotifyResult dealSendResult(MessageNotifyResult result, MessageNotify messageNotify) {
 		if (result == null) {
 			result = new MessageNotifyResult(false, "通知消息发送失败");
 		}
@@ -76,10 +75,8 @@ public class SendMessageServiceImpl implements SendMessageService {
 		return result;
     }
 
-    private void updateTaskStatus(MessageNotifyDto messageNotify, MessageNotifyResult result) {
-		NotifyTaskDto notifyTaskDto = messageNotify.getNotifyTask();
-		NotifyTask notifyTask = new NotifyTask();
-		BeanUtils.copyProperties(notifyTaskDto,notifyTask);
+    private void updateTaskStatus(MessageNotify messageNotify, MessageNotifyResult result) {
+		NotifyTask notifyTask = messageNotify.getNotifyTask();
 		notifyTask.setSendCnt(messageNotify.getNotifyCount());
 		//特殊处理邮件中的任务信息
 		if(RouteTypeEnum.EMAIL.getCode().equals(messageNotify.getMessageEvent().getRouteRule().getRouteComponent())){
@@ -87,8 +84,13 @@ public class SendMessageServiceImpl implements SendMessageService {
 		}
 		//更新消息任务发送结果
 		if(result.isResult()){
-			notifyTask.setResult(TaskDealResultEnum.NOTIFY_SUCCESS.getCode());
-			notifyTask.setMsg(TaskDealResultEnum.NOTIFY_SUCCESS.getMsg());
+			if("sms".equals(messageNotify.getMessageEvent().getEventDescription())){
+				notifyTask.setResult(TaskDealResultEnum.EXECUTETING.getCode());
+				notifyTask.setMsg(TaskDealResultEnum.EXECUTETING.getMsg());
+			}else{
+				notifyTask.setResult(TaskDealResultEnum.NOTIFY_SUCCESS.getCode());
+				notifyTask.setMsg(TaskDealResultEnum.NOTIFY_SUCCESS.getMsg());
+			}
 		}else{
 			notifyTask.setResult(TaskDealResultEnum.NOTIFY_FAIL.getCode());
 			notifyTask.setMsg(TaskDealResultEnum.NOTIFY_FAIL.getMsg());
@@ -98,7 +100,7 @@ public class SendMessageServiceImpl implements SendMessageService {
 		notifyTaskService.updateById(notifyTask);
     }
 
-    private void recordLog(MessageNotifyDto messageNotify, MessageNotifyResult result) {
+    private void recordLog(MessageNotify messageNotify, MessageNotifyResult result) {
         NotifyLog notifyLog = new NotifyLog();
 		notifyLog.setLogId(sequence.nextNo());
 		notifyLog.setEventId(messageNotify.getMessageEvent().getEventId());
@@ -124,13 +126,13 @@ public class SendMessageServiceImpl implements SendMessageService {
     }
 
     @Override
-    public boolean retry(MessageNotifyDto messageNotify) {
+    public boolean retry(MessageNotify messageNotify) {
         String isRetry = messageNotify.getMessageEvent().getRetryRule().getIsRetry();
         return !StringUtils.equalsIgnoreCase(isRetry, RetryTypeEnum.NO_RETRY.getCode());
     }
 
     @Override
-    public int getNextNotifyTime(MessageNotifyDto messageNotify) {
+    public int getNextNotifyTime(MessageNotify messageNotify) {
         String isRetry = messageNotify.getMessageEvent().getRetryRule().getIsRetry();
         String retryRule = messageNotify.getMessageEvent().getRetryRule().getRetryRule();
         switch (isRetry) {
@@ -150,7 +152,7 @@ public class SendMessageServiceImpl implements SendMessageService {
     }
 
     @Override
-    public boolean failTask(NotifyTaskDto task) {
+    public boolean failTask(NotifyTask task) {
 		NotifyTask notifyTask = new NotifyTask();
 		BeanUtils.copyProperties(task,notifyTask);
 		notifyTask.setResult(TaskDealResultEnum.NOTIFY_FAIL.getCode());
@@ -165,7 +167,7 @@ public class SendMessageServiceImpl implements SendMessageService {
 	 * @return
 	 */
 	@Override
-    public boolean retryCountResidue(MessageNotifyDto messageNotify) {
+    public boolean retryCountResidue(MessageNotify messageNotify) {
         String isRetry = messageNotify.getMessageEvent().getRetryRule().getIsRetry();
         switch (isRetry) {
             case "A":

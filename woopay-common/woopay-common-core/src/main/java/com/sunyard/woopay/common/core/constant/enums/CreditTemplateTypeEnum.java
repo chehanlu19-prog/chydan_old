@@ -12,7 +12,8 @@ public enum CreditTemplateTypeEnum implements EnumAware {
 
     PENGING_REPAY("00", "待付款提醒"),
 	OVERDUE_WARN("01", "逾期预警"),
-	OVERDUE_NOTIFY("02", "逾期通知");
+	OVERDUE_NOTIFY("02", "逾期通知"),
+	EXPIRE_REPAY("03", "到期提醒");;
 
     private String code;
     private String msg;
