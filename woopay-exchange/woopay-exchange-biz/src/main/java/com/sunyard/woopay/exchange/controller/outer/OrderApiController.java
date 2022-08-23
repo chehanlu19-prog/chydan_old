@@ -2,6 +2,7 @@ package com.sunyard.woopay.exchange.controller.outer;
 
 import com.alibaba.fastjson.JSON;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
+import com.sunyard.woopay.common.core.dto.NewApiReqDto;
 import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.sign.annotation.NewApiSign;
@@ -65,7 +66,7 @@ public class OrderApiController {
 	@NewApiSign
 	@Inner(value = false)
 	@PostMapping(value = "order/pay/precreate")
-	public NewApiRespDto<String> payPrecreate(@RequestBody ApiReqDto<CreatePayOrderReqDto> reqDto) {
+	public NewApiRespDto<String> payPrecreate(@RequestBody NewApiReqDto<CreatePayOrderReqDto> reqDto) {
 		log.info("线上订单创建请求参数:{}", JSON.toJSON(reqDto));
 		return createOrderManager.createOrderOnline(reqDto);
 	}
@@ -79,7 +80,7 @@ public class OrderApiController {
 	@NewApiSign
 	@Inner(value = false)
 	@PostMapping(value = "order/static/precreate")
-	public NewApiRespDto<String> staticPrecreate(@RequestBody ApiReqDto<CreateStaticPayOrderReqDto> reqDto) {
+	public NewApiRespDto<String> staticPrecreate(@RequestBody NewApiReqDto<CreateStaticPayOrderReqDto> reqDto) {
 		log.info("线下订单预创建请求参数:{}", JSON.toJSON(reqDto));
 		return createOrderManager.createOrderOffline(reqDto);
 	}
@@ -93,7 +94,7 @@ public class OrderApiController {
 	@NewApiSign
 	@Inner(value = false)
 	@PostMapping(value = "order/pay/unifiedOrder")
-	public NewApiRespDto<String> payUnifiedorder(@RequestBody ApiReqDto<CreateUnionPayOrderReqDto> reqDto) {
+	public NewApiRespDto<String> payUnifiedorder(@RequestBody NewApiReqDto<CreateUnionPayOrderReqDto> reqDto) {
 		log.info("统一订单创建请求参数:{}", JSON.toJSON(reqDto));
 		return createOrderManager.createOrderUnifiedOrder(reqDto);
 	}
@@ -101,7 +102,7 @@ public class OrderApiController {
 	@NewApiSign
 	@Inner(value = false)
 	@PostMapping(value = "core/customer/login")
-	public NewApiRespDto<CustomerLoginResDto> customerLogin(@RequestBody ApiReqDto<CustomerLoginReqDto> reqDto) {
+	public NewApiRespDto<CustomerLoginResDto> customerLogin(@RequestBody NewApiReqDto<CustomerLoginReqDto> reqDto) {
 		log.info("用户登录请求:{}", JSON.toJSON(reqDto));
 		return customerLoginManager.service(reqDto.getContent());
 	}

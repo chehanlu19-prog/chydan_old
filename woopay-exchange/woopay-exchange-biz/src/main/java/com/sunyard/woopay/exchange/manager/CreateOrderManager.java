@@ -9,7 +9,7 @@ import com.kuye.chydan.service.order.dto.req.orderbizinfo.*;
 import com.kuye.chydan.service.order.dto.resp.orderbizinfo.OrderInfoRes;
 import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
-import com.sunyard.woopay.common.core.dto.ApiReqDto;
+import com.sunyard.woopay.common.core.dto.NewApiReqDto;
 import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.core.dto.NewResponseDto;
 import com.sunyard.woopay.common.core.util.BeanUtils;
@@ -75,15 +75,21 @@ public class CreateOrderManager {
 	 * @param reqDto
 	 * @return
 	 */
-	public NewApiRespDto<String> createOrderOnline(ApiReqDto<CreatePayOrderReqDto> reqDto) {
+	public NewApiRespDto<String> createOrderOnline(NewApiReqDto<CreatePayOrderReqDto> reqDto) {
 
 		reqDto.validateParam();
 
 		// 组装参数
 		CreateOrderReq createOrderReq = onlineBuildParams(reqDto);
 		log.info("线上创建订单入参：[{}]", JSONUtil.toJsonStr(createOrderReq));
-		SingleResponse<OrderInfoRes> orderResult = chydanOrderFeign.createOrder(createOrderReq, SecurityConstants.FROM_IN);
-		if (!orderResult.isSuccess()) {
+		SingleResponse<OrderInfoRes> orderResult = null;
+		try {
+			orderResult = chydanOrderFeign.createOrder(createOrderReq, SecurityConstants.FROM_IN);
+
+		} catch (Exception e) {
+			log.info("创建订单失败：{}", e.getMessage());
+		}
+		if (orderResult == null || !orderResult.isSuccess()) {
 			log.info("创建订单失败：{}", JSONUtil.toJsonStr(orderResult));
 			return NewApiRespDto.fail(NewResponseDto.failureResp(orderResult.getErrCode(), orderResult.getErrMessage()));
 		}
@@ -117,15 +123,21 @@ public class CreateOrderManager {
 	 * @param reqDto
 	 * @return
 	 */
-	public NewApiRespDto<String> createOrderOffline(ApiReqDto<CreateStaticPayOrderReqDto> reqDto) {
+	public NewApiRespDto<String> createOrderOffline(NewApiReqDto<CreateStaticPayOrderReqDto> reqDto) {
 
 		reqDto.validateParam();
 
 		// 组装参数
 		CreateOrderReq createOrderReq = offlineBuildParams(reqDto);
 		log.info("线下创建订单入参：[{}]", JSONUtil.toJsonStr(createOrderReq));
-		SingleResponse<OrderInfoRes> orderResult = chydanOrderFeign.createOrder(createOrderReq, SecurityConstants.FROM_IN);
-		if (!orderResult.isSuccess()) {
+		SingleResponse<OrderInfoRes> orderResult = null;
+		try {
+			orderResult = chydanOrderFeign.createOrder(createOrderReq, SecurityConstants.FROM_IN);
+
+		} catch (Exception e) {
+			log.info("创建订单失败：{}", e.getMessage());
+		}
+		if (orderResult == null || !orderResult.isSuccess()) {
 			log.info("创建订单失败：{}", JSONUtil.toJsonStr(orderResult));
 			return NewApiRespDto.fail(NewResponseDto.failureResp(orderResult.getErrCode(), orderResult.getErrMessage()));
 		}
@@ -147,15 +159,21 @@ public class CreateOrderManager {
 	 * @param reqDto
 	 * @return
 	 */
-	public NewApiRespDto<String> createOrderUnifiedOrder(ApiReqDto<CreateUnionPayOrderReqDto> reqDto) {
+	public NewApiRespDto<String> createOrderUnifiedOrder(NewApiReqDto<CreateUnionPayOrderReqDto> reqDto) {
 
 		reqDto.validateParam();
 
 		// 组装参数
 		CreateOrderReq createOrderReq = unifiedOrderBuildParams(reqDto);
 		log.info("统一创建订单入参：[{}]", JSONUtil.toJsonStr(createOrderReq));
-		SingleResponse<OrderInfoRes> orderResult = chydanOrderFeign.createOrder(createOrderReq, SecurityConstants.FROM_IN);
-		if (!orderResult.isSuccess()) {
+		SingleResponse<OrderInfoRes> orderResult = null;
+		try {
+			orderResult = chydanOrderFeign.createOrder(createOrderReq, SecurityConstants.FROM_IN);
+
+		} catch (Exception e) {
+			log.info("创建订单失败：{}", e.getMessage());
+		}
+		if (orderResult == null || !orderResult.isSuccess()) {
 			log.info("创建订单失败：{}", JSONUtil.toJsonStr(orderResult));
 			return NewApiRespDto.fail(NewResponseDto.failureResp(orderResult.getErrCode(), orderResult.getErrMessage()));
 		}
@@ -186,7 +204,7 @@ public class CreateOrderManager {
 	/**
 	 * token的User信息生成
 	 */
-	private WoopayTokenInfo createTokenUserInfo(ApiReqDto reqDto, String devcInfoStr, String orderId) {
+	private WoopayTokenInfo createTokenUserInfo(NewApiReqDto reqDto, String devcInfoStr, String orderId) {
 		return new WoopayTokenInfo(reqDto.getSourceType(), reqDto.getSourceId(), orderId,
 				devcInfoStr, DateUtils.format(new Date(), DateUtils.STYLE_YYYYMMDDHHMMSS_24));
 	}
@@ -194,7 +212,7 @@ public class CreateOrderManager {
 	/**
 	 * 创建参数：线上
 	 */
-	private CreateOrderReq onlineBuildParams(ApiReqDto<CreatePayOrderReqDto> reqDto) {
+	private CreateOrderReq onlineBuildParams(NewApiReqDto<CreatePayOrderReqDto> reqDto) {
 		CreatePayOrderReqDto orderReqDto = reqDto.getContent();
 		CreateOrderReq createOrderReq = new CreateOrderReq();
 		OrderInfo orderInfo = new OrderInfo();
@@ -208,7 +226,8 @@ public class CreateOrderManager {
 		orderInfo.setSubject(orderReqDto.getOrderInfo().getSubject());
 		orderInfo.setOrderSumAmt(orderReqDto.getOrderInfo().getSumAmt());
 		String var3 = OrderStageFlagEnum.getCodeByStr(orderReqDto.getOrderInfo().getDisableStg());
-		orderInfo.setDisableStg(var3);
+		orderInfo.setDisableStg(orderReqDto.getOrderInfo().getDisableStg());
+		orderInfo.setOrderType(var3);
 		orderInfo.setOverTime(orderReqDto.getOverTime());
 		CustomerInfo customerInfo = new CustomerInfo();
 		customerInfo.setCustomerId(orderReqDto.getCustomerId());
@@ -240,6 +259,9 @@ public class CreateOrderManager {
 		merchantInfo.setCancelUrl(orderReqDto.getQuitUrl());
 		merchantInfo.setNotifyUrl(orderReqDto.getNotifyUrl());
 
+		createOrderReq.setOrderInfo(orderInfo);
+		createOrderReq.setMerchantInfo(merchantInfo);
+		createOrderReq.setCustomerInfo(customerInfo);
 		return createOrderReq;
 	}
 
@@ -247,7 +269,7 @@ public class CreateOrderManager {
 	/**
 	 * 创建参数：线下
 	 */
-	private CreateOrderReq offlineBuildParams(ApiReqDto<CreateStaticPayOrderReqDto> reqDto) {
+	private CreateOrderReq offlineBuildParams(NewApiReqDto<CreateStaticPayOrderReqDto> reqDto) {
 		CreateStaticPayOrderReqDto orderReqDto = reqDto.getContent();
 		CreateOrderReq createOrderReq = new CreateOrderReq();
 		OrderInfo orderInfo = new OrderInfo();
@@ -258,7 +280,8 @@ public class CreateOrderManager {
 		orderInfo.setProductCode(ProductCodeEnum.STATIC_CODE.getCode());
 		orderInfo.setSubject(orderReqDto.getOrderInfo().getSubject());
 		orderInfo.setOrderSumAmt(orderReqDto.getOrderInfo().getSumAmt());
-		orderInfo.setDisableStg(OrderStageFlagEnum.FULL_PAY.getCode());
+		orderInfo.setOrderType(OrderStageFlagEnum.CHYDAN_PAY.getCode());
+		orderInfo.setDisableStg(OrderStageFlagEnum.CHYDAN_PAY.getOldCode());
 		if (orderReqDto.getExtendParams() != null) {
 			orderInfo.setExtendParams(JSONObject.parseObject(JSONObject.toJSONString(orderReqDto.getExtendParams())));
 		}
@@ -295,7 +318,7 @@ public class CreateOrderManager {
 	/**
 	 * 创建参数：统一
 	 */
-	private CreateOrderReq unifiedOrderBuildParams(ApiReqDto<CreateUnionPayOrderReqDto> reqDto) {
+	private CreateOrderReq unifiedOrderBuildParams(NewApiReqDto<CreateUnionPayOrderReqDto> reqDto) {
 		CreateUnionPayOrderReqDto orderReqDto = reqDto.getContent();
 		CreateOrderReq createOrderReq = new CreateOrderReq();
 		OrderInfo orderInfo = new OrderInfo();
@@ -309,7 +332,8 @@ public class CreateOrderManager {
 		orderInfo.setSubject(orderReqDto.getOrderInfo().getSubject());
 		orderInfo.setOrderSumAmt(orderReqDto.getOrderInfo().getSumAmt());
 		String var3 = OrderStageFlagEnum.getCodeByStr(orderReqDto.getOrderInfo().getDisableStg());
-		orderInfo.setDisableStg(var3);
+		orderInfo.setOrderType(var3);
+		orderInfo.setDisableStg(orderReqDto.getOrderInfo().getDisableStg());
 		orderInfo.setOverTime(orderReqDto.getOverTime());
 		if (orderReqDto.getExtendParams() != null) {
 			orderInfo.setExtendParams(JSONObject.parseObject(JSONObject.toJSONString(orderReqDto.getExtendParams())));
