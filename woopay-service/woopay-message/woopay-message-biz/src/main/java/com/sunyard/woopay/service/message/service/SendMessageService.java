@@ -1,7 +1,8 @@
 package com.sunyard.woopay.service.message.service;
 
-import com.sunyard.woopay.service.message.dto.MessageNotify;
-import com.sunyard.woopay.service.message.dto.MessageNotifyResult;
+import com.kuye.chydan.service.message.dto.MessageNotifyDto;
+import com.kuye.chydan.service.message.dto.MessageNotifyResult;
+import com.kuye.chydan.service.message.dto.NotifyTaskDto;
 import com.sunyard.woopay.service.message.entity.NotifyTask;
 
 /**
@@ -17,7 +18,7 @@ public interface SendMessageService {
 	 * @param messageNotify
 	 * @return
 	 */
-	MessageNotifyResult dealSendResult(MessageNotifyResult result, MessageNotify messageNotify);
+	MessageNotifyResult dealSendResult(MessageNotifyResult result, MessageNotifyDto messageNotify);
 
     /**
      * 判断是否重发
@@ -25,7 +26,7 @@ public interface SendMessageService {
      * @param messageNotify
      * @return
      */
-    boolean retry(MessageNotify messageNotify);
+    boolean retry(MessageNotifyDto messageNotify);
 
     /**
      * 获取下次通知时间间隔
@@ -33,7 +34,7 @@ public interface SendMessageService {
      * @param messageNotify
      * @return
      */
-    int getNextNotifyTime(MessageNotify messageNotify);
+    int getNextNotifyTime(MessageNotifyDto messageNotify);
 
     /**
      * 设置通知任务为失败
@@ -41,7 +42,7 @@ public interface SendMessageService {
      * @param task
      * @return
      */
-    boolean failTask(NotifyTask task);
+    boolean failTask(NotifyTaskDto task);
 
     /**
      * 是否剩余重试次数
@@ -49,5 +50,5 @@ public interface SendMessageService {
      * @param messageNotify
      * @return
      */
-    boolean retryCountResidue(MessageNotify messageNotify);
+    boolean retryCountResidue(MessageNotifyDto messageNotify);
 }

@@ -19,11 +19,11 @@ package com.sunyard.woopay.service.message.service.impl;
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.kuye.chydan.service.message.dto.MessageNotifyDto;
+import com.kuye.chydan.service.message.dto.MessageNotifyResult;
 import com.sunyard.woopay.common.core.util.HttpTools;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.service.message.enums.JudgeTyoeEnum;
-import com.sunyard.woopay.service.message.dto.MessageNotify;
-import com.sunyard.woopay.service.message.dto.MessageNotifyResult;
 import com.sunyard.woopay.service.message.entity.DataRule;
 import com.sunyard.woopay.service.message.exception.MessageNotifyException;
 import com.sunyard.woopay.service.message.mapper.DataRuleMapper;
@@ -53,7 +53,7 @@ import java.io.Writer;
 public class DataRuleServiceImpl extends ServiceImpl<DataRuleMapper, DataRule> implements DataRuleService {
 
 	@Override
-	public MessageNotifyResult sendMessageByDataRule(MessageNotify messageNotify, String reqContent){
+	public MessageNotifyResult sendMessageByDataRule(MessageNotifyDto messageNotify, String reqContent){
 		MessageNotifyResult result = null;
 		try {
 			String url = messageNotify.getEventParam().getAddress();

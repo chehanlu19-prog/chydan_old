@@ -17,10 +17,9 @@
 
 package com.sunyard.woopay.service.message.controller;
 
+import com.kuye.chydan.service.message.dto.MessageNotifyRequestDto;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
-import com.sunyard.woopay.service.message.dto.MessageNotifyRequestDto;
-import com.sunyard.woopay.service.message.dto.MessageNotifyResponseDto;
 import com.sunyard.woopay.service.message.manager.MessageNotifyManager;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;

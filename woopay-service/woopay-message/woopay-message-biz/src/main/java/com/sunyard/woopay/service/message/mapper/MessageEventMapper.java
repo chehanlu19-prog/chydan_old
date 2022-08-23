@@ -20,7 +20,6 @@ package com.sunyard.woopay.service.message.mapper;
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
 import com.sunyard.woopay.service.message.entity.MessageEvent;
 import org.apache.ibatis.annotations.Mapper;
-import org.springframework.stereotype.Repository;
 
 /**
  * 消息事件

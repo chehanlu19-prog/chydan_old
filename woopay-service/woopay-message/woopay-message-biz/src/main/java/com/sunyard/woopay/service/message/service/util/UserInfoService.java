@@ -19,7 +19,6 @@ package com.sunyard.woopay.service.message.service.util;
 
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.sunyard.woopay.service.message.entity.SignRule;
 import com.sunyard.woopay.service.message.entity.UserInfo;
 
 import java.util.List;
@@ -34,5 +33,5 @@ import java.util.List;
 public interface UserInfoService extends IService<UserInfo> {
 
 
-	List<UserInfo> selectUserListByTemplateId(String emailTemplateId,String userType);
+	List<UserInfo> selectUserListByTemplateId(String emailTemplateId, String userType);
 }

@@ -5,15 +5,12 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.util.DateUtils;
 import com.sunyard.woopay.common.core.util.StringUtils;
-import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
 import com.sunyard.woopay.data.entity.*;
 import com.sunyard.woopay.data.mapper.*;
 import com.sunyard.woopay.data.po.CusumQueryResultPo;
 import com.sunyard.woopay.data.po.FinanceControlQueryResultPo;
 import com.sunyard.woopay.data.po.MchDetailResultPo;
 import com.sunyard.woopay.data.po.TrxQueryResultPo;
-import com.sunyard.woopay.service.account.dto.data.CorporationInfo;
-import com.sunyard.woopay.service.core.entity.RetailerBussPo;
 import com.sunyard.woopay.service.recon.service.DataboardService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
@@ -237,8 +234,8 @@ public class DataboardServiceImpl implements DataboardService {
 					}
 					for(CoreOrganExpandInfo organExpInfo:organExpInfoList){
 						if("CorporationInfo".equals(organExpInfo.getParamName())){
-							CorporationInfo corporationInfo = JSONUtil.toBean(JSONUtil.toJsonStr(organExpInfo.getParamValue()), CorporationInfo.class);
-							databoardMchDetail.setMerchantMainName(corporationInfo.getCorporationName());
+//							CorporationInfo corporationInfo = JSONUtil.toBean(JSONUtil.toJsonStr(organExpInfo.getParamValue()), CorporationInfo.class);
+//							databoardMchDetail.setMerchantMainName(corporationInfo.getCorporationName());
 						}
 					}
 				}else if("01".equals(coreOrganInfo.getUserType())){
@@ -252,8 +249,8 @@ public class DataboardServiceImpl implements DataboardService {
 					}
 					for(CoreOrganExpandInfo organExpInfo:organExpInfoList){
 						if("RetailerBussInfo".equals(organExpInfo.getParamName())){
-							RetailerBussPo retailerBussPo = JSONUtil.toBean(JSONUtil.toJsonStr(organExpInfo.getParamValue()), RetailerBussPo.class);
-							databoardMchDetail.setMerchantMainName(retailerBussPo.getRetailerName());
+//							RetailerBussPo retailerBussPo = JSONUtil.toBean(JSONUtil.toJsonStr(organExpInfo.getParamValue()), RetailerBussPo.class);
+//							databoardMchDetail.setMerchantMainName(retailerBussPo.getRetailerName());
 						}
 					}
 				}

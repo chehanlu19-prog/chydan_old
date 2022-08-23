@@ -20,15 +20,12 @@ package com.sunyard.woopay.data.mapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
 import com.sunyard.woopay.data.dto.resp.order.board.FinanceControlQueryListRespDto;
-import com.sunyard.woopay.data.entity.CrRepaymentPlan;
 import com.sunyard.woopay.data.entity.DataboardFinanceControl;
 import com.sunyard.woopay.data.entity.OrderLogRefund;
 import com.sunyard.woopay.data.po.FinanceControlQueryResultPo;
 import com.sunyard.woopay.data.po.order.board.QueryDataBoardFinancePo;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
-
-import java.util.List;
 
 /**
  * 金融监控看板
@@ -45,7 +42,7 @@ public interface DataboardFinanceControlMapper extends WoopayBaseMapper<Databoar
 	/**
 	 * 查询在当日逾期的订单
 	 */
-	List<CrRepaymentPlan> repaymentList(@Param("funderId")String funderId, @Param("merchantId")String merchantId, @Param("exeDate")String exeDate);
+//	List<CrRepaymentPlan> repaymentList(@Param("funderId")String funderId,@Param("merchantId")String merchantId, @Param("exeDate")String exeDate);
 	/**
 	 * 查询当日在逾期状态的金额
 	 */
@@ -53,7 +50,7 @@ public interface DataboardFinanceControlMapper extends WoopayBaseMapper<Databoar
 	/**
 	 * 查询订单是否逾期过
 	 */
-	List<CrRepaymentPlan> ovdOrder(@Param("payOrderId")String payOrderId,@Param("currentDay")String currentDay,@Param("customerId")String customerId,@Param("planRepayDate")String planRepayDate);
+//	List<CrRepaymentPlan> ovdOrder(@Param("payOrderId")String payOrderId,@Param("currentDay")String currentDay,@Param("customerId")String customerId,@Param("planRepayDate")String planRepayDate);
 	/**
 	 * 当日放款金额
 	 */
@@ -107,7 +104,7 @@ public interface DataboardFinanceControlMapper extends WoopayBaseMapper<Databoar
 	 * 当日需回购金额
 	 */
 	String todayBaybackAmt(@Param("payOrderId")String payOrderId,@Param("currentDay")String currentDay);
-	List<CrRepaymentPlan> repaymentBayBack(@Param("funderId")String funderId,@Param("merchantId")String merchantId, @Param("sixDate")String sixDate, @Param("exeDate")String exeDate);
+//	List<CrRepaymentPlan> repaymentBayBack(@Param("funderId")String funderId,@Param("merchantId")String merchantId, @Param("sixDate")String sixDate, @Param("exeDate")String exeDate);
 
 
 }

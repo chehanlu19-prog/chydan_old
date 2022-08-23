@@ -19,9 +19,10 @@ package com.sunyard.woopay.service.message.service;
 
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.sunyard.woopay.service.message.dto.MessageNotifyRequestDto;
+import com.kuye.chydan.service.message.dto.MessageNotifyRequestDto;
 import com.sunyard.woopay.service.message.entity.MessageEvent;
 import com.sunyard.woopay.service.message.entity.NotifyTask;
+
 
 /**
  * 消息事件通知任务

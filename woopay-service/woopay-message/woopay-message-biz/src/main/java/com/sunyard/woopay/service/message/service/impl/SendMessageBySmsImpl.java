@@ -1,10 +1,10 @@
 package com.sunyard.woopay.service.message.service.impl;
 
+import com.kuye.chydan.service.message.dto.MessageNotifyDto;
+import com.kuye.chydan.service.message.dto.MessageNotifyResult;
+import com.kuye.chydan.service.message.dto.SmsReqDto;
 import com.sunyard.woopay.common.core.util.JsonUtil;
 import com.sunyard.woopay.common.core.util.StringUtils;
-import com.sunyard.woopay.service.message.dto.MessageNotify;
-import com.sunyard.woopay.service.message.dto.MessageNotifyResult;
-import com.sunyard.woopay.service.message.dto.SmsReqDto;
 import com.sunyard.woopay.service.message.service.DataRuleService;
 import com.sunyard.woopay.service.message.service.SendMessageByRouteService;
 import com.sunyard.woopay.service.message.service.SendMessageService;
@@ -48,12 +48,12 @@ public class SendMessageBySmsImpl implements SendMessageByRouteService {
 
 
 	@Override
-	public MessageNotifyResult sendMessageByRoute(MessageNotify messageNotify) {
+	public MessageNotifyResult sendMessageByRoute(MessageNotifyDto messageNotify) {
 		MessageNotifyResult result = null;
 		//1.组装短信发送请求参数
 		SmsReqDto smsReqDto = pageSmsReqDto(messageNotify);
 		//2.请求参数校验
-		smsReqDto.validateParam();
+//		smsReqDto.validateParam();
 		//3.发送短信
 		String reqJson = JsonUtil.beanToJsonAsStr(smsReqDto);
 		//短信通知将发向短信平台的请求参数放置到事件内容中
@@ -72,7 +72,7 @@ public class SendMessageBySmsImpl implements SendMessageByRouteService {
 	 * @param messageNotify
 	 * @return
 	 */
-	private SmsReqDto pageSmsReqDto(MessageNotify messageNotify) {
+	private SmsReqDto pageSmsReqDto(MessageNotifyDto messageNotify) {
 		SmsReqDto smsReqDto = new SmsReqDto();
 		String content = StringUtils.dealTemplate(messageNotify.getMessageEvent().getSmsTemplate().getTemplateContent(),messageNotify.getEventParam().getTemplateParam());
 		smsReqDto.setAppid(appid);

@@ -1,13 +1,13 @@
 package com.sunyard.woopay.service.message.service.impl;
 
 import cn.hutool.json.JSONUtil;
+import com.kuye.chydan.service.message.dto.MessageNotifyDto;
+import com.kuye.chydan.service.message.dto.MessageNotifyResult;
+import com.kuye.chydan.service.message.dto.RouteRuleDto;
 import com.rabbitmq.client.Channel;
 import com.sunyard.woopay.service.message.config.MessageNotifyMQConfig;
 import com.sunyard.woopay.service.message.config.SendMessageQueryConfig;
-import com.sunyard.woopay.service.message.dto.MessageNotify;
-import com.sunyard.woopay.service.message.dto.MessageNotifyResult;
 import com.sunyard.woopay.service.message.entity.NotifyTask;
-import com.sunyard.woopay.service.message.entity.RouteRule;
 import com.sunyard.woopay.service.message.factory.ServiceComFactory;
 import com.sunyard.woopay.service.message.mapper.NotifyTaskMapper;
 import com.sunyard.woopay.service.message.rabbitMq.servcie.RabbitService;
@@ -64,7 +64,7 @@ public class ReadMessageFromQueueServiceImpl {
 	@RabbitListener(queues="${notify.queue.name}")
 	@RabbitHandler
     public void notify(String messageContent, Channel channel, Message message) throws IOException {
-		MessageNotify messageNotify = JSONUtil.toBean(JSONUtil.parseObj(messageContent), MessageNotify.class);
+		MessageNotifyDto messageNotify = JSONUtil.toBean(JSONUtil.parseObj(messageContent), MessageNotifyDto.class);
 		if(messageNotify == null){
 			log.error("队列中消息内容不存在！！！");
 			return;
@@ -75,7 +75,7 @@ public class ReadMessageFromQueueServiceImpl {
 			// 通知次数
 			int notifyCount = messageNotify.getNotifyCount();
 			// 发送规则
-			RouteRule routeRule = messageNotify.getMessageEvent().getRouteRule();
+			RouteRuleDto routeRule = messageNotify.getMessageEvent().getRouteRule();
 			// 路由规则
 			String routeCompnent = routeRule.getRouteComponent();
 			SendMessageByRouteService sendMessageByRouteService = serviceFactory.getBean(

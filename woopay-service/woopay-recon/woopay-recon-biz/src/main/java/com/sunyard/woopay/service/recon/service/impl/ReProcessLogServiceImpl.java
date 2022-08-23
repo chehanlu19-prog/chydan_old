@@ -29,7 +29,6 @@ import com.sunyard.woopay.data.entity.*;
 import com.sunyard.woopay.data.mapper.OrderLogPayMapper;
 import com.sunyard.woopay.data.mapper.OrderLogRefundMapper;
 import com.sunyard.woopay.data.mapper.ReProcessLogMapper;
-import com.sunyard.woopay.service.recon.dto.MessageNotifyDto;
 import com.sunyard.woopay.service.recon.manager.SendMessageNotify;
 import com.sunyard.woopay.service.recon.service.ReGalleryPlatDataService;
 import com.sunyard.woopay.service.recon.service.ReOrderPlatDataService;

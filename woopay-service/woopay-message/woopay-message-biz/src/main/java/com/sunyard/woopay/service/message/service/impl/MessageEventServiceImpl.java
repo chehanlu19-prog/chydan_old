@@ -21,7 +21,6 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.service.message.entity.MessageEvent;
 import com.sunyard.woopay.service.message.mapper.MessageEventMapper;
 import com.sunyard.woopay.service.message.service.MessageEventService;
-import org.apache.ibatis.annotations.Mapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 

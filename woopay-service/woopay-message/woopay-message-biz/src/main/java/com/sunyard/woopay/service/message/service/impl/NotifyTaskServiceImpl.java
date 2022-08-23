@@ -19,16 +19,19 @@ package com.sunyard.woopay.service.message.service.impl;
 
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.kuye.chydan.service.message.dto.MessageEventDto;
+import com.kuye.chydan.service.message.dto.MessageNotifyDto;
+import com.kuye.chydan.service.message.dto.MessageNotifyRequestDto;
+import com.kuye.chydan.service.message.dto.NotifyTaskDto;
 import com.sunyard.woopay.service.message.config.MessageNotifyMQConfig;
 import com.sunyard.woopay.service.message.config.SendMessageQueryConfig;
-import com.sunyard.woopay.service.message.enums.TaskDealResultEnum;
-import com.sunyard.woopay.service.message.dto.MessageNotify;
-import com.sunyard.woopay.service.message.dto.MessageNotifyRequestDto;
 import com.sunyard.woopay.service.message.entity.MessageEvent;
 import com.sunyard.woopay.service.message.entity.NotifyTask;
+import com.sunyard.woopay.service.message.enums.TaskDealResultEnum;
 import com.sunyard.woopay.service.message.mapper.NotifyTaskMapper;
 import com.sunyard.woopay.service.message.rabbitMq.servcie.RabbitService;
 import com.sunyard.woopay.service.message.service.NotifyTaskService;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
@@ -54,7 +57,12 @@ public class NotifyTaskServiceImpl extends ServiceImpl<NotifyTaskMapper, NotifyT
 	@Async
 	@Override
 	public void execute(NotifyTask task, MessageEvent messageEvent, MessageNotifyRequestDto messageNotifyRequestDto) {
-		MessageNotify messageNotify = new MessageNotify(task, messageEvent,messageNotifyRequestDto);
+
+		NotifyTaskDto notifyTask = new NotifyTaskDto();
+		BeanUtils.copyProperties(task,notifyTask);
+		MessageEventDto messageEventDto = new MessageEventDto();
+		BeanUtils.copyProperties(messageEvent,messageEventDto);
+		MessageNotifyDto messageNotify = new MessageNotifyDto(notifyTask, messageEventDto,messageNotifyRequestDto);
 		String messageContent = JSONUtil.toJsonStr(messageNotify);
         //发送通知消息
 		rabbitService.sendMsgDelay(mqExchangeConfig.getExchangeName(), config.getRouteKey(), messageContent, 0);

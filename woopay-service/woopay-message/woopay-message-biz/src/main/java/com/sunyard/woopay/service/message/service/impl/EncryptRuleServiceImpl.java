@@ -19,9 +19,10 @@ package com.sunyard.woopay.service.message.service.impl;
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.kuye.chydan.service.message.dto.EncryptRuleDto;
+import com.kuye.chydan.service.message.dto.SignRSAParam;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.service.message.enums.EncryptTypeEnum;
-import com.sunyard.woopay.service.message.dto.SignRSAParam;
 import com.sunyard.woopay.service.message.entity.EncryptRule;
 import com.sunyard.woopay.service.message.exception.MessageNotifyException;
 import com.sunyard.woopay.service.message.mapper.EncryptRuleMapper;
@@ -29,6 +30,7 @@ import com.sunyard.woopay.service.message.service.EncryptRuleService;
 import com.sunyard.woopay.service.message.util.AesUtil;
 import com.sunyard.woopay.service.message.util.Base64Util;
 import com.sunyard.woopay.service.message.util.RSAUtil;
+import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 
 /**
@@ -58,7 +60,9 @@ public class EncryptRuleServiceImpl extends ServiceImpl<EncryptRuleMapper, Encry
 			return contentJson;
 		}
 		//校验加密规则配置是否正确完善
-		validateParamRule(encryptRule, contentJson, "0",signRSAParam);
+		EncryptRuleDto encryptRuleDto = new EncryptRuleDto();
+		BeanUtils.copyProperties(encryptRule,encryptRuleDto);
+		validateParamRule(encryptRuleDto, contentJson, "0",signRSAParam);
 		//将报文内容转化为json对象
 		JSONObject jsonObject = JSONUtil.parseObj(contentJson);
 		//获取加密字段名
@@ -105,7 +109,7 @@ public class EncryptRuleServiceImpl extends ServiceImpl<EncryptRuleMapper, Encry
 		return result;
 	}
 
-	private void validateParamRule(EncryptRule encryptRule, String contentJson, String flag,SignRSAParam signRSAParam) {
+	private void validateParamRule(EncryptRuleDto encryptRule, String contentJson, String flag,SignRSAParam signRSAParam) {
 		if (EncryptTypeEnum.get(encryptRule.getEncryptType()) == null) {
 			throw new MessageNotifyException("encryptType_error", "加密类型配置有误");
 		}
@@ -169,7 +173,7 @@ public class EncryptRuleServiceImpl extends ServiceImpl<EncryptRuleMapper, Encry
 	 * @return
 	 */
 	@Override
-	public String decryptRespParam(SignRSAParam signRSAParam,EncryptRule encryptRule, String resultJson) {
+	public String decryptRespParam(SignRSAParam signRSAParam,EncryptRuleDto encryptRule, String resultJson) {
 		if (encryptRule == null) {
 			throw new MessageNotifyException("encryptRule_no_error", "加密规则未配置");
 		}

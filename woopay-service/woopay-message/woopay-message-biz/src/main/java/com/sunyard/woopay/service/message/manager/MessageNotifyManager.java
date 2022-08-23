@@ -1,15 +1,16 @@
 package com.sunyard.woopay.service.message.manager;
 
 import cn.hutool.json.JSONUtil;
+import com.kuye.chydan.service.message.dto.EmailUserDto;
+import com.kuye.chydan.service.message.dto.MessageNotifyRequestDto;
+import com.kuye.chydan.service.message.dto.MessageNotifyResponseDto;
+import com.kuye.chydan.service.message.dto.UserInfoDto;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
-import com.sunyard.woopay.service.message.enums.*;
-import com.sunyard.woopay.service.message.dto.EmailUserDto;
-import com.sunyard.woopay.service.message.dto.MessageNotifyRequestDto;
-import com.sunyard.woopay.service.message.dto.MessageNotifyResponseDto;
 import com.sunyard.woopay.service.message.entity.MessageEvent;
 import com.sunyard.woopay.service.message.entity.NotifyTask;
 import com.sunyard.woopay.service.message.entity.UserInfo;
+import com.sunyard.woopay.service.message.enums.*;
 import com.sunyard.woopay.service.message.exception.MessageNotifyException;
 import com.sunyard.woopay.service.message.service.EncryptRuleService;
 import com.sunyard.woopay.service.message.service.MessageEventService;
@@ -17,10 +18,13 @@ import com.sunyard.woopay.service.message.service.NotifyTaskService;
 import com.sunyard.woopay.service.message.service.SignRuleService;
 import com.sunyard.woopay.service.message.service.util.UserInfoService;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.BeanClassLoaderAware;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -89,7 +93,7 @@ public class MessageNotifyManager {
 
 
 
-	private NotifyTask pack(MessageNotifyRequestDto messageNotifyRequest, MessageEvent messageEvent,String messageContent) {
+	private NotifyTask pack(MessageNotifyRequestDto messageNotifyRequest, MessageEvent messageEvent, String messageContent) {
 		NotifyTask task = new NotifyTask();
         task.setTaskId(sequence.nextNo());
         task.setEventId(messageEvent.getEventId());
@@ -123,8 +127,13 @@ public class MessageNotifyManager {
 			EmailUserDto emailUserDto = new EmailUserDto();
 			List<UserInfo> senUserInfoList = userInfoService.selectUserListByTemplateId(messageEvent.getEmailTemplate().getEmailTemplateId(),UserTypeEnum.SENDER.getCode());
 			List<UserInfo> ccUserInfoList = userInfoService.selectUserListByTemplateId(messageEvent.getEmailTemplate().getEmailTemplateId(),UserTypeEnum.CC.getCode());
-			emailUserDto.setSenderList(senUserInfoList);
-			emailUserDto.setCcList(ccUserInfoList);
+			List<UserInfoDto> senUserInfoDtos = new ArrayList<>();
+			List<UserInfoDto> ccUserInfoDtos = new ArrayList<>();
+			BeanUtils.copyProperties(senUserInfoList,senUserInfoDtos);
+			BeanUtils.copyProperties(ccUserInfoList,ccUserInfoDtos);
+
+			emailUserDto.setSenderList(senUserInfoDtos);
+			emailUserDto.setCcList(ccUserInfoDtos);
 			String userStr = JSONUtil.toJsonStr(emailUserDto);
 			messageNotifyRequest.getEventParam().setAddress(userStr);
 		}

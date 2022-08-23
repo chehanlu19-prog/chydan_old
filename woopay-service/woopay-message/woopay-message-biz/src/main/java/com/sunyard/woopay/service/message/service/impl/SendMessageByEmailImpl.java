@@ -1,10 +1,10 @@
 package com.sunyard.woopay.service.message.service.impl;
 
+import com.kuye.chydan.service.message.dto.EmailUserDto;
+import com.kuye.chydan.service.message.dto.MessageNotifyDto;
+import com.kuye.chydan.service.message.dto.MessageNotifyResult;
 import com.sunyard.woopay.common.core.util.JsonUtil;
 import com.sunyard.woopay.common.core.util.StringUtils;
-import com.sunyard.woopay.service.message.dto.EmailUserDto;
-import com.sunyard.woopay.service.message.dto.MessageNotify;
-import com.sunyard.woopay.service.message.dto.MessageNotifyResult;
 import com.sunyard.woopay.service.message.service.SendMessageByRouteService;
 import com.sunyard.woopay.service.message.service.SendMessageService;
 import com.sunyard.woopay.service.message.util.MailUtils;
@@ -27,7 +27,7 @@ public class SendMessageByEmailImpl implements SendMessageByRouteService {
 	private SendMessageService sendMessageService;
 
 	@Override
-	public MessageNotifyResult sendMessageByRoute(MessageNotify messageNotify) {
+	public MessageNotifyResult sendMessageByRoute(MessageNotifyDto messageNotify) {
 		MessageNotifyResult result = new MessageNotifyResult(false,"邮件发送失败！");
 		try{
 			log.info("开始进入发送邮件流程...");
