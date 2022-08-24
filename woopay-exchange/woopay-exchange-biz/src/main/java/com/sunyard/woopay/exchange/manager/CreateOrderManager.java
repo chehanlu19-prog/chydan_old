@@ -276,7 +276,11 @@ public class CreateOrderManager {
 		CreateStaticPayOrderReqDto orderReqDto = reqDto.getContent();
 		CreateOrderReq createOrderReq = new CreateOrderReq();
 		OrderInfo orderInfo = new OrderInfo();
-		orderInfo.setOutOrderId(sequence.nextNo());
+		String outOrderId = orderReqDto.getOutOrderId();
+		if (StringUtils.isEmpty(outOrderId)) {
+			outOrderId = sequence.nextNo();
+		}
+		orderInfo.setOutOrderId(outOrderId);
 		orderInfo.setSourceType(reqDto.getSourceType());
 		orderInfo.setSourceId(reqDto.getSourceId());
 		orderInfo.setOrderSource(OrderSourceEnums.ORDER_CHYDAN_APP.getCode());
@@ -315,6 +319,9 @@ public class CreateOrderManager {
 		if (orderReqDto.getScenesInfo() != null) {
 			merchantInfo.setStoreInfo(new StoreInfo(orderReqDto.getScenesInfo().getStoreId(), orderReqDto.getScenesInfo().getStoreName()));
 		}
+		createOrderReq.setOrderInfo(orderInfo);
+		createOrderReq.setCustomerInfo(customerInfo);
+		createOrderReq.setMerchantInfo(merchantInfo);
 		return createOrderReq;
 	}
 
@@ -372,6 +379,9 @@ public class CreateOrderManager {
 		merchantInfo.setNotifyUrl(orderReqDto.getNotifyUrl());
 
 
+		createOrderReq.setOrderInfo(orderInfo);
+		createOrderReq.setCustomerInfo(customerInfo);
+		createOrderReq.setMerchantInfo(merchantInfo);
 		return createOrderReq;
 	}
 

@@ -24,6 +24,7 @@ import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
 import com.sunyard.woopay.common.core.constant.enums.BlngSrcTpEnum;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.constant.enums.OrganTypeEnum;
+import com.sunyard.woopay.common.core.constant.enums.UserTypeEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.data.resolver.ParamResolver;
@@ -165,7 +166,9 @@ public class CoreOrganInfoServiceImpl extends ServiceImpl<CoreOrganInfoMapper, C
 	@Override
 	public CoreOrganInfo queryOrgInfo(CoreOrganInfo coreOrganInfo) {
 		QueryWrapper<CoreOrganInfo> queryWrapper = new QueryWrapper<>();
-		queryWrapper.eq("ORGAN_ID", coreOrganInfo.getOrganId());
+		if(!"P".equals(coreOrganInfo.getType())){
+			queryWrapper.eq("ORGAN_ID", coreOrganInfo.getOrganId());
+		}
 		queryWrapper.eq("TYPE", coreOrganInfo.getType());
 		queryWrapper.eq("DELETED_FLAG", DeletedFlagEnum.DEFAULT.getCode());
 		return baseMapper.selectOne(queryWrapper);

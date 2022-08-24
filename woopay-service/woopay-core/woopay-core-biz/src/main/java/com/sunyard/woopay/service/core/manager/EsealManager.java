@@ -46,7 +46,7 @@ public class EsealManager {
 	@Autowired
 	private OrderEsealCustInfoService orderEsealCustInfoService;
 
-	@Autowired(required = false)
+	@Autowired
 	private BestSignService bestSignService;
 
 	@Autowired
@@ -57,8 +57,6 @@ public class EsealManager {
 
 	@Autowired(required = false)
 	private ChydanMessageNotifyFeign messageNotifyFeign;
-
-
 
 	@Value("${bestSign.userRegUrl}")
 	private String userRegUrl;
@@ -74,6 +72,7 @@ public class EsealManager {
 
 	@Value("${bestSign.tempDir}")
 	private String tempDir;
+
 
 	@Autowired
 	private WechatManager wechatManager;
@@ -115,12 +114,6 @@ public class EsealManager {
 				R queryEntCertResp = queryCustCert(orderEsealCustInfo);
 				if (queryEntCertResp.isSuccess()) {
 					//客户新用户通知
-					/*MessageNotifyRequestDto sendMessageNotifyReqDto = new MessageNotifyRequestDto();
-					sendMessageNotifyReqDto.setEventId("EventId_00014");
-					EventParam eventParam = new EventParam();
-					eventParam.setAddress(customerInf.getPhoneNumber());
-					sendMessageNotifyReqDto.setEventParam(eventParam);
-					messageNotifyFeign.sendNotify(sendMessageNotifyReqDto,SecurityConstants.FROM_IN);*/
 					sendMsg(reqDto, customerInf);
 					return R.ok(custEsealQueryRespDto);
 				}
@@ -147,7 +140,7 @@ public class EsealManager {
 			//查询个人电子签章信息表
 			OrderEsealCustInfo custEsealQuery = orderEsealCustInfoService.getOne(custEseal);
 			custEsealQueryRespDto.setDownloadStatus(custEsealQuery.getDownloadStatus());//返回下载状态
-			log.info("注册个人用户并申请证书入参：{}", custEsealRegDto);
+			log.info("注册个人用户并申请证书入参：{}{}", custEsealRegDto,userRegUrl);
 			JSONObject bestSignResp = bestSignService.bestSign(userRegUrl, (JSONObject) JSONObject.toJSON(custEsealRegDto));
 			if (bestSignResp.getIntValue("errno") != 0 || null == bestSignResp.getJSONObject("data")) {
 				//更新个人电子签章信息--申请失败
@@ -192,13 +185,6 @@ public class EsealManager {
 			//两个参数
 
 			String linkUrlStr = wechatManager.getUrlLink();
-			/*if (linkUrl.isFail()) {
-				//这里就短信发送失败
-				log.error("获取跳转链接地址失败,新用户短信通知失败,流程结束.{}", linkUrl.getData());
-				return;
-			}*/
-			//首页跳转链接
-//			String linkUrlStr = linkUrl.getData();
 			if (StringUtils.isNotEmpty(linkUrlStr)) {
 				paramMap.put("homeAddr", linkUrlStr);
 				//商户名称
@@ -212,22 +198,18 @@ public class EsealManager {
 				//更新用户表
 				String nowDate = DateUtils.format(new Date(), "yyyyMMddHHmmss");
 				String expireTime = DateUtils.addDate(nowDate, 30, DateUtils.STYLE_YYYYMMDDHHMMSS_24);
-
 				ExtDto extUpdate = new ExtDto();
 				extUpdate.setUrl_link(linkUrlStr);
 				extUpdate.setExpireDate(expireTime);
 				CoreCustomerInf customerUpdate = new CoreCustomerInf();
 				customerUpdate.setCustomerId(reqDto.getCustomerId());
 				customerUpdate.setExt(JSONObject.toJSONString(extUpdate));
-//				customerUpdate.setExt(extUpdate);
 				log.info("更新客户信息表入参{}", customerUpdate);
 				coreCustomerInfService.updateById(customerUpdate);
-//				coreFeign.updateCustomerInfo(customerUpdate, SecurityConstants.FROM_IN);
 			}
 		} catch (Exception e) {
 			log.error("新用户短信通知失败,流程结束.{}", e.getMessage());
 		}
-
 	}
 
 	/**
