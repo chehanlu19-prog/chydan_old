@@ -47,6 +47,7 @@ public class BestSignServiceImpl implements BestSignService {
 	/**
 	 * 上上签公共入口post
 	 */
+	@Override
 	public JSONObject bestSign(String requestUrl, JSONObject requestBody) {
 		try {
 			log.info("调上上签接口入参{}", requestBody);
@@ -77,6 +78,7 @@ public class BestSignServiceImpl implements BestSignService {
 	/**
 	 * 下载签章图片
 	 */
+	@Override
 	public boolean signatureImageDownload(String account){
 		// 组装url参数
 		String urlParams = "account="+account+"&imageName="+"default";

@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
  * @Date : 2022/07/05 15:48
  * @Version : 1.0
  */
-@Service(value = "rpcService")
+@Service
 @Slf4j
 public class RpcServiceImpl implements RpcService {
 

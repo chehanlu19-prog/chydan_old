@@ -9,7 +9,6 @@ import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;
 import org.springframework.cloud.client.SpringCloudApplication;
 import org.springframework.context.annotation.ComponentScan;
-import org.springframework.context.annotation.ComponentScans;
 import org.springframework.context.annotation.Import;
 
 /**
@@ -24,6 +23,7 @@ import org.springframework.context.annotation.Import;
 @EnableWoopayResourceServer
 @Import(SpringContextHolder.class)
 @MapperScan(basePackages={"com.sunyard.woopay.data.mapper","com.sunyard.woopay.common.rpc"})
+@ComponentScan(basePackages = {"com.sunyard.woopay.service.core","com.sunyard.woopay.common.rpc"})
 public class WoopayCoreApplication {
     public static void main(String[] args) {
         System.setProperty("nacos.logging.default.config.enabled","false");
