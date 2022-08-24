@@ -43,6 +43,7 @@ public enum OrderPayDealError implements EnumAware {
 	REPAY_PLAN_ID_IS_REPEAT("40001055","有重复的还款计划编号"),
 	REPAY_PLAN_CREATE_ERROR("40001058","生成借据还款计划及额度扣除异常"),
 
+	SYSTEM_ERROR("40001099","系统异常"),
 
 
 	;

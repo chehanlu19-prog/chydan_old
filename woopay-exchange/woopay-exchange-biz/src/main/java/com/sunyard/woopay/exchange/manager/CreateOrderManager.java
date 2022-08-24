@@ -19,6 +19,7 @@ import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.common.sign.dto.WoopayTokenInfo;
 import com.sunyard.woopay.common.sign.service.TokenService;
 import com.sunyard.woopay.exchange.dto.order.create.*;
+import com.sunyard.woopay.exchange.enums.OrderPayDealError;
 import com.sunyard.woopay.exchange.enums.OrderSourceEnums;
 import com.sunyard.woopay.exchange.enums.OrderStageFlagEnum;
 import com.sunyard.woopay.exchange.enums.ProductCodeEnum;
@@ -87,7 +88,9 @@ public class CreateOrderManager {
 			orderResult = chydanOrderFeign.createOrder(createOrderReq, SecurityConstants.FROM_IN);
 
 		} catch (Exception e) {
-			log.info("创建订单失败：{}", e.getMessage());
+			log.info("创建订单异常：{}", e.getMessage());
+			return NewApiRespDto.fail(NewResponseDto.failureResp(OrderPayDealError.SYSTEM_ERROR.getCode(), OrderPayDealError.SYSTEM_ERROR.getMsg()));
+
 		}
 		if (orderResult == null || !orderResult.isSuccess()) {
 			log.info("创建订单失败：{}", JSONUtil.toJsonStr(orderResult));
