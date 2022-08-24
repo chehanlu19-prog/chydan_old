@@ -1,7 +1,9 @@
 package com.sunyard.woopay.exchange.dto;
 
 import io.swagger.annotations.ApiModelProperty;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.List;
 
@@ -11,6 +13,8 @@ import java.util.List;
  * @create: 2022/8/16 2:09 下午
  **/
 @Data
+@AllArgsConstructor
+@NoArgsConstructor
 public class FirstPayResultQueryResDto {
 
 	private String result;
@@ -70,7 +74,10 @@ public class FirstPayResultQueryResDto {
 
 	@ApiModelProperty("客户信息")
 	private CustomerInfo customerInfo;
+
 	@Data
+	@AllArgsConstructor
+	@NoArgsConstructor
 	public static class DiscountInfo{
 		/**
 		 * 调整编号
@@ -88,6 +95,8 @@ public class FirstPayResultQueryResDto {
 	}
 
 	@Data
+	@AllArgsConstructor
+	@NoArgsConstructor
 	public static class DiscountAmount{
 
 		/**
@@ -102,6 +111,8 @@ public class FirstPayResultQueryResDto {
 	}
 
 	@Data
+	@AllArgsConstructor
+	@NoArgsConstructor
 	public static class DeferredPayInfo{
 
 		/**
@@ -162,7 +173,7 @@ public class FirstPayResultQueryResDto {
 		/**
 		 * 逾期天数
 		 */
-		private int overdueDays;
+		private Integer overdueDays;
 
 		/**
 		 * 支付单号
@@ -176,6 +187,8 @@ public class FirstPayResultQueryResDto {
 	}
 
 	@Data
+	@AllArgsConstructor
+	@NoArgsConstructor
 	public static class GoodInfo{
 
 		/**
@@ -215,6 +228,8 @@ public class FirstPayResultQueryResDto {
 	}
 
 	@Data
+	@AllArgsConstructor
+	@NoArgsConstructor
 	public static class MerchantInfo{
 
 		/**
@@ -239,6 +254,8 @@ public class FirstPayResultQueryResDto {
 	}
 
 	@Data
+	@AllArgsConstructor
+	@NoArgsConstructor
 	public static class CustomerInfo{
 
 		/**

@@ -51,7 +51,7 @@ public class OrderApiController {
 	@NewApiSign
 	@Inner(value = false)
 	@PostMapping(value = "order/firstpay/result/query")
-	public NewApiRespDto<String> FirstPayResultQuery(@RequestBody ApiReqDto<FirstPayResultQueryReqDto> reqDto) {
+	public NewApiRespDto<String> FirstPayResultQuery(@RequestBody NewApiReqDto<FirstPayResultQueryReqDto> reqDto) {
 		log.info("首款支付结果查询请求参数:{}", JSON.toJSON(reqDto));
 		return firstPayResultQueryManager.firstPayResultQuery(reqDto.getContent());
 	}

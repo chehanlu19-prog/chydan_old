@@ -1,19 +1,24 @@
 package com.sunyard.woopay.exchange.manager;
 
-import com.kuye.chydan.common.core.constant.R;
+import com.kuye.chydan.common.core.dto.v2.SingleResponse;
+import com.kuye.chydan.service.order.dto.common.DeferredPayInfo;
+import com.kuye.chydan.service.order.dto.common.DiscountInfo;
+import com.kuye.chydan.service.order.dto.common.GoodInfo;
 import com.kuye.chydan.service.order.dto.req.orderbizinfo.FirstPayResultQueryReq;
 import com.kuye.chydan.service.order.dto.resp.FirstPayResultQueryRes;
 import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
 import com.sunyard.woopay.common.core.constant.errorCodeEnums.BizDealError;
 import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.core.dto.NewResponseDto;
-import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.exchange.dto.FirstPayResultQueryReqDto;
 import com.sunyard.woopay.exchange.dto.FirstPayResultQueryResDto;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * @description:首款支付结果查询
@@ -32,15 +37,42 @@ public class FirstPayResultQueryManager {
 		req.validateParam();
 		FirstPayResultQueryResDto firstPayResultQueryResDto = new FirstPayResultQueryResDto();
 		//查询订单信息
-		R resDto = chydanOrderFeign.firstPayResultQuery(FirstPayResultQueryReq.build(req.getOrderId()));
-		if(resDto.isFail()){
+		SingleResponse<FirstPayResultQueryRes> resDto = chydanOrderFeign.firstPayResultQuery(FirstPayResultQueryReq.build(req.getOrderId()));
+		if(null == resDto || !resDto.isSuccess()){
 			firstPayResultQueryResDto.setResult(BizDealError.ORDER_QUERY_ERROR.getCode());
-			firstPayResultQueryResDto.setResultMsg(resDto.getMsg());
+			firstPayResultQueryResDto.setResultMsg(BizDealError.ORDER_QUERY_ERROR.getMsg());
 			return NewApiRespDto.success(NewResponseDto.successResp(firstPayResultQueryResDto));
 		}
-		FirstPayResultQueryRes firstPayResultQueryRes  = ConvertUtils.convertData(resDto.getData(),FirstPayResultQueryRes.class);
+		FirstPayResultQueryRes firstPayResultQueryRes = resDto.getData();
+		log.info("首款支付结果查询出参{}",firstPayResultQueryRes);
 		BeanUtils.copyProperties(firstPayResultQueryRes,firstPayResultQueryResDto);
-		log.info("首款支付结果查询出参{}",firstPayResultQueryResDto);
+		List<FirstPayResultQueryResDto.DiscountInfo> discountInfoList = new ArrayList<>();
+		if(!firstPayResultQueryRes.getDiscountInfo().isEmpty()){
+			for(DiscountInfo list:firstPayResultQueryRes.getDiscountInfo()){
+				FirstPayResultQueryResDto.DiscountInfo discountInfo = new FirstPayResultQueryResDto.DiscountInfo();
+				BeanUtils.copyProperties(list,discountInfo);
+				discountInfoList.add(discountInfo);
+			}
+		}
+		firstPayResultQueryResDto.setDiscountInfo(discountInfoList);
+		List<FirstPayResultQueryResDto.DeferredPayInfo> deferredPayInfoList = new ArrayList<>();
+		if(!firstPayResultQueryRes.getDeferredPayInfo().isEmpty()){
+			for(DeferredPayInfo list:firstPayResultQueryRes.getDeferredPayInfo()){
+				FirstPayResultQueryResDto.DeferredPayInfo deferredPayInfo = new FirstPayResultQueryResDto.DeferredPayInfo();
+				BeanUtils.copyProperties(list,deferredPayInfo);
+				deferredPayInfoList.add(deferredPayInfo);
+			}
+		}
+		firstPayResultQueryResDto.setDeferredPayInfo(deferredPayInfoList);
+		List<FirstPayResultQueryResDto.GoodInfo> goodInfoList = new ArrayList<>();
+		if(!firstPayResultQueryRes.getGoodInfo().isEmpty()){
+			for(GoodInfo list:firstPayResultQueryRes.getGoodInfo()){
+				FirstPayResultQueryResDto.GoodInfo goodInfo = new FirstPayResultQueryResDto.GoodInfo();
+				BeanUtils.copyProperties(list,goodInfo);
+				goodInfoList.add(goodInfo);
+			}
+		}
+		firstPayResultQueryResDto.setGoodInfo(goodInfoList);
 		return NewApiRespDto.success(NewResponseDto.successResp(firstPayResultQueryResDto));
 	}
 
