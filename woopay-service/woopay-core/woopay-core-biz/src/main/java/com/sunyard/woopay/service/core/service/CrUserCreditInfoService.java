@@ -19,6 +19,7 @@ package com.sunyard.woopay.service.core.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.kuye.chydan.service.order.dto.resp.UserQuotaResp;
 import com.sunyard.woopay.data.entity.CrUserCreditInfo;
 
 /**
@@ -27,20 +28,22 @@ import com.sunyard.woopay.data.entity.CrUserCreditInfo;
  * @author pigx code generator
  * @date 2021-11-19 16:52:07
  */
-public interface CrUserCreditInfoService extends IService<CrUserCreditInfo> {
+public interface CrUserCreditInfoService {
 
 	/**
 	 *根据用户号查询授信信息
-	 * @param type
+	 * @param type 用户类型 CUSTOMER-客户 MERCHANT-商户
 	 * @param userId
+	 * @param quotaType 额度类型 PLAT_QUOTA-平台额度 EXCLUSIVE_QUOTA-专属额度
 	 * @return
 	 */
-	CrUserCreditInfo queryUserCrInfo(String type, String userId);
+	UserQuotaResp queryUserCrInfo(String type, String userId,String quotaType);
 	/**
 	 *新增用户授信信息
 	 * @param crUserCreditInfo
 	 * @return
 	 */
+	//TODO 需要改动
 	Boolean saveInfo(CrUserCreditInfo crUserCreditInfo);
 
 	Boolean userCreditIsExist(CrUserCreditInfo crUserCreditInfo);

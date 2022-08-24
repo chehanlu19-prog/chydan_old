@@ -452,8 +452,6 @@ public class CoreCustomerServiceImpl implements CustomerService {
             for(CoreCustomerInf inf:customerInfList){
                 //ResponseDto<CreditQuotaQueryRespDto> responseDto = coreUserQuotaService.customerCreditQuery(CreditQuotaQueryReqDto.build("C", inf.getCustomerId(), null, null));
 				// TODO: 2022/8/23 查询授信位置待定
-				ResponseDto<CreditQuotaQueryRespDto> responseDto = null;
-				log.info("调信贷中心查询用户授信结果：{}", responseDto);
                 ResponseDto<CreditQuotaQueryRespDto> responseDto = customerCreditQuery("PLAT_QUOTA",inf.getCustomerId());
                 log.info("调信贷中心查询用户授信结果：{}", responseDto);
                 // 查询授信失败
