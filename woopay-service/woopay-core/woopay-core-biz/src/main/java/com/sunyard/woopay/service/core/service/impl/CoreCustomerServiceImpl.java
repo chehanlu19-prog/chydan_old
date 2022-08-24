@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
 import com.kuye.chydan.common.core.constant.R;
 import com.kuye.chydan.common.core.constant.SecurityConstants;
+import com.kuye.chydan.common.core.dto.v2.SingleResponse;
 import com.kuye.chydan.service.core.dto.req.CreditQuotaQueryReqDto;
 import com.kuye.chydan.service.core.dto.req.CustomerPhoneUpdDto;
 import com.kuye.chydan.service.core.dto.req.DevcInfo;
@@ -13,20 +14,17 @@ import com.kuye.chydan.service.order.dto.req.CustOperateLogReqDto;
 import com.kuye.chydan.service.order.dto.req.QuotaQueryReq;
 import com.kuye.chydan.service.order.dto.resp.UserQuotaResp;
 import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
-import com.kuye.chydan.service.order.feign.WoopayQuotaFeign;
+import com.kuye.chydan.service.order.feign.ChydanQuotaFeign;
+import com.sunyard.woopay.common.core.constant.enums.*;
 import com.sunyard.woopay.common.core.constant.enums.CreditStatusEnum;
-import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
-import com.sunyard.woopay.common.core.constant.enums.InvokeTypeEnum;
+import com.sunyard.woopay.common.core.constant.enums.credit.CreditStatus;
 import com.sunyard.woopay.common.core.constant.errorCodeEnums.BizDealError;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.exception.OrderPayDealException;
-import com.sunyard.woopay.common.core.util.ConvertUtils;
-import com.sunyard.woopay.common.core.util.DateUtils;
-import com.sunyard.woopay.common.core.util.HttpTools;
-import com.sunyard.woopay.common.core.util.StringUtils;
+import com.sunyard.woopay.common.core.util.*;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.common.oss.service.OssService;
 import com.sunyard.woopay.common.risk.dto.CommonDateDto;
@@ -69,7 +67,9 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import static org.apache.commons.lang.StringUtils.isNotBlank;
 
@@ -131,7 +131,7 @@ public class CoreCustomerServiceImpl implements CustomerService {
 	private CrCustomerOperateLogService crCustomerOperateLogService;
 
     @Autowired
-    private WoopayQuotaFeign quotaFeign;
+    private ChydanQuotaFeign quotaFeign;
 
 	@Override
     public ApiRespDto sync(ApiReqDto<CustomerSyncDto> apiReqDto) {
@@ -460,7 +460,7 @@ public class CoreCustomerServiceImpl implements CustomerService {
                     apiRespContentDto.setResultMsg(BizDealError.CR_SYS_ERROR.getMsg());
                     return ApiRespDto.success(ResponseDto.successResp(apiRespContentDto));
                 }
-                CreditQuotaQueryRespDto creditQuotaQueryRespDto = responseDto.getBizContent();
+                CreditQuotaQueryRespDto creditQuotaQueryRespDto = ConvertUtils.convertData(responseDto.getBizContent(),CreditQuotaQueryRespDto.class);
                 if (StringUtils.equals(creditQuotaQueryRespDto.isResult(), "S")&&!inf.getCustomerId().equals(customerFaceDto.getCustomerId())) {
                    //更新实名认证结果，设置人脸认证结果，准入结果，额度设置为0返回“已存在其他认证通过用户，请使用该用户享受四次付”。
                     log.info("更新实名认证结果，设置人脸认证结果，准入结果，额度设置为0返回“已存在其他认证通过用户，请使用该用户享受四次付”。");
@@ -804,7 +804,7 @@ public class CoreCustomerServiceImpl implements CustomerService {
             custResultDto.setUsableQuota("0.00");
             return ApiRespDto.success(ResponseDto.successResp(custResultDto));
         }
-        ResponseDto<CreditQuotaQueryRespDto> responseDto = customerCreditQuery("CUSTOMER",customerInf.getCustomerId());
+        ResponseDto<CreditQuotaQueryRespDto> responseDto = customerCreditQuery("PLAT_QUOTA",customerInf.getCustomerId());
         log.info("调信贷中心查询用户授信结果：{}", responseDto);
         // 查询授信失败
         if (responseDto.isFail()) {
@@ -813,13 +813,13 @@ public class CoreCustomerServiceImpl implements CustomerService {
 			customerOperateManager.custOperate(writeLog(customerInf,InvokeTypeEnum.ADMIN.getCode(),"00",JSONObject.toJSONString(apiReqDto),custResultDto));
             return ApiRespDto.success(ResponseDto.successResp(custResultDto));
         }
-        CreditQuotaQueryRespDto creditQuotaQueryRespDto = responseDto.getBizContent();
+        CreditQuotaQueryRespDto creditQuotaQueryRespDto = ConvertUtils.convertData(responseDto.getBizContent(),CreditQuotaQueryRespDto.class);
         if (StringUtils.equals(creditQuotaQueryRespDto.isResult(), "S")) {
             custResultDto.setResult("S");
             custResultDto.setCustCreditStatus("06");//授信成功
             custResultDto.setDefaultQuota(creditQuotaQueryRespDto.getDefaultQuota());
             custResultDto.setUsableQuota(creditQuotaQueryRespDto.getUsableQuota());
-        } else if(StringUtils.equals(creditQuotaQueryRespDto.isResult(), CreditStatusEnum.CREDIT_FAILD.getCode())){
+        } else if(StringUtils.equals(creditQuotaQueryRespDto.isResult(), CreditStatus.CREDIT_FAILD.getCode())){
             //授信失败
             custResultDto.setResult("S");
             custResultDto.setDefaultQuota("0.00");
@@ -1106,12 +1106,12 @@ public class CoreCustomerServiceImpl implements CustomerService {
     public ResponseDto customerCreditQuery(String quotaType,String customerId) {
 		try{
 			//根据客户号或者商户号查询授信信息表
-            UserQuotaResp userQuotaResp =queryUserCrInfo("CUSTOMER",customerId,quotaType);
+            UserQuotaResp userQuotaResp =queryUserCrInfo(UserTypeEnum.CUST_TYPE.getCode(),customerId,quotaType);
 			CreditQuotaQueryRespDto respDto = new CreditQuotaQueryRespDto();
 			if(userQuotaResp==null){
 				return ResponseDto.successResp(new ApiRespContentDto("NO","未查询到该用户的授信记录"));
 			}
-			if(!CreditStatusEnum.CREDIT_FUNDER_SUCC.getCode().equals(userQuotaResp.getCreditStatus())){
+			if(!CreditStatus.CREDIT_FUNDER_SUCC.getCode().equals(userQuotaResp.getCreditStatus())){
 				return ResponseDto.successResp(new ApiRespContentDto(userQuotaResp.getCreditStatus(),"授信状态非最终状态"));
 			}
 			respDto.setDefaultQuota(String.valueOf(userQuotaResp.getCreditQuota()));
@@ -1129,12 +1129,8 @@ public class CoreCustomerServiceImpl implements CustomerService {
         QuotaQueryReq quotaQueryReq=new QuotaQueryReq();
         quotaQueryReq.setUserId(userId);
         quotaQueryReq.setQuotaType(quotaType);
-        if(userType.equals("C")){
-            quotaQueryReq.setUserType("CUSTOMER");
-        }else{
-            quotaQueryReq.setUserType("MERCHANT");
-        }
-        R<UserQuotaResp> r=quotaFeign.queryQuota(quotaQueryReq, SecurityConstants.FROM_IN);
+        quotaQueryReq.setUserType(userType);
+        SingleResponse<UserQuotaResp> r=quotaFeign.queryQuota(quotaQueryReq, SecurityConstants.FROM_IN);
         if(r.isSuccess()){
             return r.getData();
         }else {
@@ -1142,3 +1138,4 @@ public class CoreCustomerServiceImpl implements CustomerService {
         }
     }
 }
+

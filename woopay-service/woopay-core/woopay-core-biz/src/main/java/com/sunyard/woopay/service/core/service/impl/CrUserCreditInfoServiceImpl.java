@@ -21,22 +21,18 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
 import com.kuye.chydan.common.core.constant.R;
+import com.kuye.chydan.common.core.dto.v2.SingleResponse;
 import com.kuye.chydan.service.order.dto.req.QuotaQueryReq;
 import com.kuye.chydan.service.order.dto.resp.UserQuotaResp;
-import com.kuye.chydan.service.order.feign.WoopayQuotaFeign;
+import com.kuye.chydan.service.order.feign.ChydanQuotaFeign;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
-import com.sunyard.woopay.common.core.constant.enums.CreditStatusEnum;
-import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.CrUserCreditInfo;
-import com.sunyard.woopay.data.mapper.CrUserCreditInfoMapper;
 import com.sunyard.woopay.service.core.service.CrUserCreditInfoService;
-import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
 
 /**
  * 用户授信信息表
@@ -52,7 +48,7 @@ public class CrUserCreditInfoServiceImpl implements CrUserCreditInfoService {
 	private Sequence sequence;
 
 	@Autowired
-	private WoopayQuotaFeign quotaFeign;
+	private ChydanQuotaFeign quotaFeign;
 
 	@Override
 	public UserQuotaResp queryUserCrInfo(String type, String userId,String quotaType) {
@@ -60,16 +56,12 @@ public class CrUserCreditInfoServiceImpl implements CrUserCreditInfoService {
 		QuotaQueryReq quotaQueryReq=new QuotaQueryReq();
 		quotaQueryReq.setUserId(userId);
 		quotaQueryReq.setQuotaType(quotaType);
-		if(type.equals("C")){
-			quotaQueryReq.setUserType("CUSTOMER");
-		}else{
-			quotaQueryReq.setUserType("MERCHANT");
-		}
-		R<UserQuotaResp> r=quotaFeign.queryQuota(quotaQueryReq, SecurityConstants.FROM_IN);
-		if(r.isFail()){
-			return null;
+		quotaQueryReq.setUserType(type);
+		SingleResponse<UserQuotaResp> response=quotaFeign.queryQuota(quotaQueryReq, SecurityConstants.FROM_IN);
+		if(response.isSuccess()){
+			return response.getData();
 		}else {
-			return  r.getData();
+			return  null;
 		}
 	}
 

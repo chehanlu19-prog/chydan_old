@@ -18,7 +18,7 @@ import org.springframework.context.annotation.Import;
  *         项目启动类
  */
 @EnableWoopaySwagger2
-@EnableWoopayXxlJob
+//@EnableWoopayXxlJob
 @SpringCloudApplication
 @EnableWoopayFeignClients(basePackages ={"com.sunyard.woopay","com.kuye.chydan"} )
 @EnableWoopayResourceServer

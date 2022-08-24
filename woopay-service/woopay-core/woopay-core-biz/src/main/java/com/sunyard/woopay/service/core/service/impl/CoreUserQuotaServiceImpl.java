@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.kuye.chydan.common.core.constant.R;
 import com.kuye.chydan.common.core.dto.v2.Response;
 import com.kuye.chydan.common.core.util.StringUtils;
+import com.kuye.chydan.service.order.dto.common.DeviceInfo;
 import com.kuye.chydan.service.order.dto.quota.CustQuotaCmd;
 import com.kuye.chydan.service.order.dto.req.CustOperateLogReqDto;
 import com.kuye.chydan.service.order.dto.req.orderbizinfo.DevcInfo;
@@ -13,16 +14,18 @@ import com.kuye.chydan.service.order.dto.req.orderbizinfo.QueryOrderInfoReqDto;
 import com.kuye.chydan.service.order.dto.resp.UserQuotaResp;
 import com.kuye.chydan.service.order.dto.resp.orderbizinfo.QueryOrderInfoResDto;
 import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
-import com.kuye.chydan.service.order.feign.WoopayQuotaFeign;
+import com.kuye.chydan.service.order.feign.ChydanQuotaFeign;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.CanStageEnum;
-import com.sunyard.woopay.common.core.constant.enums.CreditStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.InvokeTypeEnum;
+import com.sunyard.woopay.common.core.constant.enums.UserTypeEnum;
+import com.sunyard.woopay.common.core.constant.enums.credit.CreditStatus;
 import com.sunyard.woopay.common.core.constant.errorCodeEnums.BizDealError;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
+import com.sunyard.woopay.common.core.exception.ParamValidateMissException;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
@@ -93,7 +96,7 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 	private CrUserCreditInfoService crUserCreditInfoService;
 
 	@Autowired
-	private WoopayQuotaFeign quotaFeign;
+	private ChydanQuotaFeign quotaFeign;
 
 	@Autowired
 	private ChydanOrderFeign chydanOrderFeign;
@@ -127,9 +130,9 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 		//校验参数
 		apiReqDto.validateParam();
 		UserQuotaDto quotaDto = apiReqDto.getContent();
-		DevcInfo devcInfo = quotaDto.getDevcInfo();
+		DeviceInfo devcInfo = quotaDto.getDevcInfo();
 		if (devcInfo != null) {
-//			devcInfo.validateParam();
+			validateParam(devcInfo);
 		}
 		CoreCustomerInf customerInf = coreCustomerInfMapper.selectById(quotaDto.getUserId());
 		if (customerInf == null) {
@@ -266,17 +269,17 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 				return R.failed("该客户30天内准入次数已达到三次，不可再做准入！");
 			}
 			log.info("根据客户号查询授信信息表");
-			UserQuotaResp userQuotaResp =crUserCreditInfoService.queryUserCrInfo("CUSTOMER",req.getCustomerId(),"PLAT_QUOTA");
+			UserQuotaResp userQuotaResp =crUserCreditInfoService.queryUserCrInfo(UserTypeEnum.CUST_TYPE.getCode(),req.getCustomerId(),"PLAT_QUOTA");
 			if(userQuotaResp==null){
 				log.info("客户授信信息不存在则新增一条记录!");
-				CustQuotaCmd custQuotaCmd =crUserInfoDto(req,"CUSTOMER");
+				CustQuotaCmd custQuotaCmd =crUserInfoDto(req,UserTypeEnum.CUST_TYPE.getCode());
 				Response response=quotaFeign.createCustQuota(custQuotaCmd, SecurityConstants.FROM_IN);
 				if(!response.isSuccess()){
 					return R.failed("登记授信信息表失败！");
 				}
 			}else{
 				log.info("客户授信信息已存在!");
-				if(CreditStatusEnum.CREDIT_FUNDER_SUCC.getCode().equals(userQuotaResp.getCreditStatus())){
+				if(CreditStatus.CREDIT_FUNDER_SUCC.getCode().equals(userQuotaResp.getCreditStatus())){
 					log.info("该客户已授信!");
 					respDto.setDefaultQuota(userQuotaResp.getCreditQuota().toString());
 					respDto.setUsableQuota(userQuotaResp.getUsableQuota().toString());
@@ -284,7 +287,7 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 				}
 			}
 			log.info("更新授信状态为授信中");
-			updateCrUserInfo(userQuotaResp, CreditStatusEnum.CREDITING.getCode(),new BigDecimal(0.00),new BigDecimal(0.00));
+			updateCrUserInfo(userQuotaResp, CreditStatus.CREDITING.getCode(),new BigDecimal(0.00),new BigDecimal(0.00));
 			//调风控接口授信
 			RiskInterfaceReqDto riskInterfaceReqDto =riskInterfaceReqDto(req,"0");
 			log.info("调风控接口授信入参：{}",riskInterfaceReqDto);
@@ -298,7 +301,7 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 			custOperateLogReqDto.setReqInfo(JSONObject.toJSONString(riskInterfaceReqDto));
 			custOperateLogReqDto.setRespInfo(JSONObject.toJSONString(result));
 			if(!result.getRecode().equals("00000000")){
-				updateCrUserInfo(userQuotaResp,CreditStatusEnum.CREDIT_FAILD.getCode(),new BigDecimal(0.00),new BigDecimal(0.00));
+				updateCrUserInfo(userQuotaResp,CreditStatus.CREDIT_FAILD.getCode(),new BigDecimal(0.00),new BigDecimal(0.00));
 				respDto.setCanStage("N");
 				custOperateLogReqDto.setInvokeStatus("01");
 				custOperateLogReqDto.setRespCode("F");
@@ -315,7 +318,7 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 			if(!accessRespDto.getDecisionResult().equals("1")){//1 通过 2 拒绝 3 人工（暂不输出）
 				//判断是否为特定商户，如果为特定商户 为准入成功
 				if(!riskPassMchId.equals(req.getMerchantId())){
-					updateCrUserInfo(userQuotaResp,CreditStatusEnum.CREDIT_FAILD.getCode(),new BigDecimal(0.00),new BigDecimal(0.00));
+					updateCrUserInfo(userQuotaResp,CreditStatus.CREDIT_FAILD.getCode(),new BigDecimal(0.00),new BigDecimal(0.00));
 					respDto.setCanStage("Y");
 					return R.ok(respDto);
 				}else{
@@ -325,7 +328,7 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 				creditAmt = new BigDecimal(accessRespDto.getAdviseAmount());//授信额度
 			}
 			log.info("更新授信结果及授信金额");
-			updateCrUserInfo(userQuotaResp,CreditStatusEnum.CREDITED.getCode(),creditAmt,creditAmt);
+			updateCrUserInfo(userQuotaResp,CreditStatus.CREDITED.getCode(),creditAmt,creditAmt);
 
 			//客户进件（资方）
 			CustomerInCome customerInCome = new CustomerInCome();
@@ -343,11 +346,11 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 				//todo 资方重复进件是否基于上次进件成功
 				respDto.setDefaultQuota(String.valueOf(creditAmt));
 				respDto.setUsableQuota(String.valueOf(creditAmt));
-				updateCrUserInfo(userQuotaResp,CreditStatusEnum.CREDIT_FUNDER_SUCC.getCode(),new BigDecimal(0.00),new BigDecimal(0.00));
+				updateCrUserInfo(userQuotaResp,CreditStatus.CREDIT_FUNDER_SUCC.getCode(),new BigDecimal(0.00),new BigDecimal(0.00));
 				return R.ok(respDto);
 			}
 			if(null == custInComeRespDto || "F".equals(custInComeRespDto.getResult()) ){
-				updateCrUserInfo(userQuotaResp,CreditStatusEnum.CREDIT_FUNDER_FAILD.getCode(),new BigDecimal(0.00),new BigDecimal(0.00));
+				updateCrUserInfo(userQuotaResp,CreditStatus.CREDIT_FUNDER_FAILD.getCode(),new BigDecimal(0.00),new BigDecimal(0.00));
 //				return R.failed("风控准入成功，通知资金方失败");
 				respDto.setCanStage("Y");
 				return R.ok(respDto);
@@ -356,7 +359,7 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 			if(StringUtils.isNotEmpty(custInComeRespDto.getDefaultQuota())){
 				creditAmt = new BigDecimal(custInComeRespDto.getDefaultQuota());
 			}
-			updateCrUserInfo(userQuotaResp,CreditStatusEnum.CREDIT_FUNDER_SUCC.getCode(),creditAmt,creditAmt);
+			updateCrUserInfo(userQuotaResp,CreditStatus.CREDIT_FUNDER_SUCC.getCode(),creditAmt,creditAmt);
 			respDto.setDefaultQuota(String.valueOf(creditAmt));
 			respDto.setUsableQuota(String.valueOf(creditAmt));
 			return R.ok(respDto);
@@ -392,7 +395,8 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 	public CustQuotaCmd crUserInfoDto(CustomerCreditQuotaReqDto req, String type) {
 		CustQuotaCmd custQuotaCmd = new CustQuotaCmd();
 		BeanUtils.copyProperties(req,custQuotaCmd);
-		custQuotaCmd.setCreditStatus(CreditStatusEnum.WAIT_CREDIT.getCode());//待授信
+		custQuotaCmd.setCreditStatus(CreditStatus.WAIT_CREDIT.getCode());//待授信
+		custQuotaCmd.setQuotaType("PLAT_QUOTA");
 		custQuotaCmd.setUsableQuota(new BigDecimal(0.00));
 		custQuotaCmd.setCreditQuota(new BigDecimal(0.00));
 		custQuotaCmd.setTempQuota(new BigDecimal(0.00));
@@ -408,11 +412,12 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 //		CrUserCreditInfo crUserInfo = new CrUserCreditInfo();
 //		crUserInfo.setUserCreditId(updateCreditInfo.getUserCreditId());
 		CustQuotaCmd custQuotaCmd=new CustQuotaCmd();
-		custQuotaCmd.setId(userQuotaResp.getId());
+//		custQuotaCmd.setId(userQuotaResp.getId());
 		custQuotaCmd.setCustomerId(userQuotaResp.getCustomerId());
 		custQuotaCmd.setMerchantId(userQuotaResp.getMerchantId());
 		custQuotaCmd.setUpdatedTime(LocalDateTime.now());
 		custQuotaCmd.setCreditStatus(status);//已授信
+		custQuotaCmd.setQuotaType("PLAT_QUOTA");
 		if(defaultAmt.compareTo(BigDecimal.ZERO)>0){
 			custQuotaCmd.setCreditQuota(defaultAmt);//由风控或资方给出
 		}
@@ -438,6 +443,15 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 			area = area.substring(0,area.length()-2);
 		}
 		return area;
+	}
+
+	public void validateParam(DeviceInfo devcInfo) {
+		if (com.sunyard.woopay.common.core.util.StringUtils.isEmpty(devcInfo.getIp())) {
+			throw new ParamValidateMissException("MISSING PARAM IP ","ip信息不能为空");
+		}
+		if (com.sunyard.woopay.common.core.util.StringUtils.isEmpty(devcInfo.getLoginTime())) {
+			throw new ParamValidateMissException("MISSING PARAM loginTime ","登录时间不能为空！");
+		}
 	}
 //
 //	/**

@@ -1,7 +1,7 @@
 package com.sunyard.woopay.service.core.dto;
 
 import com.kuye.chydan.common.core.annotation.NotNull;
-import com.kuye.chydan.service.order.dto.req.orderbizinfo.DevcInfo;
+import com.kuye.chydan.service.order.dto.common.DeviceInfo;
 import com.sunyard.woopay.common.core.dto.ApiReqContentDto;
 import com.sunyard.woopay.common.core.util.ParamValidateUtils;
 import io.swagger.annotations.ApiModel;
@@ -17,7 +17,7 @@ import lombok.Data;
 @ApiModel(value = "用户授信Dto")
 public class UserQuotaDto implements ApiReqContentDto {
 
-    @ApiModelProperty(value = "申请类型(客户-CUSTOMER 商户-MERCHANT)")
+    @ApiModelProperty(value = "申请类型(客户-C 商户-M)")
     private String applyType;
 
 	@NotNull
@@ -35,7 +35,7 @@ public class UserQuotaDto implements ApiReqContentDto {
 
 	@NotNull
 	@ApiModelProperty(value = "设备信息")
-	private DevcInfo devcInfo;
+	private DeviceInfo devcInfo;
 
     @Override
     public void validateParam() {
