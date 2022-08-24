@@ -47,13 +47,13 @@ public class FirstPayResultQueryManager {
 		log.info("首款支付结果查询出参{}",firstPayResultQueryRes);
 		BeanUtils.copyProperties(firstPayResultQueryRes,firstPayResultQueryResDto);
 		List<FirstPayResultQueryResDto.DiscountInfo> discountInfoList = new ArrayList<>();
-		if(!firstPayResultQueryRes.getDiscountInfo().isEmpty()){
-			for(DiscountInfo list:firstPayResultQueryRes.getDiscountInfo()){
-				FirstPayResultQueryResDto.DiscountInfo discountInfo = new FirstPayResultQueryResDto.DiscountInfo();
-				BeanUtils.copyProperties(list,discountInfo);
-				discountInfoList.add(discountInfo);
-			}
-		}
+//		if(!firstPayResultQueryRes.getDiscountInfo().isEmpty()){
+//			for(DiscountInfo list:firstPayResultQueryRes.getDiscountInfo()){
+//				FirstPayResultQueryResDto.DiscountInfo discountInfo = new FirstPayResultQueryResDto.DiscountInfo();
+//				BeanUtils.copyProperties(list,discountInfo);
+//				discountInfoList.add(discountInfo);
+//			}
+//		}
 		firstPayResultQueryResDto.setDiscountInfo(discountInfoList);
 		List<FirstPayResultQueryResDto.DeferredPayInfo> deferredPayInfoList = new ArrayList<>();
 		if(!firstPayResultQueryRes.getDeferredPayInfo().isEmpty()){
@@ -73,6 +73,16 @@ public class FirstPayResultQueryManager {
 			}
 		}
 		firstPayResultQueryResDto.setGoodInfo(goodInfoList);
+		FirstPayResultQueryResDto.MerchantInfo merchantInfo = new FirstPayResultQueryResDto.MerchantInfo();
+		merchantInfo.setMerchantId(firstPayResultQueryRes.getMerchantInfo().getMerchantId());
+		merchantInfo.setMerchantName(firstPayResultQueryRes.getMerchantInfo().getMerchantName());
+		merchantInfo.setAppId(firstPayResultQueryRes.getMerchantInfo().getAppId());
+		merchantInfo.setAliaseName(firstPayResultQueryRes.getMerchantInfo().getAliaseName());
+		firstPayResultQueryResDto.setMerchantInfo(merchantInfo);
+		FirstPayResultQueryResDto.CustomerInfo customerInfo = new FirstPayResultQueryResDto.CustomerInfo();
+		customerInfo.setCustomerId(firstPayResultQueryRes.getCustomerInfo().getCustomerId());
+		customerInfo.setCustomerName(firstPayResultQueryRes.getCustomerInfo().getCustomerName());
+		firstPayResultQueryResDto.setCustomerInfo(customerInfo);
 		return NewApiRespDto.success(NewResponseDto.successResp(firstPayResultQueryResDto));
 	}
 
