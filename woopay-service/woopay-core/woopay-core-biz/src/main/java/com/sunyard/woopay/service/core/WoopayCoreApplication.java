@@ -22,8 +22,7 @@ import org.springframework.context.annotation.Import;
 @EnableWoopayFeignClients(basePackages ={"com.sunyard.woopay","com.kuye.chydan"} )
 @EnableWoopayResourceServer
 @Import(SpringContextHolder.class)
-@MapperScan(basePackages={"com.sunyard.woopay.data.mapper","com.sunyard.woopay.common.rpc"})
-@ComponentScan(basePackages = {"com.sunyard.woopay.service.core","com.sunyard.woopay.common.rpc"})
+@MapperScan(basePackages={"com.sunyard.woopay.data.mapper"})
 public class WoopayCoreApplication {
     public static void main(String[] args) {
         System.setProperty("nacos.logging.default.config.enabled","false");

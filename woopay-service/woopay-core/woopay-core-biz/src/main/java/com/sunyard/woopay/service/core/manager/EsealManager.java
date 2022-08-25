@@ -55,7 +55,7 @@ public class EsealManager {
 	@Autowired
 	private OssService ossService;
 
-	@Autowired(required = false)
+	@Autowired
 	private ChydanMessageNotifyFeign messageNotifyFeign;
 
 	@Value("${bestSign.userRegUrl}")
