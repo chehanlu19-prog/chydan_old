@@ -12,10 +12,8 @@ import com.kuye.chydan.service.core.dto.resp.EntEsealQueryRespDto;
 import com.kuye.chydan.service.order.dto.req.AcctEsealEntInfoDto;
 import com.kuye.chydan.service.order.dto.req.CertInfoReqDto;
 import com.kuye.chydan.service.order.dto.req.EntEsealRegDto;
-import com.kuye.chydan.service.order.dto.req.account.ElecAcctQueryReqDto;
 import com.kuye.chydan.service.order.dto.req.orderbizinfo.BestSignReqDto;
 import com.kuye.chydan.service.order.dto.resp.BestSignRespDto;
-import com.kuye.chydan.service.order.dto.resp.account.ElecAcctQueryRespDto;
 import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.AcctOpenProcessEnum;
@@ -108,19 +106,19 @@ public class EntEsealManager {
 
 			entEsealQueryRespDto.setAccount(coreOrganResultDto.getUnifiedSocialCreditCode());
 			//查询账户信息
-			ElecAcctQueryReqDto elecAcctQueryReqDto = new ElecAcctQueryReqDto();
-			elecAcctQueryReqDto.setBlngSrcId(reqDto.getUserId());
-			elecAcctQueryReqDto.setBlngSrcTp(reqDto.getUserType());
-			elecAcctQueryReqDto.setGalleryId(reqDto.getGalleryId());
-			log.info("查询企业收款户信息入参：{}", elecAcctQueryReqDto);
-			R queryElecAcct = woopayOrderFeign.queryElecAcct(elecAcctQueryReqDto);
-			if (queryElecAcct.isFail() || null == queryElecAcct.getData()) {
-				return R.failed("查询企业收款户信息失败" + queryElecAcct.getMsg());
-			}
-			log.info("查询企业收款户信息出参：{}", queryElecAcct);
-			ElecAcctQueryRespDto elecAcctQueryRespDto = ConvertUtils.convertData(queryElecAcct.getData(), ElecAcctQueryRespDto.class);
-
-			entEsealQueryRespDto.setAcctNo(elecAcctQueryRespDto.getOutUserId());//收款用户 ID
+//			ElecAcctQueryReqDto elecAcctQueryReqDto = new ElecAcctQueryReqDto();
+//			elecAcctQueryReqDto.setBlngSrcId(reqDto.getUserId());
+//			elecAcctQueryReqDto.setBlngSrcTp(reqDto.getUserType());
+//			elecAcctQueryReqDto.setGalleryId(reqDto.getGalleryId());
+//			log.info("查询企业收款户信息入参：{}", elecAcctQueryReqDto);
+//			R queryElecAcct = woopayOrderFeign.queryElecAcct(elecAcctQueryReqDto);
+//			if (queryElecAcct.isFail() || null == queryElecAcct.getData()) {
+//				return R.failed("查询企业收款户信息失败" + queryElecAcct.getMsg());
+//			}
+//			log.info("查询企业收款户信息出参：{}", queryElecAcct);
+//			ElecAcctQueryRespDto elecAcctQueryRespDto = ConvertUtils.convertData(queryElecAcct.getData(), ElecAcctQueryRespDto.class);
+			//收款用户 ID
+			entEsealQueryRespDto.setAcctNo(reqDto.getOutUserId());
 			entEsealQueryRespDto.setAcctName(coreOrganResultDto.getUserName());
 
 			//查询客服电话
