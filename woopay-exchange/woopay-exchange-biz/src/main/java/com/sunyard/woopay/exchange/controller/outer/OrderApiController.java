@@ -1,7 +1,8 @@
 package com.sunyard.woopay.exchange.controller.outer;
 
 import com.alibaba.fastjson.JSON;
-import com.sunyard.woopay.common.core.dto.ApiReqDto;
+import com.kuye.chydan.service.order.dto.resp.orderbizinfo.PayingQueryOrderRespDto;
+import com.kuye.chydan.service.order.dto.resp.orderbizinfo.QueryByAppRespDto;
 import com.sunyard.woopay.common.core.dto.NewApiReqDto;
 import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.security.annotation.Inner;
@@ -12,15 +13,20 @@ import com.sunyard.woopay.exchange.dto.core.customer.CustomerLoginResDto;
 import com.sunyard.woopay.exchange.dto.order.create.CreatePayOrderReqDto;
 import com.sunyard.woopay.exchange.dto.order.create.CreateStaticPayOrderReqDto;
 import com.sunyard.woopay.exchange.dto.order.create.CreateUnionPayOrderReqDto;
+import com.sunyard.woopay.exchange.dto.order.query.PayingQueryOrderReqDto;
+import com.sunyard.woopay.exchange.dto.order.query.QueryByAppReqDto;
 import com.sunyard.woopay.exchange.manager.CreateOrderManager;
 import com.sunyard.woopay.exchange.manager.CustomerLoginManager;
 import com.sunyard.woopay.exchange.manager.FirstPayResultQueryManager;
+import com.sunyard.woopay.exchange.manager.PayingQueryManager;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 /**
  * @description:支付接口
@@ -41,6 +47,9 @@ public class OrderApiController {
 
 	@Autowired
 	private CreateOrderManager createOrderManager;
+
+	@Autowired
+	private PayingQueryManager payingQueryManager;
 
 	/**
 	 * 首款支付结果查询
@@ -107,4 +116,41 @@ public class OrderApiController {
 		return customerLoginManager.service(reqDto.getContent());
 	}
 
+	/**
+	 * 用户订单列表查询
+	 * @param dto
+	 * @return
+	 */
+	@NewApiSign
+	@Inner(value = false)
+	@PostMapping("/order/pay/paging/query")
+	public NewApiRespDto<List<PayingQueryOrderRespDto.OrderInfo>> payingQuery(@RequestBody NewApiReqDto<PayingQueryOrderReqDto> dto) {
+		log.info("用户订单列表查询:{}", JSON.toJSON(dto));
+		return payingQueryManager.payingQuery(dto.getContent());
+	}
+
+	/**
+	 * 支付订单查询—小程序
+	 * @param dto
+	 * @return
+	 */
+	@NewApiSign
+	@Inner(value = false)
+	@PostMapping("/order/pay/queryByApp")
+	public NewApiRespDto<QueryByAppRespDto> queryByApp(@RequestBody NewApiReqDto<QueryByAppReqDto> dto) {
+		log.info("支付订单查询—小程序:{}", JSON.toJSON(dto));
+		return payingQueryManager.queryOrderByApp(dto);
+	}
+
+	/**
+	 * 合同列表查询
+	 */
+	@NewApiSign
+	@Inner(value = false)
+	@PostMapping("/or")
+	// TODO: 2022/8/25 入参出参和manager待写
+	public NewApiRespDto contract(@RequestBody NewApiReqDto dto) {
+		log.info("合同列表查询:{}", JSON.toJSON(dto));
+		return null;
+	}
 }

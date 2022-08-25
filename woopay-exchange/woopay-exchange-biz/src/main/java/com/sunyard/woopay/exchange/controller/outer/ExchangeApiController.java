@@ -5,12 +5,15 @@ import com.kuye.chydan.common.core.constant.Rresult;
 import com.kuye.chydan.service.recon.dto.DownloadBillRespDto;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
+import com.sunyard.woopay.common.core.dto.NewApiReqDto;
+import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.ParamValidateUtils;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.sign.annotation.ApiSign;
+import com.sunyard.woopay.common.sign.annotation.NewApiSign;
 import com.sunyard.woopay.exchange.dto.*;
 import com.sunyard.woopay.exchange.dto.core.customer.CustomerLoginReqDto;
 import com.sunyard.woopay.exchange.dto.core.customer.CustomerLoginResDto;
@@ -103,7 +106,8 @@ public class ExchangeApiController {
 	@Autowired
 	private CustomerLoginManager customerLoginManager;
 
-
+	@Autowired
+	private MessageManager messageManager;
 	/**
 	 * 订阅通知
 	 *
@@ -394,4 +398,11 @@ public class ExchangeApiController {
 //		return customerLoginManager.service(reqDto.getContent());
 //	}
 
+	@NewApiSign
+	@Inner(value = false)
+	@PostMapping(value = "/message/send/status")
+	public NewApiRespDto<String> mes(@RequestBody NewApiReqDto<MessageStatusReqDto> reqDto) {
+		log.info("短信平台通知拆蛋⽅短信通知结果请求:{}", JSON.toJSON(reqDto));
+		return messageManager.messageStatusNotify(reqDto.getContent());
+	}
 }

@@ -23,7 +23,7 @@ public class PayingQueryOrderReqDto implements ApiReqContentDto {
 	@ApiModelProperty(value="用户id")
 	@NotNull
 	@NotContainSpecialChar
-	private String userId;
+	private String customerId;
 
 	/**
 	 * 商户号
@@ -55,8 +55,6 @@ public class PayingQueryOrderReqDto implements ApiReqContentDto {
 
 	@Override
 	public void validateParam() {
-		//必输性校验
-		ParamValidateUtils.validate(this);
 	}
 
 }
