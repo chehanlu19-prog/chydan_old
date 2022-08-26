@@ -1,7 +1,7 @@
 package com.sunyard.woopay.api.request;
 
 import com.sunyard.woopay.api.WoopayRequestContent;
-import com.sunyard.woopay.api.dto.OrderAdjustDto;
+import com.sunyard.woopay.api.dto.DiscountListDto;
 import com.sunyard.woopay.api.response.OrderAdjustResponse;
 import lombok.Data;
 
@@ -27,7 +27,7 @@ public class OrderAdjustRepayRequest implements WoopayRequestContent<OrderAdjust
 	/**
 	 * 调整列表
 	 */
-	private List<OrderAdjustDto> adjustList;
+	private List<DiscountListDto> adjustList;
 
 
     @Override

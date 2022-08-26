@@ -1,4 +1,4 @@
-package com.sunyard.woopay.exchange.dto;
+package com.sunyard.woopay.exchange.dto.order.query;
 
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
@@ -16,10 +16,6 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class FirstPayResultQueryResDto {
-
-	private String result;
-
-	private String resultMsg;
 
 	@ApiModelProperty("订单号")
 	private String orderId;

@@ -1,0 +1,64 @@
+package com.sunyard.woopay.exchange.manager;
+
+import com.kuye.chydan.common.core.dto.v2.SingleResponse;
+import com.kuye.chydan.service.order.dto.req.discount.DiscountListDto;
+import com.kuye.chydan.service.order.dto.req.discount.PayDiscountReqDto;
+import com.kuye.chydan.service.order.dto.resp.discount.PayDiscountRes;
+import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
+import com.sunyard.woopay.common.core.constant.errorCodeEnums.BizDealError;
+import com.sunyard.woopay.common.core.dto.NewApiRespDto;
+import com.sunyard.woopay.common.core.dto.NewResponseDto;
+import com.sunyard.woopay.exchange.dto.discount.DiscountDto;
+import com.sunyard.woopay.exchange.dto.discount.DiscountReqDto;
+import com.sunyard.woopay.exchange.dto.discount.DiscountRespListDto;
+import com.sunyard.woopay.exchange.dto.discount.PayDiscountResDto;
+import com.sunyard.woopay.exchange.util.CopyUtil;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.math.BigDecimal;
+import java.util.List;
+
+/**
+ * @description:营销调整
+ * @author: ali.lv
+ * @create: 2022/8/25 3:23 下午
+ **/
+@Slf4j
+@Service
+public class DiscountManager {
+
+	@Autowired(required = false)
+	private ChydanOrderFeign chydanOrderFeign;
+
+	public NewApiRespDto payDiscount(DiscountReqDto reqDto){
+		reqDto.validateParam();
+		PayDiscountResDto payDiscountResDto = new PayDiscountResDto();
+		//参数校验
+		NewResponseDto newResponseDto = new NewResponseDto();
+		PayDiscountReqDto payDiscountReqDto = new PayDiscountReqDto();
+		payDiscountReqDto.setOrderId(reqDto.getOrderId());
+		for(DiscountDto discountDto : reqDto.getDiscountList()){
+			discountDto.validateParam();
+			if(new BigDecimal(discountDto.getDiscountAmt()).compareTo(new BigDecimal(0))<=0){
+				newResponseDto.setCode(BizDealError.ADJUST_AMOUNT_ILLEGEL.getCode());
+				newResponseDto.setMsg(BizDealError.ADJUST_AMOUNT_ILLEGEL.getMsg());
+				return NewApiRespDto.fail(newResponseDto);
+			}
+		}
+		List<DiscountListDto> discountListDtos = CopyUtil.copyList(reqDto.getDiscountList(),DiscountListDto::new);
+		payDiscountReqDto.setDiscountList(discountListDtos);
+		SingleResponse<PayDiscountRes> response = chydanOrderFeign.payDiscount(payDiscountReqDto);
+		if(!response.isSuccess()){
+			newResponseDto.setCode(response.getErrCode());
+			newResponseDto.setMsg(response.getErrMessage());
+			return NewApiRespDto.fail(newResponseDto);
+		}
+		PayDiscountRes payDiscountRes = response.getData();
+		List<DiscountRespListDto> discountRespListDtos = CopyUtil.copyList(payDiscountRes.getDiscountList(),DiscountRespListDto::new);
+		payDiscountResDto.setDiscountList(discountRespListDtos);
+		return NewApiRespDto.success(NewResponseDto.successResp(payDiscountResDto));
+	}
+
+}

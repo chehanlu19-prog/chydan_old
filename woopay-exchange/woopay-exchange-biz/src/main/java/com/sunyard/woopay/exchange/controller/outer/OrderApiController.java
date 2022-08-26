@@ -7,7 +7,8 @@ import com.sunyard.woopay.common.core.dto.NewApiReqDto;
 import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.sign.annotation.NewApiSign;
-import com.sunyard.woopay.exchange.dto.FirstPayResultQueryReqDto;
+import com.sunyard.woopay.exchange.dto.discount.DiscountReqDto;
+import com.sunyard.woopay.exchange.dto.order.query.FirstPayResultQueryReqDto;
 import com.sunyard.woopay.exchange.dto.core.customer.CustomerLoginReqDto;
 import com.sunyard.woopay.exchange.dto.core.customer.CustomerLoginResDto;
 import com.sunyard.woopay.exchange.dto.order.create.CreatePayOrderReqDto;
@@ -17,6 +18,7 @@ import com.sunyard.woopay.exchange.dto.order.query.PayingQueryOrderReqDto;
 import com.sunyard.woopay.exchange.dto.order.query.QueryByAppReqDto;
 import com.sunyard.woopay.exchange.manager.CreateOrderManager;
 import com.sunyard.woopay.exchange.manager.CustomerLoginManager;
+import com.sunyard.woopay.exchange.manager.DiscountManager;
 import com.sunyard.woopay.exchange.manager.FirstPayResultQueryManager;
 import com.sunyard.woopay.exchange.manager.PayingQueryManager;
 import lombok.extern.slf4j.Slf4j;
@@ -44,9 +46,11 @@ public class OrderApiController {
 	@Autowired
 	private CustomerLoginManager customerLoginManager;
 
-
 	@Autowired
 	private CreateOrderManager createOrderManager;
+
+	@Autowired
+	private DiscountManager discountManager;
 
 	@Autowired
 	private PayingQueryManager payingQueryManager;
@@ -114,6 +118,17 @@ public class OrderApiController {
 	public NewApiRespDto<CustomerLoginResDto> customerLogin(@RequestBody NewApiReqDto<CustomerLoginReqDto> reqDto) {
 		log.info("用户登录请求:{}", JSON.toJSON(reqDto));
 		return customerLoginManager.service(reqDto.getContent());
+	}
+
+	/**
+	 * 首款营销调整
+	 */
+	@NewApiSign
+	@Inner(value = false)
+	@PostMapping(value = "order/pay/adjust")
+	public NewApiRespDto<String> payDiscount(@RequestBody NewApiReqDto<DiscountReqDto> reqDto) {
+		log.info("首款营销调整请求参数:{}", JSON.toJSON(reqDto));
+		return discountManager.payDiscount(reqDto.getContent());
 	}
 
 	/**

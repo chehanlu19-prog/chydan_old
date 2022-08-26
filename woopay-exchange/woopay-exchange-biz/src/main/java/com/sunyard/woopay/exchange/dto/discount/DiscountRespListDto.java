@@ -1,0 +1,27 @@
+package com.sunyard.woopay.exchange.dto.discount;
+
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
+
+/**
+ * @Description 营销调整
+ * @Author : ali.lv
+ * @Date : 2021/11/26 16:33
+ * @Version : 1.0
+ */
+@Data
+@ApiModel(value = "营销调整")
+public class DiscountRespListDto {
+	/**
+	 * 调整流水编号
+	 */
+	@ApiModelProperty(value="调整流水编号")
+	private String discountMktId;
+
+	/**
+	 * 状态
+	 */
+	@ApiModelProperty(value="状态")
+	private String status;
+}
