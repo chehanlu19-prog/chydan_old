@@ -92,7 +92,11 @@ public class CreateOrderManager {
 			return NewApiRespDto.fail(NewResponseDto.failureResp(OrderPayDealError.SYSTEM_ERROR.getCode(), OrderPayDealError.SYSTEM_ERROR.getMsg()));
 
 		}
-		if (orderResult == null || !orderResult.isSuccess()) {
+		if (orderResult == null) {
+			log.info("创建订单失败：调用order模块失败");
+			return NewApiRespDto.fail(NewResponseDto.failureResp(OrderPayDealError.SYSTEM_ERROR.getCode(), OrderPayDealError.SYSTEM_ERROR.getMsg()));
+		}
+		if (!orderResult.isSuccess()) {
 			log.info("创建订单失败：{}", JSONUtil.toJsonStr(orderResult));
 			return NewApiRespDto.fail(NewResponseDto.failureResp(orderResult.getErrCode(), orderResult.getErrMessage()));
 		}
@@ -138,10 +142,15 @@ public class CreateOrderManager {
 			orderResult = chydanOrderFeign.createOrder(createOrderReq, SecurityConstants.FROM_IN);
 
 		} catch (Exception e) {
-			log.info("创建订单失败：{}", e.getMessage());
+			log.info("线下创建订单失败：{}", e.getMessage());
+			return NewApiRespDto.fail(NewResponseDto.failureResp(OrderPayDealError.SYSTEM_ERROR.getCode(), OrderPayDealError.SYSTEM_ERROR.getMsg()));
 		}
-		if (orderResult == null || !orderResult.isSuccess()) {
-			log.info("创建订单失败：{}", JSONUtil.toJsonStr(orderResult));
+		if (orderResult == null) {
+			log.info("线下创建订单失败：调用order模块失败");
+			return NewApiRespDto.fail(NewResponseDto.failureResp(OrderPayDealError.SYSTEM_ERROR.getCode(), OrderPayDealError.SYSTEM_ERROR.getMsg()));
+		}
+		if (!orderResult.isSuccess()) {
+			log.info("线下创建订单失败：{}", JSONUtil.toJsonStr(orderResult));
 			return NewApiRespDto.fail(NewResponseDto.failureResp(orderResult.getErrCode(), orderResult.getErrMessage()));
 		}
 
@@ -174,10 +183,15 @@ public class CreateOrderManager {
 			orderResult = chydanOrderFeign.createOrder(createOrderReq, SecurityConstants.FROM_IN);
 
 		} catch (Exception e) {
-			log.info("创建订单失败：{}", e.getMessage());
+			log.info("统一创建订单失败：{}", e.getMessage());
+			return NewApiRespDto.fail(NewResponseDto.failureResp(OrderPayDealError.SYSTEM_ERROR.getCode(), OrderPayDealError.SYSTEM_ERROR.getMsg()));
 		}
-		if (orderResult == null || !orderResult.isSuccess()) {
-			log.info("创建订单失败：{}", JSONUtil.toJsonStr(orderResult));
+		if (orderResult == null) {
+			log.info("统一创建订单失败：调用order模块失败");
+			return NewApiRespDto.fail(NewResponseDto.failureResp(OrderPayDealError.SYSTEM_ERROR.getCode(), OrderPayDealError.SYSTEM_ERROR.getMsg()));
+		}
+		if (!orderResult.isSuccess()) {
+			log.info("统一创建订单失败：{}", JSONUtil.toJsonStr(orderResult));
 			return NewApiRespDto.fail(NewResponseDto.failureResp(orderResult.getErrCode(), orderResult.getErrMessage()));
 		}
 

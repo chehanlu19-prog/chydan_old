@@ -3,24 +3,24 @@ package com.sunyard.woopay.exchange.controller.outer;
 import com.alibaba.fastjson.JSON;
 import com.kuye.chydan.service.order.dto.resp.orderbizinfo.PayingQueryOrderRespDto;
 import com.kuye.chydan.service.order.dto.resp.orderbizinfo.QueryByAppRespDto;
+import com.kuye.chydan.service.order.dto.resp.repay.CreateOverdueRepayRespDto;
+import com.kuye.chydan.service.order.dto.resp.repay.CreateRepayRespDto;
 import com.sunyard.woopay.common.core.dto.NewApiReqDto;
 import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.sign.annotation.NewApiSign;
-import com.sunyard.woopay.exchange.dto.discount.DiscountReqDto;
-import com.sunyard.woopay.exchange.dto.order.query.FirstPayResultQueryReqDto;
 import com.sunyard.woopay.exchange.dto.core.customer.CustomerLoginReqDto;
 import com.sunyard.woopay.exchange.dto.core.customer.CustomerLoginResDto;
+import com.sunyard.woopay.exchange.dto.discount.DiscountReqDto;
 import com.sunyard.woopay.exchange.dto.order.create.CreatePayOrderReqDto;
 import com.sunyard.woopay.exchange.dto.order.create.CreateStaticPayOrderReqDto;
 import com.sunyard.woopay.exchange.dto.order.create.CreateUnionPayOrderReqDto;
+import com.sunyard.woopay.exchange.dto.order.query.FirstPayResultQueryReqDto;
 import com.sunyard.woopay.exchange.dto.order.query.PayingQueryOrderReqDto;
 import com.sunyard.woopay.exchange.dto.order.query.QueryByAppReqDto;
-import com.sunyard.woopay.exchange.manager.CreateOrderManager;
-import com.sunyard.woopay.exchange.manager.CustomerLoginManager;
-import com.sunyard.woopay.exchange.manager.DiscountManager;
-import com.sunyard.woopay.exchange.manager.FirstPayResultQueryManager;
-import com.sunyard.woopay.exchange.manager.PayingQueryManager;
+import com.sunyard.woopay.exchange.dto.order.repay.CreateOverdueReqDto;
+import com.sunyard.woopay.exchange.dto.order.repay.CreateRepayReqDto;
+import com.sunyard.woopay.exchange.manager.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -54,6 +54,10 @@ public class OrderApiController {
 
 	@Autowired
 	private PayingQueryManager payingQueryManager;
+
+
+	@Autowired
+	private CreateRepayManager createRepayManager;
 
 	/**
 	 * 首款支付结果查询
@@ -167,5 +171,33 @@ public class OrderApiController {
 	public NewApiRespDto contract(@RequestBody NewApiReqDto dto) {
 		log.info("合同列表查询:{}", JSON.toJSON(dto));
 		return null;
+	}
+
+	/**
+	 * 尾款单创建
+	 *
+	 * @param reqDto
+	 * @return
+	 */
+	@NewApiSign
+	@Inner(value = false)
+	@PostMapping(value = "order/repayment/precreate")
+	public NewApiRespDto<CreateRepayRespDto> repaymentCreate(@RequestBody NewApiReqDto<CreateRepayReqDto> reqDto) {
+		log.info("单笔尾单创建请求参数:{}", JSON.toJSON(reqDto));
+		return createRepayManager.repaymentCreate(reqDto);
+	}
+
+	/**
+	 * 逾期尾款单创建
+	 *
+	 * @param reqDto
+	 * @return
+	 */
+	@NewApiSign
+	@Inner(value = false)
+	@PostMapping(value = "order/overdue/precreate")
+	public NewApiRespDto<CreateOverdueRepayRespDto> overdueCreate(@RequestBody NewApiReqDto<CreateOverdueReqDto> reqDto) {
+		log.info("逾期尾单创建请求参数:{}", JSON.toJSON(reqDto));
+		return createRepayManager.overdueCreate(reqDto);
 	}
 }
