@@ -1,14 +1,10 @@
 package com.sunyard.woopay.exchange.dto.order.create;
 
-import com.sunyard.woopay.common.core.annotation.*;
-import com.sunyard.woopay.common.core.constant.regEx.RegularUtil;
-import com.sunyard.woopay.common.core.constant.regEx.Regulars;
+import com.sunyard.woopay.common.core.annotation.NotNull;
+import com.sunyard.woopay.common.core.annotation.Validated;
 import com.sunyard.woopay.common.core.dto.ApiReqContentDto;
-import com.sunyard.woopay.common.core.exception.ParamValidateMissException;
 import com.sunyard.woopay.common.core.util.ParamValidateUtils;
-import com.sunyard.woopay.common.core.util.StringUtils;
-import com.sunyard.woopay.exchange.dto.*;
-import com.sunyard.woopay.exchange.enums.ParamValidateError;
+import com.sunyard.woopay.exchange.dto.GoodInfo;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -24,80 +20,30 @@ import java.util.List;
 public class CreateUnionPayOrderReqDto implements ApiReqContentDto {
 
 
-
-	/**
-	 * 业务渠道
-	 */
-	@NotNull
-	@RangeValues({"00", "01", "02", "03"})
-	@NotContainChinese
-	@NotContainSpecialChar
-	@RangeLength(min = 2, max = 2)
-	@ApiModelProperty(value = "业务渠道")
-	private String bizChannel;
-
-	/**
-	 * 支付场景
-	 */
-	@NotNull
-	@RangeValues({"00", "01", "02", "03"})
-	@NotContainChinese
-	@NotContainSpecialChar
-	@RangeLength(min = 2, max = 2)
-	@ApiModelProperty(value = "支付场景")
-	private String bizCode;
-
-	/**
-	 * 设备信息
-	 */
-	@ApiModelProperty(value = "设备信息")
-	private DevcInfo devcInfo;
-
-	/**
-	 * 返回地址
-	 */
-//    @MatchPatternList(regexp = {"", Regulars.regEx3, Regulars.regEx12, Regulars.regEx13, Regulars.regEx14}, matchAll = false)
-	//@RangeLength(min = 8, max = 255)
-	@ApiModelProperty(value = "返回地址")
-	private String returnUrl;
-
-	/**
-	 * 中断地址
-	 */
-//    @MatchPatternList(regexp = {"",Regulars.regEx3, Regulars.regEx12, Regulars.regEx13, Regulars.regEx14}, matchAll = false)
-	//@RangeLength(min = 8, max = 255)
-	@ApiModelProperty(value = "中断地址")
-	private String quitUrl;
-
-	/**
-	 * 通知地址
-	 */
-	@MatchPatternList(regexp = {"", Regulars.regEx3, Regulars.regEx12, Regulars.regEx13, Regulars.regEx14}, matchAll = false)
-	//@RangeLength(min = 8, max = 255)
-	@ApiModelProperty(value = "通知地址")
-	private String notifyUrl;
-
-	/**
-	 * 支付超时时间
-	 */
-	@IsInteger(min = 5, max = 1440)
-	@ApiModelProperty(value = "支付超时时间")
-	private String overTime;
-
-	/**
-	 * 客户编号
-	 */
-	@MaxLength(64)
-	@ApiModelProperty(value = "客户编号")
-	private String customerId;
-
 	/**
 	 * 订单信息
 	 */
 	@NotNull
 	@Validated
 	@ApiModelProperty(value = "订单信息")
-	private CreateOrderInfoDto orderInfo;
+	private CreateUnionOrderInfoDto orderInfo;
+
+	/**
+	 * 用户信息
+	 */
+	@NotNull
+	@Validated
+	@ApiModelProperty(value = "用户信息")
+	private CreateUnionCustomerReqDto customerInfo;
+
+	/**
+	 * 商户信息
+	 */
+	@NotNull
+	@Validated
+	@ApiModelProperty(value = "商户信息")
+	private CreateUnionMerchantReqDto merchantInfo;
+
 
 	/**
 	 * 商品信息
@@ -107,47 +53,12 @@ public class CreateUnionPayOrderReqDto implements ApiReqContentDto {
 	@ApiModelProperty(value = "商品信息")
 	private List<GoodInfo> goodInfoList;
 
-	/**
-	 * 商品数量
-	 */
-	@Validated
-	@MaxLength(64)
-	@ApiModelProperty(value = "商品数量")
-	private String quantity;
-
-	/**
-	 * 商户备用字段
-	 */
-	@Validated
-	@ApiModelProperty(value = "商户备用字段")
-	private MerchantRemarkDto merchantRemark;
-
-	/**
-	 * 场景信息
-	 */
-	@ApiModelProperty(value = "场景信息")
-	@Validated
-	private ScenesInfoDto scenesInfo;
-
 	@ApiModelProperty(value = "业务扩展信息")
 	private String extendParams;
 
 	@Override
 	public void validateParam() {
 		ParamValidateUtils.validate(this);
-
-		if (returnUrl != null && !returnUrl.equals("") && (returnUrl.length() < 8 || returnUrl.length() > 255)) {
-			throw new ParamValidateMissException(ParamValidateError.RETURNURL_ILL_ERROR);
-		}
-		if (quitUrl != null && !quitUrl.equals("") && (quitUrl.length() < 8 || quitUrl.length() > 255)) {
-			throw new ParamValidateMissException(ParamValidateError.QUITURL_ILL_ERROR);
-		}
-		if (notifyUrl != null && !notifyUrl.equals("") && (notifyUrl.length() < 8 || notifyUrl.length() > 255)) {
-			throw new ParamValidateMissException(ParamValidateError.NOTIFYURL_ILL_ERROR);
-		}
-		if (merchantRemark != null && merchantRemark.getMbrInfo() != null && merchantRemark.getMbrInfo().getMbrPhn() != null && merchantRemark.getMbrInfo().getMbrPhn() != "" && !(RegularUtil.regularEx(Regulars.regEx5, merchantRemark.getMbrInfo().getMbrPhn()))) {
-			throw new ParamValidateMissException(ParamValidateError.MOBILE_NUMBER_ERROR);
-		}
 	}
 
 }

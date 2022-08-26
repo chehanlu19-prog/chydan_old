@@ -185,7 +185,7 @@ public class CreateOrderManager {
 		log.info("订单信息为：【{}】", JSONUtil.toJsonStr(orderResultData));
 
 		// 生成token
-		WoopayTokenInfo woopayTokenInfo = createTokenUserInfo(reqDto, JSONUtil.toJsonStr(reqDto.getContent().getDevcInfo()), orderResultData.getOrderId());
+		WoopayTokenInfo woopayTokenInfo = createTokenUserInfo(reqDto, "", orderResultData.getOrderId());
 		String token = tokenService.sign(woopayTokenInfo);
 		if (StringUtils.isEmpty(token)) {
 			log.error("token生成异常！");
@@ -335,23 +335,23 @@ public class CreateOrderManager {
 		orderInfo.setSourceType(reqDto.getSourceType());
 		orderInfo.setSourceId(reqDto.getSourceId());
 		orderInfo.setOutOrderId(orderReqDto.getOrderInfo().getOutOrderId());
-		String var1 = OrderSourceEnums.transCodeByStr(orderReqDto.getBizChannel());
+		String var1 = OrderSourceEnums.transCodeByStr(orderReqDto.getOrderInfo().getBizChannel());
 		orderInfo.setOrderSource(var1 == null ? OrderSourceEnums.ORDER_WECHAT_APP.getCode() : var1);
-		String var2 = ProductCodeEnum.transCodeByStr(orderReqDto.getBizCode());
+		String var2 = ProductCodeEnum.transCodeByStr(orderReqDto.getOrderInfo().getBizCode());
 		orderInfo.setProductCode(var2 == null ? ProductCodeEnum.ONLINE.getCode() : var2);
 		orderInfo.setSubject(orderReqDto.getOrderInfo().getSubject());
-		orderInfo.setOrderSumAmt(orderReqDto.getOrderInfo().getSumAmt());
+		orderInfo.setOrderSumAmt(orderReqDto.getOrderInfo().getOrderSumAmt());
 		String var3 = OrderStageFlagEnum.getCodeByStr(orderReqDto.getOrderInfo().getDisableStg());
 		orderInfo.setOrderType(var3);
 		orderInfo.setDisableStg(orderReqDto.getOrderInfo().getDisableStg());
-		orderInfo.setOverTime(orderReqDto.getOverTime());
+		orderInfo.setOverTime(orderReqDto.getOrderInfo().getOverTime());
 		if (orderReqDto.getExtendParams() != null) {
-			orderInfo.setExtendParams(JSONObject.parseObject(JSONObject.toJSONString(orderReqDto.getExtendParams())));
+			orderInfo.setExtendParams(JSONObject.parseObject(orderReqDto.getExtendParams()));
 		}
 		CustomerInfo customerInfo = new CustomerInfo();
-		customerInfo.setCustomerId(orderReqDto.getCustomerId());
-		if (orderReqDto.getMerchantRemark() != null) {
-			customerInfo.setUserRemark(JSONObject.parseObject(JSONObject.toJSONString(orderReqDto.getMerchantRemark())));
+		customerInfo.setCustomerId(orderReqDto.getCustomerInfo().getCustomerId());
+		if (orderReqDto.getCustomerInfo().getMerchantRemark() != null) {
+			customerInfo.setUserRemark(JSONObject.parseObject(JSONObject.toJSONString(orderReqDto.getCustomerInfo().getMerchantRemark())));
 		}
 
 		if (!CollectionUtils.isEmpty(orderReqDto.getGoodInfoList())) {
@@ -370,14 +370,14 @@ public class CreateOrderManager {
 			orderInfo.setGoodInfo(list);
 		}
 		MerchantInfo merchantInfo = new MerchantInfo();
-		merchantInfo.setMerchantId(orderReqDto.getOrderInfo().getMerchantId());
-		if (orderReqDto.getScenesInfo() != null) {
-			merchantInfo.setStoreInfo(new StoreInfo(orderReqDto.getScenesInfo().getStoreId(), orderReqDto.getScenesInfo().getStoreName()));
+		merchantInfo.setMerchantId(orderReqDto.getMerchantInfo().getMerchantId());
+		if (orderReqDto.getMerchantInfo().getScenesInfo() != null) {
+			merchantInfo.setStoreInfo(new StoreInfo(orderReqDto.getMerchantInfo().getScenesInfo().getStoreId(),
+					orderReqDto.getMerchantInfo().getScenesInfo().getStoreName()));
 		}
-		merchantInfo.setReturnUrl(orderReqDto.getReturnUrl());
-		merchantInfo.setCancelUrl(orderReqDto.getQuitUrl());
-		merchantInfo.setNotifyUrl(orderReqDto.getNotifyUrl());
-
+		merchantInfo.setReturnUrl(orderReqDto.getMerchantInfo().getReturnUrl());
+		merchantInfo.setCancelUrl(orderReqDto.getMerchantInfo().getQuitUrl());
+		merchantInfo.setNotifyUrl(orderReqDto.getMerchantInfo().getNotifyUrl());
 
 		createOrderReq.setOrderInfo(orderInfo);
 		createOrderReq.setCustomerInfo(customerInfo);
