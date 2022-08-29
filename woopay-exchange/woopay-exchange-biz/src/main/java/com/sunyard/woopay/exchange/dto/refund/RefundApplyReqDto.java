@@ -1,4 +1,4 @@
-package com.sunyard.woopay.exchange.dto;
+package com.sunyard.woopay.exchange.dto.refund;
 
 import com.sunyard.woopay.common.core.annotation.*;
 import com.sunyard.woopay.common.core.constant.regEx.Regulars;
@@ -11,28 +11,14 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
-
 /**
- * @Description 订单退款申请
- * @Author : zyf
- * @Date : 2021/11/24 14:35
- * @Version : 1.0
+ * Description:订单退款申请请求业务参数
+ * User: li.xiang
+ * Date:2022/8/29 14:23
  */
 @Data
 @ApiModel(value = "订单退款申请请求业务参数")
-public class RefundOrderReqDto implements ApiReqContentDto {
-
-	/**
-	 * 来源
-	 */
-
-	@NotNull
-	@RangeValues({"01", "02"})
-	@NotContainChinese
-	@NotContainSpecialChar
-	@RangeLength(min = 2, max = 2)
-	@ApiModelProperty(value="来源：01接口  02内管")
-	private String source;
+public class RefundApplyReqDto implements ApiReqContentDto {
 
 	/**
 	 * 操作者编号
@@ -53,8 +39,7 @@ public class RefundOrderReqDto implements ApiReqContentDto {
 	/**
 	 * 原支付订单号
 	 */
-	@MatchPatternList(regexp = {"",Regulars.regEx2}, matchAll = false)
-	//@RangeLength(min = 12, max = 64)
+	@MatchPatternList(regexp = {"", Regulars.regEx2}, matchAll = false)
 	@ApiModelProperty(value="原支付订单号")
 	private String orderId;
 
@@ -62,25 +47,29 @@ public class RefundOrderReqDto implements ApiReqContentDto {
 	 * 原外部支付订单号
 	 */
 	@MatchPatternList(regexp = {"",Regulars.regEx2}, matchAll = false)
-	//@RangeLength(min = 12, max = 64)
 	@ApiModelProperty(value="原外部支付订单号")
 	private String outOrderId;
 
 	/**
 	 * 外部退款订单号
 	 */
-//	@NotNull
 	@Pattern(regexp = Regulars.regEx2)
 	@RangeLength(min = 12, max = 64)
 	@ApiModelProperty(value="外部退款订单号")
-	private String outRfndOrdId;
+	private String outRefundOrderId;
 
+	/**
+	 * 退款金额
+	 */
+	@NotNull
+	@Amount
+	@ApiModelProperty(value="外部退款订单号")
+	private String refundAmt;
 
 	/**
 	 * 通知地址
 	 */
 	@MatchPatternList(regexp = {"",Regulars.regEx3, Regulars.regEx12, Regulars.regEx13, Regulars.regEx14}, matchAll = false)
-	//@RangeLength(min = 8, max = 255)
 	@ApiModelProperty(value="通知地址")
 	private String notifyUrl;
 
@@ -111,16 +100,7 @@ public class RefundOrderReqDto implements ApiReqContentDto {
 		if(notifyUrl != null && !notifyUrl.equals("") && (notifyUrl.length()<8 || notifyUrl.length()>255)){
 			throw new ParamValidateMissException(ParamValidateError.NOTIFYURL_ILL_ERROR);
 		}
-		if(StringUtils.equals("01", this.source)){
-			if(StringUtils.isEmpty(this.outRfndOrdId)){
-				ParamValidateUtils.throwMissParamException("outRfndOrdId");
-			}
-			if(StringUtils.isEmpty(this.operatorId)){
-				ParamValidateUtils.throwMissParamException("operatorId");
-			}
-		}
 		ParamValidateUtils.validate(this);
 	}
-
 
 }
