@@ -7,7 +7,7 @@ import lombok.Data;
 /**
  * @author taoye
  * @version 1.0
- * @desc
+ * @desc 支付订单查询—小程序
  * @date 2022/8/25 10:53
  */
 @Data

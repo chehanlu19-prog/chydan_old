@@ -4,8 +4,9 @@ import com.alibaba.fastjson.JSON;
 import com.kuye.chydan.common.core.constant.SecurityConstants;
 import com.kuye.chydan.common.core.dto.v2.SingleResponse;
 import com.kuye.chydan.common.core.util.BeanUtils;
+import com.kuye.chydan.service.order.dto.common.OrderInfo;
 import com.kuye.chydan.service.order.dto.req.orderbizinfo.QueryByAppReq;
-import com.kuye.chydan.service.order.dto.resp.orderbizinfo.OrderInfo;
+import com.kuye.chydan.service.order.dto.resp.orderbizinfo.FullPayQueryRespDto;
 import com.kuye.chydan.service.order.dto.resp.orderbizinfo.PayingQueryOrderRespDto;
 import com.kuye.chydan.service.order.dto.resp.orderbizinfo.QueryByAppRespDto;
 import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
@@ -13,6 +14,7 @@ import com.sunyard.woopay.common.core.constant.errorCodeEnums.BizDealError;
 import com.sunyard.woopay.common.core.dto.NewApiReqDto;
 import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.core.dto.NewResponseDto;
+import com.sunyard.woopay.exchange.dto.order.query.FullPayResQueryReqDto;
 import com.sunyard.woopay.exchange.dto.order.query.PayingQueryOrderReqDto;
 import com.sunyard.woopay.exchange.dto.order.query.QueryByAppReqDto;
 import lombok.extern.slf4j.Slf4j;
@@ -41,7 +43,7 @@ public class PayingQueryManager {
 	 * @param dto
 	 * @return
 	 */
-	public NewApiRespDto<List<PayingQueryOrderRespDto.OrderInfo>> payingQuery(PayingQueryOrderReqDto dto) {
+	public NewApiRespDto<List<PayingQueryOrderRespDto.OrderInfoList>> payingQuery(PayingQueryOrderReqDto dto) {
 
 		try {
 
@@ -80,7 +82,7 @@ public class PayingQueryManager {
 			QueryByAppReq queryByAppReq = BeanUtils.copyProperties(dto, QueryByAppReq.class);
 			//请求order
 			SingleResponse<QueryByAppRespDto> orderResponse = orderFeign.payQueryByApp(queryByAppReq, SecurityConstants.FROM_IN);
-			log.info("响应结果:{}", orderResponse);
+			log.info("支付订单查询成功,响应结果:{}", orderResponse);
 			if (orderResponse.isSuccess()) {
 				//成功
 				log.info("支付订单查询成功,响应结果:{}", JSON.toJSONString(orderResponse.getData()));
@@ -94,6 +96,16 @@ public class PayingQueryManager {
 			log.error("用户订单列表查询,发生异常:{}", e.getMessage());
 			return NewApiRespDto.fail(BizDealError.ALL_SYS_ERROR.getCode(), BizDealError.ALL_SYS_ERROR.getMsg());
 		}
+	}
+
+	/**
+	 * 全额支付结果查询
+	 * @param apiReqDto
+	 * @return
+	 */
+	public NewApiRespDto<FullPayQueryRespDto> fullPayResQuery(NewApiReqDto<FullPayResQueryReqDto> apiReqDto) {
+		// TODO: 2022/8/29 返回值待写
+		return null;
 	}
 
 }

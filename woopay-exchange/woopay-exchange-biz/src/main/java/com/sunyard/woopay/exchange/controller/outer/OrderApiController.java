@@ -1,6 +1,7 @@
 package com.sunyard.woopay.exchange.controller.outer;
 
 import com.alibaba.fastjson.JSON;
+import com.kuye.chydan.service.order.dto.resp.orderbizinfo.FullPayQueryRespDto;
 import com.kuye.chydan.service.order.dto.resp.orderbizinfo.PayingQueryOrderRespDto;
 import com.kuye.chydan.service.order.dto.resp.orderbizinfo.QueryByAppRespDto;
 import com.kuye.chydan.service.order.dto.resp.repay.CreateOverdueRepayRespDto;
@@ -16,6 +17,7 @@ import com.sunyard.woopay.exchange.dto.order.create.CreatePayOrderReqDto;
 import com.sunyard.woopay.exchange.dto.order.create.CreateStaticPayOrderReqDto;
 import com.sunyard.woopay.exchange.dto.order.create.CreateUnionPayOrderReqDto;
 import com.sunyard.woopay.exchange.dto.order.query.FirstPayResultQueryReqDto;
+import com.sunyard.woopay.exchange.dto.order.query.FullPayResQueryReqDto;
 import com.sunyard.woopay.exchange.dto.order.query.PayingQueryOrderReqDto;
 import com.sunyard.woopay.exchange.dto.order.query.QueryByAppReqDto;
 import com.sunyard.woopay.exchange.dto.order.repay.CreateOverdueReqDto;
@@ -143,7 +145,7 @@ public class OrderApiController {
 	@NewApiSign
 	@Inner(value = false)
 	@PostMapping("/order/pay/paging/query")
-	public NewApiRespDto<List<PayingQueryOrderRespDto.OrderInfo>> payingQuery(@RequestBody NewApiReqDto<PayingQueryOrderReqDto> dto) {
+	public NewApiRespDto<List<PayingQueryOrderRespDto.OrderInfoList>> payingQuery(@RequestBody NewApiReqDto<PayingQueryOrderReqDto> dto) {
 		log.info("用户订单列表查询:{}", JSON.toJSON(dto));
 		return payingQueryManager.payingQuery(dto.getContent());
 	}
@@ -199,5 +201,18 @@ public class OrderApiController {
 	public NewApiRespDto<CreateOverdueRepayRespDto> overdueCreate(@RequestBody NewApiReqDto<CreateOverdueReqDto> reqDto) {
 		log.info("逾期尾单创建请求参数:{}", JSON.toJSON(reqDto));
 		return createRepayManager.overdueCreate(reqDto);
+	}
+
+	/**
+	 * 全额支付结果查询
+	 * @param dto
+	 * @return
+	 */
+	@NewApiSign
+	@Inner(value = false)
+	@PostMapping("/order/fullpay/result/query")
+	public NewApiRespDto<FullPayQueryRespDto> queryFullPayRes(@RequestBody NewApiReqDto<FullPayResQueryReqDto> dto) {
+		log.info("全额支付结果查询入参:{}", JSON.toJSON(dto));
+		return payingQueryManager.fullPayResQuery(dto);
 	}
 }
