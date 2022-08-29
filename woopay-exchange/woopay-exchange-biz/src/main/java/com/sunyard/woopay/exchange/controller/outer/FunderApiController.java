@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
  * @Version : 1.0
  */
 @Slf4j
-@RequestMapping(value = "/funder/")
+@RequestMapping(value = "/core/funder/")
 @RestController
 public class FunderApiController {
 
@@ -37,9 +37,9 @@ public class FunderApiController {
 	@Inner(value = false)
 	@ApiSign
 	@PostMapping(value = "account/query")
-	public ApiRespDto<String> queryFunderAccount(@RequestBody ApiReqDto<QueryFunderAccountReqDto> reqDto) throws Exception {
+	public ApiRespDto<String> queryFunderAccount(@RequestBody ApiReqDto<QueryFunderAccountReqDto> reqDto) {
 		log.info("资金方查询账户信息请求参数:{}", JSON.toJSON(reqDto));
-		return queryFunderAccountManager.queryFunderAccount(reqDto, reqDto.getContent());
+		return queryFunderAccountManager.queryFunderAccount(reqDto);
 	}
 
 }
