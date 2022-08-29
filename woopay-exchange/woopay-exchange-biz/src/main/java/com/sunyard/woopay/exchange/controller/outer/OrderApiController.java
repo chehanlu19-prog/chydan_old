@@ -10,8 +10,6 @@ import com.kuye.chydan.service.order.dto.resp.repay.CreateOverdueRepayRespDto;
 import com.kuye.chydan.service.order.dto.resp.repay.CreateRepayRespDto;
 import com.sunyard.woopay.common.core.dto.NewApiReqDto;
 import com.sunyard.woopay.common.core.dto.NewApiRespDto;
-import com.sunyard.woopay.common.core.util.ParamValidateUtils;
-import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.sign.annotation.NewApiSign;
 import com.sunyard.woopay.exchange.dto.UserContractQueryReqDto;
@@ -27,15 +25,12 @@ import com.sunyard.woopay.exchange.dto.order.query.PayingQueryOrderReqDto;
 import com.sunyard.woopay.exchange.dto.order.query.QueryByAppReqDto;
 import com.sunyard.woopay.exchange.dto.order.repay.CreateOverdueReqDto;
 import com.sunyard.woopay.exchange.dto.order.repay.CreateRepayReqDto;
-import com.sunyard.woopay.exchange.dto.refund.RefundApplyManagerReqDto;
 import com.sunyard.woopay.exchange.dto.refund.RefundApplyReqDto;
 import com.sunyard.woopay.exchange.dto.refund.old.RefundOrderReqDto;
 import com.sunyard.woopay.exchange.dto.refund.old.RefundOrderRespDto;
 import com.sunyard.woopay.exchange.manager.*;
-import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -257,19 +252,4 @@ public class OrderApiController {
 		return refundOrderManager.refundApply(reqDto);
 	}
 
-	/**
-	 * 订单退款-管理控制台
-	 * @param reqDto
-	 * @return
-	 */
-	@ApiOperation(value = "管理控制台退款", notes = "管理控制台退款")
-	@PostMapping(value = "/order/inner/refund/apply")
-	@PreAuthorize("@pms.hasPermission('refund_management')" )
-	public NewApiRespDto<RefundOrderRespDto> refundApplyInner(@RequestBody NewApiReqDto<RefundApplyManagerReqDto> reqDto) {
-		log.info("订单退款(控制台)请求参数:{}", JSON.toJSON(reqDto));
-		if (StringUtils.isEmpty(reqDto.getReqTime())) {
-			ParamValidateUtils.throwMissParamException("reqTime");
-		}
-		return refundOrderManager.refundApplyInner(reqDto);
-	}
 }

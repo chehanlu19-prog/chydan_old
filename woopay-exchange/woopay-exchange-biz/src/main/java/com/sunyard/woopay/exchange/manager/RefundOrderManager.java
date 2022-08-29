@@ -3,10 +3,9 @@ package com.sunyard.woopay.exchange.manager;
 import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
 import com.sunyard.woopay.common.core.dto.NewApiReqDto;
 import com.sunyard.woopay.common.core.dto.NewApiRespDto;
+import com.sunyard.woopay.exchange.dto.refund.RefundApplyReqDto;
 import com.sunyard.woopay.exchange.dto.refund.old.RefundOrderReqDto;
 import com.sunyard.woopay.exchange.dto.refund.old.RefundOrderRespDto;
-import com.sunyard.woopay.exchange.dto.refund.RefundApplyManagerReqDto;
-import com.sunyard.woopay.exchange.dto.refund.RefundApplyReqDto;
 import org.springframework.beans.factory.annotation.Autowired;
 
 /**
@@ -40,14 +39,4 @@ public class RefundOrderManager {
 		return NewApiRespDto.success();
 	}
 
-	/**
-	 * 订单退款-管理端
-	 * @param reqDto
-	 * @return
-	 */
-	public NewApiRespDto<RefundOrderRespDto> refundApplyInner(NewApiReqDto<RefundApplyManagerReqDto> reqDto){
-
-
-		return NewApiRespDto.success();
-	}
 }
