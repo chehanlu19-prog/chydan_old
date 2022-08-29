@@ -1,6 +1,8 @@
 package com.sunyard.woopay.exchange.controller.outer;
 
 import com.alibaba.fastjson.JSON;
+import com.kuye.chydan.common.core.constant.Page;
+import com.kuye.chydan.service.order.dto.resp.contract.QueryContractRespDto;
 import com.kuye.chydan.service.order.dto.resp.orderbizinfo.FullPayQueryRespDto;
 import com.kuye.chydan.service.order.dto.resp.orderbizinfo.PayingQueryOrderRespDto;
 import com.kuye.chydan.service.order.dto.resp.orderbizinfo.QueryByAppRespDto;
@@ -10,6 +12,7 @@ import com.sunyard.woopay.common.core.dto.NewApiReqDto;
 import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.sign.annotation.NewApiSign;
+import com.sunyard.woopay.exchange.dto.UserContractQueryReqDto;
 import com.sunyard.woopay.exchange.dto.core.customer.CustomerLoginReqDto;
 import com.sunyard.woopay.exchange.dto.core.customer.CustomerLoginResDto;
 import com.sunyard.woopay.exchange.dto.discount.DiscountReqDto;
@@ -61,6 +64,8 @@ public class OrderApiController {
 	@Autowired
 	private CreateRepayManager createRepayManager;
 
+	@Autowired
+	private UserContractManager userContractManager;
 	/**
 	 * 首款支付结果查询
 	 *
@@ -169,10 +174,9 @@ public class OrderApiController {
 	@NewApiSign
 	@Inner(value = false)
 	@PostMapping("/or")
-	// TODO: 2022/8/25 入参出参和manager待写
-	public NewApiRespDto contract(@RequestBody NewApiReqDto dto) {
+	public NewApiRespDto<Page<QueryContractRespDto>> contract(@RequestBody NewApiReqDto<UserContractQueryReqDto> dto) {
 		log.info("合同列表查询:{}", JSON.toJSON(dto));
-		return null;
+		return userContractManager.getContractList(dto.getContent());
 	}
 
 	/**
