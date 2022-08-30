@@ -23,7 +23,10 @@ public enum AcctTrxScenesEnum implements EnumAware {
     SPLIT_MKT("09", "营销分账"),
     SPLIT_MKT_REFUND("10", "营销退款分账"),
     SETTLE("11", "资金结算分账"),
-    INNER_SPLIT("12", "账簿划转");
+    INNER_SPLIT("12", "账簿划转"),
+    RECHARGEE("RECHARGE", "充值"),
+    WITHDRAW("WITHDRAWAL", "提现"),
+    ;
 
     private String code;
     private String msg;
