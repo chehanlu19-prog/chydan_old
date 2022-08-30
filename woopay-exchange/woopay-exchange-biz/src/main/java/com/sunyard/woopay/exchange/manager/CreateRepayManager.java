@@ -85,6 +85,7 @@ public class CreateRepayManager {
 		createRepayReq.setSourceType(reqDto.getSourceType());
 		createRepayReq.setSourceId(reqDto.getSourceId());
 		BeanUtils.copyProperties(reqDto.getContent(), createRepayReq);
+		createRepayReq.setOrderSource(reqDto.getContent().getBizChannel());
 		log.info("逾期尾款单创建订单入参：[{}]", JSONUtil.toJsonStr(createRepayReq));
 		SingleResponse<QueryOrderInfoResDto> result;
 		try {
