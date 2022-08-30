@@ -385,6 +385,7 @@ public class CreateOrderManager {
 		}
 		MerchantInfo merchantInfo = new MerchantInfo();
 		merchantInfo.setMerchantId(orderReqDto.getMerchantInfo().getMerchantId());
+		merchantInfo.setAppId(orderReqDto.getMerchantInfo().getAppId());
 		if (orderReqDto.getMerchantInfo().getScenesInfo() != null) {
 			merchantInfo.setStoreInfo(new StoreInfo(orderReqDto.getMerchantInfo().getScenesInfo().getStoreId(),
 					orderReqDto.getMerchantInfo().getScenesInfo().getStoreName()));
