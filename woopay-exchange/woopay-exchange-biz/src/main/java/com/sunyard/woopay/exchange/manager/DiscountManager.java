@@ -56,8 +56,13 @@ public class DiscountManager {
 			return NewApiRespDto.fail(newResponseDto);
 		}
 		PayDiscountRes payDiscountRes = response.getData();
-		List<DiscountRespListDto> discountRespListDtos = CopyUtil.copyList(payDiscountRes.getDiscountList(),DiscountRespListDto::new);
-		payDiscountResDto.setDiscountList(discountRespListDtos);
+		if(null != payDiscountRes){
+			newResponseDto.setCode(BizDealError.ORDER_MKT_USERD.getCode());
+			newResponseDto.setMsg(BizDealError.ORDER_MKT_USERD.getMsg());
+			List<DiscountRespListDto> discountRespListDtos = CopyUtil.copyList(payDiscountRes.getDiscountList(),DiscountRespListDto::new);
+			payDiscountResDto.setDiscountList(discountRespListDtos);
+			return NewApiRespDto.success(NewResponseDto.successResp(payDiscountResDto));
+		}
 		return NewApiRespDto.success(NewResponseDto.successResp(payDiscountResDto));
 	}
 

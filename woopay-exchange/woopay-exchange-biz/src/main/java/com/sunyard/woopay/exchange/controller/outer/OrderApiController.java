@@ -16,6 +16,7 @@ import com.sunyard.woopay.exchange.dto.UserContractQueryReqDto;
 import com.sunyard.woopay.exchange.dto.core.customer.CustomerLoginReqDto;
 import com.sunyard.woopay.exchange.dto.core.customer.CustomerLoginResDto;
 import com.sunyard.woopay.exchange.dto.discount.DiscountReqDto;
+import com.sunyard.woopay.exchange.dto.discount.PayDiscountResDto;
 import com.sunyard.woopay.exchange.dto.order.create.CreatePayOrderReqDto;
 import com.sunyard.woopay.exchange.dto.order.create.CreateStaticPayOrderReqDto;
 import com.sunyard.woopay.exchange.dto.order.create.CreateUnionPayOrderReqDto;
@@ -143,7 +144,7 @@ public class OrderApiController {
 	@NewApiSign
 	@Inner(value = false)
 	@PostMapping(value = "order/pay/adjust")
-	public NewApiRespDto<String> payDiscount(@RequestBody NewApiReqDto<DiscountReqDto> reqDto) {
+	public NewApiRespDto<PayDiscountResDto> payDiscount(@RequestBody NewApiReqDto<DiscountReqDto> reqDto) {
 		log.info("首款营销调整请求参数:{}", JSON.toJSON(reqDto));
 		return discountManager.payDiscount(reqDto.getContent());
 	}
