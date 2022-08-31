@@ -1,6 +1,7 @@
 package com.sunyard.woopay.exchange.controller.outer;
 
 import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONObject;
 import com.kuye.chydan.service.order.dto.resp.orderbizinfo.PayingQueryOrderRespDto;
 import com.kuye.chydan.service.order.dto.resp.orderbizinfo.QueryByAppRespDto;
 import com.kuye.chydan.service.order.dto.resp.repay.CreateOverdueRepayRespDto;
@@ -15,6 +16,7 @@ import com.sunyard.woopay.exchange.dto.discount.DiscountReqDto;
 import com.sunyard.woopay.exchange.dto.order.create.CreatePayOrderReqDto;
 import com.sunyard.woopay.exchange.dto.order.create.CreateStaticPayOrderReqDto;
 import com.sunyard.woopay.exchange.dto.order.create.CreateUnionPayOrderReqDto;
+import com.sunyard.woopay.exchange.dto.payment.FirstPayWXReqDto;
 import com.sunyard.woopay.exchange.dto.order.query.FirstPayResultQueryReqDto;
 import com.sunyard.woopay.exchange.dto.order.query.PayingQueryOrderReqDto;
 import com.sunyard.woopay.exchange.dto.order.query.QueryByAppReqDto;
@@ -23,11 +25,9 @@ import com.sunyard.woopay.exchange.dto.order.repay.CreateRepayReqDto;
 import com.sunyard.woopay.exchange.manager.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
+import javax.servlet.http.HttpServletRequest;
 import java.util.List;
 
 /**
@@ -58,6 +58,9 @@ public class OrderApiController {
 
 	@Autowired
 	private CreateRepayManager createRepayManager;
+
+	@Autowired
+	private FirstPayWXMananger firstPayWXMananger;
 
 	/**
 	 * 首款支付结果查询
@@ -200,4 +203,21 @@ public class OrderApiController {
 		log.info("逾期尾单创建请求参数:{}", JSON.toJSON(reqDto));
 		return createRepayManager.overdueCreate(reqDto);
 	}
+
+
+	/**
+	 * 首款微信支付
+	 * @param reqDto
+	 * @return
+	 */
+	@NewApiSign
+	@Inner(value = false)
+	@PostMapping(value = "order/firstpay/wx")
+	public NewApiRespDto<JSONObject> firstPayWX(@RequestBody NewApiReqDto<FirstPayWXReqDto> reqDto, HttpServletRequest request) {
+		log.info("请求地址为:{}:{}",request.getRemoteAddr(),request.getHeader("x-forwarded-for"));
+		log.info("首款微信支付请求参数:{}", JSON.toJSON(reqDto));
+		reqDto.getContent().getDeviceInfo().setIp(request.getRemoteAddr());
+		return firstPayWXMananger.firstPayWx(reqDto);
+	}
+
 }

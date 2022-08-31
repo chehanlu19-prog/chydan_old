@@ -1,0 +1,89 @@
+package com.sunyard.woopay.exchange.manager;
+
+import com.alibaba.fastjson.JSONObject;
+import com.kuye.chydan.common.core.dto.v2.SingleResponse;
+import com.kuye.chydan.service.order.dto.common.RequesterInfo;
+import com.kuye.chydan.service.order.dto.payment.PaymentInfo;
+import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
+import com.sunyard.woopay.common.core.dto.NewApiReqDto;
+import com.sunyard.woopay.common.core.dto.NewApiRespDto;
+import com.sunyard.woopay.common.core.dto.NewResponseDto;
+import com.sunyard.woopay.common.core.exception.ParamValidateIllegalException;
+import com.sunyard.woopay.common.core.util.DateUtils;
+import com.sunyard.woopay.common.core.util.enums.ParamValidateError;
+import com.sunyard.woopay.exchange.dto.payment.FirstPayWXReqDto;
+import com.sunyard.woopay.exchange.dto.payment.PaymentInfoRspDto;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang.StringUtils;
+import org.joda.time.DateTimeUtils;
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.math.BigDecimal;
+
+/**
+ * @author hanlu.che
+ * @date 2022/8/29 11:33
+ */
+@Service
+@Slf4j
+public class FirstPayWXMananger {
+
+	@Autowired(required = false)
+	private ChydanOrderFeign orderFeign;
+
+	public NewApiRespDto<JSONObject> firstPayWx(NewApiReqDto<FirstPayWXReqDto> reqDto){
+
+		PaymentInfo paymentInfo = reqConvert(reqDto);
+		SingleResponse<JSONObject> response = orderFeign.firstPayWX(paymentInfo);
+		if( response.isSuccess() ){
+			return rspConvert(response);
+		}else {
+			return NewApiRespDto.fail(response.getErrCode(),response.getErrMessage());
+		}
+
+	}
+
+	/**
+	 * 请求信息转换
+	 * @param reqDto
+	 * @return
+	 */
+	private static PaymentInfo reqConvert(NewApiReqDto<FirstPayWXReqDto> reqDto){
+		PaymentInfo paymentInfo = new PaymentInfo();
+
+		BeanUtils.copyProperties(reqDto.getContent(),paymentInfo);
+		paymentInfo.setPayAmount(new BigDecimal(reqDto.getContent().getPayAmount()));
+
+		if(StringUtils.isEmpty(paymentInfo.getDeviceInfo().getIp())){
+			log.error("订单：{}，首款支付时IP地址不可为空.",paymentInfo.getOrderId());
+			throw new ParamValidateIllegalException(ParamValidateError.PARAM_ILLEGAL_DATE_FORMAT,"ip");
+		}
+		RequesterInfo requesterInfo = new RequesterInfo();
+		requesterInfo.setSourceId(reqDto.getSourceId());
+		requesterInfo.setSourceType(reqDto.getSourceType());
+		requesterInfo.setReqTime(DateUtils.toLocalDateStr(reqDto.getReqTime(),DateUtils.STYLE_FULL));
+		paymentInfo.setRequesterInfo(requesterInfo);
+		return paymentInfo;
+	}
+
+
+	/**
+	 * 响应信息转换
+	 *
+	 * @param response
+	 * @return
+	 */
+	private static  NewApiRespDto<JSONObject> rspConvert(SingleResponse<JSONObject> response){
+		NewApiRespDto<JSONObject> respDto = new NewApiRespDto<>();
+		JSONObject rsp = new JSONObject();
+		rsp.put("paymentInfo",response.getData());
+		respDto.setCode(response.getErrCode());
+		respDto.setMsg(response.getErrMessage());
+		respDto.setData(rsp);
+		return respDto;
+	}
+
+
+}
