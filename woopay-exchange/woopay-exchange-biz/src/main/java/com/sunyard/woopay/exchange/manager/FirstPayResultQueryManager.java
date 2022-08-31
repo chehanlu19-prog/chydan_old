@@ -7,8 +7,7 @@ import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
 import com.sunyard.woopay.common.core.constant.errorCodeEnums.BizDealError;
 import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.core.dto.NewResponseDto;
-import com.sunyard.woopay.exchange.dto.order.query.FirstPayResultQueryReqDto;
-import com.sunyard.woopay.exchange.dto.order.query.FirstPayResultQueryResDto;
+import com.sunyard.woopay.exchange.dto.order.query.*;
 import com.sunyard.woopay.exchange.util.CopyUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
@@ -50,21 +49,21 @@ public class FirstPayResultQueryManager {
 		log.info("首款支付结果查询出参{}",firstPayResultQueryRes);
 		BeanUtils.copyProperties(firstPayResultQueryRes,firstPayResultQueryResDto);
 		if(!firstPayResultQueryRes.getDiscountInfo().isEmpty()){
-			List<FirstPayResultQueryResDto.DiscountInfo> discountInfoList = CopyUtil.copyList(firstPayResultQueryRes.getDiscountInfo(),FirstPayResultQueryResDto.DiscountInfo::new);
+			List<DiscountInfo> discountInfoList = CopyUtil.copyList(firstPayResultQueryRes.getDiscountInfo(), DiscountInfo::new);
 			firstPayResultQueryResDto.setDiscountInfo(discountInfoList);
 		}
 		if(!firstPayResultQueryRes.getDeferredPayInfo().isEmpty()){
-			List<FirstPayResultQueryResDto.DeferredPayInfo> deferredPayInfoList = CopyUtil.copyList(firstPayResultQueryRes.getDeferredPayInfo(),FirstPayResultQueryResDto.DeferredPayInfo::new);
+			List<DeferredPayInfo> deferredPayInfoList = CopyUtil.copyList(firstPayResultQueryRes.getDeferredPayInfo(), DeferredPayInfo::new);
 			firstPayResultQueryResDto.setDeferredPayInfo(deferredPayInfoList);
 		}
 		if(!firstPayResultQueryRes.getGoodInfo().isEmpty()){
-			List<FirstPayResultQueryResDto.GoodInfo> goodInfoList = CopyUtil.copyList(firstPayResultQueryRes.getGoodInfo(),FirstPayResultQueryResDto.GoodInfo::new);
+			List<GoodInfo> goodInfoList = CopyUtil.copyList(firstPayResultQueryRes.getGoodInfo(),GoodInfo::new);
 			firstPayResultQueryResDto.setGoodInfo(goodInfoList);
 		}
-		FirstPayResultQueryResDto.MerchantInfo merchantInfo = new FirstPayResultQueryResDto.MerchantInfo();
+		MerchantInfo merchantInfo = new MerchantInfo();
 		BeanUtils.copyProperties(firstPayResultQueryRes.getMerchantInfo(),merchantInfo);
 		firstPayResultQueryResDto.setMerchantInfo(merchantInfo);
-		FirstPayResultQueryResDto.CustomerInfo customerInfo = new FirstPayResultQueryResDto.CustomerInfo();
+		CustomerInfo customerInfo = new CustomerInfo();
 		BeanUtils.copyProperties(firstPayResultQueryRes.getCustomerInfo(),customerInfo);
 		firstPayResultQueryResDto.setCustomerInfo(customerInfo);
 		return NewApiRespDto.success(NewResponseDto.successResp(firstPayResultQueryResDto));
