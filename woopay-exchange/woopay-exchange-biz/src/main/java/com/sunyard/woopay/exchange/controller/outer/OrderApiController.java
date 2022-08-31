@@ -1,6 +1,9 @@
 package com.sunyard.woopay.exchange.controller.outer;
 
 import com.alibaba.fastjson.JSON;
+import com.kuye.chydan.common.core.constant.Page;
+import com.kuye.chydan.service.order.dto.resp.contract.QueryContractRespDto;
+import com.kuye.chydan.service.order.dto.resp.orderbizinfo.FullPayQueryRespDto;
 import com.alibaba.fastjson.JSONObject;
 import com.kuye.chydan.service.order.dto.resp.orderbizinfo.PayingQueryOrderRespDto;
 import com.kuye.chydan.service.order.dto.resp.orderbizinfo.QueryByAppRespDto;
@@ -16,18 +19,24 @@ import com.sunyard.woopay.exchange.dto.discount.DiscountReqDto;
 import com.sunyard.woopay.exchange.dto.order.create.CreatePayOrderReqDto;
 import com.sunyard.woopay.exchange.dto.order.create.CreateStaticPayOrderReqDto;
 import com.sunyard.woopay.exchange.dto.order.create.CreateUnionPayOrderReqDto;
-import com.sunyard.woopay.exchange.dto.payment.FirstPayWXReqDto;
 import com.sunyard.woopay.exchange.dto.order.query.FirstPayResultQueryReqDto;
 import com.sunyard.woopay.exchange.dto.order.query.PayingQueryOrderReqDto;
 import com.sunyard.woopay.exchange.dto.order.query.QueryByAppReqDto;
 import com.sunyard.woopay.exchange.dto.order.repay.CreateOverdueReqDto;
 import com.sunyard.woopay.exchange.dto.order.repay.CreateRepayReqDto;
+import com.sunyard.woopay.exchange.dto.order.repay.QueryRepayResultReqDto;
+import com.sunyard.woopay.exchange.dto.order.repay.QueryRepayResultResDto;
+import com.sunyard.woopay.exchange.dto.refund.RefundApplyReqDto;
+import com.sunyard.woopay.exchange.dto.refund.old.RefundOrderReqDto;
+import com.sunyard.woopay.exchange.dto.refund.old.RefundOrderRespDto;
 import com.sunyard.woopay.exchange.manager.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
-import javax.servlet.http.HttpServletRequest;
 import java.util.List;
 
 /**
@@ -55,10 +64,17 @@ public class OrderApiController {
 	@Autowired
 	private PayingQueryManager payingQueryManager;
 
+	@Autowired
+	private RepayResultQueryManager repayResultQueryManager;
 
 	@Autowired
 	private CreateRepayManager createRepayManager;
 
+	@Autowired
+	private RefundOrderManager refundOrderManager;
+
+	@Autowired
+	private UserContractManager userContractManager;
 	@Autowired
 	private FirstPayWXMananger firstPayWXMananger;
 
@@ -133,7 +149,7 @@ public class OrderApiController {
 	@NewApiSign
 	@Inner(value = false)
 	@PostMapping(value = "order/pay/adjust")
-	public NewApiRespDto<String> payDiscount(@RequestBody NewApiReqDto<DiscountReqDto> reqDto) {
+	public NewApiRespDto<PayDiscountResDto> payDiscount(@RequestBody NewApiReqDto<DiscountReqDto> reqDto) {
 		log.info("首款营销调整请求参数:{}", JSON.toJSON(reqDto));
 		return discountManager.payDiscount(reqDto.getContent());
 	}
@@ -146,7 +162,7 @@ public class OrderApiController {
 	@NewApiSign
 	@Inner(value = false)
 	@PostMapping("/order/pay/paging/query")
-	public NewApiRespDto<List<PayingQueryOrderRespDto.OrderInfo>> payingQuery(@RequestBody NewApiReqDto<PayingQueryOrderReqDto> dto) {
+	public NewApiRespDto<List<PayingQueryOrderRespDto.OrderInfoList>> payingQuery(@RequestBody NewApiReqDto<PayingQueryOrderReqDto> dto) {
 		log.info("用户订单列表查询:{}", JSON.toJSON(dto));
 		return payingQueryManager.payingQuery(dto.getContent());
 	}
@@ -170,10 +186,9 @@ public class OrderApiController {
 	@NewApiSign
 	@Inner(value = false)
 	@PostMapping("/or")
-	// TODO: 2022/8/25 入参出参和manager待写
-	public NewApiRespDto contract(@RequestBody NewApiReqDto dto) {
+	public NewApiRespDto<Page<QueryContractRespDto>> contract(@RequestBody NewApiReqDto<UserContractQueryReqDto> dto) {
 		log.info("合同列表查询:{}", JSON.toJSON(dto));
-		return null;
+		return userContractManager.getContractList(dto.getContent());
 	}
 
 	/**
@@ -203,6 +218,59 @@ public class OrderApiController {
 		log.info("逾期尾单创建请求参数:{}", JSON.toJSON(reqDto));
 		return createRepayManager.overdueCreate(reqDto);
 	}
+
+	/**
+	 * 全额支付结果查询
+	 * @param dto
+	 * @return
+	 */
+	@NewApiSign
+	@Inner(value = false)
+	@PostMapping("/order/fullpay/result/query")
+	public NewApiRespDto<FullPayQueryRespDto> queryFullPayRes(@RequestBody NewApiReqDto<FullPayResQueryReqDto> dto) {
+		log.info("全额支付结果查询入参:{}", JSON.toJSON(dto));
+		return payingQueryManager.fullPayResQuery(dto);
+	}
+
+	/**
+	 * 订单退款（驿氪）
+	 * @param reqDto
+	 * @return
+	 */
+	@NewApiSign
+	@Inner(value = false)
+	@PostMapping(value = "/order/refund")
+	public NewApiRespDto<RefundOrderRespDto> refundOrder(@RequestBody NewApiReqDto<RefundOrderReqDto> reqDto) {
+		log.info("订单退款请求参数:{}", JSON.toJSON(reqDto));
+		return refundOrderManager.refundOrder(reqDto);
+	}
+
+	/**
+	 * 订单退款（新商家）
+	 * @param reqDto
+	 * @return
+	 */
+	@NewApiSign
+	@Inner(value = false)
+	@PostMapping(value = "/order/refund/apply")
+	public NewApiRespDto<RefundOrderRespDto> refundApply(@RequestBody NewApiReqDto<RefundApplyReqDto> reqDto) {
+		log.info("订单退款请求参数:{}", JSON.toJSON(reqDto));
+		return refundOrderManager.refundApply(reqDto);
+	}
+
+	/**
+	 * 还款支付结果查询
+	 * @param reqDto
+	 * @return
+	 */
+	@NewApiSign
+	@Inner(value = false)
+	@PostMapping(value = "/order/repayment/result/query")
+	public NewApiRespDto<QueryRepayResultResDto> repayResultQuery(@RequestBody NewApiReqDto<QueryRepayResultReqDto> reqDto) {
+		log.info("还款支付结果查询:{}", JSON.toJSON(reqDto));
+		return repayResultQueryManager.repayResultQuery(reqDto.getContent());
+	}
+
 
 
 	/**

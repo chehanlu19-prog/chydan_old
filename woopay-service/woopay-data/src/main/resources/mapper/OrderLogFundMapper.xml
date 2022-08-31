@@ -121,5 +121,19 @@
 		order by created_time desc
 	</select>
 
+    <select id="queryByGalleryId" resultMap="orderLogFundPoMap" parameterType="map">
+        SELECT
+        f.*,
+        g.GALLERY_ORDER_ID,
+        g.ORDER_TYPE,
+        g.TRX_STATUS,
+        g.RESP_CODE,
+        g.RESP_MSG
+        FROM
+        order_log_fund f
+        LEFT JOIN order_log_gallery g ON f.ORDER_ID = g.ORDER_ID
+        WHERE
+        g.GALLERY_ORDER_ID=#{galleryOrderId}
+    </select>
 	
 </mapper>

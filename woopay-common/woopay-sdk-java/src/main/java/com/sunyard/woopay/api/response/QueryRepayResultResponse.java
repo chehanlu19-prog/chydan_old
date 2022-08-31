@@ -1,14 +1,14 @@
 package com.sunyard.woopay.api.response;
 
 import com.sunyard.woopay.api.WoopayResponseContent;
-import com.sunyard.woopay.api.dto.RepayOrderInfoDto;
+import com.sunyard.woopay.api.dto.RepayResultInfo;
 import lombok.Data;
 
 import java.util.List;
 
 /**
- * @author ：hwx
- * @date ：Created in 2022/2/23
+ * @author ：ali.lv
+ * @date ：Created in 2022/8/29
  * @description：还款结果查询（支持合并还款）响应参数
  * @modified By：
  * @version: 1.0
@@ -16,15 +16,13 @@ import java.util.List;
 @Data
 public class QueryRepayResultResponse  extends WoopayResponseContent {
 
-    /**
-     * 处理结果
-     */
-    private String result;
+	/**
+	 * 还款结果信息
+	 */
+    private List<RepayResultInfo> repayResultInfo;
 
-    /**
-     * 结果描述
-     */
-    private String resultMsg;
-
-    private List<RepayOrderInfoDto> orderInfoList;
+	/**
+	 * 还款金额
+	 */
+	private String repaymentAmount;
 }

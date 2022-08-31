@@ -140,7 +140,7 @@ public class FirstPayResultQueryResponse extends WoopayResponseContent {
 		/**
 		 * 序号
 		 */
-		private int amount;
+		private int seqno;
 
 		/**
 		 * 状态
