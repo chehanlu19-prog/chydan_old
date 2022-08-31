@@ -52,7 +52,7 @@ public class PayingQueryManager {
 			com.kuye.chydan.service.order.dto.req.orderbizinfo.PayingQueryOrderReqDto payingQueryOrderReqDto = BeanUtils.copyProperties(dto, com.kuye.chydan.service.order.dto.req.orderbizinfo.PayingQueryOrderReqDto.class);
 			//请求order
 			// TODO: 2022/8/25 这里的返回值定义为  List<PayingQueryOrderRespDto.OrderInfo> 不然解析报错,待解决
-			SingleResponse<List<OrderInfo>> orderResponse = orderFeign.customerOrderList(payingQueryOrderReqDto, SecurityConstants.FROM_IN);
+			SingleResponse<List<PayingQueryOrderRespDto.OrderInfoList>> orderResponse = orderFeign.customerOrderList(payingQueryOrderReqDto, SecurityConstants.FROM_IN);
 			if (orderResponse.isSuccess()) {
 				//成功
 				log.info("用户订单列表查询成功,响应结果:{}", JSON.toJSONString(orderResponse.getData()));
