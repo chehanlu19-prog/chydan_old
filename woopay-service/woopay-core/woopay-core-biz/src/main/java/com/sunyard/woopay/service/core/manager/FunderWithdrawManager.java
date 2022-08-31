@@ -64,7 +64,7 @@ public class FunderWithdrawManager {
 	@Autowired
 	private OrderLogFundService orderLogFundService;
 
-	public ApiRespDto<FunderWithdrawRespDto> funderWithdraw(FunderWithdrawReqDto reqDto){
+	public SingleResponse<FunderWithdrawRespDto> funderWithdraw(FunderWithdrawReqDto reqDto){
 		log.info("资方提现入参:{}",reqDto);
 		//参数检验
 		reqDto.validateParam();
@@ -72,14 +72,14 @@ public class FunderWithdrawManager {
 		//校验
 		Rresult reqResult = bizValidate(reqDto , context);
 		if(reqResult.isFail()){
-			return  ApiRespDto.ok(ResponseDto.failureResp(reqResult.getCode(),reqResult.getMsg()));
+			return   SingleResponse.buildFailure(reqResult.getCode(),reqResult.getMsg());
 		}
 		//提现
-		Rresult makeWithdrawRe = makeWithdraw(reqDto , context);
+		Rresult<FunderWithdrawRespDto> makeWithdrawRe = makeWithdraw(reqDto , context);
 		if(makeWithdrawRe.isFail()){
-			return  ApiRespDto.ok(ResponseDto.failureResp(makeWithdrawRe.getCode(),makeWithdrawRe.getMsg()));
+			return  SingleResponse.buildFailure(makeWithdrawRe.getCode(),makeWithdrawRe.getMsg());
 		}
-		return ApiRespDto.ok(ResponseDto.successResp(makeWithdrawRe.getData()));
+		return SingleResponse.buildSuccess(makeWithdrawRe.getData());
 
 	}
 
@@ -138,7 +138,7 @@ public class FunderWithdrawManager {
 	}
 
 
-	public Rresult makeWithdraw(FunderWithdrawReqDto reqDto, Map<String, Object> context) {
+	public Rresult<FunderWithdrawRespDto> makeWithdraw(FunderWithdrawReqDto reqDto, Map<String, Object> context) {
 
 		// 参数校验时查询的账簿信息
 		BookQueryRespDto bookQueryRespDto = (BookQueryRespDto) context.get("bookQueryRespDto");

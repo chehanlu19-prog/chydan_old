@@ -134,7 +134,7 @@ public class OrderLogFundServiceImpl extends ServiceImpl<OrderLogFundMapper, Ord
 
     @Override
     public OrderLogFund queryWithdraw(String outOrderId) {
-        return baseMapper.selectOne(Wrappers.<OrderLogFund>lambdaQuery().eq(OrderLogFund::getOutOrderId, outOrderId).eq(OrderLogFund::getActionType, "1"));
+        return baseMapper.selectOne(Wrappers.<OrderLogFund>lambdaQuery().eq(OrderLogFund::getOutOrderId, outOrderId));
     }
 
 	@Override

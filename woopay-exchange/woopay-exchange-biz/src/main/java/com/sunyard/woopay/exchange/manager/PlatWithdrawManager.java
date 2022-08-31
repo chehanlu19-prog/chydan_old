@@ -2,6 +2,7 @@ package com.sunyard.woopay.exchange.manager;
 
 import com.kuye.chydan.common.core.constant.R;
 import com.kuye.chydan.common.core.constant.Rresult;
+import com.kuye.chydan.common.core.dto.v2.SingleResponse;
 import com.kuye.chydan.service.core.api.feign.ChydanCoreFeign;
 import com.kuye.chydan.service.core.dto.req.OrganInfoQueryDto;
 import com.kuye.chydan.service.core.dto.resp.CoreOrganInfoResDto;
@@ -11,6 +12,7 @@ import com.kuye.chydan.service.order.dto.builder.OrderLogFundBuilder;
 import com.kuye.chydan.service.order.dto.req.account.BookQueryReqDto;
 import com.kuye.chydan.service.order.dto.req.account.TransElecDto;
 import com.kuye.chydan.service.order.dto.resp.account.BookQueryRespDto;
+import com.kuye.chydan.service.order.feign.ChydanAcctFeign;
 import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.AcctBookStatusEnum;
@@ -52,6 +54,9 @@ public class PlatWithdrawManager {
 
     @Autowired
     private ChydanOrderFeign chydanOrderFeign;
+
+    @Autowired
+    private ChydanAcctFeign chydanAcctFeign;
 
     @Autowired
     @Qualifier("snowflakeSequence")
@@ -123,10 +128,15 @@ public class PlatWithdrawManager {
         log.info("调用账户中心服务查询绑定银行卡信息:{}",rr.getData());
         context.put("bankAcctBindInfo", rr.getData());
         // 所有来源需校验账户余额---当前流程首次判断余额是否足够(高并发时不可靠, 所以在账户中心还有一次控制)
-        R<com.kuye.chydan.service.order.dto.resp.account.BookQueryRespDto> resp = chydanOrderFeign.findElecBook(new BookQueryReqDto(reqContentDto.getBlngSrcId(), reqContentDto.getBookType()), SecurityConstants.FROM_IN);
-        if (resp.isFail() || resp.getData() == null) {
-            log.info("调用账户中心服务查询电子账簿信息异常:",resp.getMsg());
-            return Rresult.failed(SystemError.UNKNOWN_ERROR.getCode(), resp.getMsg());
+//        R<com.kuye.chydan.service.order.dto.resp.account.BookQueryRespDto> resp = chydanOrderFeign.findElecBook(new BookQueryReqDto(reqContentDto.getBlngSrcId(), reqContentDto.getBookType()), SecurityConstants.FROM_IN);
+//        if (resp.isFail() || resp.getData() == null) {
+//            log.info("调用账户中心服务查询电子账簿信息异常:",resp.getMsg());
+//            return Rresult.failed(SystemError.UNKNOWN_ERROR.getCode(), resp.getMsg());
+//        }
+        SingleResponse<BookQueryRespDto> resp = chydanAcctFeign.queryAcctBookById(new BookQueryReqDto(reqContentDto.getBlngSrcId(),reqContentDto.getBlngSrcTp(), reqContentDto.getBookType()), SecurityConstants.FROM_IN);
+        if (!resp.isSuccess() || resp.getData() == null) {
+            log.info("调用账户中心服务查询电子账簿信息异常:",resp.getErrMessage());
+            return Rresult.failed("QUERY_ACCTBOOK_FAILD", "查询电子账簿信息失败,失败原因："+resp.getErrMessage());
         }
         BookQueryRespDto bookQueryRespDto = resp.getData();
         log.info("调用账户中心服务查询电子账簿信息{}:",bookQueryRespDto);

@@ -1,6 +1,7 @@
 package com.sunyard.woopay.exchange.service.Impl;
 
 import com.kuye.chydan.common.core.constant.R;
+import com.kuye.chydan.common.core.dto.v2.SingleResponse;
 import com.kuye.chydan.service.core.api.feign.ChydanCoreFeign;
 import com.kuye.chydan.service.core.dto.req.OrganInfoQueryDto;
 import com.kuye.chydan.service.core.dto.resp.CoreOrganInfoResDto;
@@ -11,6 +12,7 @@ import com.kuye.chydan.service.order.dto.req.account.AmtTradeAcctReqDto;
 import com.kuye.chydan.service.order.dto.req.account.BookQueryReqDto;
 import com.kuye.chydan.service.order.dto.req.account.TransElecDto;
 import com.kuye.chydan.service.order.dto.resp.account.BookQueryRespDto;
+import com.kuye.chydan.service.order.feign.ChydanAcctFeign;
 import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.AcctBookStatusEnum;
@@ -22,6 +24,7 @@ import com.sunyard.woopay.common.core.exception.AuthValidateException;
 import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
 import com.sunyard.woopay.common.core.exception.OrderPayDealException;
 import com.sunyard.woopay.common.core.util.ParamValidateUtils;
+import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.OrderPayDealError;
 import com.sunyard.woopay.common.core.util.enums.SystemError;
@@ -54,6 +57,9 @@ public class AcctWithdrawServiceImpl extends AbstractCommonReqService<AcctWithdr
 
     @Autowired
     private ChydanOrderFeign chydanOrderFeign;
+
+    @Autowired
+    private ChydanAcctFeign chydanAcctFeign;
 
     @Autowired
     @Qualifier("snowflakeSequence")
@@ -90,9 +96,14 @@ public class AcctWithdrawServiceImpl extends AbstractCommonReqService<AcctWithdr
         }
         context.put("bankAcctBindInfo", rr.getData());
         // 所有来源需校验账户余额---当前流程首次判断余额是否足够(高并发时不可靠, 所以在账户中心还有一次控制)
-        R<BookQueryRespDto> resp = chydanOrderFeign.findElecBook(new BookQueryReqDto(reqContentDto.getBlngSrcId(), AcctBookTypeEnum.RECV_BOOK.getCode()), SecurityConstants.FROM_IN);
-        if (resp.isFail() || resp.getData() == null) {
-            throw new BusinessProcessFailException(SystemError.UNKNOWN_ERROR.getCode(), resp.getMsg());
+//        R<BookQueryRespDto> resp = chydanOrderFeign.findElecBook(new BookQueryReqDto(reqContentDto.getBlngSrcId(), AcctBookTypeEnum.RECV_BOOK.getCode()), SecurityConstants.FROM_IN);
+//        if (resp.isFail() || resp.getData() == null) {
+//            throw new BusinessProcessFailException(SystemError.UNKNOWN_ERROR.getCode(), resp.getMsg());
+//        }
+        SingleResponse<BookQueryRespDto> resp = chydanAcctFeign.queryAcctBookById(new BookQueryReqDto(reqContentDto.getBlngSrcId(),reqContentDto.getBlngSrcId(), "BOOK_BALANCE"), SecurityConstants.FROM_IN);
+        if (!resp.isSuccess() || resp.getData() == null) {
+            log.info("调用账户中心服务查询电子账簿信息异常:",resp.getErrMessage());
+            throw new BusinessProcessFailException(SystemError.UNKNOWN_ERROR.getCode(), "");
         }
         BookQueryRespDto bookQueryRespDto = resp.getData();
         if (!StringUtils.equals(AcctBookStatusEnum.NORMAL.getCode(), bookQueryRespDto.getStatus())) {
@@ -187,7 +198,7 @@ public class AcctWithdrawServiceImpl extends AbstractCommonReqService<AcctWithdr
         condition.setBookType(orderLogFund.getBookType());
         condition.setTrxScenes(AcctTrxScenesEnum.WITHDRAWAL.getCode());
         condition.setOrderId(orderLogFund.getOrderId());
-        condition.setAcctAmt(orderLogFund.getActionAmt().toString());
+        condition.setAcctAmt(orderLogFund.getActionAmt());
         return condition;
     }
 

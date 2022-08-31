@@ -1,12 +1,18 @@
 package com.sunyard.woopay.exchange.controller.outer;
 
 import com.alibaba.fastjson.JSON;
+import com.kuye.chydan.service.core.dto.resp.FunderRechargeRespContent;
+import com.kuye.chydan.service.core.dto.resp.FunderWithdrawRespDto;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.sign.annotation.ApiSign;
+import com.sunyard.woopay.exchange.dto.FunderWithdrawReqDto;
 import com.sunyard.woopay.exchange.dto.QueryFunderAccountReqDto;
+import com.sunyard.woopay.exchange.dto.funder.AcctFundRechargeDto;
+import com.sunyard.woopay.exchange.manager.FunderManager;
 import com.sunyard.woopay.exchange.manager.QueryFunderAccountManager;
+import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -21,12 +27,15 @@ import org.springframework.web.bind.annotation.RestController;
  * @Version : 1.0
  */
 @Slf4j
-@RequestMapping(value = "/core/funder/")
+@RequestMapping(value = "/funder/")
 @RestController
 public class FunderApiController {
 
 	@Autowired
 	private QueryFunderAccountManager queryFunderAccountManager;
+
+	@Autowired
+	private FunderManager funderManager;
 
 	/**
 	 * 资金方查询账户信息
@@ -40,6 +49,24 @@ public class FunderApiController {
 	public ApiRespDto<String> queryFunderAccount(@RequestBody ApiReqDto<QueryFunderAccountReqDto> reqDto) {
 		log.info("资金方查询账户信息请求参数:{}", JSON.toJSON(reqDto));
 		return queryFunderAccountManager.queryFunderAccount(reqDto);
+	}
+
+	@Inner(value = false)
+	@ApiSign
+	@ApiOperation(value = "资方提现", notes = "资方提现")
+	@PostMapping(value = "/account/withdraw")
+	public ApiRespDto<FunderWithdrawRespDto> funderWithdraw(@RequestBody ApiReqDto<FunderWithdrawReqDto> reqDto) {
+		log.info("资方提现请求参数:{}", JSON.toJSON(reqDto));
+		return  funderManager.funderWithdraw(reqDto);
+	}
+
+	@Inner(value = false)
+	@ApiSign
+	@ApiOperation(value = "资方充值", notes = "资方充值")
+	@PostMapping(value = "/account/recharge")
+	public ApiRespDto<FunderRechargeRespContent> recharge(@RequestBody ApiReqDto<AcctFundRechargeDto> reqDto) {
+		log.info("资金方充值请求参数:{}", JSON.toJSON(reqDto));
+		return  funderManager.funderRecharge(reqDto);
 	}
 
 }
