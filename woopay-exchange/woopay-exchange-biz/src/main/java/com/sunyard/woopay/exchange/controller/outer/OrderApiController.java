@@ -13,19 +13,23 @@ import com.sunyard.woopay.common.core.dto.NewApiReqDto;
 import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.sign.annotation.NewApiSign;
+import com.sunyard.woopay.exchange.dto.UserContractQueryReqDto;
 import com.sunyard.woopay.exchange.dto.core.customer.CustomerLoginReqDto;
 import com.sunyard.woopay.exchange.dto.core.customer.CustomerLoginResDto;
 import com.sunyard.woopay.exchange.dto.discount.DiscountReqDto;
+import com.sunyard.woopay.exchange.dto.discount.PayDiscountResDto;
 import com.sunyard.woopay.exchange.dto.order.create.CreatePayOrderReqDto;
 import com.sunyard.woopay.exchange.dto.order.create.CreateStaticPayOrderReqDto;
 import com.sunyard.woopay.exchange.dto.order.create.CreateUnionPayOrderReqDto;
 import com.sunyard.woopay.exchange.dto.order.query.FirstPayResultQueryReqDto;
+import com.sunyard.woopay.exchange.dto.order.query.FullPayResQueryReqDto;
 import com.sunyard.woopay.exchange.dto.order.query.PayingQueryOrderReqDto;
 import com.sunyard.woopay.exchange.dto.order.query.QueryByAppReqDto;
 import com.sunyard.woopay.exchange.dto.order.repay.CreateOverdueReqDto;
 import com.sunyard.woopay.exchange.dto.order.repay.CreateRepayReqDto;
 import com.sunyard.woopay.exchange.dto.order.repay.QueryRepayResultReqDto;
 import com.sunyard.woopay.exchange.dto.order.repay.QueryRepayResultResDto;
+import com.sunyard.woopay.exchange.dto.payment.FirstPayWXReqDto;
 import com.sunyard.woopay.exchange.dto.refund.RefundApplyReqDto;
 import com.sunyard.woopay.exchange.dto.refund.old.RefundOrderReqDto;
 import com.sunyard.woopay.exchange.dto.refund.old.RefundOrderRespDto;
@@ -37,6 +41,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import javax.servlet.http.HttpServletRequest;
 import java.util.List;
 
 /**
