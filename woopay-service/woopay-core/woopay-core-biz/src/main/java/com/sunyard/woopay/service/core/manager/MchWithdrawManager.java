@@ -125,7 +125,7 @@ public class MchWithdrawManager  {
             throw new BusinessProcessFailException(SystemError.UNKNOWN_ERROR.getCode(), "");
         }
         BookQueryRespDto bookQueryRespDto = resp.getData();
-        if (!StringUtils.equals(AcctBookStatusEnum.NORMAL.getCode(), bookQueryRespDto.getStatus())) {
+        if (!StringUtils.equals(AcctBookStatusEnum.NORMAL.getType(), bookQueryRespDto.getStatus())) {
             throw new BusinessProcessFailException("ACCT_BOOK_STATUS_NOT_NORMAL", "账户状态异常, 请联系管理员");
         }
         // 可提现金额

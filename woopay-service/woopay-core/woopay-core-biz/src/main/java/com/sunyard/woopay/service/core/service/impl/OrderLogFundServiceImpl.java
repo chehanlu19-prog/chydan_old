@@ -21,8 +21,11 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
 import com.kuye.chydan.service.order.dto.OrderLogFundDto;
+import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
+import com.sunyard.woopay.data.entity.CapitalLogGallery;
 import com.sunyard.woopay.data.entity.OrderLogFund;
 import com.sunyard.woopay.data.entity.OrderLogGallery;
 import com.sunyard.woopay.data.mapper.OrderLogFundMapper;
@@ -30,6 +33,7 @@ import com.sunyard.woopay.data.po.OrderLogFundPo;
 import com.sunyard.woopay.data.po.PlatFundOperateLogPo;
 import com.sunyard.woopay.data.po.PlatFundOperateLogReqDto;
 import com.sunyard.woopay.service.core.dto.resp.PlatFundOperateLogRespDto;
+import com.sunyard.woopay.service.core.service.CapitalLogGalleryService;
 import com.sunyard.woopay.service.core.service.OrderLogFundService;
 import com.sunyard.woopay.service.core.service.OrderLogGalleryService;
 import lombok.extern.slf4j.Slf4j;
@@ -54,7 +58,7 @@ public class OrderLogFundServiceImpl extends ServiceImpl<OrderLogFundMapper, Ord
     private OrderLogFundMapper orderLogFundMapper;
 
     @Autowired
-    private OrderLogGalleryService orderLogGalleryService;
+    private CapitalLogGalleryService capitalLogGalleryService;
 
     @Override
     public OrderLogFund queryRecharge(String outOrderId) {
@@ -83,11 +87,14 @@ public class OrderLogFundServiceImpl extends ServiceImpl<OrderLogFundMapper, Ord
     @Transactional(rollbackFor = Exception.class)
     public void updateOrderStatus(OrderLogFundPo orderLogFundPo) {
         updateById(orderLogFundPo);
-        OrderLogGallery condition = new OrderLogGallery();
-        condition.setGalleryOrderId(orderLogFundPo.getGalleryOrderId());
+        CapitalLogGallery condition = new CapitalLogGallery();
+        condition.setTradeNo(orderLogFundPo.getTradeNo());
         condition.setTrxStatus(orderLogFundPo.getTrxStatus());
         condition.setUpdatedTime(orderLogFundPo.getUpdatedTime());
-        orderLogGalleryService.updateById(condition);
+        condition.setRespTime(orderLogFundPo.getUpdatedTime());
+        condition.setRespCode(orderLogFundPo.getRespCode());
+        condition.setRespMsg(orderLogFundPo.getRespMsg());
+        capitalLogGalleryService.updateById(condition);
     }
 
     @Override
@@ -99,16 +106,16 @@ public class OrderLogFundServiceImpl extends ServiceImpl<OrderLogFundMapper, Ord
         orderLogFundPo.setCompTime(LocalDateTime.now());
         updateById(orderLogFundPo);
         // 关闭通道订单
-        if (StringUtils.isEmpty(orderLogFundPo.getGalleryOrderId())) {
+        if (StringUtils.isEmpty(orderLogFundPo.getTradeNo())) {
             log.info("充值订单不存在通道流水:{}", orderLogFundPo.getOrderId());
             return;
         }
-        OrderLogGallery condition = new OrderLogGallery();
-        condition.setGalleryOrderId(orderLogFundPo.getGalleryOrderId());
+        CapitalLogGallery condition = new CapitalLogGallery();
+        condition.setTradeNo(orderLogFundPo.getTradeNo());
         condition.setUpdatedTime(orderLogFundPo.getUpdatedTime());
         // 支付失败
         condition.setTrxStatus("4");
-        orderLogGalleryService.updateById(condition);
+        capitalLogGalleryService.updateById(condition);
     }
 
     @Override
@@ -166,4 +173,14 @@ public class OrderLogFundServiceImpl extends ServiceImpl<OrderLogFundMapper, Ord
 		}
 		return baseMapper.selectOne(queryWrapper);
 	}
+
+    @Override
+    public R saveFundLog(OrderLogFund orderLogFund) {
+        return R.ok(SqlHelper.retBool(baseMapper.insert(orderLogFund)));
+    }
+
+    @Override
+    public R<Boolean> updateFundLog(OrderLogFund orderLogFund) {
+        return R.ok(SqlHelper.retBool(baseMapper.updateById(orderLogFund)));
+    }
 }

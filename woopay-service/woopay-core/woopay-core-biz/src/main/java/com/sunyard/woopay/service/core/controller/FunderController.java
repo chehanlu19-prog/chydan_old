@@ -33,7 +33,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @Slf4j
-@RequestMapping("/funder")
+@RequestMapping("/core/funder")
 public class FunderController {
 
     @Autowired

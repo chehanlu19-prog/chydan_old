@@ -11,21 +11,23 @@ import java.util.Map;
  */
 public enum AcctBookStatusEnum implements EnumAware {
 
-    NORMAL("00", "正常"),
-    FREEZE("01", "冻结"),
-    NOT_IN("02", "禁止入账"),
-    NOT_OUT("03", "禁止出账"),
-    APPLY("04", "申请中"),
-    CANCEL("05", "注销");
+    NORMAL("00", "正常","NORMAL"),
+    FREEZE("01", "冻结","FREEZE"),
+    NOT_IN("02", "禁止入账","BAN_INTER"),
+    NOT_OUT("03", "禁止出账","BAN_OUT"),
+    APPLY("04", "申请中","APPLYING"),
+    CANCEL("05", "注销","CANCEL");
 
     private String code;
     private String msg;
+    private String type;
 
     private static Map<String, AcctBookStatusEnum> map;
 
-    AcctBookStatusEnum(String code, String name) {
+    AcctBookStatusEnum(String code, String name,String type) {
         this.code = code;
         this.msg = name;
+        this.type=type;
         put(code, this);
     }
 
@@ -48,5 +50,9 @@ public enum AcctBookStatusEnum implements EnumAware {
     @Override
     public String getMsg() {
         return msg;
+    }
+
+    public String getType() {
+        return type;
     }
 }

@@ -147,7 +147,7 @@ public class PlatWithdrawManager {
         }
         BookQueryRespDto bookQueryRespDto = resp.getData();
         log.info("调用账户中心服务查询电子账簿信息{}:",bookQueryRespDto);
-        if (!StringUtils.equals(AcctBookStatusEnum.NORMAL.getCode(), bookQueryRespDto.getStatus())) {
+        if (!StringUtils.equals(AcctBookStatusEnum.NORMAL.getType(), bookQueryRespDto.getStatus())) {
             log.info("账户状态异常, 请联系管理员");
             return Rresult.failed("ACCT_BOOK_STATUS_NOT_NORMAL", "账户状态异常, 请联系管理员");
         }

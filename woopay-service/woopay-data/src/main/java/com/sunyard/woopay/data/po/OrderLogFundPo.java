@@ -18,14 +18,14 @@ public class OrderLogFundPo extends OrderLogFund {
      */
     @TableId
     @ApiModelProperty(value = "支付通道流水号")
-    private String galleryOrderId;
+    private String tradeNo;
 
 
     /**
      * 订单类别
      */
     @ApiModelProperty(value = "订单类别")
-    private String orderType;
+    private String tradeType;
 
 
     /**

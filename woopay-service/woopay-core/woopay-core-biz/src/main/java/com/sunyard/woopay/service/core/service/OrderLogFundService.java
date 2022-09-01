@@ -20,6 +20,7 @@ package com.sunyard.woopay.service.core.service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.kuye.chydan.service.order.dto.OrderLogFundDto;
+import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.OrderLogFund;
 import com.sunyard.woopay.data.po.OrderLogFundPo;
 import com.sunyard.woopay.data.po.PlatFundOperateLogReqDto;
@@ -56,5 +57,9 @@ public interface OrderLogFundService extends IService<OrderLogFund> {
     OrderLogFundPo queryByGalleryId(String galleryOrderId);
 
 	OrderLogFund queryWithdrawandRecharge(String outOrderId,String type);
+
+    R<Boolean> saveFundLog(OrderLogFund orderLogFund);
+
+    R<Boolean> updateFundLog(OrderLogFund orderLogFund);
 
 }

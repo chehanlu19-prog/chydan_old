@@ -2,6 +2,7 @@ package com.sunyard.woopay.exchange.manager;
 
 import com.kuye.chydan.common.core.constant.SecurityConstants;
 import com.kuye.chydan.common.core.dto.v2.SingleResponse;
+import com.kuye.chydan.service.channel.dto.request.AcctInfoRespDto;
 import com.kuye.chydan.service.core.api.feign.ChydanFunderFeign;
 import com.kuye.chydan.service.core.dto.resp.FunderRechargeRespContent;
 import com.kuye.chydan.service.core.dto.resp.FunderWithdrawRespDto;
@@ -9,6 +10,7 @@ import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.exchange.dto.FunderWithdrawReqDto;
+import com.sunyard.woopay.exchange.dto.QueryFunderAccountReqDto;
 import com.sunyard.woopay.exchange.dto.funder.AcctFundRechargeDto;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
@@ -53,4 +55,5 @@ public class FunderManager {
             return  ApiRespDto.ok(ResponseDto.failureResp(response.getErrCode(),response.getErrMessage()));
         }
     }
+
 }

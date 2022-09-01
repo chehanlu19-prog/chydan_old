@@ -5,17 +5,11 @@ import com.kuye.chydan.service.channel.dto.notify.RechargeOrWithdrawNotifyDto;
 import com.kuye.chydan.service.channel.dto.request.RechargeOrWithDrawalQueryDto;
 import com.kuye.chydan.service.channel.dto.response.RechargeOrWithDrawalQueryResDto;
 import com.kuye.chydan.service.channel.feign.ChydanCpcnServiceFeign;
-import com.kuye.chydan.service.order.dto.req.account.AmtTradeAcctReqDto;
-import com.kuye.chydan.service.order.dto.req.account.TransElecDto;
-import com.kuye.chydan.service.order.dto.resp.account.BookQueryRespDto;
-import com.kuye.chydan.service.order.feign.ChydanAcctFeign;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
-import com.sunyard.woopay.common.core.constant.enums.AcctTrxScenesEnum;
 import com.sunyard.woopay.common.core.util.CollectionUtils;
 import com.sunyard.woopay.data.po.OrderLogFundPo;
 import com.sunyard.woopay.service.core.manager.RecWithdNotifyManager;
 import com.sunyard.woopay.service.core.service.OrderLogFundService;
-
 import com.xxl.job.core.context.XxlJobHelper;
 import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.extern.slf4j.Slf4j;
@@ -77,7 +71,7 @@ public class WithdrawSchedule {
 //            BookQueryRespDto bookQueryRespDto = resp.getData();
 
             log.info("第[{}]笔同步查询开始", i + "");
-            RechargeOrWithDrawalQueryDto rechargeOrWithDrawalQueryDto = new RechargeOrWithDrawalQueryDto(orderLogFundPo.getGalleryOrderId(), "4643");
+            RechargeOrWithDrawalQueryDto rechargeOrWithDrawalQueryDto = new RechargeOrWithDrawalQueryDto(orderLogFundPo.getTradeNo(), "4643");
             R<RechargeOrWithDrawalQueryResDto> r = cpcnServiceFeign.rechargeOrWithDrawalQuery(rechargeOrWithDrawalQueryDto, SecurityConstants.FROM_IN);
             if (r.isFail()) {
                 // 查询失败,下次继续

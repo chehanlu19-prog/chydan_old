@@ -2,17 +2,12 @@ package com.sunyard.woopay.service.core.schedule;
 
 import cn.hutool.json.JSONUtil;
 import com.kuye.chydan.common.core.constant.R;
-import com.kuye.chydan.common.core.dto.v2.SingleResponse;
 import com.kuye.chydan.service.channel.dto.notify.RechargeOrWithdrawNotifyDto;
 import com.kuye.chydan.service.channel.dto.request.RechargeOrWithDrawalQueryDto;
 import com.kuye.chydan.service.channel.dto.response.RechargeOrWithDrawalQueryResDto;
 import com.kuye.chydan.service.channel.feign.ChydanCpcnServiceFeign;
-import com.kuye.chydan.service.order.feign.ChydanAcctFeign;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
-import com.sunyard.woopay.common.core.constant.enums.AcctTrxScenesEnum;
 import com.sunyard.woopay.common.core.util.CollectionUtils;
-import com.sunyard.woopay.common.core.util.StringUtils;
-import com.sunyard.woopay.data.po.ElecBookPo;
 import com.sunyard.woopay.data.po.OrderLogFundPo;
 import com.sunyard.woopay.service.core.manager.RecWithdNotifyManager;
 import com.sunyard.woopay.service.core.service.OrderLogFundService;
@@ -22,7 +17,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -40,8 +34,6 @@ public class RechargeSchedule {
     @Autowired
     private ChydanCpcnServiceFeign cpcnServiceFeign;
 
-    @Autowired
-    private ChydanAcctFeign accountServiceFeign;
 
     @Autowired
     private RecWithdNotifyManager recWithdNotifyManager;
@@ -80,7 +72,7 @@ public class RechargeSchedule {
         for (OrderLogFundPo orderLogFundPo : result2) {
             i++;
             log.info("第[{}]笔同步查询开始", i + "");
-            RechargeOrWithDrawalQueryDto rechargeOrWithDrawalQueryDto = new RechargeOrWithDrawalQueryDto(orderLogFundPo.getGalleryOrderId(), "4641");
+            RechargeOrWithDrawalQueryDto rechargeOrWithDrawalQueryDto = new RechargeOrWithDrawalQueryDto(orderLogFundPo.getTradeNo(), "4641");
             R<RechargeOrWithDrawalQueryResDto> r = cpcnServiceFeign.rechargeOrWithDrawalQuery(rechargeOrWithDrawalQueryDto, SecurityConstants.FROM_IN);
             if (r.isFail()) {
                 // 查询失败,下次继续

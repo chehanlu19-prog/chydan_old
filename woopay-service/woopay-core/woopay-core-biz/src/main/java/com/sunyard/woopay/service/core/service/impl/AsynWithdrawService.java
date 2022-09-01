@@ -1,17 +1,13 @@
 package com.sunyard.woopay.service.core.service.impl;
 
-import com.kuye.chydan.common.core.constant.R;
+import com.alibaba.fastjson.JSON;
 import com.kuye.chydan.common.core.dto.v2.SingleResponse;
-import com.kuye.chydan.common.core.util.BeanUtils;
 import com.kuye.chydan.common.core.util.StringUtils;
 import com.kuye.chydan.service.channel.dto.builder.WithdrawDtoBuilder;
 import com.kuye.chydan.service.channel.dto.request.WithDrawalDto;
 import com.kuye.chydan.service.channel.dto.response.WithDrawalResDto;
 import com.kuye.chydan.service.channel.feign.ChydanCpcnServiceFeign;
 import com.kuye.chydan.service.core.dto.req.CapitalLogCreateReqDto;
-import com.kuye.chydan.service.order.dto.OrderLogFundDto;
-import com.kuye.chydan.service.order.dto.req.GalleryCreateReqDto;
-import com.kuye.chydan.service.order.dto.req.GalleryLogUpdateReqDto;
 import com.kuye.chydan.service.order.dto.req.account.TransElecDto;
 import com.kuye.chydan.service.order.dto.resp.GalleryCreateRespDto;
 import com.kuye.chydan.service.order.dto.resp.account.BookQueryRespDto;
@@ -19,6 +15,8 @@ import com.kuye.chydan.service.order.feign.ChydanAcctFeign;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
 import com.sunyard.woopay.common.core.exception.UnknownException;
+import com.sunyard.woopay.common.core.util.JsonUtil;
+import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.enums.OrderPayDealError;
 import com.sunyard.woopay.common.core.util.enums.SystemError;
 import com.sunyard.woopay.data.entity.CapitalLogGallery;
@@ -83,7 +81,7 @@ public class AsynWithdrawService {
         }
         // 组装通道报文
         WithDrawalDto withDrawalDto = packRechargeDto(r2.getData(), orderLogGallery, orderLogFund);
-        R<WithDrawalResDto> r3 = cpcnServiceFeign.withDrawal(withDrawalDto);
+        com.kuye.chydan.common.core.constant.R<WithDrawalResDto> r3 = cpcnServiceFeign.withDrawal(withDrawalDto);
         if (r3.isFail() || r3.getData() == null) {
             //TODO 下单失败 回退资金  冻结转可用
             log.info("下单失败,回退资金,冻结转可用:资金流水号{},账簿号{}",orderLogFund.getOrderId(),bookQueryRespDto.getBookNo());
@@ -122,7 +120,8 @@ public class AsynWithdrawService {
         orderLogFund.setOrderStatusDesc("处理中");
         //入参转换
 //		OrderLogFundDto orderLogFundReqDto = BeanUtils.copyProperties(orderLogFund, OrderLogFundDto.class);
-        if (!orderLogFundService.updateById(orderLogFund)) {
+        R<Boolean> r2 = orderLogFundService.updateFundLog(orderLogFund);
+        if (r2.isFail()||!r2.getData()) {
             throw new UnknownException(OrderPayDealError.ORDER_UPDATE_FAIL.getCode(), OrderPayDealError.ORDER_UPDATE_FAIL.getMsg());
         }
     }
@@ -135,7 +134,7 @@ public class AsynWithdrawService {
         galleryLogUpdateReqDto.setTrxStatus("4");
         galleryLogUpdateReqDto.setRespCode(result.getResponseCode());
         galleryLogUpdateReqDto.setRespMsg(result.getResponseMessage());
-        galleryLogUpdateReqDto.setExtRespInfo(result);
+        galleryLogUpdateReqDto.setExtRespInfo(JsonUtil.beanToJsonAsStr(result));
         R r1 = capitalLogManager.galleryLogUpdate(galleryLogUpdateReqDto);
         // 更新提现订单状态
         orderLogFund.setOrderStatus("6");
@@ -144,8 +143,8 @@ public class AsynWithdrawService {
         orderLogFund.setRespMsg(result.getResponseMessage());
         //入参转换
 //		OrderLogFundDto orderLogFundReqDto = BeanUtils.copyProperties(orderLogFund, OrderLogFundDto.class);
-//		R<Boolean> r2 = woopayOrderFeign.updateOrderLogFund(orderLogFundReqDto);
-        if (!orderLogFundService.updateById(orderLogFund)) {
+		R<Boolean> r2 = orderLogFundService.updateFundLog(orderLogFund);
+        if (r2.isFail()||!r2.getData()) {
             throw new UnknownException(OrderPayDealError.ORDER_UPDATE_FAIL.getCode(),OrderPayDealError.ORDER_UPDATE_FAIL.getMsg());
         }
         // 调用账户中心回退资金
@@ -188,7 +187,8 @@ public class AsynWithdrawService {
 //        if (r.isFail() || !r.getData()) {
 //            throw new UnknownException(OrderPayDealError.ORDER_UPDATE_FAIL.getCode(), r.getMsg());
 //        }
-        if (!orderLogFundService.updateById(orderLogFund)) {
+        R<Boolean> r2 = orderLogFundService.updateFundLog(orderLogFund);
+        if (r2.isFail()||!r2.getData()) {
             throw new UnknownException(OrderPayDealError.ORDER_UPDATE_FAIL.getCode(),OrderPayDealError.ORDER_UPDATE_FAIL.getMsg());
         }
     }

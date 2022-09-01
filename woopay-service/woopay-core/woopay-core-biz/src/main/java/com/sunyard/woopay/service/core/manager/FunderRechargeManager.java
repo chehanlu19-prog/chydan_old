@@ -1,6 +1,5 @@
 package com.sunyard.woopay.service.core.manager;
 
-import com.kuye.chydan.common.core.constant.R;
 import com.kuye.chydan.common.core.dto.v2.SingleResponse;
 import com.kuye.chydan.service.channel.dto.builder.RechargeDtoBuilder;
 import com.kuye.chydan.service.channel.dto.request.RechargeDto;
@@ -8,9 +7,7 @@ import com.kuye.chydan.service.channel.dto.response.RechargeResDto;
 import com.kuye.chydan.service.channel.feign.ChydanCpcnServiceFeign;
 import com.kuye.chydan.service.core.dto.req.AcctFundRechargeDto;
 import com.kuye.chydan.service.core.dto.req.CapitalLogCreateReqDto;
-import com.kuye.chydan.service.core.dto.req.FunderWithdrawReqDto;
 import com.kuye.chydan.service.core.dto.resp.FunderRechargeRespContent;
-import com.kuye.chydan.service.core.dto.resp.FunderWithdrawRespDto;
 import com.kuye.chydan.service.order.dto.req.account.ElecBookPo;
 import com.kuye.chydan.service.order.dto.resp.GalleryCreateRespDto;
 import com.kuye.chydan.service.order.feign.ChydanAcctFeign;
@@ -18,23 +15,14 @@ import com.sunyard.woopay.common.core.annotation.MaxLength;
 import com.sunyard.woopay.common.core.annotation.NotNull;
 import com.sunyard.woopay.common.core.annotation.RangeValues;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
-import com.sunyard.woopay.common.core.constant.enums.AcctBookTypeEnum;
-import com.sunyard.woopay.common.core.dto.ApiReqDto;
-import com.sunyard.woopay.common.core.dto.ApiRespDto;
-import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
 import com.sunyard.woopay.common.core.exception.OrderPayDealException;
-import com.sunyard.woopay.common.core.util.DateUtils;
-import com.sunyard.woopay.common.core.util.ParamValidateUtils;
-import com.sunyard.woopay.common.core.util.Rresult;
-import com.sunyard.woopay.common.core.util.StringUtils;
+import com.sunyard.woopay.common.core.util.*;
 import com.sunyard.woopay.common.core.util.enums.OrderPayDealError;
-import com.sunyard.woopay.common.core.util.enums.SystemError;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.builder.OrderLogFundBuilder;
 import com.sunyard.woopay.data.entity.CapitalLogGallery;
 import com.sunyard.woopay.data.entity.OrderLogFund;
-import com.sunyard.woopay.data.entity.OrderLogGallery;
 import com.sunyard.woopay.service.core.dto.CapitallogCreateReqDtoBuilder;
 import com.sunyard.woopay.service.core.service.OrderLogFundService;
 import com.sunyard.woopay.service.core.service.impl.AsynWithdrawService;
@@ -121,8 +109,8 @@ public class FunderRechargeManager {
         // 记录订单,订单状态为待充值
         OrderLogFund orderLogFund = packOrderLog(reqContentDto, elecBookPo);
         log.info("资方充值订单流水：{}",orderLogFund);
-        Boolean r = orderLogFundService.save(orderLogFund);
-        if (!r) {
+        R<Boolean> r = orderLogFundService.saveFundLog(orderLogFund);
+        if (r.isFail()|| !r.getData()) {
 //            throw new BusinessProcessFailException(OrderPayDealError.ORDER_RECORD_FAIL.getCode(), r.getMsg());
 //            return ApiRespDto.ok(ResponseDto.failureResp(OrderPayDealError.ORDER_RECORD_FAIL.getCode(),r.getMsg()));
             funderRechargeRespContent.setResult(OrderPayDealError.ORDER_RECORD_FAIL.getCode());
@@ -140,7 +128,7 @@ public class FunderRechargeManager {
             return Rresult.failed(OrderPayDealError.GALLERY_ORDER_RECORD_FAIL.getCode(), OrderPayDealError.GALLERY_ORDER_RECORD_FAIL.getMsg());        }
         // 组装通道报文
         RechargeDto rechargeDto = packRechargeDto(r2.getData(), orderLogGallery, reqContentDto);
-        R<RechargeResDto> r3 = cpcnServiceFeign.recharge(rechargeDto);
+        com.kuye.chydan.common.core.constant.R<RechargeResDto> r3 = cpcnServiceFeign.recharge(rechargeDto);
         if (r3.isFail() || r3.getData() == null || StringUtils.isEmpty(r3.getData().getEBankPayURL())) {
             String message="";
             if(StringUtils.isEmpty(r3.getData().getResponseMessage())){
@@ -148,6 +136,7 @@ public class FunderRechargeManager {
             }else {
                 message=r3.getData().getResponseMessage();
             }
+            log.error("通道流水更新失败,tradeNo:{}",rechargeDto.getTxSN());
             funderRechargeRespContent.setResult(OrderPayDealError.GALLERY_ORDER_FAIL.getCode());
             funderRechargeRespContent.setResultMsg(message);
             return Rresult.failed(OrderPayDealError.GALLERY_ORDER_FAIL.getCode(), message);
@@ -159,6 +148,7 @@ public class FunderRechargeManager {
         galleryLogUpdate.setTrxStatus("2");
         R r4 = capitalLogManager.galleryLogUpdate(galleryLogUpdate);
         if (r4.isFail()) {
+            log.error("通道流水更新失败,tradeNo:{}",galleryLogUpdate.getTradeNo());
             funderRechargeRespContent.setResult(OrderPayDealError.GALLERY_ORDER_UPDATE_FAIL.getCode());
             funderRechargeRespContent.setResultMsg(r4.getMsg());
             return Rresult.failed(OrderPayDealError.GALLERY_ORDER_UPDATE_FAIL.getCode(), "通道流水更新失败");
@@ -169,12 +159,13 @@ public class FunderRechargeManager {
         orderLogFund.setRespMsg("充值中");
         orderLogFund.setRespCode(r3.getData().getResponseCode());
         orderLogFund.setEbankPayUrl(r3.getData().getEBankPayURL());
-
-        if (!orderLogFundService.updateById(orderLogFund)) {
+        R<Boolean> r5 = orderLogFundService.updateFundLog(orderLogFund);
+        if (r5.isFail() || !r5.getData())  {
+            log.error("订单更新失败，tradeNo:{}",orderLogFund.getOrderId());
             funderRechargeRespContent.setResult(OrderPayDealError.ORDER_UPDATE_FAIL.getCode());
             funderRechargeRespContent.setResultMsg(OrderPayDealError.ORDER_UPDATE_FAIL.getMsg());
-            return Rresult.failed(OrderPayDealError.ORDER_UPDATE_FAIL.getCode(), "通道流水更新失败");
-    }
+            return Rresult.failed(OrderPayDealError.ORDER_UPDATE_FAIL.getCode(), "订单更新失败");
+        }
         // 组装应答报文
 //        FunderRechargeRespContent funderRechargeRespContent=new FunderRechargeRespContent(r3.getData().getEBankPayURL());
         funderRechargeRespContent.setEBankPayURL(r3.getData().getEBankPayURL());

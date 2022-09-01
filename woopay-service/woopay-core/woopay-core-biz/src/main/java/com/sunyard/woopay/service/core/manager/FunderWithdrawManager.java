@@ -106,22 +106,22 @@ public class FunderWithdrawManager {
 
 		//调用账户中心服务查询绑定银行卡信息
 		BankAcctBindInfo bandInfoResult = bankAcctBindInfoService.getById(reqDto.getBankAcctId());
-		log.info("调用账户中心服务查询绑定银行卡信息出参:{}",bandInfoResult);
+		log.info("查询绑定银行卡信息出参:{}",bandInfoResult);
 		if(bandInfoResult == null){
 			return Rresult.failed("QUERY_BINDINFO_FAILD", "未查询到已绑定的银行卡信息！");
 		}
-		log.info("调用账户中心服务查询绑定银行卡信息:{}",bandInfoResult);
+		log.info("查询绑定银行卡信息:{}",bandInfoResult);
 		context.put("bankAcctBindInfo", bandInfoResult);
 
 		//资方余额账簿 所有来源需校验账户余额---当前流程首次判断余额是否足够(高并发时不可靠, 所以在账户中心还有一次控制)
 		SingleResponse<BookQueryRespDto> resp = chydanAcctFeign.queryAcctBookById(new BookQueryReqDto(reqDto.getUserId(),reqDto.getUserType(), "BOOK_BALANCE"), SecurityConstants.FROM_IN);
 		if (!resp.isSuccess() || resp.getData() == null) {
-			log.info("调用账户中心服务查询电子账簿信息异常:",resp.getErrMessage());
+			log.info("查询电子账簿信息异常:",resp.getErrMessage());
 			return Rresult.failed("QUERY_ACCTBOOK_FAILD", "查询电子账簿信息失败,失败原因："+resp.getErrMessage());
 		}
 		BookQueryRespDto bookQueryRespDto = resp.getData();
-		log.info("调用账户中心服务查询电子账簿信息{}:",bookQueryRespDto);
-		if (!StringUtils.equals(AcctBookStatusEnum.NORMAL.getCode(), bookQueryRespDto.getStatus())) {
+		log.info("查询电子账簿信息{}:",bookQueryRespDto);
+		if (!StringUtils.equals(AcctBookStatusEnum.NORMAL.getType(), bookQueryRespDto.getStatus())) {
 			log.info("账户状态异常, 请联系管理员");
 			return Rresult.failed("ACCT_BOOK_STATUS_NOT_NORMAL", "账户状态异常, 请联系管理员");
 		}
@@ -147,8 +147,9 @@ public class FunderWithdrawManager {
 		// 组装提现订单
 		OrderLogFund orderLogFund = pack(reqDto, bookQueryRespDto, coreOrganInfo, bankAcctBindInfo);
 		log.info("组装的提现订单参数:[{}]",orderLogFund);
-		Boolean saveWithdrawRe = orderLogFundService.save(orderLogFund);
-		if (!saveWithdrawRe) {
+//		Boolean saveWithdrawRe = orderLogFundService.save(orderLogFund);
+		R<Boolean> saveWithdrawRe=orderLogFundService.saveFundLog(orderLogFund);
+		if (saveWithdrawRe.isFail()||!saveWithdrawRe.getData()) {
 			log.info("订单服务下单-(提现)失败");
 			return Rresult.failed("SAVE_WITHDRAW_FAILD", "中金提现失败,失败原因:系统异常");
 		}

@@ -84,7 +84,7 @@ public class RecWithdNotifyManager {
 
     @Klock(keys = {"#dto.sourceTxSN"})
     public void withdNotifyResult(RechargeOrWithdrawNotifyDto dto,OrderLogFundPo orderLogFundPo){
-        SingleResponse<BookQueryRespDto> resp = accountServiceFeign.queryAcctBookById(new BookQueryReqDto(orderLogFundPo.getBlngSrcId(), orderLogFundPo.getBookType(),orderLogFundPo.getBlngSrcTp()), SecurityConstants.FROM_IN);
+        SingleResponse<BookQueryRespDto> resp = accountServiceFeign.queryAcctBookById(new BookQueryReqDto(orderLogFundPo.getBlngSrcId(),orderLogFundPo.getBlngSrcTp(), orderLogFundPo.getBookType()), SecurityConstants.FROM_IN);
         if (resp.isSuccess() || resp.getData() == null) {
             log.info("调用账户中心服务查询电子账簿信息异常:",resp.getErrMessage());
             // 下次继续

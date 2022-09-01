@@ -1,10 +1,9 @@
 package com.sunyard.woopay.service.core.manager;
 
-import com.kuye.chydan.common.core.constant.R;
 import com.kuye.chydan.service.core.dto.req.CapitalLogCreateReqDto;
-import com.kuye.chydan.service.order.dto.req.GalleryLogUpdateReqDto;
 import com.kuye.chydan.service.order.dto.resp.GalleryCreateRespDto;
 import com.sunyard.woopay.common.core.util.BeanUtils;
+import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.*;
 import com.sunyard.woopay.service.core.service.CapitalLogGalleryService;
 import lombok.AllArgsConstructor;
@@ -41,7 +40,6 @@ public class CapitalLogManager {
             //登记订单支付通道流水表
             CapitalLogGallery orderLogGallery = new CapitalLogGallery();
             BeanUtils.copyProperties(reqDto, orderLogGallery);
-
 			capitalLogGalleryService.saveInfo(orderLogGallery);
             //返回结果
             GalleryCreateRespDto respDto = new GalleryCreateRespDto();

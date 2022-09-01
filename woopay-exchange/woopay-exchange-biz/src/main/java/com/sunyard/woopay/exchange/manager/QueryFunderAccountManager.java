@@ -1,7 +1,7 @@
 package com.sunyard.woopay.exchange.manager;
 
 import com.kuye.chydan.common.core.constant.SecurityConstants;
-import com.kuye.chydan.service.core.api.feign.ChydanCoreFeign;
+import com.kuye.chydan.service.core.api.feign.ChydanFunderFeign;
 import com.kuye.chydan.service.core.dto.req.QueryFunderReqDto;
 import com.kuye.chydan.service.core.dto.resp.AcctInfoRespDto;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
@@ -10,8 +10,6 @@ import com.sunyard.woopay.common.core.dto.BaseRespContentDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.ApiRespCode;
-import com.sunyard.woopay.common.core.util.enums.TradeStatus;
-import com.sunyard.woopay.exchange.dto.QueryFunderAccountReqDto;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,7 +26,7 @@ import org.springframework.stereotype.Service;
 public class QueryFunderAccountManager {
 
 	@Autowired(required = false)
-	private ChydanCoreFeign chydanCoreFeign;
+	private ChydanFunderFeign chydanFunderFeign;
 
     /**
      * 资金方账户信息查询
@@ -51,7 +49,7 @@ public class QueryFunderAccountManager {
 
         QueryFunderReqDto queryFunderReqDto=new QueryFunderReqDto();
         queryFunderReqDto.setFunderId(reqDto.getSourceId());
-        AcctInfoRespDto respDto=chydanCoreFeign.queryFunderAcct(queryFunderReqDto, SecurityConstants.FROM_IN);
+        AcctInfoRespDto respDto=chydanFunderFeign.queryFunderAccount(queryFunderReqDto, SecurityConstants.FROM_IN);
         return ApiRespDto.success().build(respDto);
 
 //		QueryFunderAccountRespDto queryFunderAccountRespDto = new QueryFunderAccountRespDto();

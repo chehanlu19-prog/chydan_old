@@ -66,21 +66,45 @@
     </resultMap>
 
     <resultMap id="orderLogFundPoMap" type="com.sunyard.woopay.data.po.OrderLogFundPo" extends="orderLogFundMap">
-        <result property="galleryOrderId" column="GALLERY_ORDER_ID"/>
-        <result property="orderType" column="ORDER_TYPE"/>
+        <result property="tradeNo" column="trade_no"/>
+        <result property="tradeType" column="trade_type"/>
         <result property="trxStatus" column="TRX_STATUS"/>
         <result property="respCode" column="RESP_CODE"/>
         <result property="respMsg" column="RESP_MSG"/>
     </resultMap>
 
     <select id="queryByTypeAndStatusDelay" resultMap="orderLogFundPoMap" parameterType="map">
-        SELECT f.*, g.GALLERY_ORDER_ID, g.ORDER_TYPE, g.TRX_STATUS, g.RESP_CODE, g.RESP_MSG FROM order_log_fund f left join order_log_gallery g on f.ORDER_ID = g.ORDER_ID where f.action_type=#{actionType} and f.ORDER_STATUS=#{orderStatus} and
-        DATE_ADD(f.CREATED_TIME,
+        SELECT
+        f.*,
+        g.trade_no,
+        g.trade_type,
+        g.TRX_STATUS,
+        g.RESP_CODE,
+        g.RESP_MSG
+        FROM
+        order_log_fund f
+        LEFT JOIN capital_log_gallery g ON f.ORDER_ID = g.trade_no
+        WHERE
+        f.action_type = #{actionType} and f.ORDER_STATUS=#{orderStatus} and
+        DATE_ADD(
+        f.CREATED_TIME,
         INTERVAL #{second} second) &lt; now();
     </select>
 
     <select id="queryByTypeAndStatus" resultMap="orderLogFundPoMap" parameterType="map">
-        SELECT f.*, g.GALLERY_ORDER_ID, g.ORDER_TYPE, g.TRX_STATUS, g.RESP_CODE, g.RESP_MSG FROM order_log_fund f left join order_log_gallery g on f.ORDER_ID = g.ORDER_ID where f.action_type=#{actionType} and f.ORDER_STATUS=#{orderStatus}
+        SELECT
+            f.*,
+            g.trade_no,
+            g.trade_type,
+            g.TRX_STATUS,
+            g.RESP_CODE,
+            g.RESP_MSG
+        FROM
+            order_log_fund f
+        LEFT JOIN capital_log_gallery g ON f.ORDER_ID = g.trade_no
+        WHERE
+            f.action_type = '1'
+            AND f.ORDER_STATUS = '1'
     </select>
 
 	<select id="platFundOperateLog" parameterType="com.sunyard.woopay.data.po.PlatFundOperateLogReqDto" resultType="com.sunyard.woopay.data.po.PlatFundOperateLogPo">
