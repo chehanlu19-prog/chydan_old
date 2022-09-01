@@ -1,12 +1,15 @@
 package com.sunyard.woopay.exchange.manager;
 
 import com.kuye.chydan.common.core.dto.v2.SingleResponse;
+import com.kuye.chydan.common.core.util.BeanUtils;
 import com.kuye.chydan.service.order.dto.req.repay.QueryRepayResultReq;
 import com.kuye.chydan.service.order.dto.resp.repay.QueryRepayResultRes;
+import com.kuye.chydan.service.order.dto.resp.repay.RepayResultInfoRes;
 import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
 import com.sunyard.woopay.common.core.constant.errorCodeEnums.BizDealError;
 import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.core.dto.NewResponseDto;
+import com.sunyard.woopay.exchange.dto.order.query.DeferredPayInfo;
 import com.sunyard.woopay.exchange.dto.order.query.DiscountInfo;
 import com.sunyard.woopay.exchange.dto.order.repay.QueryRepayResultReqDto;
 import com.sunyard.woopay.exchange.dto.order.repay.QueryRepayResultResDto;
@@ -16,6 +19,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -49,7 +53,16 @@ public class RepayResultQueryManager {
 		}
 		QueryRepayResultRes queryRepayResultRes = resDto.getData();
 		if(!queryRepayResultRes.getRepayResultInfo().isEmpty()){
-			List<RepayResultInfoResDto> repayResultInfoResDtos = CopyUtil.copyList(queryRepayResultRes.getRepayResultInfo(), RepayResultInfoResDto::new);
+			List<RepayResultInfoResDto> repayResultInfoResDtos = new ArrayList<>();
+			for(RepayResultInfoRes repayResultInfoRes:queryRepayResultRes.getRepayResultInfo()){
+				RepayResultInfoResDto resultInfoResDto = new RepayResultInfoResDto();
+				BeanUtils.copyProperties(repayResultInfoRes,resultInfoResDto);
+				List<DeferredPayInfo> deferredPayInfoList = CopyUtil.copyList(repayResultInfoRes.getDeferredPayInfo(),DeferredPayInfo::new);
+				List<DiscountInfo> discountInfoList = CopyUtil.copyList(repayResultInfoRes.getDiscountInfo(), DiscountInfo::new);
+				resultInfoResDto.setDeferredPayInfo(deferredPayInfoList);
+				resultInfoResDto.setDiscountInfo(discountInfoList);
+				repayResultInfoResDtos.add(resultInfoResDto);
+			}
 			queryRepayResultResDto.setRepayResultInfo(repayResultInfoResDtos);
 		}
 		if(!queryRepayResultRes.getDiscountInfo().isEmpty()){
