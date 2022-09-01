@@ -15,6 +15,7 @@ import com.sunyard.woopay.common.core.constant.errorCodeEnums.BizDealError;
 import com.sunyard.woopay.common.core.dto.NewApiReqDto;
 import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.core.dto.NewResponseDto;
+import com.sunyard.woopay.common.core.util.CollectionUtils;
 import com.sunyard.woopay.exchange.dto.order.query.FullPayResQueryReqDto;
 import com.sunyard.woopay.exchange.dto.order.query.PayingQueryOrderReqDto;
 import com.sunyard.woopay.exchange.dto.order.query.QueryByAppReqDto;
@@ -55,7 +56,7 @@ public class PayingQueryManager {
 			if (orderResponse.isSuccess()) {
 				//成功
 				log.info("用户订单列表查询成功,响应结果:{}", JSON.toJSONString(orderResponse.getData()));
-				if (orderResponse.getData() == null){
+				if (CollectionUtils.isEmpty( orderResponse.getData())){
 					return NewApiRespDto.fail("NO_RES", "查询无结果");
 				}
 				return NewApiRespDto.success(NewResponseDto.successResp(orderResponse.getData()));
