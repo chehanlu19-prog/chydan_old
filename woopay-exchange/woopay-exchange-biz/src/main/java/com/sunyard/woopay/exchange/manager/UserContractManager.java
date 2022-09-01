@@ -25,7 +25,7 @@ import com.sunyard.woopay.exchange.dto.ContractDownReqDto;
 import com.sunyard.woopay.exchange.dto.UserContractDto;
 import com.sunyard.woopay.exchange.dto.UserContractQueryReqDto;
 import com.sunyard.woopay.exchange.dto.UserContractQueryRespDto;
-import com.sunyard.woopay.exchange.enums.ContractResEnum;
+import com.sunyard.woopay.exchange.enums.QueryResEnum;
 import com.sunyard.woopay.exchange.util.HttpUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -79,7 +79,7 @@ public class UserContractManager {
 		if (r.isFail()) {
 			//说明业务响应失败
 			log.info("用户分期合同列表查询结果为空,暂无相关合同数据");
-			return ResponseDto.failureResp(ContractResEnum.OD_CONTRACT_NOT_FOUND.getCode(), ContractResEnum.OD_CONTRACT_NOT_FOUND.getMsg());
+			return ResponseDto.failureResp(QueryResEnum.OD_CONTRACT_NOT_FOUND.getCode(), QueryResEnum.OD_CONTRACT_NOT_FOUND.getMsg());
 		}
 		//业务相应成功
 		//UserContractDto repayPlanListRespDto = ConvertUtils.convertData(r.getData(), UserContractDto.class);
@@ -92,7 +92,7 @@ public class UserContractManager {
 		List<OrderContractInfoDto> orderContractInfo = r.getData();
 		if (null == orderContractInfo) {
 			log.error("用户根据用户号查询合同列表,暂无相关合同数据");
-			return ResponseDto.failureResp(ContractResEnum.OD_CONTRACT_NOT_FOUND.getCode(), ContractResEnum.OD_CONTRACT_NOT_FOUND.getMsg());
+			return ResponseDto.failureResp(QueryResEnum.OD_CONTRACT_NOT_FOUND.getCode(), QueryResEnum.OD_CONTRACT_NOT_FOUND.getMsg());
 		}
 
 		//localDateTime转string格式化
@@ -105,8 +105,8 @@ public class UserContractManager {
 			userContractDto.setContractName(String.valueOf(contractInfo.getSubject()));
 			userContractDtos.add(userContractDto);
 		}
-		userContractQueryRespDto.setResult(ContractResEnum.S.getCode());
-		userContractQueryRespDto.setResultMsg(ContractResEnum.S.getMsg());
+		userContractQueryRespDto.setResult(QueryResEnum.S.getCode());
+		userContractQueryRespDto.setResultMsg(QueryResEnum.S.getMsg());
 		userContractQueryRespDto.setContractList(userContractDtos);
 
 		log.info("用户根据用户号查询合同列表流程完成");

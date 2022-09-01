@@ -87,7 +87,7 @@ public class CreateRepayManager {
 		BeanUtils.copyProperties(reqDto.getContent(), createRepayReq);
 		createRepayReq.setOrderSource(reqDto.getContent().getBizChannel());
 		log.info("逾期尾款单创建订单入参：[{}]", JSONUtil.toJsonStr(createRepayReq));
-		SingleResponse<QueryOrderInfoResDto> result;
+		SingleResponse<CreateOverdueRepayRespDto> result;
 		try {
 			result = chydanOrderFeign.createOverdueRepay(createRepayReq, SecurityConstants.FROM_IN);
 		} catch (Exception e) {

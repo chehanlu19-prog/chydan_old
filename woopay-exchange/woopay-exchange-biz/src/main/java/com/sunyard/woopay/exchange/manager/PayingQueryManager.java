@@ -15,9 +15,12 @@ import com.sunyard.woopay.common.core.constant.errorCodeEnums.BizDealError;
 import com.sunyard.woopay.common.core.dto.NewApiReqDto;
 import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.core.dto.NewResponseDto;
+import com.sunyard.woopay.common.core.util.CollectionUtils;
+import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.exchange.dto.order.query.FullPayResQueryReqDto;
 import com.sunyard.woopay.exchange.dto.order.query.PayingQueryOrderReqDto;
 import com.sunyard.woopay.exchange.dto.order.query.QueryByAppReqDto;
+import com.sunyard.woopay.exchange.enums.QueryResEnum;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -51,11 +54,13 @@ public class PayingQueryManager {
 			//入参转化
 			com.kuye.chydan.service.order.dto.req.orderbizinfo.PayingQueryOrderReqDto payingQueryOrderReqDto = BeanUtils.copyProperties(dto, com.kuye.chydan.service.order.dto.req.orderbizinfo.PayingQueryOrderReqDto.class);
 			//请求order
-			// TODO: 2022/8/25 这里的返回值定义为  List<PayingQueryOrderRespDto.OrderInfo> 不然解析报错,待解决
 			SingleResponse<List<PayingQueryOrderRespDto.OrderInfoList>> orderResponse = orderFeign.customerOrderList(payingQueryOrderReqDto, SecurityConstants.FROM_IN);
 			if (orderResponse.isSuccess()) {
 				//成功
 				log.info("用户订单列表查询成功,响应结果:{}", JSON.toJSONString(orderResponse.getData()));
+				if (CollectionUtils.isEmpty( orderResponse.getData())){
+					return NewApiRespDto.fail(QueryResEnum.NO_RES.getCode(), QueryResEnum.NO_RES.getMsg());
+				}
 				return NewApiRespDto.success(NewResponseDto.successResp(orderResponse.getData()));
 			} else {
 				//失败
@@ -86,6 +91,9 @@ public class PayingQueryManager {
 			if (orderResponse.isSuccess()) {
 				//成功
 				log.info("支付订单查询成功,响应结果:{}", JSON.toJSONString(orderResponse.getData()));
+				if (orderResponse.getData() == null){
+					return NewApiRespDto.fail(QueryResEnum.NO_RES.getCode(), QueryResEnum.NO_RES.getMsg());
+				}
 				return NewApiRespDto.success(NewResponseDto.successResp(orderResponse.getData()));
 			} else {
 				//失败
@@ -104,7 +112,6 @@ public class PayingQueryManager {
 	 * @return
 	 */
 	public NewApiRespDto<FullPayQueryRespDto> fullPayResQuery(NewApiReqDto<FullPayResQueryReqDto> apiReqDto) {
-		// TODO: 2022/8/29 返回值待写
 		try {
 			//入参转化
 			FullPayResQueryReqDto dto = apiReqDto.getContent();
@@ -114,6 +121,9 @@ public class PayingQueryManager {
 			if (orderResponse.isSuccess()) {
 				//成功
 				log.info("全额支付结果查询,响应结果:{}", JSON.toJSONString(orderResponse.getData()));
+				if (orderResponse.getData() == null){
+					return NewApiRespDto.fail(QueryResEnum.NO_RES.getCode(), QueryResEnum.NO_RES.getMsg());
+				}
 				return NewApiRespDto.success(NewResponseDto.successResp(orderResponse.getData()));
 			} else {
 				//失败
