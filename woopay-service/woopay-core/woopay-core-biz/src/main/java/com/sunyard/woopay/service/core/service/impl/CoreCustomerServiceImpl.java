@@ -3,17 +3,13 @@ package com.sunyard.woopay.service.core.service.impl;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
-import com.kuye.chydan.common.core.constant.R;
 import com.kuye.chydan.common.core.constant.SecurityConstants;
 import com.kuye.chydan.common.core.dto.v2.SingleResponse;
-import com.kuye.chydan.service.core.dto.req.CreditQuotaQueryReqDto;
 import com.kuye.chydan.service.core.dto.req.CustomerPhoneUpdDto;
-import com.kuye.chydan.service.core.dto.req.DevcInfo;
 import com.kuye.chydan.service.core.dto.resp.CreditQuotaQueryRespDto;
 import com.kuye.chydan.service.order.dto.req.CustOperateLogReqDto;
 import com.kuye.chydan.service.order.dto.req.QuotaQueryReq;
 import com.kuye.chydan.service.order.dto.resp.UserQuotaResp;
-import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
 import com.kuye.chydan.service.order.feign.ChydanQuotaFeign;
 import com.sunyard.woopay.common.core.constant.enums.*;
 import com.sunyard.woopay.common.core.constant.enums.CreditStatusEnum;
@@ -86,8 +82,6 @@ public class CoreCustomerServiceImpl implements CustomerService {
 	@Autowired
 	private CustomerOperateManager customerOperateManager;
 
-	@Autowired(required = false)
-	private ChydanOrderFeign orderFeign;
     /**
      * 实名认证/人脸识别地址
      */
@@ -124,8 +118,9 @@ public class CoreCustomerServiceImpl implements CustomerService {
 
 	@Autowired
 	private RiskService riskService;
-	@Autowired
-	private CoreUserQuotaServiceImpl coreUserQuotaService;
+
+    @Autowired
+    private CustomerOperateManager customerOperateManager;
 
 	@Autowired
 	private CrCustomerOperateLogService crCustomerOperateLogService;
@@ -322,7 +317,7 @@ public class CoreCustomerServiceImpl implements CustomerService {
                     updateCustomerSucc(coreCustomerInf,infoDto,null);
                     apiRespContentDto.setResult("S");
                     log.info("认证成功，三要素信息{}，客户信息{}",infoDto,coreCustomerInf);
-                    orderFeign.custOperate(writeLog(coreCustomerInf,InvokeTypeEnum.REAL_NAME_AUTH.getCode(),"01",JSONObject.toJSONString(authDto),apiRespContentDto));
+                    customerOperateManager.custOperate(writeLog(coreCustomerInf,InvokeTypeEnum.REAL_NAME_AUTH.getCode(),"01",JSONObject.toJSONString(authDto),apiRespContentDto));
                     return ApiRespDto.success(ResponseDto.successResp(apiRespContentDto));
                 }else {
                     writeLog(coreCustomerInf,InvokeTypeEnum.REAL_NAME_AUTH.getCode(),"01",JSONObject.toJSONString(authDto),apiRespContentDto);
