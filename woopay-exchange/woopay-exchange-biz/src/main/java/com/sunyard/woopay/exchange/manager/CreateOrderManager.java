@@ -314,6 +314,7 @@ public class CreateOrderManager {
 		goodInfo.setGoodImage(orderReqDto.getMerchantInfo().getLogoUrl());
 		goodInfo.setGoodPrice(new BigDecimal(orderReqDto.getOrderSumAmt()));
 		list.add(goodInfo);
+		orderInfo.setGoodInfo(list);
 
 		MerchantInfo merchantInfo = new MerchantInfo();
 		merchantInfo.setMerchantId(orderReqDto.getMerchantInfo().getMerchantId());
