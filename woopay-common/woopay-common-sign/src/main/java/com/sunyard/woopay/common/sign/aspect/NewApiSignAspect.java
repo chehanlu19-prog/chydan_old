@@ -137,7 +137,6 @@ public class NewApiSignAspect {
 						response.setBizContent(JSONUtil.toJsonStr(response.getData()));
 						String sign = signService.sign(AnnotationUtils.read(response, SignField.class), readKeys(keyConf));
 						response.setSign(sign);
-						response.setData(null);
 						return response;
 				}
 			}
