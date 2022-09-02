@@ -317,7 +317,9 @@ public class CreateOrderManager {
 		MerchantInfo merchantInfo = new MerchantInfo();
 		merchantInfo.setMerchantId(orderReqDto.getMerchantInfo().getMerchantId());
 		merchantInfo.setStoreInfo(new StoreInfo(orderReqDto.getMerchantInfo().getStoreInfo().getStoreId(), orderReqDto.getMerchantInfo().getStoreInfo().getStoreName()));
-
+		if (orderReqDto.getExtendParams() != null) {
+			orderInfo.setExtendParams(JSONObject.parseObject(JSONObject.toJSONString(orderReqDto.getExtendParams())));
+		}
 		createOrderReq.setOrderInfo(orderInfo);
 		createOrderReq.setCustomerInfo(customerInfo);
 		createOrderReq.setMerchantInfo(merchantInfo);
