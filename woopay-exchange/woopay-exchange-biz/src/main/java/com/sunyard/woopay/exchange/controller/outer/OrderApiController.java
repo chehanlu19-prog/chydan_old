@@ -32,6 +32,7 @@ import com.sunyard.woopay.exchange.dto.order.repay.QueryRepayResultReqDto;
 import com.sunyard.woopay.exchange.dto.order.repay.QueryRepayResultResDto;
 import com.sunyard.woopay.exchange.dto.payment.FirstPayWXReqDto;
 import com.sunyard.woopay.exchange.dto.refund.RefundApplyReqDto;
+import com.sunyard.woopay.exchange.dto.refund.RefundApplyRespDto;
 import com.sunyard.woopay.exchange.dto.refund.old.RefundOrderReqDto;
 import com.sunyard.woopay.exchange.dto.refund.old.RefundOrderRespDto;
 import com.sunyard.woopay.exchange.manager.*;
@@ -270,7 +271,7 @@ public class OrderApiController {
 	@NewApiSign
 	@Inner(value = false)
 	@PostMapping(value = "/order/refund/apply")
-	public NewApiRespDto<RefundOrderRespDto> refundApply(@RequestBody NewApiReqDto<RefundApplyReqDto> reqDto) {
+	public NewApiRespDto<RefundApplyRespDto> refundApply(@RequestBody NewApiReqDto<RefundApplyReqDto> reqDto) {
 		log.info("订单退款请求参数:{}", JSON.toJSON(reqDto));
 		return refundOrderManager.refundApply(reqDto);
 	}
