@@ -119,9 +119,6 @@ public class CoreCustomerServiceImpl implements CustomerService {
 	@Autowired
 	private RiskService riskService;
 
-    @Autowired
-    private CustomerOperateManager customerOperateManager;
-
 	@Autowired
 	private CrCustomerOperateLogService crCustomerOperateLogService;
 
@@ -189,96 +186,7 @@ public class CoreCustomerServiceImpl implements CustomerService {
         return coreCustomerInfMapper.queryCustNameById(customerId);
     }
 
-    /**
-     * 获取实名认证请求str
-     *
-     * @param infoDto 身份信息
-     * @return
-     */
-    private String getAuthReqStr(AuthInfo infoDto) {
-        //中文处理
-        String name = infoDto.getName();
-        //签名
-        StringBuilder sb = new StringBuilder("");
-        String sign = sb.append(appKey).append("|").append(appId).append("|1113|{\"pid\":\"")
-                .append(infoDto.getIdNo()).append("\",\"name\":\"").append(name).append("\",\"mobile\":\"")
-                .append(infoDto.getPhoneNumber()).append("\"}").toString();
-        log.info("sign:{}", sign);
-        //md5加密
-        sign = DigestUtils.md5DigestAsHex(sign.getBytes());
-        sb.delete(0, sb.length());
-        //拼接请求
-        String reqStr = sb.append("appid=").append(appId).append("&api=1113&args={\"pid\":\"")
-                .append(infoDto.getIdNo()).append("\",\"name\":\"").append(name).append("\",\"mobile\":\"")
-                .append(infoDto.getPhoneNumber()).append("\"}&sign=").append(sign).toString();
-        log.info("拼接参数:{}", reqStr);
-        return reqStr;
-    }
 
-    /**
-     * 获取人脸识别请求str
-     *
-     * @param faceDto 人脸信息
-     * @return
-     */
-    private String getFaceReqStr(CustomerFaceDto faceDto) {
-        String idCardInfo = coreCustomerInfMapper.queryIdInfo(faceDto.getCustomerId());
-        JSONObject idCardJson = JSONObject.parseObject(idCardInfo);
-        if (null == idCardJson) {
-            throw new OrderPayDealException(CoreBizError.NO_ID_INFO);
-        }
-        StringBuilder sb = new StringBuilder("");
-        String args = sb.append("{\"name\":\"").append(idCardJson.get("name")).append("\",\"pid\":\"")
-                .append(idCardJson.get("idNo")).append("\"}").toString();
-        //签名
-        String sign = appKey + "|" + appId + "|1352|" + args;
-        log.info("sign:{}", sign);
-        //md5加密
-        sign = DigestUtils.md5DigestAsHex(sign.getBytes());
-        sb.delete(0, sb.length());
-        String reqStr = sb.append("?appid=").append(appId).append("&api=1352&args=")
-                .append(URLEncoder.encode(args)).append("&sign=").append(sign).toString();
-        return reqStr;
-    }
-
-    /**
-     * 插入调用泛泰接口记录
-     *
-     * @param customerId 用户号
-     * @param invokeType 调用类型
-     * @param reqInfo    请求信息
-     */
-    public String insertInvokeLog(String customerId, String invokeType, String reqInfo) {
-        CoreInvokeLog invokeLog = new CoreInvokeLog();
-        String id = sequence.nextNo();
-        //主键
-        invokeLog.setInvokeId(id);
-        invokeLog.setCustomerId(customerId);
-        invokeLog.setInvokeType(invokeType);
-        invokeLog.setReqInfo(reqInfo);
-        invokeLog.setDeletedFlag(DeletedFlagEnum.DEFAULT.getCode());
-        invokeLog.setCreatedTime(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()));
-        coreInvokeLogMapper.insert(invokeLog);
-        return id;
-    }
-
-    /**
-     * 更新调用接口记录
-     *
-     * @param invokeId     调用id
-     * @param invokeStatus 调用状态
-     * @param respInfo     响应信息
-     * @param bizStatus    业务状态
-     */
-    public void updateInvokeLog(String invokeId, String invokeStatus, String respInfo, String bizStatus) {
-        CoreInvokeLog invokeLog = new CoreInvokeLog();
-        invokeLog.setInvokeId(invokeId);
-        invokeLog.setInvokeStatus(invokeStatus);
-        invokeLog.setRespInfo(respInfo);
-        invokeLog.setBizStatus(bizStatus);
-        invokeLog.setUpdatedTime(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()));
-        coreInvokeLogMapper.updateById(invokeLog);
-    }
 
     /**
      * 实名-三要素认证(风控)
@@ -299,15 +207,9 @@ public class CoreCustomerServiceImpl implements CustomerService {
         if (null == coreCustomerInf) {
             return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("F", "客户信息不存在")));
         }
-        //TODO 后续改进
-//        coreCustomerInf.setIdNo(infoDto.getIdNo());
-//        coreCustomerInf.setIdName(infoDto.getName());
-//        coreCustomerInf.setIdCardInfo(JSONObject.toJSONString(infoDto));
-//        updateCustmerInf(coreCustomerInf);
-        log.info("根据实名三要素进行数据匹配,{}", infoDto);
-        CoreCustomerInf customerInf = getByAuthThree(infoDto);
-        log.info("实名三要素匹配到的客户信息,{}", customerInf);
-        if(null==customerInf){
+        //TODO 后续改进 2022-08-22判断由手机号改为客户号
+        log.info("实名三要素匹配到的客户信息,{}", coreCustomerInf);
+        if(null==coreCustomerInf){//TODO 2022-08-22 customerInf更换为 coreCustomerInf
             log.info("根据实名三要素进行数据匹配---不存在首次使用，去调实名认证接口");
             if (Integer.parseInt(coreCustomerInf.getErrAuthNum()) <3) {
                 //不存在或者失败次数少于3
@@ -333,20 +235,20 @@ public class CoreCustomerServiceImpl implements CustomerService {
 				customerOperateManager.custOperate(writeLog(coreCustomerInf,InvokeTypeEnum.REAL_NAME_AUTH.getCode(),"00",JSONObject.toJSONString(authDto),apiRespContentDto));
                 return ApiRespDto.success(ResponseDto.successResp(apiRespContentDto));
             }
-        }else {
-            if ("00".equals(customerInf.getRealNameStatus())) {
+        }else { //TODO 2022-08-22 customerInf更换为 coreCustomerInf
+            if ("00".equals(coreCustomerInf.getRealNameStatus())) {
                 //存在实名信息
                 log.info("已经存在实名通过的账号--返回实名通过，调人脸再次处理");
                 apiRespContentDto.setResult("S");
                 apiRespContentDto.setResultMsg("实名认证通过");
-                coreCustomerInf.setErrAuthNum(customerInf.getErrAuthNum());
+                coreCustomerInf.setErrAuthNum(coreCustomerInf.getErrAuthNum());
                 updateCustomerSucc(coreCustomerInf,infoDto,null);
 				customerOperateManager.custOperate(writeLog(coreCustomerInf,InvokeTypeEnum.REAL_NAME_AUTH.getCode(),"00",JSONObject.toJSONString(authDto),apiRespContentDto));
                 return ApiRespDto.success(ResponseDto.successResp(apiRespContentDto));
             }else {
-                if (Integer.parseInt(customerInf.getErrAuthNum()) < 3) {
+                if (Integer.parseInt(coreCustomerInf.getErrAuthNum()) < 3) {
                     //不存在或者失败次数少于3
-                    coreCustomerInf.setErrAuthNum(customerInf.getErrAuthNum());
+                    coreCustomerInf.setErrAuthNum(coreCustomerInf.getErrAuthNum());
                     apiRespContentDto = invokingAuthFace(infoDto,null, coreCustomerInf);
                     if(apiRespContentDto.getResult().equals("success")){
                         updateCustomerSucc(coreCustomerInf,infoDto,null);
