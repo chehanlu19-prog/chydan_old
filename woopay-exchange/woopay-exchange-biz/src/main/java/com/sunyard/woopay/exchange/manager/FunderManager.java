@@ -26,29 +26,29 @@ public class FunderManager {
     @Autowired
     private ChydanFunderFeign chydanFunderFeign;
 
-    public NewApiRespDto<FunderWithdrawRespDto> funderWithdraw(NewApiReqDto<FunderWithdrawReqDto> reqDto){
+    public ApiRespDto<FunderWithdrawRespDto> funderWithdraw(ApiReqDto<FunderWithdrawReqDto> reqDto){
         com.kuye.chydan.service.core.dto.req.FunderWithdrawReqDto dto=new com.kuye.chydan.service.core.dto.req.FunderWithdrawReqDto();
         BeanUtils.copyProperties(reqDto.getContent(),dto);
         dto.setUserType(reqDto.getSourceType());
         dto.setUserId(reqDto.getSourceId());
         SingleResponse<FunderWithdrawRespDto> response=chydanFunderFeign.funderWithdraw(dto, SecurityConstants.FROM_IN);
         if(response.isSuccess()){
-            return NewApiRespDto.ok(NewResponseDto.successResp(response.getData()));
+            return ApiRespDto.ok(ResponseDto.successResp(response.getData()));
         }else {
-            return  NewApiRespDto.fail(NewResponseDto.failureResp(response.getErrCode(),response.getErrMessage()));
+            return  ApiRespDto.fail(ResponseDto.failureResp(response.getErrCode(),response.getErrMessage()));
         }
     }
 
-    public NewApiRespDto<FunderRechargeRespContent> funderRecharge(NewApiReqDto<AcctFundRechargeDto> reqDto){
+    public ApiRespDto<FunderRechargeRespContent> funderRecharge(ApiReqDto<AcctFundRechargeDto> reqDto){
         com.kuye.chydan.service.core.dto.req.AcctFundRechargeDto dto=new com.kuye.chydan.service.core.dto.req.AcctFundRechargeDto();
         BeanUtils.copyProperties(reqDto.getContent(),dto);
         dto.setOrganId(reqDto.getSourceId());
         dto.setOrganType(reqDto.getSourceType());
         SingleResponse<FunderRechargeRespContent> response=chydanFunderFeign.recharge(dto, SecurityConstants.FROM_IN);
         if(response.isSuccess()){
-            return NewApiRespDto.ok(NewResponseDto.successResp(response.getData()));
+            return ApiRespDto.ok(ResponseDto.successResp(response.getData()));
         }else {
-            return  NewApiRespDto.fail(NewResponseDto.failureResp(response.getErrCode(),response.getErrMessage()));
+            return ApiRespDto.ok(ResponseDto.failureResp(response.getErrCode(),response.getErrMessage()));
         }
     }
 

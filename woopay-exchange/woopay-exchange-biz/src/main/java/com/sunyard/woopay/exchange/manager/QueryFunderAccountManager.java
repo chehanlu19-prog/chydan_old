@@ -47,7 +47,7 @@ public class QueryFunderAccountManager {
      * @param reqDto
      * @return
      */
-    public NewApiRespDto queryFunderAccount(NewApiReqDto<QueryFunderAccountReqDto> reqDto){
+    public ApiRespDto queryFunderAccount(ApiReqDto<QueryFunderAccountReqDto> reqDto){
         //参数校验
         BaseRespContentDto validateParam = validateParam(reqDto);
         if (!validateParam.getResult()) {
@@ -57,16 +57,16 @@ public class QueryFunderAccountManager {
             response.setCode(ApiRespCode.ILLEGAL_PARAM.getCode());
             response.setSubMsg(validateParam.getResultMsg());
             response.setSubCode("ERR_SOURCEID");
-            return NewApiRespDto.fail(NewResponseDto.failureResp(ApiRespCode.ILLEGAL_PARAM.getCode(),ApiRespCode.ILLEGAL_PARAM.getMsg()));
+            return ApiRespDto.fail(ResponseDto.failureResp(ApiRespCode.ILLEGAL_PARAM.getCode(),ApiRespCode.ILLEGAL_PARAM.getMsg()));
         }
 
         QueryFunderReqDto queryFunderReqDto=new QueryFunderReqDto();
         queryFunderReqDto.setFunderId(reqDto.getSourceId());
         AcctInfoRespDto respDto=chydanFunderFeign.queryFunderAccount(queryFunderReqDto, SecurityConstants.FROM_IN);
         if(respDto.getResult().equals("S")){
-            return NewApiRespDto.success(NewResponseDto.successResp(respDto));
+            return ApiRespDto.success(ResponseDto.successResp(respDto));
         }else {
-            return NewApiRespDto.fail(NewResponseDto.failureResp(respDto.getResult(),respDto.getResultMsg()));
+            return ApiRespDto.fail(ResponseDto.failureResp(respDto.getResult(),respDto.getResultMsg()));
         }
 
     }
@@ -78,7 +78,7 @@ public class QueryFunderAccountManager {
      * @param reqDto
      * @return
      */
-    private BaseRespContentDto validateParam(NewApiReqDto reqDto) {
+    private BaseRespContentDto validateParam(ApiReqDto reqDto) {
         BaseRespContentDto respDto = new BaseRespContentDto();
         respDto.setResult(true);
         if (StringUtils.isEmpty(reqDto.getSourceId())) {
@@ -94,7 +94,7 @@ public class QueryFunderAccountManager {
      * @param reqDto
      * @return
      */
-    public NewApiRespDto queryBankAcct(NewApiReqDto<BankAcctReqDto> reqDto) {
+    public ApiRespDto queryBankAcct(ApiReqDto<BankAcctReqDto> reqDto) {
         reqDto.validateParam();
         com.kuye.chydan.service.core.dto.account.BankAcctReqDto bankAcctReqDto=new com.kuye.chydan.service.core.dto.account.BankAcctReqDto();
         bankAcctReqDto.setGalleryId(reqDto.getContent().getGalleryId());
@@ -102,9 +102,9 @@ public class QueryFunderAccountManager {
         bankAcctReqDto.setOrganType(reqDto.getSourceType());
         SingleResponse<BankAcctListRespDto> response=chydanFunderFeign.queryBankAcct(bankAcctReqDto,SecurityConstants.FROM_IN);
         if(response.isSuccess()){
-            return NewApiRespDto.success(NewResponseDto.successResp(response.getData()));
+            return ApiRespDto.success(ResponseDto.successResp(response.getData()));
         }else {
-            return NewApiRespDto.fail(NewResponseDto.failureResp(response.getErrCode(),response.getErrMessage()));
+            return ApiRespDto.fail(ResponseDto.failureResp(response.getErrCode(),response.getErrMessage()));
         }
 
     }

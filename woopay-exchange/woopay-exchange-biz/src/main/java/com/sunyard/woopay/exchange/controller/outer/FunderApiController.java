@@ -3,6 +3,8 @@ package com.sunyard.woopay.exchange.controller.outer;
 import com.alibaba.fastjson.JSON;
 import com.kuye.chydan.service.core.dto.resp.FunderRechargeRespContent;
 import com.kuye.chydan.service.core.dto.resp.FunderWithdrawRespDto;
+import com.sunyard.woopay.common.core.dto.ApiReqDto;
+import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.NewApiReqDto;
 import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.security.annotation.Inner;
@@ -46,35 +48,35 @@ public class FunderApiController {
 	 * @return
 	 */
 	@Inner(value = false)
-	@NewApiSign
+	@ApiSign
 	@PostMapping(value = "account/query")
-	public NewApiRespDto<String> queryFunderAccount(@RequestBody NewApiReqDto<QueryFunderAccountReqDto> reqDto) {
+	public ApiRespDto<String> queryFunderAccount(@RequestBody ApiReqDto<QueryFunderAccountReqDto> reqDto) {
 		log.info("资金方查询账户信息请求参数:{}", JSON.toJSON(reqDto));
 		return queryFunderAccountManager.queryFunderAccount(reqDto);
 	}
 
 	@Inner(value = false)
-	@NewApiSign
+	@ApiSign
 	@ApiOperation(value = "资方提现", notes = "资方提现")
 	@PostMapping(value = "account/withdraw")
-	public NewApiRespDto<FunderWithdrawRespDto> funderWithdraw(@RequestBody NewApiReqDto<FunderWithdrawReqDto> reqDto) {
+	public ApiRespDto<FunderWithdrawRespDto> funderWithdraw(@RequestBody ApiReqDto<FunderWithdrawReqDto> reqDto) {
 		log.info("资方提现请求参数:{}", JSON.toJSON(reqDto));
 		return  funderManager.funderWithdraw(reqDto);
 	}
 
 	@Inner(value = false)
-	@NewApiSign
+	@ApiSign
 	@ApiOperation(value = "资方充值", notes = "资方充值")
 	@PostMapping(value = "account/recharge")
-	public NewApiRespDto<FunderRechargeRespContent> recharge(@RequestBody NewApiReqDto<AcctFundRechargeDto> reqDto) {
+	public ApiRespDto<FunderRechargeRespContent> recharge(@RequestBody ApiReqDto<AcctFundRechargeDto> reqDto) {
 		log.info("资金方充值请求参数:{}", JSON.toJSON(reqDto));
 		return  funderManager.funderRecharge(reqDto);
 	}
 
 	@Inner(value = false)
-	@NewApiSign
+	@ApiSign
 	@PostMapping(value = "bankacct/query")
-	public NewApiRespDto queryBankAcct(@RequestBody NewApiReqDto<BankAcctReqDto> reqDto)  {
+	public ApiRespDto queryBankAcct(@RequestBody ApiReqDto<BankAcctReqDto> reqDto)  {
 		log.info("资方绑定银行账户查询请求参数:{}", JSON.toJSON(reqDto));
 		return queryFunderAccountManager.queryBankAcct(reqDto);
 	}
