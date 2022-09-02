@@ -18,14 +18,7 @@ import lombok.Data;
 @Data
 public class CreateOrderInfoDto implements ApiReqContentDto {
 
-	/**
-	 * 外部订单号
-	 */
-	@NotNull
-	@Pattern(regexp = Regulars.regEx2)
-	@RangeLength(min = 12, max = 64)
-	@ApiModelProperty(value = "外部订单号")
-	private String outOrderId;
+
 
 	/**
 	 * 订单标题
