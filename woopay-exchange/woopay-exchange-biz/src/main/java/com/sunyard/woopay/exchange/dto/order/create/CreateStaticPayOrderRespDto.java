@@ -19,7 +19,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @ApiModel(value = "支付订单预创建响应业务参数")
-public class CreateStaticPayOrderRespDto extends ApiRespContentDto {
+public class CreateStaticPayOrderRespDto  {
 
 	/**
 	 * orderId

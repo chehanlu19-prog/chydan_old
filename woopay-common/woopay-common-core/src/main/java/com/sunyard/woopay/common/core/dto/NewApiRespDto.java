@@ -51,24 +51,27 @@ public class NewApiRespDto<T> implements Serializable {
 /*	@ApiModelProperty(value = "应答业务参数", hidden = true)
 	private T content;*/
 
-	@SignField
-	@ApiModelProperty(value = "业务参数密文")
+	@ApiModelProperty(value = "应答业务参数", hidden = true)
 	private T data;
+
+	@SignField
+	@ApiModelProperty(value = "应答业务字符串")
+	private String bizContent;
 
 
 
 	public static NewApiRespDto success(NewResponseDto response) {
-        return new NewApiRespDto(ResultCode.SUCCESS.getCode(), ResultCode.SUCCESS.getMsg(),  null,response.getData());
+        return new NewApiRespDto(ResultCode.SUCCESS.getCode(), ResultCode.SUCCESS.getMsg(),  null,response.getData(),null);
 
 
     }
 
     public static NewApiRespDto fail(NewResponseDto response) {
-        return new NewApiRespDto( response.getCode() , response.getMsg(), null,response.getData());
+        return new NewApiRespDto( response.getCode() , response.getMsg(), null,response.getData(),null);
     }
 
     public static NewApiRespDto ok(NewResponseDto response) {
-        return new NewApiRespDto(response.getCode(), response.getMsg(),null, response.getData());
+        return new NewApiRespDto(response.getCode(), response.getMsg(),null, response.getData(),null);
     }
 
     public static NewApiRespDto success() {
