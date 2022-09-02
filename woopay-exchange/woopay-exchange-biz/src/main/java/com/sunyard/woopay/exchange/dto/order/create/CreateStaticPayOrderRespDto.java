@@ -4,7 +4,9 @@ package com.sunyard.woopay.exchange.dto.order.create;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 
 /**
@@ -14,28 +16,16 @@ import lombok.Data;
  * @Version : 1.0
  */
 @Data
+@AllArgsConstructor
+@NoArgsConstructor
 @ApiModel(value = "支付订单预创建响应业务参数")
 public class CreateStaticPayOrderRespDto extends ApiRespContentDto {
 
 	/**
-	 * 处理结果
-	 */
-	@ApiModelProperty(value="处理结果")
-	private String result;
-
-	/**
-	 * 结果描述
-	 */
-	@ApiModelProperty(value="结果描述")
-	private String resultMsg;
-
-	/**
 	 * orderId
 	 */
-	@ApiModelProperty(value="orderId")
+	@ApiModelProperty(value = "orderId")
 	private String orderId;
-
-
 
 
 }

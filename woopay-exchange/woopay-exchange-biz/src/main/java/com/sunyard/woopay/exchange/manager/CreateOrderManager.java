@@ -158,8 +158,6 @@ public class CreateOrderManager {
 		log.info("响应信息为：{}", JSONUtil.toJsonStr(orderResultData));
 		//返回成功信息
 		CreateStaticPayOrderRespDto respDto = new CreateStaticPayOrderRespDto();
-		respDto.setResult("SUCCESS");
-		respDto.setResultMsg("通过");
 		respDto.setOrderId(orderResultData.getOrderId());
 		return NewApiRespDto.success(NewResponseDto.successResp(respDto));
 	}
