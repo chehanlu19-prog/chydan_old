@@ -38,7 +38,7 @@ public class CreateStaticMerchantReqDto implements ApiReqContentDto {
 	 */
 	@ApiModelProperty(value = "场景信息")
 	@Validated
-	private StaticScenesInfoDto scenesInfo;
+	private StaticScenesInfoDto storeInfo;
 
 	@Override
 	public void validateParam() {
