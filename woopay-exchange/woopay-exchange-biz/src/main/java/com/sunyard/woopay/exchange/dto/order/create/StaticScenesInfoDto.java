@@ -3,6 +3,7 @@ package com.sunyard.woopay.exchange.dto.order.create;
 import com.kuye.chydan.common.core.annotation.NotNull;
 import com.sunyard.woopay.common.core.annotation.MaxLength;
 import com.sunyard.woopay.common.core.dto.ApiReqContentDto;
+import com.sunyard.woopay.common.core.util.ParamValidateUtils;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
@@ -36,4 +37,10 @@ public class StaticScenesInfoDto implements ApiReqContentDto {
 	@MaxLength(256)
 	@ApiModelProperty(value = "门店名称")
 	private String storeName;
+
+	@Override
+	public void validateParam() {
+		ParamValidateUtils.validate(this);
+	}
+
 }
