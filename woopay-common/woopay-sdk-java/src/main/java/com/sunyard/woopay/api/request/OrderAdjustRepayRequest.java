@@ -11,8 +11,7 @@ import java.util.List;
  * @ClassName OrderAdjustPayRequest
  * @PACKAGE_NAME: com.sunyard.woopay.api.request
  * @Description: 订单调整请求业务参数
- * @Company: 杭州信雅达科技有限公司
- * @Author: zyf
+ * @Author: ali.lv
  * @Date: 2022/01/13
  * @Version: V1.0
  */
@@ -22,7 +21,7 @@ public class OrderAdjustRepayRequest implements WoopayRequestContent<OrderAdjust
 	/**
 	 * 订单编号
 	 */
-	private String orderId;
+	private String repayOrderId;
 
 	/**
 	 * 调整列表
