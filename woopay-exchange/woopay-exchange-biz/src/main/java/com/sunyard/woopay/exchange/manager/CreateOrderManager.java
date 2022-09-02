@@ -80,11 +80,11 @@ public class CreateOrderManager {
 
 		reqDto.validateParam();
 
-		// 组装参数
-		CreateOrderReq createOrderReq = onlineBuildParams(reqDto);
-		log.info("线上创建订单入参：[{}]", JSONUtil.toJsonStr(createOrderReq));
 		SingleResponse<OrderInfoRes> orderResult = null;
 		try {
+			// 组装参数
+			CreateOrderReq createOrderReq = onlineBuildParams(reqDto);
+			log.info("线上创建订单入参：[{}]", JSONUtil.toJsonStr(createOrderReq));
 			orderResult = chydanOrderFeign.createOrder(createOrderReq, SecurityConstants.FROM_IN);
 
 		} catch (Exception e) {
@@ -134,11 +134,11 @@ public class CreateOrderManager {
 
 		reqDto.validateParam();
 
-		// 组装参数
-		CreateOrderReq createOrderReq = offlineBuildParams(reqDto);
-		log.info("线下创建订单入参：[{}]", JSONUtil.toJsonStr(createOrderReq));
 		SingleResponse<OrderInfoRes> orderResult = null;
 		try {
+			// 组装参数
+			CreateOrderReq createOrderReq = offlineBuildParams(reqDto);
+			log.info("线下创建订单入参：[{}]", JSONUtil.toJsonStr(createOrderReq));
 			orderResult = chydanOrderFeign.createOrder(createOrderReq, SecurityConstants.FROM_IN);
 
 		} catch (Exception e) {
@@ -174,12 +174,12 @@ public class CreateOrderManager {
 	public NewApiRespDto<String> createOrderUnifiedOrder(NewApiReqDto<CreateUnionPayOrderReqDto> reqDto) {
 
 		reqDto.validateParam();
-
-		// 组装参数
-		CreateOrderReq createOrderReq = unifiedOrderBuildParams(reqDto);
-		log.info("统一创建订单入参：[{}]", JSONUtil.toJsonStr(createOrderReq));
+		
 		SingleResponse<OrderInfoRes> orderResult = null;
 		try {
+			// 组装参数
+			CreateOrderReq createOrderReq = unifiedOrderBuildParams(reqDto);
+			log.info("统一创建订单入参：[{}]", JSONUtil.toJsonStr(createOrderReq));
 			orderResult = chydanOrderFeign.createOrder(createOrderReq, SecurityConstants.FROM_IN);
 
 		} catch (Exception e) {
@@ -290,17 +290,15 @@ public class CreateOrderManager {
 		CreateStaticPayOrderReqDto orderReqDto = reqDto.getContent();
 		CreateOrderReq createOrderReq = new CreateOrderReq();
 		OrderInfo orderInfo = new OrderInfo();
-		String outOrderId = orderReqDto.getOutOrderId();
-		if (StringUtils.isEmpty(outOrderId)) {
-			outOrderId = sequence.nextNo();
-		}
+		String outOrderId = sequence.nextNo();
 		orderInfo.setOutOrderId(outOrderId);
 		orderInfo.setSourceType(reqDto.getSourceType());
 		orderInfo.setSourceId(reqDto.getSourceId());
 		orderInfo.setOrderSource(OrderSourceEnums.ORDER_CHYDAN_APP.getCode());
 		orderInfo.setProductCode(ProductCodeEnum.STATIC_CODE.getCode());
-		orderInfo.setSubject(orderReqDto.getOrderInfo().getSubject());
-		orderInfo.setOrderSumAmt(orderReqDto.getOrderInfo().getSumAmt());
+		String subject = orderReqDto.getMerchantInfo().getMerchantName() + orderReqDto.getMerchantInfo().getScenesInfo().getStoreName() + "的商品订单";
+		orderInfo.setSubject(subject);
+		orderInfo.setOrderSumAmt(orderReqDto.getOrderSumAmt());
 		orderInfo.setOrderType(OrderStageFlagEnum.CHYDAN_PAY.getCode());
 		orderInfo.setDisableStg(OrderStageFlagEnum.CHYDAN_PAY.getOldCode());
 		if (orderReqDto.getExtendParams() != null) {
@@ -308,31 +306,19 @@ public class CreateOrderManager {
 		}
 		CustomerInfo customerInfo = new CustomerInfo();
 		customerInfo.setCustomerId(orderReqDto.getCustomerId());
-		if (orderReqDto.getMerchantRemark() != null) {
-			customerInfo.setUserRemark(JSONObject.parseObject(JSONObject.toJSONString(orderReqDto.getMerchantRemark())));
-		}
+		List<GoodInfo> list = new ArrayList<>(1);
+		GoodInfo goodInfo = new GoodInfo();
+		goodInfo.setMrchntName(orderReqDto.getMerchantInfo().getMerchantName());
+		goodInfo.setGoodName(subject);
+		goodInfo.setQuantity(1);
+		goodInfo.setGoodImage(orderReqDto.getMerchantInfo().getLogoUrl());
+		goodInfo.setGoodPrice(new BigDecimal(orderReqDto.getOrderSumAmt()));
+		list.add(goodInfo);
 
-		if (!CollectionUtils.isEmpty(orderReqDto.getGoodInfoList())) {
-			List<GoodInfo> list = new ArrayList<>(orderReqDto.getGoodInfoList().size());
-			orderReqDto.getGoodInfoList().forEach(i -> {
-				GoodInfo goodInfo = new GoodInfo();
-				BeanUtils.copyProperties(i, goodInfo);
-				if (StringUtils.isNotEmpty(i.getGoodPrice())) {
-					goodInfo.setGoodPrice(new BigDecimal(i.getGoodPrice()));
-				}
-				if (StringUtils.isNotEmpty(i.getQuantity())) {
-					goodInfo.setQuantity(Integer.valueOf(i.getQuantity()));
-				}
-				list.add(goodInfo);
-
-			});
-			orderInfo.setGoodInfo(list);
-		}
 		MerchantInfo merchantInfo = new MerchantInfo();
-		merchantInfo.setMerchantId(orderReqDto.getOrderInfo().getMerchantId());
-		if (orderReqDto.getScenesInfo() != null) {
-			merchantInfo.setStoreInfo(new StoreInfo(orderReqDto.getScenesInfo().getStoreId(), orderReqDto.getScenesInfo().getStoreName()));
-		}
+		merchantInfo.setMerchantId(orderReqDto.getMerchantInfo().getMerchantId());
+		merchantInfo.setStoreInfo(new StoreInfo(orderReqDto.getMerchantInfo().getScenesInfo().getStoreId(), orderReqDto.getMerchantInfo().getScenesInfo().getStoreName()));
+
 		createOrderReq.setOrderInfo(orderInfo);
 		createOrderReq.setCustomerInfo(customerInfo);
 		createOrderReq.setMerchantInfo(merchantInfo);
