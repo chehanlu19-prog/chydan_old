@@ -4,6 +4,8 @@ import com.alibaba.fastjson.JSON;
 import com.kuye.chydan.common.core.constant.R;
 import com.kuye.chydan.common.core.dto.v2.SingleResponse;
 import com.kuye.chydan.service.channel.dto.request.AcctInfoRespDto;
+import com.kuye.chydan.service.core.dto.account.BankAcctListRespDto;
+import com.kuye.chydan.service.core.dto.account.BankAcctReqDto;
 import com.kuye.chydan.service.core.dto.req.AcctFundRechargeDto;
 import com.kuye.chydan.service.core.dto.req.FunderWithdrawReqDto;
 import com.kuye.chydan.service.core.dto.req.QueryFunderReqDto;
@@ -11,6 +13,8 @@ import com.kuye.chydan.service.core.dto.resp.FunderRechargeRespContent;
 import com.kuye.chydan.service.core.dto.resp.FunderWithdrawRespDto;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
+import com.sunyard.woopay.common.core.dto.NewApiReqDto;
+import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.sign.annotation.ApiSign;
 import com.sunyard.woopay.service.core.manager.FunderAcctQueryManager;
@@ -72,5 +76,13 @@ public class FunderController {
     public SingleResponse<FunderRechargeRespContent> recharge(@RequestBody AcctFundRechargeDto reqDto) {
         log.info("资金方充值请求参数:{}", JSON.toJSON(reqDto));
         return  funderRechargeManager.funderRechanrge(reqDto);
+    }
+
+    @Inner(value = false)
+    @ApiOperation(value = "资方绑定银行账户查询",notes = "资方绑定银行账户查询")
+    @PostMapping(value = "/bankacct/query")
+    public SingleResponse<BankAcctListRespDto> queryBankAcct(@RequestBody BankAcctReqDto reqDto)  {
+        log.info("资方绑定银行账户查询请求参数:{}", JSON.toJSON(reqDto));
+        return queryFunderAccountManager.queryBankAcct(reqDto);
     }
 }

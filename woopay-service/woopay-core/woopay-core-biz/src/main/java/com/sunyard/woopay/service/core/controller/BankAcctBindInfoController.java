@@ -171,4 +171,5 @@ public class BankAcctBindInfoController {
     public R<BankAcctBindInfo> queryById(@RequestParam("bindLogId") String bindLogId) {
         return R.ok(bankAcctBindInfoService.getById(bindLogId));
     }
+
 }

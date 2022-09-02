@@ -1,4 +1,4 @@
-package com.sunyard.woopay.exchange.dto.funder;
+package com.sunyard.woopay.exchange.dto.account;
 
 import com.sunyard.woopay.common.core.annotation.*;
 import com.sunyard.woopay.common.core.constant.regEx.Regulars;

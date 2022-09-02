@@ -21,14 +21,12 @@ public class QueryFunderAccountReqDto implements ApiReqContentDto {
 	/**
 	 * 所属源类型
 	 */
-	@NotNull
 	@ApiModelProperty(value="所属源类型")
 	private String blngSrcTp;
 
 	/**
 	 * 所属源编号
 	 */
-	@NotNull
 	@ApiModelProperty(value="所属源编号")
 	private String blngSrcId;
 
