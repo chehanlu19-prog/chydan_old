@@ -10,12 +10,16 @@ import com.sunyard.woopay.common.core.dto.NewApiReqDto;
 import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.core.dto.NewResponseDto;
 import com.sunyard.woopay.exchange.dto.refund.RefundApplyReqDto;
+import com.sunyard.woopay.exchange.dto.refund.RefundApplyRespDto;
 import com.sunyard.woopay.exchange.dto.refund.old.RefundOrderReqDto;
 import com.sunyard.woopay.exchange.dto.refund.old.RefundOrderRespDto;
 import com.sunyard.woopay.exchange.enums.OrderPayDealError;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 /**
  * Description:退款申请
@@ -49,7 +53,15 @@ public class RefundOrderManager {
 			log.info("订单退款申请失败：{}", JSONUtil.toJsonStr(result));
 			return NewApiRespDto.fail(NewResponseDto.failureResp(result.getErrCode(), result.getErrMessage()));
 		}
-		return NewApiRespDto.success();
+		InvokeRefundRespDto invokeRefundRespDto = result.getData();
+		RefundOrderRespDto refundOrderRespDto = new RefundOrderRespDto();
+		refundOrderRespDto.setRfndAmt("");
+		refundOrderRespDto.setOutRfndOrdId(invokeRefundRespDto.getOutRefundOrderId());
+		refundOrderRespDto.setOrderStatus(invokeRefundRespDto.getRefundStatus());
+		refundOrderRespDto.setRfndOrdId(invokeRefundRespDto.getRefundOrderId());
+		refundOrderRespDto.setResult("S");
+		refundOrderRespDto.setResultMsg("成功");
+		return NewApiRespDto.success(NewResponseDto.successResp(refundOrderRespDto));
 	}
 
 	/**
@@ -57,11 +69,13 @@ public class RefundOrderManager {
 	 * @param reqDto
 	 * @return
 	 */
-	public NewApiRespDto<RefundOrderRespDto> refundApply(NewApiReqDto<RefundApplyReqDto> reqDto){
+	public NewApiRespDto<RefundApplyRespDto> refundApply(NewApiReqDto<RefundApplyReqDto> reqDto){
 		reqDto.validateParam();
 		RefundApplyReqDto refundApplyReqDto = reqDto.getContent();
 		InvokeRefundReqDto invokeRefundReqDto = new InvokeRefundReqDto();
 		BeanUtil.copyProperties(refundApplyReqDto,invokeRefundReqDto);
+		invokeRefundReqDto.setReqTime(LocalDateTime.parse(reqDto.getReqTime(), DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
+		invokeRefundReqDto.setSource("INTERFACE");
 		SingleResponse<InvokeRefundRespDto> result = chydanOrderFeign.invokeRefund(invokeRefundReqDto);
 		if (result == null) {
 			log.error("订单退款申请失败：调用order模块失败");
@@ -71,7 +85,10 @@ public class RefundOrderManager {
 			log.info("订单退款申请失败：{}", JSONUtil.toJsonStr(result));
 			return NewApiRespDto.fail(NewResponseDto.failureResp(result.getErrCode(), result.getErrMessage()));
 		}
-		return NewApiRespDto.success();
+		InvokeRefundRespDto invokeRefundRespDto = result.getData();
+		RefundApplyRespDto refundApplyRespDto = new RefundApplyRespDto();
+		BeanUtil.copyProperties(invokeRefundRespDto,refundApplyRespDto);
+		return NewApiRespDto.success(NewResponseDto.successResp(refundApplyRespDto));
 	}
 
 }
