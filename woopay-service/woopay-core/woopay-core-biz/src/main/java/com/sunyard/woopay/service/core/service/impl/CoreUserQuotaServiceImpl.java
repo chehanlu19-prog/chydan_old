@@ -273,6 +273,8 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 			if(userQuotaResp==null){
 				log.info("客户授信信息不存在则新增一条记录!");
 				CustQuotaCmd custQuotaCmd =crUserInfoDto(req,UserTypeEnum.CUST_TYPE.getCode());
+				userQuotaResp=new UserQuotaResp();
+				BeanUtils.copyProperties(custQuotaCmd,userQuotaResp);
 				Response response=quotaFeign.createCustQuota(custQuotaCmd, SecurityConstants.FROM_IN);
 				if(!response.isSuccess()){
 					return R.failed("登记授信信息表失败！");
@@ -409,12 +411,8 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 	 */
 	public boolean updateCrUserInfo(UserQuotaResp userQuotaResp,String status,BigDecimal defaultAmt,BigDecimal usableAmt) {
 		//更新授信结果
-//		CrUserCreditInfo crUserInfo = new CrUserCreditInfo();
-//		crUserInfo.setUserCreditId(updateCreditInfo.getUserCreditId());
 		CustQuotaCmd custQuotaCmd=new CustQuotaCmd();
-//		custQuotaCmd.setId(userQuotaResp.getId());
 		custQuotaCmd.setCustomerId(userQuotaResp.getCustomerId());
-		custQuotaCmd.setMerchantId(userQuotaResp.getMerchantId());
 		custQuotaCmd.setUpdatedTime(LocalDateTime.now());
 		custQuotaCmd.setCreditStatus(status);//已授信
 		custQuotaCmd.setQuotaType("PLAT_QUOTA");
