@@ -174,7 +174,7 @@ public class CreateOrderManager {
 	public NewApiRespDto<String> createOrderUnifiedOrder(NewApiReqDto<CreateUnionPayOrderReqDto> reqDto) {
 
 		reqDto.validateParam();
-		
+
 		SingleResponse<OrderInfoRes> orderResult = null;
 		try {
 			// 组装参数
@@ -296,7 +296,7 @@ public class CreateOrderManager {
 		orderInfo.setSourceId(reqDto.getSourceId());
 		orderInfo.setOrderSource(OrderSourceEnums.ORDER_CHYDAN_APP.getCode());
 		orderInfo.setProductCode(ProductCodeEnum.STATIC_CODE.getCode());
-		String subject = orderReqDto.getMerchantInfo().getMerchantName() + orderReqDto.getMerchantInfo().getScenesInfo().getStoreName() + "的商品订单";
+		String subject = orderReqDto.getMerchantInfo().getMerchantName() + orderReqDto.getMerchantInfo().getStoreInfo().getStoreName() + "的商品订单";
 		orderInfo.setSubject(subject);
 		orderInfo.setOrderSumAmt(orderReqDto.getOrderSumAmt());
 		orderInfo.setOrderType(OrderStageFlagEnum.CHYDAN_PAY.getCode());
@@ -317,7 +317,7 @@ public class CreateOrderManager {
 
 		MerchantInfo merchantInfo = new MerchantInfo();
 		merchantInfo.setMerchantId(orderReqDto.getMerchantInfo().getMerchantId());
-		merchantInfo.setStoreInfo(new StoreInfo(orderReqDto.getMerchantInfo().getScenesInfo().getStoreId(), orderReqDto.getMerchantInfo().getScenesInfo().getStoreName()));
+		merchantInfo.setStoreInfo(new StoreInfo(orderReqDto.getMerchantInfo().getStoreInfo().getStoreId(), orderReqDto.getMerchantInfo().getStoreInfo().getStoreName()));
 
 		createOrderReq.setOrderInfo(orderInfo);
 		createOrderReq.setCustomerInfo(customerInfo);

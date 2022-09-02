@@ -2,6 +2,7 @@ package com.sunyard.woopay.exchange.dto.order.create;
 
 import com.kuye.chydan.common.core.annotation.NotNull;
 import com.sunyard.woopay.common.core.annotation.MaxLength;
+import com.sunyard.woopay.common.core.dto.ApiReqContentDto;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
@@ -18,7 +19,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @ApiModel(value = "场景信息")
-public class StaticScenesInfoDto {
+public class StaticScenesInfoDto implements ApiReqContentDto {
 
 	/**
 	 * 门店编号
