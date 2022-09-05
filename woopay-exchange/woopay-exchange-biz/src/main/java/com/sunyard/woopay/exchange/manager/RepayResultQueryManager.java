@@ -10,6 +10,7 @@ import com.sunyard.woopay.common.core.constant.errorCodeEnums.BizDealError;
 import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.core.dto.NewResponseDto;
 import com.sunyard.woopay.exchange.dto.order.query.DeferredPayInfo;
+import com.sunyard.woopay.exchange.dto.order.query.DiscountAmount;
 import com.sunyard.woopay.exchange.dto.order.query.DiscountInfo;
 import com.sunyard.woopay.exchange.dto.order.repay.QueryRepayResultReqDto;
 import com.sunyard.woopay.exchange.dto.order.repay.QueryRepayResultResDto;
@@ -58,7 +59,16 @@ public class RepayResultQueryManager {
 				RepayResultInfoResDto resultInfoResDto = new RepayResultInfoResDto();
 				BeanUtils.copyProperties(repayResultInfoRes,resultInfoResDto);
 				List<DeferredPayInfo> deferredPayInfoList = CopyUtil.copyList(repayResultInfoRes.getDeferredPayInfo(),DeferredPayInfo::new);
-				List<DiscountInfo> discountInfoList = CopyUtil.copyList(repayResultInfoRes.getDiscountInfo(), DiscountInfo::new);
+				List<DiscountInfo> discountInfoList = new ArrayList<>();
+				for(com.kuye.chydan.service.order.dto.common.DiscountInfo info:repayResultInfoRes.getDiscountInfo()){
+					DiscountInfo discountInfo = new DiscountInfo();
+					org.springframework.beans.BeanUtils.copyProperties(info,discountInfo);
+					DiscountAmount discountAmount = new DiscountAmount();
+					org.springframework.beans.BeanUtils.copyProperties(info.getDiscountAmount(),discountAmount);
+					discountInfo.setDiscountAmount(discountAmount);
+					discountInfoList.add(discountInfo);
+				}
+//				List<DiscountInfo> discountInfoList = CopyUtil.copyList(repayResultInfoRes.getDiscountInfo(), DiscountInfo::new);
 				resultInfoResDto.setDeferredPayInfo(deferredPayInfoList);
 				resultInfoResDto.setDiscountInfo(discountInfoList);
 				repayResultInfoResDtos.add(resultInfoResDto);
@@ -66,7 +76,15 @@ public class RepayResultQueryManager {
 			queryRepayResultResDto.setRepayResultInfo(repayResultInfoResDtos);
 		}
 		if(!queryRepayResultRes.getDiscountInfo().isEmpty()){
-			List<DiscountInfo> discountInfoList = CopyUtil.copyList(queryRepayResultRes.getDiscountInfo(), DiscountInfo::new);
+			List<DiscountInfo> discountInfoList = new ArrayList<>();
+			for(com.kuye.chydan.service.order.dto.common.DiscountInfo info:queryRepayResultRes.getDiscountInfo()){
+				DiscountInfo discountInfo = new DiscountInfo();
+				org.springframework.beans.BeanUtils.copyProperties(info,discountInfo);
+				DiscountAmount discountAmount = new DiscountAmount();
+				org.springframework.beans.BeanUtils.copyProperties(info.getDiscountAmount(),discountAmount);
+				discountInfo.setDiscountAmount(discountAmount);
+				discountInfoList.add(discountInfo);
+			}
 			queryRepayResultResDto.setDiscountInfo(discountInfoList);
 		}
 		queryRepayResultResDto.setRepaymentAmount(queryRepayResultRes.getRepaymentAmount());

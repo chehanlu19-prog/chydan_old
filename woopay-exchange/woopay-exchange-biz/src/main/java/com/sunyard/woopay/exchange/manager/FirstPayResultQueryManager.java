@@ -14,6 +14,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -48,8 +49,17 @@ public class FirstPayResultQueryManager {
 		FirstPayResultQueryRes firstPayResultQueryRes = resDto.getData();
 		log.info("首款支付结果查询出参{}",firstPayResultQueryRes);
 		BeanUtils.copyProperties(firstPayResultQueryRes,firstPayResultQueryResDto);
+
 		if(!firstPayResultQueryRes.getDiscountInfo().isEmpty()){
-			List<DiscountInfo> discountInfoList = CopyUtil.copyList(firstPayResultQueryRes.getDiscountInfo(), DiscountInfo::new);
+			List<DiscountInfo> discountInfoList = new ArrayList<>();
+			for(com.kuye.chydan.service.order.dto.common.DiscountInfo info:firstPayResultQueryRes.getDiscountInfo()){
+				DiscountInfo discountInfo = new DiscountInfo();
+				BeanUtils.copyProperties(info,discountInfo);
+				DiscountAmount discountAmount = new DiscountAmount();
+				BeanUtils.copyProperties(info.getDiscountAmount(),discountAmount);
+				discountInfo.setDiscountAmount(discountAmount);
+				discountInfoList.add(discountInfo);
+			}
 			firstPayResultQueryResDto.setDiscountInfo(discountInfoList);
 		}
 		if(!firstPayResultQueryRes.getDeferredPayInfo().isEmpty()){
