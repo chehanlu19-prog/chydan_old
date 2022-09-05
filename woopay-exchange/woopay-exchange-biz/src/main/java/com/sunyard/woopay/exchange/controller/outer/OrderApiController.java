@@ -319,4 +319,20 @@ public class OrderApiController {
 		log.info("合同下载:{}", JSON.toJSON(dto));
 		userContractManager.downloadContract(dto.getContent(),response);
 	}
+
+
+	/**
+	 * 全款微信支付
+	 * @param reqDto
+	 * @return
+	 */
+	@NewApiSign
+	@Inner(value = false)
+	@PostMapping(value = "order/fullpay/wx")
+	public NewApiRespDto<JSONObject> fullPayWX(@RequestBody NewApiReqDto<FirstPayWXReqDto> reqDto, HttpServletRequest request) {
+		log.info("请求地址为:{}:{}",request.getRemoteAddr(),request.getHeader("x-forwarded-for"));
+		log.info("首款微信支付请求参数:{}", JSON.toJSON(reqDto));
+		reqDto.getContent().getDeviceInfo().setIp(request.getRemoteAddr());
+		return firstPayWXMananger.fullPayWx(reqDto);
+	}
 }

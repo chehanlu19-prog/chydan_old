@@ -46,6 +46,24 @@ public class FirstPayWXMananger {
 	}
 
 	/**
+	 * 全额微信支付
+	 * @param reqDto
+	 * @return
+	 */
+	public NewApiRespDto<JSONObject> fullPayWx(NewApiReqDto<FirstPayWXReqDto> reqDto){
+
+		PaymentInfo paymentInfo = reqConvert(reqDto);
+		SingleResponse<JSONObject> response = orderFeign.fullPayWX(paymentInfo);
+		if( response.isSuccess() ){
+			return rspConvert(response);
+		}else {
+			return NewApiRespDto.fail(response.getErrCode(),response.getErrMessage());
+		}
+
+	}
+
+
+	/**
 	 * 请求信息转换
 	 * @param reqDto
 	 * @return
