@@ -2,6 +2,7 @@ package com.sunyard.woopay.exchange.controller.outer;
 
 import com.alibaba.fastjson.JSON;
 import com.kuye.chydan.common.core.constant.Page;
+import com.kuye.chydan.service.order.dto.req.contract.DownloadContractReqDto;
 import com.kuye.chydan.service.order.dto.resp.contract.QueryContractRespDto;
 import com.kuye.chydan.service.order.dto.resp.orderbizinfo.FullPayQueryRespDto;
 import com.alibaba.fastjson.JSONObject;
@@ -13,6 +14,7 @@ import com.sunyard.woopay.common.core.dto.NewApiReqDto;
 import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.sign.annotation.NewApiSign;
+import com.sunyard.woopay.exchange.dto.UserContractDownDto;
 import com.sunyard.woopay.exchange.dto.UserContractQueryReqDto;
 import com.sunyard.woopay.exchange.dto.core.customer.CustomerLoginReqDto;
 import com.sunyard.woopay.exchange.dto.core.customer.CustomerLoginResDto;
@@ -44,6 +46,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 import java.util.List;
 
 /**
@@ -203,8 +206,8 @@ public class OrderApiController {
 	 */
 	@NewApiSign
 	@Inner(value = false)
-	@PostMapping("/or")
-	public NewApiRespDto<Page<QueryContractRespDto>> contract(@RequestBody NewApiReqDto<UserContractQueryReqDto> dto) {
+	@PostMapping("/order/contract/queryByUser")
+	public NewApiRespDto<Page<QueryContractRespDto>> contractQuery(@RequestBody NewApiReqDto<UserContractQueryReqDto> dto) {
 		log.info("合同列表查询:{}", JSON.toJSON(dto));
 		return userContractManager.getContractList(dto.getContent());
 	}
@@ -306,4 +309,14 @@ public class OrderApiController {
 		return firstPayWXMananger.firstPayWx(reqDto);
 	}
 
+	/**
+	 * 合同下载
+	 */
+	@NewApiSign
+	@Inner(value = false)
+	@PostMapping("/order/contract/download")
+	public void contractDownload(@RequestBody NewApiReqDto<UserContractDownDto> dto, HttpServletResponse response) {
+		log.info("合同下载:{}", JSON.toJSON(dto));
+		userContractManager.downloadContract(dto.getContent(),response);
+	}
 }

@@ -7,19 +7,40 @@ import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.NewApiReqDto;
 import com.sunyard.woopay.common.core.dto.NewApiRespDto;
-import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.ParamValidateUtils;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.sign.annotation.ApiSign;
 import com.sunyard.woopay.common.sign.annotation.NewApiSign;
-import com.sunyard.woopay.exchange.dto.*;
-import com.sunyard.woopay.exchange.dto.core.customer.CustomerLoginReqDto;
-import com.sunyard.woopay.exchange.dto.core.customer.CustomerLoginResDto;
+import com.sunyard.woopay.exchange.dto.AcctRechargeReqContent;
+import com.sunyard.woopay.exchange.dto.AcctWithdrawReqDto;
+import com.sunyard.woopay.exchange.dto.DownloadReconBillReqDto;
+import com.sunyard.woopay.exchange.dto.MessageStatusReqDto;
+import com.sunyard.woopay.exchange.dto.MktAppendReqDto;
+import com.sunyard.woopay.exchange.dto.MktApplyReqDto;
+import com.sunyard.woopay.exchange.dto.MktReleaseReqDto;
+import com.sunyard.woopay.exchange.dto.OrderPayRechargeReqContent;
+import com.sunyard.woopay.exchange.dto.OrderPayRechargeRespContent;
+import com.sunyard.woopay.exchange.dto.PlatAcctTransReqDto;
+import com.sunyard.woopay.exchange.dto.PlatWithdrawReqDto;
+import com.sunyard.woopay.exchange.dto.QueryAcctReqDto;
+import com.sunyard.woopay.exchange.dto.QueryCodeStoreDto;
+import com.sunyard.woopay.exchange.dto.QueryMktAcctReqDto;
+import com.sunyard.woopay.exchange.dto.QuerySubscribeDto;
+import com.sunyard.woopay.exchange.dto.SubscribeReqDto;
 import com.sunyard.woopay.exchange.dto.core.customer.CustomerPhoneUpdReqDto;
 import com.sunyard.woopay.exchange.dto.refund.old.RefundOrderRespDto;
-import com.sunyard.woopay.exchange.manager.*;
+import com.sunyard.woopay.exchange.manager.CustomerLoginManager;
+import com.sunyard.woopay.exchange.manager.CustomerPhoneManager;
+import com.sunyard.woopay.exchange.manager.MessageManager;
+import com.sunyard.woopay.exchange.manager.NewAcctRechargeManager;
+import com.sunyard.woopay.exchange.manager.PlatAcctTransManager;
+import com.sunyard.woopay.exchange.manager.PlatWithdrawManager;
+import com.sunyard.woopay.exchange.manager.QuerySubscribeManager;
+import com.sunyard.woopay.exchange.manager.RechargeManager;
+import com.sunyard.woopay.exchange.manager.SubscribeManager;
+import com.sunyard.woopay.exchange.manager.UserContractManager;
 import com.sunyard.woopay.exchange.service.AbstractCommonReqService;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
@@ -29,8 +50,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import javax.servlet.http.HttpServletResponse;
 
 /**
  * @Description
@@ -257,46 +276,7 @@ public class ExchangeApiController {
 	}
 
 
-	/**
-	 * 用户合同查询
-	 *
-	 * @param reqDto ApiReqDto请求报文头<UserContractQueryReqDto请求报文体>
-	 * @return
-	 */
-	@ApiSign
-	@Inner(value = false)
-	@PostMapping(value = "order/contract/queryByUser")
-	public ApiRespDto<String> userContractQuery(@RequestBody ApiReqDto<UserContractQueryReqDto> reqDto) {
-		log.info("用户合同查询请求参数:{}", JSON.toJSON(reqDto));
-		ResponseDto responseDto = userContractManager.queryContractPage(reqDto.getContent());
-		return ApiRespDto.success(responseDto);
-	}
 
-	/**
-	 * 用户文件下载
-	 *
-	 * @param response
-	 */
-	@Inner(value = false)
-	@ApiSign
-	@PostMapping(value = "order/contract/downloadByOrder")
-	public void downloadByOrder(@RequestBody ApiReqDto<ApiReqContractDto> apiReqDto, HttpServletResponse response) {
-		log.info("用户根据订单号下载合同文件,请请求参数:{}", JSON.toJSON(apiReqDto));
-		userContractManager.downloadByOrder(apiReqDto.getContent(), response);
-	}
-
-	/**
-	 * 根据分期合同id下载分期合同
-	 *
-	 * @param response
-	 */
-	@Inner(value = false)
-	@ApiSign
-	@PostMapping(value = "order/contract/downloadByContractId")
-	public void downloadTsByContract(@RequestBody ApiReqDto<ContractDownReqDto> apiReqDto, HttpServletResponse response) {
-		log.info("用户根据合同id下载分期合同,请求参数{}", JSON.toJSON(apiReqDto));
-		userContractManager.downloadTsByContract(apiReqDto.getContent(), response);
-	}
 
 	/**
 	 * 营销池资金申请
