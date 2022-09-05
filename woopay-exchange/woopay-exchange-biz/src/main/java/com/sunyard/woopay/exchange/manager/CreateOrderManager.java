@@ -296,7 +296,7 @@ public class CreateOrderManager {
 		orderInfo.setSubject(subject);
 		orderInfo.setOrderSumAmt(orderReqDto.getOrderSumAmt());
 		orderInfo.setOrderType(OrderType.CHYDAN_PAY.getCode());
-		orderInfo.setDisableStg(OrderStageFlagEnum.CAN_STAGE.getOldCode());
+		orderInfo.setDisableStg(OrderStageFlagEnum.CAN_STAGE.getCode());
 		if (orderReqDto.getExtendParams() != null) {
 			orderInfo.setExtendParams(JSONObject.parseObject(JSONObject.toJSONString(orderReqDto.getExtendParams())));
 		}
