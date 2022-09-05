@@ -1,6 +1,8 @@
 package com.sunyard.woopay.exchange.dto.order.create;
 
+import com.sunyard.woopay.common.core.annotation.Amount;
 import com.sunyard.woopay.common.core.annotation.MaxLength;
+import com.sunyard.woopay.common.core.annotation.NotNull;
 import com.sunyard.woopay.common.core.annotation.Validated;
 import com.sunyard.woopay.common.core.dto.ApiReqContentDto;
 import com.sunyard.woopay.common.core.util.ParamValidateUtils;
@@ -29,6 +31,9 @@ public class CreateStaticPayOrderReqDto implements ApiReqContentDto {
 	/**
 	 * 订单总金额
 	 */
+	@NotNull
+	@MaxLength(32)
+	@Amount
 	private String orderSumAmt;
 
 

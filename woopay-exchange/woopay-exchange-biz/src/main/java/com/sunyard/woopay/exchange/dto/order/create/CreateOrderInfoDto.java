@@ -1,8 +1,6 @@
 package com.sunyard.woopay.exchange.dto.order.create;
 
-import com.sunyard.woopay.common.core.annotation.NotNull;
-import com.sunyard.woopay.common.core.annotation.Pattern;
-import com.sunyard.woopay.common.core.annotation.RangeLength;
+import com.sunyard.woopay.common.core.annotation.*;
 import com.sunyard.woopay.common.core.constant.regEx.Regulars;
 import com.sunyard.woopay.common.core.dto.ApiReqContentDto;
 import com.sunyard.woopay.common.core.util.ParamValidateUtils;
@@ -23,22 +21,34 @@ public class CreateOrderInfoDto implements ApiReqContentDto {
 	/**
 	 * 订单标题
 	 */
+	@NotNull
+	@MaxLength(255)
+	@NotContainSpecialChar(isCpcn = true)
+	@ApiModelProperty(value = "订单标题")
 	private String subject;
 
 	/**
 	 * 商户编号
 	 */
+	@NotNull
+	@MaxLength(32)
 	private String merchantId;
 
 
 	/**
 	 * 订单总金额
 	 */
+	@NotNull
+	@MaxLength(32)
+	@Amount
 	private String sumAmt;
 
 	/**
 	 * 禁用分期标识
 	 */
+	@NotNull
+	@RangeValues({"0", "1"})
+	@ApiModelProperty(value = "禁用分期标识")
 	private String disableStg;
 
 	@Override

@@ -53,12 +53,20 @@ public class CreateUnionOrderInfoDto implements ApiReqContentDto {
 	/**
 	 * 订单标题
 	 */
+	@NotNull
+	@MaxLength(255)
+	@NotContainSpecialChar(isCpcn = true)
+	@ApiModelProperty(value = "订单标题")
 	private String subject;
 
 
 	/**
 	 * 订单总金额
 	 */
+	@NotNull
+	@MaxLength(32)
+	@Amount
+	@ApiModelProperty(value = "订单总金额")
 	private String orderSumAmt;
 
 	/**
