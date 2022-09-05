@@ -27,4 +27,15 @@ public enum OrderType implements EnumAware {
 	public String getMsg() {
 		return msg;
 	}
+
+	public static String getCodeByStr(String str) {
+
+		//0-可分期商品。1-禁用分期商品
+		if (OrderStageFlagEnum.DIS_STAGE.getOldCode().equals(str)
+				|| OrderStageFlagEnum.DIS_STAGE.getCode().equals(str)) {
+			return OrderType.FULL_PAY.getCode();
+		} else {
+			return OrderType.CHYDAN_PAY.getCode();
+		}
+	}
 }

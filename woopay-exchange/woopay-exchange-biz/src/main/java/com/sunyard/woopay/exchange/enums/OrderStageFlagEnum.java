@@ -5,8 +5,8 @@ import com.sunyard.woopay.common.core.util.enums.EnumAware;
 
 public enum OrderStageFlagEnum implements EnumAware {
 
-	CHYDAN_PAY("CAN_STAGE", "0", "可分期商品"),
-	FULL_PAY("DIS_STAGE", "1", "禁用分期商品"),
+	CAN_STAGE("CAN_STAGE", "0", "可分期商品"),
+	DIS_STAGE("DIS_STAGE", "1", "禁用分期商品"),
 
 	;
 
@@ -29,11 +29,11 @@ public enum OrderStageFlagEnum implements EnumAware {
 	public static String getCodeByStr(String str) {
 
 		//0-可分期商品。1-禁用分期商品
-		if (OrderStageFlagEnum.FULL_PAY.getOldCode().equals(str)
-				|| OrderStageFlagEnum.FULL_PAY.getCode().equals(str)) {
-			return OrderStageFlagEnum.FULL_PAY.getCode();
+		if (OrderStageFlagEnum.DIS_STAGE.getOldCode().equals(str)
+				|| OrderStageFlagEnum.DIS_STAGE.getCode().equals(str)) {
+			return OrderStageFlagEnum.DIS_STAGE.getCode();
 		} else {
-			return OrderStageFlagEnum.CHYDAN_PAY.getCode();
+			return OrderStageFlagEnum.CAN_STAGE.getCode();
 		}
 	}
 

@@ -19,10 +19,7 @@ import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.common.sign.dto.WoopayTokenInfo;
 import com.sunyard.woopay.common.sign.service.TokenService;
 import com.sunyard.woopay.exchange.dto.order.create.*;
-import com.sunyard.woopay.exchange.enums.OrderPayDealError;
-import com.sunyard.woopay.exchange.enums.OrderSourceEnums;
-import com.sunyard.woopay.exchange.enums.OrderStageFlagEnum;
-import com.sunyard.woopay.exchange.enums.ProductCodeEnum;
+import com.sunyard.woopay.exchange.enums.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -241,8 +238,9 @@ public class CreateOrderManager {
 		orderInfo.setSubject(orderReqDto.getOrderInfo().getSubject());
 		orderInfo.setOrderSumAmt(orderReqDto.getOrderInfo().getSumAmt());
 		String var3 = OrderStageFlagEnum.getCodeByStr(orderReqDto.getOrderInfo().getDisableStg());
-		orderInfo.setDisableStg(orderReqDto.getOrderInfo().getDisableStg());
-		orderInfo.setOrderType(var3);
+		orderInfo.setDisableStg(var3 == null ? OrderStageFlagEnum.CAN_STAGE.getCode() : var3);
+		String var4 = OrderType.getCodeByStr(orderReqDto.getOrderInfo().getDisableStg());
+		orderInfo.setOrderType(var4 == null ? OrderType.CHYDAN_PAY.getCode() : var4);
 		orderInfo.setOverTime(orderReqDto.getOverTime());
 		CustomerInfo customerInfo = new CustomerInfo();
 		customerInfo.setCustomerId(orderReqDto.getCustomerId());
@@ -297,8 +295,8 @@ public class CreateOrderManager {
 		String subject = orderReqDto.getMerchantInfo().getMerchantName() + orderReqDto.getMerchantInfo().getStoreInfo().getStoreName() + "的商品订单";
 		orderInfo.setSubject(subject);
 		orderInfo.setOrderSumAmt(orderReqDto.getOrderSumAmt());
-		orderInfo.setOrderType(OrderStageFlagEnum.CHYDAN_PAY.getCode());
-		orderInfo.setDisableStg(OrderStageFlagEnum.CHYDAN_PAY.getOldCode());
+		orderInfo.setOrderType(OrderType.CHYDAN_PAY.getCode());
+		orderInfo.setDisableStg(OrderStageFlagEnum.CAN_STAGE.getOldCode());
 		if (orderReqDto.getExtendParams() != null) {
 			orderInfo.setExtendParams(JSONObject.parseObject(JSONObject.toJSONString(orderReqDto.getExtendParams())));
 		}
@@ -342,9 +340,10 @@ public class CreateOrderManager {
 		orderInfo.setProductCode(var2 == null ? ProductCodeEnum.ONLINE.getCode() : var2);
 		orderInfo.setSubject(orderReqDto.getOrderInfo().getSubject());
 		orderInfo.setOrderSumAmt(orderReqDto.getOrderInfo().getOrderSumAmt());
-		String var3 = OrderStageFlagEnum.getCodeByStr(orderReqDto.getOrderInfo().getDisableStg());
-		orderInfo.setOrderType(var3);
-		orderInfo.setDisableStg(orderReqDto.getOrderInfo().getDisableStg());
+		String var3 = OrderType.getCodeByStr(orderReqDto.getOrderInfo().getDisableStg());
+		orderInfo.setOrderType(var3 == null ? OrderType.CHYDAN_PAY.getCode() : var3);
+		String var4 = OrderStageFlagEnum.getCodeByStr(orderReqDto.getOrderInfo().getDisableStg());
+		orderInfo.setDisableStg(var4 == null ? OrderStageFlagEnum.CAN_STAGE.getCode() : var4);
 		orderInfo.setOverTime(orderReqDto.getOrderInfo().getOverTime());
 		if (orderReqDto.getExtendParams() != null) {
 			orderInfo.setExtendParams(JSONObject.parseObject(orderReqDto.getExtendParams()));
@@ -401,7 +400,7 @@ public class CreateOrderManager {
 		preDataDto.setDefaultQuota(orderInfoRes.getDefaultQuota());
 		preDataDto.setUsableQuota(orderInfoRes.getUsableQuota());
 		//是否可分期
-		if (OrderStageFlagEnum.CHYDAN_PAY.getCode().equals(orderInfoRes.getCanStage())) {
+		if (OrderStageFlagEnum.CAN_STAGE.getCode().equals(orderInfoRes.getCanStage())) {
 			preDataDto.setCanStage("Y");
 		} else {
 			preDataDto.setCanStage("N");
