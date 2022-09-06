@@ -2,7 +2,6 @@ package com.sunyard.woopay.exchange.controller.outer;
 
 import com.alibaba.fastjson.JSON;
 import com.kuye.chydan.common.core.constant.Page;
-import com.kuye.chydan.service.order.dto.req.contract.DownloadContractReqDto;
 import com.kuye.chydan.service.order.dto.resp.contract.QueryContractRespDto;
 import com.kuye.chydan.service.order.dto.resp.orderbizinfo.FullPayQueryRespDto;
 import com.alibaba.fastjson.JSONObject;
@@ -33,6 +32,7 @@ import com.sunyard.woopay.exchange.dto.order.repay.CreateRepayReqDto;
 import com.sunyard.woopay.exchange.dto.order.repay.QueryRepayResultReqDto;
 import com.sunyard.woopay.exchange.dto.order.repay.QueryRepayResultResDto;
 import com.sunyard.woopay.exchange.dto.payment.FirstPayWXReqDto;
+import com.sunyard.woopay.exchange.dto.payment.RepaymentWXReqDto;
 import com.sunyard.woopay.exchange.dto.refund.RefundApplyReqDto;
 import com.sunyard.woopay.exchange.dto.refund.RefundApplyRespDto;
 import com.sunyard.woopay.exchange.dto.refund.old.RefundOrderReqDto;
@@ -86,7 +86,7 @@ public class OrderApiController {
 	@Autowired
 	private UserContractManager userContractManager;
 	@Autowired
-	private FirstPayWXMananger firstPayWXMananger;
+	private PaymentWXMananger paymentWXMananger;
 
 	/**
 	 * 首款支付结果查询
@@ -306,7 +306,7 @@ public class OrderApiController {
 		log.info("请求地址为:{}:{}",request.getRemoteAddr(),request.getHeader("x-forwarded-for"));
 		log.info("首款微信支付请求参数:{}", JSON.toJSON(reqDto));
 		reqDto.getContent().getDeviceInfo().setIp(request.getRemoteAddr());
-		return firstPayWXMananger.firstPayWx(reqDto);
+		return paymentWXMananger.firstPayWx(reqDto);
 	}
 
 	/**
@@ -333,6 +333,22 @@ public class OrderApiController {
 		log.info("请求地址为:{}:{}",request.getRemoteAddr(),request.getHeader("x-forwarded-for"));
 		log.info("首款微信支付请求参数:{}", JSON.toJSON(reqDto));
 		reqDto.getContent().getDeviceInfo().setIp(request.getRemoteAddr());
-		return firstPayWXMananger.fullPayWx(reqDto);
+		return paymentWXMananger.fullPayWx(reqDto);
+	}
+
+
+	/**
+	 * 还款微信支付
+	 * @param reqDto
+	 * @return
+	 */
+	@NewApiSign
+	@Inner(value = false)
+	@PostMapping(value = "order/repayment/wx")
+	public NewApiRespDto<JSONObject> repaymentWX(@RequestBody NewApiReqDto<RepaymentWXReqDto> reqDto, HttpServletRequest request) {
+		log.info("请求地址为:{}:{}",request.getRemoteAddr(),request.getHeader("x-forwarded-for"));
+		log.info("还款微信支付请求参数:{}", JSON.toJSON(reqDto));
+		reqDto.getContent().getDeviceInfo().setIp(request.getRemoteAddr());
+		return paymentWXMananger.repaymentWx(reqDto);
 	}
 }

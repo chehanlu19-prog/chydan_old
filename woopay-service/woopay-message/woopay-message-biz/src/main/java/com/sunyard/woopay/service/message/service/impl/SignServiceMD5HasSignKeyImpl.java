@@ -3,7 +3,7 @@ package com.sunyard.woopay.service.message.service.impl;
 import com.kuye.chydan.service.message.dto.SignKeys;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.service.message.service.SignService;
-import com.sunyard.woopay.service.message.util.MD5Util;
+import com.sunyard.woopay.service.message.util.MD5Utils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -33,11 +33,13 @@ public class SignServiceMD5HasSignKeyImpl implements SignService {
 
     @Override
     public String sign(Map<String, String> parameters, SignKeys keys) {
+		// 加入机构md5密钥
+		parameters.put("key", keys.getKey());
         // 获取加密字符串
         String signData = packSignData(parameters,keys);
         log.info("签名数据:{}", signData);
 		// 生成签名密文
-		return MD5Util.crypt(signData+ keys.getKey());
+		return MD5Utils.MD5(signData);
     }
 
 }
