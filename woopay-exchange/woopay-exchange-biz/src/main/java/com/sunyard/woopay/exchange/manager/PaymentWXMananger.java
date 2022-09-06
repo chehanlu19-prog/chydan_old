@@ -7,15 +7,13 @@ import com.kuye.chydan.service.order.dto.payment.PaymentInfo;
 import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
 import com.sunyard.woopay.common.core.dto.NewApiReqDto;
 import com.sunyard.woopay.common.core.dto.NewApiRespDto;
-import com.sunyard.woopay.common.core.dto.NewResponseDto;
 import com.sunyard.woopay.common.core.exception.ParamValidateIllegalException;
 import com.sunyard.woopay.common.core.util.DateUtils;
 import com.sunyard.woopay.common.core.util.enums.ParamValidateError;
 import com.sunyard.woopay.exchange.dto.payment.FirstPayWXReqDto;
-import com.sunyard.woopay.exchange.dto.payment.PaymentInfoRspDto;
+import com.sunyard.woopay.exchange.dto.payment.RepaymentWXReqDto;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
-import org.joda.time.DateTimeUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -28,7 +26,7 @@ import java.math.BigDecimal;
  */
 @Service
 @Slf4j
-public class FirstPayWXMananger {
+public class PaymentWXMananger {
 
 	@Autowired(required = false)
 	private ChydanOrderFeign orderFeign;
@@ -62,6 +60,24 @@ public class FirstPayWXMananger {
 
 	}
 
+	/**
+	 * 还款微信支付
+	 * @param reqDto
+	 * @return
+	 */
+	public NewApiRespDto<JSONObject> repaymentWx(NewApiReqDto<RepaymentWXReqDto> reqDto){
+
+		PaymentInfo paymentInfo = RepayReqConvert(reqDto);
+		SingleResponse<JSONObject> response = orderFeign.repaymentWX(paymentInfo);
+		if( response.isSuccess() ){
+			return rspConvert(response);
+		}else {
+			return NewApiRespDto.fail(response.getErrCode(),response.getErrMessage());
+		}
+
+	}
+
+
 
 	/**
 	 * 请求信息转换
@@ -76,6 +92,30 @@ public class FirstPayWXMananger {
 
 		if(StringUtils.isEmpty(paymentInfo.getDeviceInfo().getIp())){
 			log.error("订单：{}，首款支付时IP地址不可为空.",paymentInfo.getOrderId());
+			throw new ParamValidateIllegalException(ParamValidateError.PARAM_ILLEGAL_DATE_FORMAT,"ip");
+		}
+		RequesterInfo requesterInfo = new RequesterInfo();
+		requesterInfo.setSourceId(reqDto.getSourceId());
+		requesterInfo.setSourceType(reqDto.getSourceType());
+		requesterInfo.setReqTime(DateUtils.toLocalDateStr(reqDto.getReqTime(),DateUtils.STYLE_FULL));
+		paymentInfo.setRequesterInfo(requesterInfo);
+		return paymentInfo;
+	}
+
+	/**
+	 * 还款请求信息转换
+	 * @param reqDto
+	 * @return
+	 */
+	private static PaymentInfo RepayReqConvert(NewApiReqDto<RepaymentWXReqDto> reqDto){
+		PaymentInfo paymentInfo = new PaymentInfo();
+
+		BeanUtils.copyProperties(reqDto.getContent(),paymentInfo);
+		paymentInfo.setPayAmount(new BigDecimal(reqDto.getContent().getPayAmount()));
+		paymentInfo.setOrderId(reqDto.getContent().getRepayOrderId());
+
+		if(StringUtils.isEmpty(paymentInfo.getDeviceInfo().getIp())){
+			log.error("订单：{}，还款微信支付时IP地址不可为空.",paymentInfo.getOrderId());
 			throw new ParamValidateIllegalException(ParamValidateError.PARAM_ILLEGAL_DATE_FORMAT,"ip");
 		}
 		RequesterInfo requesterInfo = new RequesterInfo();
