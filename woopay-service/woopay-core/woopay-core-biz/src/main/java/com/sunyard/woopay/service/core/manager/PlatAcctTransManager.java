@@ -22,6 +22,7 @@ import com.sunyard.woopay.data.entity.OrderLogFund;
 import com.sunyard.woopay.service.core.dto.req.PlatAcctTransReqDto;
 import com.sunyard.woopay.service.core.dto.resp.ElecBookQueryRespDto;
 import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -44,7 +45,7 @@ import java.util.Map;
  */
 @Slf4j
 @Service
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class PlatAcctTransManager {
 
 	private final StringRedisTemplate stringRedisTemplate;

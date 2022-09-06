@@ -19,6 +19,8 @@ package com.sunyard.woopay.service.core.controller;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.sunyard.woopay.common.core.dto.NewApiRespDto;
+import com.sunyard.woopay.common.core.dto.NewResponseDto;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.excel.annotation.ResponseExcel;
 import com.sunyard.woopay.common.log.annotation.SysLog;
@@ -61,92 +63,9 @@ public class BankAcctBindInfoController {
     @Autowired
     private BankAcctBindInfoManager bankAcctBindInfoManager;
 
-    /**
-     * 分页查询
-     *
-     * @param page             分页对象
-     * @param bankAcctBindInfo 银行账户绑定信息表
-     * @return
-     */
-    @ApiOperation(value = "分页查询", notes = "分页查询")
-    @GetMapping("/page")
-    @PreAuthorize("@pms.hasPermission('data_bankacctbindinfo_view')")
-    public R getBankAcctBindInfoPage(Page page, BankAcctBindInfo bankAcctBindInfo) {
-        return R.ok(bankAcctBindInfoService.page(page, Wrappers.query(bankAcctBindInfo)));
-    }
-
 
     /**
-     * 通过id查询银行账户绑定信息表
-     *
-     * @param bindLogId id
-     * @return R
-     */
-    @ApiOperation(value = "通过id查询", notes = "通过id查询")
-    @GetMapping("/{bindLogId}")
-    @PreAuthorize("@pms.hasPermission('data_bankacctbindinfo_view')")
-    public R getById(@PathVariable("bindLogId") String bindLogId) {
-        return R.ok(bankAcctBindInfoService.getById(bindLogId));
-    }
-
-    /**
-     * 新增银行账户绑定信息表
-     *
-     * @param bankAcctBindInfo 银行账户绑定信息表
-     * @return R
-     */
-    @ApiOperation(value = "新增银行账户绑定信息表", notes = "新增银行账户绑定信息表")
-    @SysLog("新增银行账户绑定信息表")
-    @PostMapping
-    @PreAuthorize("@pms.hasPermission('data_bankacctbindinfo_add')")
-    public R save(@RequestBody BankAcctBindInfo bankAcctBindInfo) {
-        return R.ok(bankAcctBindInfoService.save(bankAcctBindInfo));
-    }
-
-    /**
-     * 修改银行账户绑定信息表
-     *
-     * @param bankAcctBindInfo 银行账户绑定信息表
-     * @return R
-     */
-    @ApiOperation(value = "修改银行账户绑定信息表", notes = "修改银行账户绑定信息表")
-    @SysLog("修改银行账户绑定信息表")
-    @PutMapping
-    @PreAuthorize("@pms.hasPermission('data_bankacctbindinfo_edit')")
-    public R updateById(@RequestBody BankAcctBindInfo bankAcctBindInfo) {
-        return R.ok(bankAcctBindInfoService.updateById(bankAcctBindInfo));
-    }
-
-    /**
-     * 通过id删除银行账户绑定信息表
-     *
-     * @param bindLogId id
-     * @return R
-     */
-    @ApiOperation(value = "通过id删除银行账户绑定信息表", notes = "通过id删除银行账户绑定信息表")
-    @SysLog("通过id删除银行账户绑定信息表")
-    @DeleteMapping("/{bindLogId}")
-    @PreAuthorize("@pms.hasPermission('data_bankacctbindinfo_del')")
-    public R removeById(@PathVariable String bindLogId) {
-        return R.ok(bankAcctBindInfoService.removeById(bindLogId));
-    }
-
-
-    /**
-     * 导出excel 表格
-     *
-     * @param bankAcctBindInfo 查询条件
-     * @return excel 文件流
-     */
-    @ResponseExcel
-    @GetMapping("/export")
-    @PreAuthorize("@pms.hasPermission('data_bankacctbindinfo_export')")
-    public List<BankAcctBindInfo> export(BankAcctBindInfo bankAcctBindInfo) {
-        return bankAcctBindInfoService.list(Wrappers.query(bankAcctBindInfo));
-    }
-
-    /**
-     * 查询商户提现绑卡列表
+     * 查询机构提现绑卡列表
      *
      * @param bankAcctBindDto 银行账户绑定信息表
      * @return
@@ -154,8 +73,8 @@ public class BankAcctBindInfoController {
     @ApiOperation(value = "查询机构提现绑卡列表", notes = "查询商户提现绑卡列表")
 //    @Inner(false)
     @PostMapping("/selectOrganWithdraw")
-    public R selectOrganWithdraw(@RequestBody BankAcctBindReqDto bankAcctBindDto) {
-        return R.ok(bankAcctBindInfoManager.selectOrganWithdraw(bankAcctBindDto));
+    public NewApiRespDto selectOrganWithdraw(@RequestBody BankAcctBindReqDto bankAcctBindDto) {
+        return NewApiRespDto.success(NewResponseDto.successResp(bankAcctBindInfoManager.selectOrganWithdraw(bankAcctBindDto)));
     }
 
 

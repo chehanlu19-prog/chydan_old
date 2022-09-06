@@ -81,7 +81,7 @@ public class AsynWithdrawService {
         }
         // 组装通道报文
         WithDrawalDto withDrawalDto = packRechargeDto(r2.getData(), orderLogGallery, orderLogFund);
-        com.kuye.chydan.common.core.constant.R<WithDrawalResDto> r3 = cpcnServiceFeign.withDrawal(withDrawalDto);
+        com.kuye.chydan.common.core.constant.R<WithDrawalResDto> r3 = cpcnServiceFeign.withDrawal(withDrawalDto,SecurityConstants.FROM_IN);
         if (r3.isFail() || r3.getData() == null) {
             //TODO 下单失败 回退资金  冻结转可用
             log.info("下单失败,回退资金,冻结转可用:资金流水号{},账簿号{}",orderLogFund.getOrderId(),bookQueryRespDto.getBookNo());

@@ -128,7 +128,7 @@ public class FunderRechargeManager {
             return Rresult.failed(OrderPayDealError.GALLERY_ORDER_RECORD_FAIL.getCode(), OrderPayDealError.GALLERY_ORDER_RECORD_FAIL.getMsg());        }
         // 组装通道报文
         RechargeDto rechargeDto = packRechargeDto(r2.getData(), orderLogGallery, reqContentDto);
-        com.kuye.chydan.common.core.constant.R<RechargeResDto> r3 = cpcnServiceFeign.recharge(rechargeDto);
+        com.kuye.chydan.common.core.constant.R<RechargeResDto> r3 = cpcnServiceFeign.recharge(rechargeDto,SecurityConstants.FROM_IN);
         if (r3.isFail() || r3.getData() == null || StringUtils.isEmpty(r3.getData().getEBankPayURL())) {
             String message="";
             if(StringUtils.isEmpty(r3.getData().getResponseMessage())){

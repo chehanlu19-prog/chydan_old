@@ -8,6 +8,7 @@ import com.kuye.chydan.service.message.dto.MessageNotifyRequestDto;
 import com.kuye.chydan.service.message.dto.MessageNotifyResponseDto;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
+import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.core.util.StringUtils;
@@ -43,10 +44,10 @@ public class SmsCodeManager {
 
     private final StringRedisTemplate stringRedisTemplate;
 
-    public Rresult phoneSmsCode(WithdrawalSmsReqDto withdrawalSmsReqDto){
+    public NewApiRespDto phoneSmsCode(WithdrawalSmsReqDto withdrawalSmsReqDto){
         WoopayUser woopayUser= SecurityUtils.getUser();
         if(StringUtils.isEmpty(woopayUser.getPhone())){
-            return Rresult.failed("USER_PHONE_FAIL","发送失败！先绑定手机号");
+            return NewApiRespDto.fail("USER_PHONE_FAIL","发送失败！先绑定手机号");
         }
 //        if(!withdrawalSmsReqDto.getPhoneNumber().equals(woopayUser.getPhone())){
 //            return Rresult.failed("USER_PHONE_ERROR","发送失败，请使用本人绑定的手机号");
@@ -61,7 +62,7 @@ public class SmsCodeManager {
     }
 
 
-    public Rresult sendSmsCode(String phoneNumber,String type,String amout){
+    public NewApiRespDto sendSmsCode(String phoneNumber,String type,String amout){
         ApiRespContentDto respDto=new ApiRespContentDto();
         String redisKey="";
         String redisPhone="";
@@ -84,7 +85,7 @@ public class SmsCodeManager {
         String flag=stringRedisTemplate.opsForValue().get(redisPhone+phoneNumber);
         if(!StringUtils.isEmpty(flag)){
             log.info("60s内不允许重复发送短信");
-            return Rresult.failed("FAIL","验证码发送失败！稍后再试");
+            return NewApiRespDto.fail("FAIL","验证码发送失败！稍后再试");
 
         }
         String code=createRandom(true,6);
@@ -108,7 +109,7 @@ public class SmsCodeManager {
 
             if (dto.getResult().equals("F")){
                 log.info("短信发送事件至消息中心失败",JSONUtil.toJsonStr(dto));
-                return Rresult.failed("FAIL","验证码发送失败！稍后再试");
+                return NewApiRespDto.fail("FAIL","验证码发送失败！稍后再试");
 
             }
             log.info("调消息中心出参,{}",result);
@@ -117,10 +118,10 @@ public class SmsCodeManager {
 //            redisPhone.append(phoneNumber);
             stringRedisTemplate.opsForValue().set(redisPhone.toString(),phoneNumber,60,TimeUnit.SECONDS);
             log.info("发送成功！短信验证码存入redis【key:{},value:{}】",redisKey,code);
-            return Rresult.ok(null,"短信验证码发送成功");
+            return NewApiRespDto.success();
         }catch (Exception e){
             log.error(e.getMessage());
-            return Rresult.failed("FAIL","验证码发送失败！稍后再试");
+            return NewApiRespDto.fail("FAIL","验证码发送失败！稍后再试");
         }
     }
 

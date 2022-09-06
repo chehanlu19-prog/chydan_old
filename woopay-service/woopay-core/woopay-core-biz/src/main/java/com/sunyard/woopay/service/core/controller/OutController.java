@@ -1,15 +1,10 @@
 package com.sunyard.woopay.service.core.controller;
 
 import com.alibaba.fastjson.JSON;
+import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.core.util.Rresult;
-import com.sunyard.woopay.service.core.dto.req.AcctRechargeReqContent;
-import com.sunyard.woopay.service.core.dto.req.PayeeAndPayerReqDto;
-import com.sunyard.woopay.service.core.dto.req.PlatWithdrawReqDto;
-import com.sunyard.woopay.service.core.dto.req.WithdrawalSmsReqDto;
-import com.sunyard.woopay.service.core.manager.NewAcctRechargeManager;
-import com.sunyard.woopay.service.core.manager.PayerWithPayeeManager;
-import com.sunyard.woopay.service.core.manager.PlatWithdrawManager;
-import com.sunyard.woopay.service.core.manager.SmsCodeManager;
+import com.sunyard.woopay.service.core.dto.req.*;
+import com.sunyard.woopay.service.core.manager.*;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
@@ -30,7 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
 @Slf4j
 @RestController
 @AllArgsConstructor
-@RequestMapping("/outCommon")
+@RequestMapping("/core/account")
 @Api(value = "outCommon", tags = "提供外部/管理端接口")
 public class OutController {
 
@@ -44,7 +39,10 @@ public class OutController {
 	private PlatWithdrawManager platWithdrawManager;
 
 	@Autowired
-	private NewAcctRechargeManager newAcctRechargeManager;
+	private PlatAcctRechargeManager platAcctRechargeManager;
+
+	@Autowired
+	private PlatAcctTransManager platAcctTransManager;
 
 	/**
 	 * 发送短信验证码
@@ -55,7 +53,7 @@ public class OutController {
 //	@Inner(value = false)
 	@ApiOperation(value = "发送短信验证码", notes = "发送短信验证码")
 	@PostMapping("/smsCode/send")
-	public Rresult sendCodeSms(@RequestBody WithdrawalSmsReqDto withdrawalSmsReqDto) {
+	public NewApiRespDto sendCodeSms(@RequestBody WithdrawalSmsReqDto withdrawalSmsReqDto) {
 		log.info("发送短信验证码接口入参:{}",withdrawalSmsReqDto);
 		return smsSendManager.phoneSmsCode(withdrawalSmsReqDto);
 	}
@@ -82,7 +80,7 @@ public class OutController {
 	 */
 	@ApiOperation(value = "管理控制台提现_平台", notes = "管理控制台提现_平台")
 	@PostMapping(value = "/platform/withdraw")
-	public Rresult platWithdrawInner(@RequestBody PlatWithdrawReqDto reqDto) {
+	public NewApiRespDto platWithdrawInner(@RequestBody PlatWithdrawReqDto reqDto) {
 		log.info("控制台提现请求参数:{}", JSON.toJSON(reqDto));
 		return platWithdrawManager.platWithdraw(reqDto);
 	}
@@ -93,17 +91,17 @@ public class OutController {
 	 * @param reqDto
 	 * @return
 	 */
-//	@ApiOperation(value = "管理控制台_平台账簿划转", notes = "管理控制台_平台账簿划转")
-//	@PostMapping(value = "/platform/trans")
-//	public Rresult platAcctTrans(@RequestBody PlatAcctTransReqDto reqDto) {
-//		log.info("平台账簿划转请求参数:{}", JSON.toJSON(reqDto));
-//		return platAcctTransManager.platAcctTrans(reqDto);
-//	}
+	@ApiOperation(value = "管理控制台_平台账簿划转", notes = "管理控制台_平台账簿划转")
+	@PostMapping(value = "/platform/trans")
+	public Rresult platAcctTrans(@RequestBody PlatAcctTransReqDto reqDto) {
+		log.info("平台账簿划转请求参数:{}", JSON.toJSON(reqDto));
+		return platAcctTransManager.platAcctTrans(reqDto);
+	}
 
 	@ApiOperation(value = "管理控制台充值(新)", notes = "管理控制台充值(新)")
 	@PostMapping(value = "/acct/recharge")
-	public Rresult platAcctRecharge(@RequestBody AcctRechargeReqContent reqDto) {
+	public NewApiRespDto platAcctRecharge(@RequestBody AcctRechargeReqContent reqDto) {
 		log.info("管理控制台充值入参(新):{}", JSON.toJSON(reqDto));
-		return (newAcctRechargeManager.service(reqDto));
+		return (platAcctRechargeManager.rechargePlat(reqDto));
 	}
 }

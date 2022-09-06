@@ -20,7 +20,10 @@ package com.sunyard.woopay.service.core.controller;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.kuye.chydan.service.order.dto.OrderLogFundDto;
+import com.sunyard.woopay.common.core.dto.NewApiRespDto;
+import com.sunyard.woopay.common.core.dto.NewResponseDto;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.excel.annotation.ResponseExcel;
 import com.sunyard.woopay.common.log.annotation.SysLog;
@@ -28,6 +31,7 @@ import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.security.service.WoopayUser;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.data.entity.OrderLogFund;
+import com.sunyard.woopay.data.po.PlatFundOperateLogReqDto;
 import com.sunyard.woopay.service.core.service.OrderLogFundService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -103,107 +107,7 @@ public class OrderLogFundController {
         return R.ok(orderLogFundService.getById(orderId));
     }
 
-    /**
-     * 新增资金操作订单流水表
-     *
-     * @param orderLogFund 资金操作订单流水表
-     * @return R
-     */
-    @ApiOperation(value = "新增资金操作订单流水表", notes = "新增资金操作订单流水表")
-    @SysLog("新增资金操作订单流水表")
-    @PostMapping
-    @PreAuthorize("@pms.hasPermission('data_orderlogfund_add')")
-    public R save(@RequestBody OrderLogFund orderLogFund) {
-        return R.ok(orderLogFundService.save(orderLogFund));
-    }
 
-    /**
-     * 修改资金操作订单流水表
-     *
-     * @param orderLogFund 资金操作订单流水表
-     * @return R
-     */
-    @ApiOperation(value = "修改资金操作订单流水表", notes = "修改资金操作订单流水表")
-    @SysLog("修改资金操作订单流水表")
-    @PutMapping
-    @PreAuthorize("@pms.hasPermission('data_orderlogfund_edit')")
-    public R updateById(@RequestBody OrderLogFund orderLogFund) {
-        return R.ok(orderLogFundService.updateById(orderLogFund));
-    }
-
-    /**
-     * 通过id删除资金操作订单流水表
-     *
-     * @param orderId id
-     * @return R
-     */
-    @ApiOperation(value = "通过id删除资金操作订单流水表", notes = "通过id删除资金操作订单流水表")
-    @SysLog("通过id删除资金操作订单流水表")
-    @DeleteMapping("/{orderId}")
-    @PreAuthorize("@pms.hasPermission('data_orderlogfund_del')")
-    public R removeById(@PathVariable String orderId) {
-        return R.ok(orderLogFundService.removeById(orderId));
-    }
-
-
-    /**
-     * 导出excel 表格
-     *
-     * @param orderLogFund 查询条件
-     * @return excel 文件流
-     */
-    @ResponseExcel
-    @GetMapping("/export")
-    @PreAuthorize("@pms.hasPermission('data_orderlogfund_export')")
-    public List<OrderLogFund> export(OrderLogFund orderLogFund) {
-        return orderLogFundService.list(Wrappers.query(orderLogFund));
-    }
-
-    @Inner(value = false)
-    @ApiOperation(value = "查询充值订单", notes = "查询充值订单")
-    @RequestMapping(value = "/recharge/query")
-    public R<OrderLogFund> queryRecharge(@RequestParam("outOrderId") String outOrderId) {
-        return R.ok(orderLogFundService.queryRecharge(outOrderId));
-    }
-
-    @Inner(value = false)
-    @ApiOperation(value = "记录充值订单", notes = "记录充值订单")
-    @PostMapping(value = "/recharge/save")
-    R<Boolean> saveOrderLogFund(@RequestBody OrderLogFund orderLogFund) {
-        return R.ok(orderLogFundService.save(orderLogFund));
-    }
-
-    @Inner(value = false)
-    @ApiOperation(value = "更新充值订单", notes = "更新充值订单")
-    @PostMapping(value = "/recharge/update")
-    R<Boolean> updateOrderLogFund(@RequestBody OrderLogFund orderLogFund) {
-        orderLogFund.setUpdatedTime(LocalDateTime.now());
-        return R.ok(orderLogFundService.updateById(orderLogFund));
-    }
-
-    @Inner(value = false)
-    @ApiOperation(value = "查询提现订单", notes = "查询提现订单")
-    @RequestMapping(value = "/withdraw/query")
-    public R<OrderLogFund> queryWithdraw(@RequestParam("outOrderId") String outOrderId) {
-        return R.ok(orderLogFundService.queryWithdraw(outOrderId));
-    }
-
-    @Inner(value = false)
-    @ApiOperation(value = "记录提现订单", notes = "记录提现订单")
-    @PostMapping(value = "/withdraw/save")
-    R<Boolean> saveWithdraw(@RequestBody OrderLogFund orderLogFund) {
-        orderLogFund.setCreatedTime(LocalDateTime.now());
-        orderLogFund.setUpdatedTime(LocalDateTime.now());
-        return R.ok(orderLogFundService.save(orderLogFund));
-    }
-
-    @Inner(value = false)
-    @ApiOperation(value = "更新提现订单", notes = "更新提现订单")
-    @PostMapping(value = "/withdraw/update")
-    R<Boolean> updateWithdraw(@RequestBody OrderLogFund orderLogFund) {
-        orderLogFund.setUpdatedTime(LocalDateTime.now());
-        return R.ok(orderLogFundService.updateById(orderLogFund));
-    }
 
 	@Inner(value = false)
 	@ApiOperation(value = "查询充值/提现订单", notes = "查询充值/提现订单")
@@ -211,4 +115,57 @@ public class OrderLogFundController {
 	public R<OrderLogFund> queryWithdrawAndRecharge(@RequestParam("outOrderId") String outOrderId) {
 		return R.ok(orderLogFundService.queryWithdrawandRecharge(outOrderId,null));
 	}
+
+    /**
+     * 资金操作记录（平台）
+     * @param
+     * @return
+     */
+    //@Inner(value = false)
+    @ApiOperation(value = "资金操作记录（平台）", notes = "资金操作记录（平台")
+    @PostMapping(value = "/plat/page")
+    public NewApiRespDto platFundOperateLog(@RequestBody PlatFundOperateLogReqDto reqDto) {
+        //获取当前登录用户信息
+        WoopayUser woopayUser = SecurityUtils.getUser();
+        if (woopayUser == null || woopayUser.getOrganId() == null || woopayUser.getOrganType() == null) {
+            //登录用户信息未获取到，返回访问权限不足
+            return NewApiRespDto.fail("FAIL","访问权限不足");
+        }
+        String organId = woopayUser.getOrganId();
+        String organType = woopayUser.getOrganType();
+        //商户查询时,只查询商户编号为当前机构编号的数据
+        if (!organType.equals("P")) {
+            //登录的用户不属于平台类型
+            return NewApiRespDto.fail("FAIL","访问权限不足");
+        }
+        reqDto.setBlngSrcTp(organType);
+        reqDto.setBlngSrcId(organId);
+        return NewApiRespDto.success(NewResponseDto.successResp(orderLogFundService.platFundOperateLog(reqDto)));
+    }
+
+    /**
+     * 资金操作记录（资方）
+     * @param
+     * @return
+     */
+    @ApiOperation(value = "资金操作记录（资方）", notes = "资金操作记录（资方）")
+    @PostMapping(value = "/funder/page")
+    public NewApiRespDto fundFundOperateLog(@RequestBody PlatFundOperateLogReqDto reqDto) {
+        //获取当前登录用户信息
+        WoopayUser woopayUser = SecurityUtils.getUser();
+        if (woopayUser == null || woopayUser.getOrganId() == null || woopayUser.getOrganType() == null) {
+            //登录用户信息未获取到，返回访问权限不足
+            return NewApiRespDto.fail("FAIL","访问权限不足");
+        }
+        String organId = woopayUser.getOrganId();
+        String organType = woopayUser.getOrganType();
+        //商户查询时,只查询商户编号为当前机构编号的数据
+        if (!organType.equals("F")) {
+            //登录的用户不属于资方类型
+            return NewApiRespDto.fail("FAIL","访问权限不足");
+        }
+        reqDto.setBlngSrcTp(organType);
+        reqDto.setBlngSrcId(organId);
+        return NewApiRespDto.success(NewResponseDto.successResp(orderLogFundService.platFundOperateLog(reqDto)));
+    }
 }

@@ -159,7 +159,7 @@ public class AcctInfoMainController {
 	}
 
 	/**
-	 * 获取平台账户账簿信息(平台)
+	 * 不可提现余额(商户)
 	 *
 	 * @return
 	 */

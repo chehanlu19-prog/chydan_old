@@ -41,12 +41,14 @@ public class BankAcctBindInfoManager {
         bankAcctBindDto.validateParam();
         // 校验登录用户所属机构
         WoopayUser user = getUser();
-        if (!StringUtils.equals(user.getOrganId(), bankAcctBindDto.getBlngSrcId())) {
+        if (!StringUtils.equals(user.getOrganId(), bankAcctBindDto.getUserId())) {
             throw new AuthValidateException(OrderPayDealError.USER_NO_AUTH);
         }
         BankAcctBindInfo condition = BeanUtils.copyProperties(bankAcctBindDto, BankAcctBindInfo.class);
         condition.setBindType("0");
         condition.setBindStatus("0");
+        condition.setBlngSrcTp(bankAcctBindDto.getUserType());
+        condition.setBlngSrcId(bankAcctBindDto.getUserId());
         List<BankAcctBindInfo> bankAcctBindInfoList = bankAcctBindInfoService.list(Wrappers.query(condition));
 
         List<BankAcctBindRespDto> respDtoList = new ArrayList<>();

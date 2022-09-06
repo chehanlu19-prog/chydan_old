@@ -11,6 +11,8 @@ import com.kuye.chydan.service.order.feign.ChydanAcctFeign;
 import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.AcctBookStatusEnum;
+import com.sunyard.woopay.common.core.dto.NewApiRespDto;
+import com.sunyard.woopay.common.core.dto.NewResponseDto;
 import com.sunyard.woopay.common.core.exception.AuthValidateException;
 import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
 import com.sunyard.woopay.common.core.util.DateUtils;
@@ -28,6 +30,7 @@ import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.data.entity.OrderLogFund;
 import com.sunyard.woopay.service.core.dto.req.PlatWithdrawReqDto;
 import com.sunyard.woopay.service.core.service.BankAcctBindInfoService;
+import com.sunyard.woopay.service.core.service.OrderLogFundService;
 import com.sunyard.woopay.service.core.service.impl.AsynWithdrawService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -35,6 +38,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 import java.math.BigDecimal;
 import java.util.HashMap;
@@ -64,6 +69,9 @@ public class PlatWithdrawManager {
     private ChydanAcctFeign chydanAcctFeign;
 
     @Autowired
+    private OrderLogFundService orderLogFundService;
+
+    @Autowired
     @Qualifier("snowflakeSequence")
     private Sequence sequence;
 
@@ -71,7 +79,7 @@ public class PlatWithdrawManager {
     private AsynWithdrawService asynWithdrawService;
 
     private final StringRedisTemplate stringRedisTemplate;
-    public Rresult platWithdraw(PlatWithdrawReqDto platWithdrawReqDto){
+    public NewApiRespDto platWithdraw(PlatWithdrawReqDto platWithdrawReqDto){
         log.info("平台提现入参:{}",platWithdrawReqDto);
         WoopayUser woopayUser= SecurityUtils.getUser();
         //校验验证码
@@ -80,21 +88,26 @@ public class PlatWithdrawManager {
         String flag=stringRedisTemplate.opsForValue().get(redisKey+woopayUser.getPhone());
         if(StringUtils.isEmpty(flag)){
             log.info("验证码过期！请重新提现");
-            return Rresult.failed("FAIL","验证码过期，提现失败！请重新获取验证码");
+            return NewApiRespDto.fail("FAIL","验证码过期，提现失败！请重新获取验证码");
         }
         if(!flag.equals(platWithdrawReqDto.getSmsCode())){
-            return Rresult.failed("FAIL","验证码错误，提现失败！请输入正确验证码");
+            return NewApiRespDto.fail("FAIL","验证码错误，提现失败！请输入正确验证码");
         }
         stringRedisTemplate.delete(redisKey+woopayUser.getPhone());
         //校验信息源
         Map<String, Object> context=new HashMap<>();
         Rresult reqResult=bizValidate(platWithdrawReqDto,context);
         if(reqResult.isFail()){
-            return reqResult;
+            return NewApiRespDto.fail(NewResponseDto.failureResp(reqResult.getCode(),reqResult.getMsg()));
         }
         //发送提现订单
         Rresult withdrawResult=makeWithdraw(platWithdrawReqDto,context);
-        return withdrawResult;
+        if(reqResult.isFail()){
+            return NewApiRespDto.fail(NewResponseDto.failureResp(withdrawResult.getCode(),withdrawResult.getMsg()));
+        }else {
+            return NewApiRespDto.success(NewResponseDto.successResp(withdrawResult.getMsg()));
+        }
+
     }
 
     /**
@@ -140,10 +153,10 @@ public class PlatWithdrawManager {
 //            return Rresult.failed(SystemError.UNKNOWN_ERROR.getCode(), resp.getMsg());
 //        }
         //TODO 账簿类型需要修改 reqContentDto.getBookType()
-        SingleResponse<BookQueryRespDto> resp = chydanAcctFeign.queryAcctBookById(new BookQueryReqDto(reqContentDto.getBlngSrcId(),reqContentDto.getBlngSrcId(), reqContentDto.getBookType()), SecurityConstants.FROM_IN);
+        SingleResponse<BookQueryRespDto> resp = chydanAcctFeign.queryAcctBookById(new BookQueryReqDto(reqContentDto.getBlngSrcId(),reqContentDto.getBlngSrcTp(), reqContentDto.getBookType()), SecurityConstants.FROM_IN);
         if (!resp.isSuccess() || resp.getData() == null) {
             log.info("调用账户中心服务查询电子账簿信息异常:",resp.getErrMessage());
-            throw new BusinessProcessFailException(SystemError.UNKNOWN_ERROR.getCode(), "");
+            return Rresult.failed(SystemError.UNKNOWN_ERROR.getCode(), resp.getErrMessage());
         }
         BookQueryRespDto bookQueryRespDto = resp.getData();
         log.info("调用账户中心服务查询电子账簿信息{}:",bookQueryRespDto);
@@ -179,8 +192,8 @@ public class PlatWithdrawManager {
         // 组装提现订单
         OrderLogFund orderLogFund = pack(reqContentDto, bookQueryRespDto, coreOrganInfo, bankAcctBindInfo);
         log.info("组装的提现订单参数:[{}]",orderLogFund);
-		OrderLogFundDto orderLogFundDto = BeanUtils.copyProperties(orderLogFund, OrderLogFundDto.class);
-		com.kuye.chydan.common.core.constant.R<Boolean> r = woopayOrderFeign.saveWithdraw(orderLogFundDto);
+//		OrderLogFundDto orderLogFundDto = BeanUtils.copyProperties(orderLogFund, OrderLogFundDto.class);
+        R<Boolean> r = orderLogFundService.saveFundLog(orderLogFund);
 		if (r.isFail() || !r.getData()) {
             log.info("订单服务下单-(提现)失败:{}", r.getMsg());
             return Rresult.failed(SystemError.UNKNOWN_ERROR.getCode(), r.getMsg());
@@ -190,11 +203,12 @@ public class PlatWithdrawManager {
 //        // 下单成功后先去账户中心扣除提现金额
 //        R<AmtTradeAcctRespDto> rr = accountServiceFeign.tradeAcctRecord(amtTradeAcctReqDto, SecurityConstants.FROM_IN);
         //TODO 修改为 先从账簿内做资金划转，可用转冻结
+        //账簿内做资金划转，可用转冻结
         TransElecDto transElecDto=pack(orderLogFund,bookQueryRespDto);
-		com.kuye.chydan.common.core.constant.R rr = woopayOrderFeign.transElecBook(transElecDto, SecurityConstants.FROM_IN);
-		if (rr.isFail()) {
+        SingleResponse rr=chydanAcctFeign.transAcctBooK(transElecDto, SecurityConstants.FROM_IN);
+        if (!rr.isSuccess()) {
             log.info("调账户中心可用余额转冻结-失败");
-            return Rresult.failed(SystemError.UNKNOWN_ERROR.getCode(), "系统异常");
+            return Rresult.failed("ABLE_TO_FREE_FAILD", "调账户中心可用余额转冻结失败,"+rr.getErrMessage());
         }
         // 记账成功更新提现状态
 //        orderLogFund.setAcctStatus("1");
@@ -206,17 +220,6 @@ public class PlatWithdrawManager {
         return Rresult.ok(null,"提现申请已受理");
     }
 
-//    private AmtTradeAcctReqDto pack(OrderLogFund orderLogFund, BookQueryRespDto bookQueryRespDto) {
-//        AmtTradeAcctReqDto condition = new AmtTradeAcctReqDto();
-//        condition.setBlngSrcTp(orderLogFund.getBlngSrcTp());
-//        condition.setBlngSrcId(orderLogFund.getBlngSrcId());
-//        condition.setGalleryId(bookQueryRespDto.getGalleryId());
-//        condition.setBookType(orderLogFund.getBookType());
-//        condition.setTrxScenes(AcctTrxScenesEnum.WITHDRAWAL.getCode());
-//        condition.setOrderId(orderLogFund.getOrderId());
-//        condition.setAcctAmt(orderLogFund.getActionAmt().toString());
-//        return condition;
-//    }
 
     private OrderLogFund pack(PlatWithdrawReqDto reqContentDto, BookQueryRespDto bookQueryRespDto, CoreOrganInfo coreOrganInfo, BankAcctBindInfo bankAcctBindInfo) {
         String orderId = sequence.nextNo();
