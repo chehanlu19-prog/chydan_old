@@ -315,9 +315,9 @@ public class OrderApiController {
 	@NewApiSign
 	@Inner(value = false)
 	@PostMapping("/order/contract/download")
-	public void contractDownload(@RequestBody NewApiReqDto<UserContractDownDto> dto, HttpServletResponse response) {
+	public NewApiRespDto<String> contractDownload(@RequestBody NewApiReqDto<UserContractDownDto> dto) {
 		log.info("合同下载:{}", JSON.toJSON(dto));
-		userContractManager.downloadContract(dto.getContent(),response);
+		return userContractManager.downloadContract(dto.getContent());
 	}
 
 
