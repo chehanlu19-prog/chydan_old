@@ -290,7 +290,7 @@ public class CreateOrderManager {
 		orderInfo.setOutOrderId(outOrderId);
 		orderInfo.setSourceType(reqDto.getSourceType());
 		orderInfo.setSourceId(reqDto.getSourceId());
-		orderInfo.setOrderSource(OrderSourceEnums.ORDER_CHYDAN_APP.getCode());
+		orderInfo.setOrderSource(OrderSourceEnums.ORDER_WECHAT_APP.getCode());
 		orderInfo.setProductCode(ProductCodeEnum.STATIC_CODE.getCode());
 		String subject = orderReqDto.getMerchantInfo().getMerchantName() + orderReqDto.getMerchantInfo().getStoreInfo().getStoreName() + "的商品订单";
 		orderInfo.setSubject(subject);
