@@ -33,6 +33,7 @@ public class SignServiceFactory {
         switch (signType) {
 			case "1" :
 				signService = new SignServiceMD5NoSignKeyImpl();
+				break;
 			case "2" :
 				signService = new SignServiceMD5HasSignKeyImpl();
                 break;
