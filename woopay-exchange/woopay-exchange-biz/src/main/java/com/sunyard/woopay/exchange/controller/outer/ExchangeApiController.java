@@ -7,38 +7,26 @@ import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.NewApiReqDto;
 import com.sunyard.woopay.common.core.dto.NewApiRespDto;
-import com.sunyard.woopay.common.core.util.ParamValidateUtils;
-import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.sign.annotation.ApiSign;
 import com.sunyard.woopay.common.sign.annotation.NewApiSign;
 import com.sunyard.woopay.exchange.dto.AcctRechargeReqContent;
-import com.sunyard.woopay.exchange.dto.AcctWithdrawReqDto;
 import com.sunyard.woopay.exchange.dto.DownloadReconBillReqDto;
 import com.sunyard.woopay.exchange.dto.MessageStatusReqDto;
 import com.sunyard.woopay.exchange.dto.MktAppendReqDto;
 import com.sunyard.woopay.exchange.dto.MktApplyReqDto;
 import com.sunyard.woopay.exchange.dto.MktReleaseReqDto;
-import com.sunyard.woopay.exchange.dto.OrderPayRechargeReqContent;
-import com.sunyard.woopay.exchange.dto.OrderPayRechargeRespContent;
-import com.sunyard.woopay.exchange.dto.PlatAcctTransReqDto;
-import com.sunyard.woopay.exchange.dto.PlatWithdrawReqDto;
 import com.sunyard.woopay.exchange.dto.QueryAcctReqDto;
 import com.sunyard.woopay.exchange.dto.QueryCodeStoreDto;
 import com.sunyard.woopay.exchange.dto.QueryMktAcctReqDto;
 import com.sunyard.woopay.exchange.dto.QuerySubscribeDto;
 import com.sunyard.woopay.exchange.dto.SubscribeReqDto;
 import com.sunyard.woopay.exchange.dto.core.customer.CustomerPhoneUpdReqDto;
-import com.sunyard.woopay.exchange.dto.refund.old.RefundOrderRespDto;
 import com.sunyard.woopay.exchange.manager.CustomerLoginManager;
 import com.sunyard.woopay.exchange.manager.CustomerPhoneManager;
 import com.sunyard.woopay.exchange.manager.MessageManager;
-import com.sunyard.woopay.exchange.manager.NewAcctRechargeManager;
-import com.sunyard.woopay.exchange.manager.PlatAcctTransManager;
-import com.sunyard.woopay.exchange.manager.PlatWithdrawManager;
 import com.sunyard.woopay.exchange.manager.QuerySubscribeManager;
-import com.sunyard.woopay.exchange.manager.RechargeManager;
 import com.sunyard.woopay.exchange.manager.SubscribeManager;
 import com.sunyard.woopay.exchange.manager.UserContractManager;
 import com.sunyard.woopay.exchange.service.AbstractCommonReqService;
@@ -71,15 +59,9 @@ public class ExchangeApiController {
 	private AbstractCommonReqService queryAcctService;
 
 	@Autowired
-	@Qualifier(value = "acctWithdrawService")
-	private AbstractCommonReqService acctWithdrawService;
-
-	@Autowired
 	@Qualifier(value = "downloadBillService")
 	private AbstractCommonReqService downloadBillService;
 
-	@Autowired
-	private RechargeManager rechargeManager;
 
 	@Autowired
 	private SubscribeManager subscribeManager;
@@ -112,16 +94,7 @@ public class ExchangeApiController {
 	private AbstractCommonReqService releaseMktAcctService;
 
 	@Autowired
-	private PlatAcctTransManager platAcctTransManager;
-
-	@Autowired
 	private CustomerPhoneManager customerPhoneManager;
-
-	@Autowired
-	private PlatWithdrawManager platWithdrawManager;
-
-	@Autowired
-	private NewAcctRechargeManager newAcctRechargeManager;
 
 	@Autowired
 	private CustomerLoginManager customerLoginManager;
@@ -171,44 +144,6 @@ public class ExchangeApiController {
 	}
 
 
-	/**
-	 * 提现
-	 *
-	 * @param reqDto
-	 * @return
-	 */
-	@ApiSign
-	@Inner(value = false)
-	@PostMapping(value = "/acct/withdraw")
-	public ApiRespDto<String> acctWithdraw(@RequestBody ApiReqDto<AcctWithdrawReqDto> reqDto) {
-		log.info("提现请求参数:{}", JSON.toJSON(reqDto));
-		if (!StringUtils.equals(reqDto.getContent().getOperatorSource(), "0")) {
-			ParamValidateUtils.throwIllegalParamException("operatorSource");
-		}
-		return acctWithdrawService.service(reqDto);
-	}
-
-	/**
-	 * 订单退款-管理控制台
-	 *
-	 * @param reqDto
-	 * @return
-	 */
-	@ApiOperation(value = "管理控制台提现", notes = "管理控制台提现")
-	@PostMapping(value = "/acct/inner/withdraw")
-	public ApiRespDto<RefundOrderRespDto> acctWithdrawInner(@RequestBody ApiReqDto<AcctWithdrawReqDto> reqDto) {
-		log.info("控制台提现请求参数:{}", JSON.toJSON(reqDto));
-		if (StringUtils.isEmpty(reqDto.getReqDate())) {
-			ParamValidateUtils.throwMissParamException("reqDate");
-		}
-		if (StringUtils.isEmpty(reqDto.getReqTime())) {
-			ParamValidateUtils.throwMissParamException("reqTime");
-		}
-		if (!StringUtils.equals(reqDto.getContent().getOperatorSource(), "1")) {
-			ParamValidateUtils.throwIllegalParamException("operatorSource");
-		}
-		return acctWithdrawService.service(reqDto);
-	}
 
 
 	/**
@@ -225,26 +160,6 @@ public class ExchangeApiController {
 		return downloadBillService.service(reqDto);
 	}
 
-
-	@ApiSign
-	@Inner(value = false)
-	@PostMapping(value = "/order/recharge")
-	public ApiRespDto<OrderPayRechargeRespContent> recharge(@RequestBody ApiReqDto<OrderPayRechargeReqContent> reqDto) {
-		return ApiRespDto.success().build(rechargeManager.service(reqDto));
-	}
-
-	@ApiOperation(value = "管理控制台充值", notes = "管理控制台充值")
-	@PostMapping(value = "/order/inner/recharge")
-	public ApiRespDto<OrderPayRechargeRespContent> rechargeInner(@RequestBody ApiReqDto<OrderPayRechargeReqContent> reqDto) {
-		reqDto.getContent().validateParam();
-		if (StringUtils.isEmpty(reqDto.getReqDate())) {
-			ParamValidateUtils.throwMissParamException("reqDate");
-		}
-		if (StringUtils.isEmpty(reqDto.getReqTime())) {
-			ParamValidateUtils.throwMissParamException("reqTime");
-		}
-		return ApiRespDto.success().build(rechargeManager.service(reqDto));
-	}
 
 	/**
 	 * 营销账簿信息查询
@@ -338,38 +253,6 @@ public class ExchangeApiController {
 		return customerPhoneManager.phoneUpd(reqDto.getContent());
 	}
 
-	/**
-	 * 管理控制台提现_平台
-	 *
-	 * @param reqDto
-	 * @return
-	 */
-	@ApiOperation(value = "管理控制台提现_平台", notes = "管理控制台提现_平台")
-	@PostMapping(value = "/platform/withdraw")
-	public Rresult platWithdrawInner(@RequestBody PlatWithdrawReqDto reqDto) {
-		log.info("控制台提现请求参数:{}", JSON.toJSON(reqDto));
-		return platWithdrawManager.platWithdraw(reqDto);
-	}
-
-	/**
-	 * 管理控制台_平台账簿划转
-	 *
-	 * @param reqDto
-	 * @return
-	 */
-	@ApiOperation(value = "管理控制台_平台账簿划转", notes = "管理控制台_平台账簿划转")
-	@PostMapping(value = "/platform/trans")
-	public Rresult platAcctTrans(@RequestBody PlatAcctTransReqDto reqDto) {
-		log.info("平台账簿划转请求参数:{}", JSON.toJSON(reqDto));
-		return platAcctTransManager.platAcctTrans(reqDto);
-	}
-
-	@ApiOperation(value = "管理控制台充值(新)", notes = "管理控制台充值(新)")
-	@PostMapping(value = "/acct/recharge")
-	public Rresult platAcctRecharge(@RequestBody AcctRechargeReqContent reqDto) {
-		log.info("管理控制台充值入参(新):{}", JSON.toJSON(reqDto));
-		return (newAcctRechargeManager.service(reqDto));
-	}
 
 //	@ApiSign
 //	@Inner(value = false)
