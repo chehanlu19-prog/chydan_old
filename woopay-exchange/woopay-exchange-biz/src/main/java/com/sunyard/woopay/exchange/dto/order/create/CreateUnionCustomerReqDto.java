@@ -27,7 +27,6 @@ import lombok.NoArgsConstructor;
 public class CreateUnionCustomerReqDto implements ApiReqContentDto {
 
 
-	@NotNull
 	@MaxLength(64)
 	private String customerId;
 
