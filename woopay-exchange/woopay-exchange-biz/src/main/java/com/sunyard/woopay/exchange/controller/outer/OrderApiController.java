@@ -13,6 +13,8 @@ import com.sunyard.woopay.common.core.dto.NewApiReqDto;
 import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.sign.annotation.NewApiSign;
+import com.sunyard.woopay.exchange.dto.QueryCustWaitRepayMchInfoReqDto;
+import com.sunyard.woopay.exchange.dto.QueryCustWaitRepayMchInfoRespDto;
 import com.sunyard.woopay.exchange.dto.UserContractDownDto;
 import com.sunyard.woopay.exchange.dto.UserContractQueryReqDto;
 import com.sunyard.woopay.exchange.dto.core.customer.CustomerLoginReqDto;
@@ -46,7 +48,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
 import java.util.List;
 
 /**
@@ -87,6 +88,9 @@ public class OrderApiController {
 	private UserContractManager userContractManager;
 	@Autowired
 	private PaymentWXMananger paymentWXMananger;
+
+	@Autowired
+	private QueryCustWaitRepayMchInfoManager queryCustWaitRepayMchInfoManager;
 
 	/**
 	 * 首款支付结果查询
@@ -350,5 +354,16 @@ public class OrderApiController {
 		log.info("还款微信支付请求参数:{}", JSON.toJSON(reqDto));
 		reqDto.getContent().getDeviceInfo().setIp(request.getRemoteAddr());
 		return paymentWXMananger.repaymentWx(reqDto);
+	}
+
+	/**
+	 * 根据客户待还款订单查询商户信息
+	 */
+	@NewApiSign
+	@Inner(value = false)
+	@PostMapping(value = "cust/waitrepay/mch/query")
+	public NewApiRespDto<QueryCustWaitRepayMchInfoRespDto> queryCustWaitRepayMchInfo(@RequestBody NewApiReqDto<QueryCustWaitRepayMchInfoReqDto> reqDto) {
+		log.info("根据客户待还款订单查询商户信息请求参数:{}", JSON.toJSON(reqDto));
+		return queryCustWaitRepayMchInfoManager.queryCustWaitRepayMchInfo(reqDto.getContent());
 	}
 }

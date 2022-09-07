@@ -36,6 +36,7 @@ public enum BizDealError implements EnumAware {
 	OUT_ORDER_ID_IS_REPEAT("OUT_ORDER_ID_IS_REPEAT","外部订单号重复"),
 	ORDER_NO_ERROR("ORDER_NO_ERROR", "订单信息不存在"),
 	ORDER_QUERY_ERROR("ORDER_NO_ERROR", "订单查询失败"),
+	MCHINFO_QUERY_ERROR("MCHINFO_QUERY_ERROR", "商户ID查询失败"),
 	ORDER_RISK_ERROR("ORDER_RISK_ERROR", "订单风控失败，不能支付"),
 	ORDER_CUSTOMER_ID_ERROR("ORDER_CUSTOMER_ID_ERROR", "还款单的客户号与原支付单的客户号不一致！"),
 	ORDER_REFUND_NO_ERROR("ORDER_REFUND_NO_ERROR", "退款订单信息不存在"),
