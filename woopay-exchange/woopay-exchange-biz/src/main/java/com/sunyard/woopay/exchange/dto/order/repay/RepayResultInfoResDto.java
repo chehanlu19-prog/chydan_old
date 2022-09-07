@@ -32,6 +32,11 @@ public class RepayResultInfoResDto {
     private String sourceType;
 
 	/**
+	 * 产品码
+	 */
+	private String productCode;
+
+	/**
 	 * 订单状态
 	 */
 	private String orderStatus;
