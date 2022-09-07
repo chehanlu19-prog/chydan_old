@@ -11,5 +11,5 @@ import com.sunyard.woopay.exchange.dto.PromotionInfoDto;
 public class ExtendParamInfo {
 
 
-	private PromotionInfoDto promotionInfoDto;
+	private PromotionInfoDto promotionInfo;
 }
