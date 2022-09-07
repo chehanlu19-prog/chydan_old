@@ -18,6 +18,7 @@ package com.sunyard.woopay.service.core.service.impl;
 
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.kuye.chydan.common.core.dto.v2.SingleResponse;
 import com.kuye.chydan.service.channel.dto.request.AcctInfoRespDto;
 import com.kuye.chydan.service.channel.dto.request.UserInfoQueryDto;
 import com.kuye.chydan.service.channel.dto.response.UserInfoQuerResDto;
@@ -26,13 +27,18 @@ import com.kuye.chydan.service.core.dto.req.OrganInfoQueryDto;
 import com.kuye.chydan.service.message.api.feign.ChydanMessageNotifyFeign;
 import com.kuye.chydan.service.message.dto.EventParam;
 import com.kuye.chydan.service.message.dto.MessageNotifyRequestDto;
+import com.kuye.chydan.service.order.dto.account.QueryAcctInfoReq;
+import com.kuye.chydan.service.order.dto.req.account.AcctInfoBookDto;
 import com.kuye.chydan.service.order.dto.req.account.AcctInfoMainBookDto;
 import com.kuye.chydan.service.order.dto.req.account.AcctInfoMainDto;
+import com.kuye.chydan.service.order.feign.ChydanAcctFeign;
 import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.AcctBookTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.constant.enums.OrganTypeEnum;
+import com.sunyard.woopay.common.core.dto.NewApiRespDto;
+import com.sunyard.woopay.common.core.dto.NewResponseDto;
 import com.sunyard.woopay.common.core.exception.AccountException;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
@@ -40,6 +46,7 @@ import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.security.service.WoopayUser;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
+import com.sunyard.woopay.data.entity.AcctInfoElecBook;
 import com.sunyard.woopay.data.entity.AcctInfoMain;
 import com.sunyard.woopay.data.entity.CoreAcqGalleryInfo;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
@@ -83,6 +90,9 @@ public class AcctInfoMainServiceImpl implements AcctInfoMainService {
 	@Autowired(required = false)
 	private ChydanOrderFeign chydanAcctFeign;
 
+	@Autowired
+	private ChydanAcctFeign acctFeign;
+
 	/**
 	 * 不可提现余额--默认值
 	 */
@@ -123,7 +133,7 @@ public class AcctInfoMainServiceImpl implements AcctInfoMainService {
 	public Page<AcctInfoMainBookDto> pageInfo(Page page, AcctInfoMainBookDto acctInfoMainBookDto) {
 		WoopayUser woopayUser = SecurityUtils.getUser();
 		if (!StringUtils.equals(woopayUser.getOrganType(), OrganTypeEnum.PLATFORM.getType())) {
-			acctInfoMainBookDto.setBlngSrcId(SecurityUtils.getUser().getOrganId());
+			acctInfoMainBookDto.setUserId(SecurityUtils.getUser().getOrganId());
 		}
 		com.kuye.chydan.common.core.constant.R<com.kuye.chydan.common.core.constant.Page<AcctInfoMainBookDto>> resultList = chydanAcctFeign.pageAcctInfo(page.getSize(), page.getTotal(), page.getCurrent(), acctInfoMainBookDto);
 		com.kuye.chydan.common.core.constant.Page<AcctInfoMainBookDto> pageList = resultList.getData();
@@ -145,8 +155,8 @@ public class AcctInfoMainServiceImpl implements AcctInfoMainService {
 		if (StringUtils.isEmpty(woopayUser.getOrganId())) {
 			throw new Exception("未配置权限，无权访问");
 		}
-		acctInfoMainBookDto.setBlngSrcId(woopayUser.getOrganId());
-		acctInfoMainBookDto.setBlngSrcTp(woopayUser.getOrganType());
+		acctInfoMainBookDto.setUserId(woopayUser.getOrganId());
+		acctInfoMainBookDto.setUserType(woopayUser.getOrganType());
 		com.kuye.chydan.common.core.constant.R<com.kuye.chydan.common.core.constant.Page<AcctInfoMainBookDto>> resultList = chydanAcctFeign.pageAcctInfo(page.getSize(), page.getTotal(), page.getCurrent(), acctInfoMainBookDto);
 		com.kuye.chydan.common.core.constant.Page<AcctInfoMainBookDto> pageList = resultList.getData();
 		Page<AcctInfoMainBookDto> resultPage = new Page<>(pageList.getCurrent(), pageList.getSize(), pageList.getTotal());
@@ -205,43 +215,39 @@ public class AcctInfoMainServiceImpl implements AcctInfoMainService {
 	}
 
 	@Override
-	public Rresult getDetailPlat() {
+	public NewApiRespDto getDetailPlat() {
 		AcctInfoMainBookDto acctInfoMainBookDto = new AcctInfoMainBookDto();
+		QueryAcctInfoReq queryAcctInfoReq=new QueryAcctInfoReq();
 		Page page = new Page();
 		WoopayUser woopayUser = SecurityUtils.getUser();
 		if (null == woopayUser) {
-			acctInfoMainBookDto.setBlngSrcTp("P");
+			queryAcctInfoReq.setUserType("P");
 		} else {
-			acctInfoMainBookDto.setBlngSrcId(woopayUser.getOrganId());
-			acctInfoMainBookDto.setBlngSrcTp(woopayUser.getOrganType());
+			queryAcctInfoReq.setUserId(woopayUser.getOrganId());
+			queryAcctInfoReq.setUserType(woopayUser.getOrganType());
 		}
 		//调核心接口查询有那些通道编号
 		List<CoreAcqGalleryInfo> listGallery = coreAcqGalleryInfoService.selectGalleryInfos();
-//		if(listGallery.size()==1){
-//			throw new BusinessProcessFailException(ReconBizDealError.RE_ORDER_RECON_QUERY_DATA_FAILD);
-//		}
-		com.kuye.chydan.common.core.constant.R<com.kuye.chydan.common.core.constant.Page<AcctInfoMainBookDto>> resultList = chydanAcctFeign.pageAcctInfo(page.getSize(), page.getTotal(), page.getCurrent(), acctInfoMainBookDto);
-		com.kuye.chydan.common.core.constant.Page<AcctInfoMainBookDto> pageList = resultList.getData();
-		Page<AcctInfoMainBookDto> resultPage = new Page<>(pageList.getCurrent(), pageList.getSize(), pageList.getTotal());
-		resultPage.setRecords(pageList.getRecords());
-		List<AcctInfoMainBookDto> list = resultPage.getRecords();
-		;
+
+		SingleResponse<List<AcctInfoMainDto>> acctResult=acctFeign.listAccts(queryAcctInfoReq,SecurityConstants.FROM_IN);
+		List<AcctInfoMainDto> list=acctResult.getData();
 		for (int i = 0; i < list.size(); i++) {
 			for (CoreAcqGalleryInfo coreAcqGalleryInfo : listGallery) {
 				if (coreAcqGalleryInfo.getGalleryId().equals(list.get(i).getGalleryId())) {
 					list.get(i).setGalleryName(coreAcqGalleryInfo.getGalleryName());
 				}
 			}
-			com.kuye.chydan.common.core.constant.R<List<AcctInfoMainBookDto>> result = chydanAcctFeign.pageInfoBook(list.get(i).getAcctNo());
-			List<AcctInfoMainBookDto> bookList = result.getData();
-			list.get(i).setChildren(bookList);
+			queryAcctInfoReq.setAcctNo(list.get(i).getAcctNo());
+			SingleResponse<List<AcctInfoBookDto>> result=acctFeign.listBooks(queryAcctInfoReq,SecurityConstants.FROM_IN);
+			List<AcctInfoBookDto> bookList = result.getData();
+			list.get(i).setBooks(bookList);
 		}
-		return Rresult.ok(list);
+		return NewApiRespDto.success(NewResponseDto.successResp(list));
 	}
 
 	@Override
 	public Rresult nonWithdraw(AcctInfoMainDto acctInfoMain) {
-		log.info("商户更改不可提现余额：", acctInfoMain.getNonWithdrawAmt());
+		log.info("商户更改不可提现余额：", acctInfoMain.getWithdrawLimitAmt());
 		if (StringUtils.isEmpty(acctInfoMain.getAcctNo())) {
 			return Rresult.failed("FAIL", "账户号不能为空");
 		}
@@ -250,17 +256,17 @@ public class AcctInfoMainServiceImpl implements AcctInfoMainService {
 		//查询账户信息
 		AcctInfoMainDto info = chydanAcctFeign.getByAcctNo(acctInfoMain.getAcctNo()).getData();
 		//更改的不可提现余额值
-		BigDecimal actionAmt = acctInfoMain.getNonWithdrawAmt();
+		BigDecimal actionAmt = acctInfoMain.getWithdrawLimitAmt();
 		com.kuye.chydan.common.core.constant.R result = chydanAcctFeign.updateAcct(acctInfoMain);
 		if (result.isSuccess()) {
 			//查询商户信息
-			R<CoreOrganInfo> r = coreInnerInvokeManager.queryOrgInfoByCondition(new OrganInfoQueryDto(info.getBlngSrcTp(), info.getBlngSrcId()));
+			R<CoreOrganInfo> r = coreInnerInvokeManager.queryOrgInfoByCondition(new OrganInfoQueryDto(info.getUserType(), info.getUserId()));
 			log.info("查询商户信息出参{}", r.getData());
 			CoreOrganInfo coreOrganInfo = r.getData();
-			if (actionAmt.compareTo(info.getNonWithdrawAmt()) == -1) {
+			if (actionAmt.compareTo(info.getWithdrawLimitAmt()) == -1) {
 				//调低的时候/调整到某一风险值，配置保存后，邮件预警，通知到相关责任人。
 				log.info("调低的时候/调整到某一风险值，配置保存后，邮件预警，通知到相关责任人。");
-				sendWarnNonWithd(info.getNonWithdrawAmt(), coreOrganInfo, acctInfoMain.getNonWithdrawAmt(), woopayUser.getUsername());
+				sendWarnNonWithd(info.getWithdrawLimitAmt(), coreOrganInfo, acctInfoMain.getWithdrawLimitAmt(), woopayUser.getUsername());
 			}
 			return Rresult.ok();
 		} else {

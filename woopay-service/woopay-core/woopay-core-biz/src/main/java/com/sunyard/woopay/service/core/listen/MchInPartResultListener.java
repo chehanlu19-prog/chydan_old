@@ -70,8 +70,8 @@ public class MchInPartResultListener {
 			AcctInfoMainDto acctInfoMain = r.getData();
 			// 查询进件用户，并校验是否已经完成进件状态更新
 			QueryWrapper queryWrapper = new QueryWrapper();
-			queryWrapper.eq("blng_src_id", acctInfoMain.getBlngSrcId());
-			queryWrapper.eq("blng_src_tp", acctInfoMain.getBlngSrcTp());
+			queryWrapper.eq("blng_src_id", acctInfoMain.getUserId());
+			queryWrapper.eq("blng_src_tp", acctInfoMain.getUserType());
 			queryWrapper.eq("gallery_id", acctInfoMain.getGalleryId());
 			queryWrapper.eq("apply_type", AcctOpenProcessEnum.INTO_PIECE_APPLY.getCode());
 			queryWrapper.eq("deleted_flag", DeletedFlagEnum.DEFAULT.getCode());

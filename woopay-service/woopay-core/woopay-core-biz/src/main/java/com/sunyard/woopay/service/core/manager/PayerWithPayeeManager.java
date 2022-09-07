@@ -2,9 +2,16 @@ package com.sunyard.woopay.service.core.manager;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.kuye.chydan.common.core.constant.R;
+import com.kuye.chydan.common.core.dto.v2.SingleResponse;
 import com.kuye.chydan.common.core.util.BeanUtils;
+import com.kuye.chydan.service.order.dto.account.QueryAcctInfoReq;
+import com.kuye.chydan.service.order.dto.req.account.AcctInfoBookDto;
 import com.kuye.chydan.service.order.dto.req.account.AcctInfoMainDto;
+import com.kuye.chydan.service.order.feign.ChydanAcctFeign;
 import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
+import com.sunyard.woopay.common.core.constant.SecurityConstants;
+import com.sunyard.woopay.common.core.dto.NewApiRespDto;
+import com.sunyard.woopay.common.core.dto.NewResponseDto;
 import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.data.entity.AcctInfoElecBook;
@@ -43,7 +50,7 @@ public class PayerWithPayeeManager {
 	private BankAcctBindInfoService bankAcctBindInfoService;
 
 	@Autowired(required = false)
-	private ChydanOrderFeign orderFeign;
+	private ChydanAcctFeign chydanAcctFeign;
 
 	/**
 	 * 平台提现，根据organId和通道号获取收付款人信息
@@ -52,7 +59,7 @@ public class PayerWithPayeeManager {
 	 * @param dto
 	 * @return
 	 */
-	public Rresult getPayee(PayeeAndPayerReqDto dto) {
+	public NewApiRespDto getPayee(PayeeAndPayerReqDto dto) {
 
 		//定义返回的data格式
 		List<PayeeAndPayeeRespDto> payers = new ArrayList<>();
@@ -66,26 +73,29 @@ public class PayerWithPayeeManager {
 		if (StringUtils.isNotEmpty(dto.getGalleryId())) {
 			acctInfoMainQueryWrapper.eq("GALLERY_ID", dto.getGalleryId());
 		}
-//		AcctInfoMain acctInfoMain = acctInfoMainService.getOne(acctInfoMainQueryWrapper);
+		QueryAcctInfoReq queryAcctInfoReq=new QueryAcctInfoReq();
 		if (StringUtils.isNotEmpty(dto.getGalleryId())) {
-			com.kuye.chydan.common.core.constant.R<AcctInfoMainDto> r = orderFeign.findOneAcct(dto.getOrganId(), "", dto.getGalleryId(), "");
-			acctInfoMain = BeanUtils.copyProperties(r.getData(),AcctInfoMain.class);
+			queryAcctInfoReq.setGalleryId(dto.getGalleryId());
+			queryAcctInfoReq.setUserId(dto.getOrganId());
 		} else {
-			com.kuye.chydan.common.core.constant.R<AcctInfoMainDto> r = orderFeign.findOneAcct(dto.getOrganId(), "", "", "");
-			acctInfoMain = BeanUtils.copyProperties(r.getData(),AcctInfoMain.class);
+			queryAcctInfoReq.setUserId(dto.getOrganId());
 		}
+		SingleResponse<List<AcctInfoMainDto>> acctResult=chydanAcctFeign.listAccts(queryAcctInfoReq, SecurityConstants.FROM_IN);
+		if(acctResult.getData().size()==0||acctResult.getData()==null){
+			return NewApiRespDto.success(NewResponseDto.successResp(payers));
+		}
+		List<AcctInfoMainDto> list=acctResult.getData();
+		acctInfoMain = BeanUtils.copyProperties(list.get(0),AcctInfoMain.class);
 
-		//根据acctInfoMain的ACCT_NO查 acct_info_elec_book表
 
-//		QueryWrapper<AcctInfoElecBook> acctInfoElecBookQueryWrapper = new QueryWrapper<>();
-//
-//		acctInfoElecBookQueryWrapper.eq("ACCT_NO", acctInfoMain.getAcctNo());
-
-//		List<AcctInfoElecBook> acctInfoElecBooks = acctInfoElecBookService.list(acctInfoElecBookQueryWrapper);
-		R<List<com.kuye.chydan.service.order.dto.req.account.AcctInfoElecBook>> resultBooks = orderFeign.listBooks(acctInfoMain.getAcctNo(), "");
 //		List<AcctInfoElecBook> acctInfoElecBooks = resultBooks.getData();
-		List<com.kuye.chydan.service.order.dto.req.account.AcctInfoElecBook> acctInfoElecBooks = resultBooks.getData();
-		for (com.kuye.chydan.service.order.dto.req.account.AcctInfoElecBook acctInfoElecBook : acctInfoElecBooks) {
+		queryAcctInfoReq.setAcctNo(acctInfoMain.getAcctNo());
+		SingleResponse<List<AcctInfoBookDto>> bookResult=chydanAcctFeign.listBooks(queryAcctInfoReq, SecurityConstants.FROM_IN);
+		if(bookResult.getData().size()==0||bookResult.getData()==null){
+			return NewApiRespDto.success(NewResponseDto.successResp(payers));
+		}
+		List<AcctInfoBookDto> acctInfoBookDtos=bookResult.getData();
+		for (AcctInfoBookDto acctInfoElecBook : acctInfoBookDtos) {
 
 			PayeeAndPayeeRespDto payeeAndPayeeRespDto = PayeeAndPayeeRespDto.build(acctInfoElecBook.getBookNo(), acctInfoElecBook.getBookName());
 			payers.add(payeeAndPayeeRespDto);
@@ -96,8 +106,8 @@ public class PayerWithPayeeManager {
 		QueryWrapper<BankAcctBindInfo> bankAcctBindInfoQueryWrapper = new QueryWrapper<>();
 		bankAcctBindInfoQueryWrapper.eq("blng_src_id", dto.getOrganId());
 
-		List<BankAcctBindInfo> list = bankAcctBindInfoService.list(bankAcctBindInfoQueryWrapper);
-		for (BankAcctBindInfo bankAcctBindInfo : list) {
+		List<BankAcctBindInfo> lists = bankAcctBindInfoService.list(bankAcctBindInfoQueryWrapper);
+		for (BankAcctBindInfo bankAcctBindInfo : lists) {
 			String bankName = bankAcctBindInfo.getBankName();
 			if (bankAcctBindInfo.getBankAcctNo().length() > 4) {
 
@@ -106,10 +116,7 @@ public class PayerWithPayeeManager {
 			PayeeAndPayeeRespDto payeeAndPayeeRespDto = PayeeAndPayeeRespDto.build(bankAcctBindInfo.getBindLogId(), bankName);
 			payers.add(payeeAndPayeeRespDto);
 		}
-
 		log.info("根据机构号查询收付款方信息,结果为{}", payers);
-
-
-		return Rresult.ok(payers);
+		return NewApiRespDto.success(NewResponseDto.successResp(payers));
 	}
 }

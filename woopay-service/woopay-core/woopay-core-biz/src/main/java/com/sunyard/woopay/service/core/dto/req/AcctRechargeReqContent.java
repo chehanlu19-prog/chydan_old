@@ -28,7 +28,7 @@ public class AcctRechargeReqContent {
     @NotNull
     @RangeValues({"P", "M", "F"})
     @ApiModelProperty(value = "所属源类型")
-    private String blngSrcTp;
+    private String organType;
 
     /**
      * 所属源编号
@@ -38,7 +38,7 @@ public class AcctRechargeReqContent {
     @NotContainChinese
     @NotContainSpecialChar
     @ApiModelProperty(value = "所属源编号")
-    private String blngSrcId;
+    private String organId;
 
     /**
      * 账户编号
@@ -52,8 +52,7 @@ public class AcctRechargeReqContent {
      * 账簿类型
      */
     @NotNull
-    @RangeValues({"01", "02", "03", "04", "05"})
-    @ApiModelProperty(value = "电子账簿类型:01-收款账簿 02-退款备付金账簿 03-营销账簿 04-服务费账簿 05-资金账簿")
+    @ApiModelProperty(value = "电子账簿类型")
     private String bookType;
 
     /**

@@ -21,6 +21,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.kuye.chydan.service.order.dto.req.account.AcctInfoMainBookDto;
 import com.kuye.chydan.service.order.dto.req.account.AcctInfoMainDto;
 import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
+import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.log.annotation.SysLog;
@@ -147,14 +148,14 @@ public class AcctInfoMainController {
 	}
 
 	/**
-	 * 获取平台账户账簿信息(平台)
+	 * 获取账户账簿信息
 	 *
 	 * @return
 	 */
 //    @Inner(value = false)
-	@ApiOperation(value = "获取平台账户账簿信息(平台)", notes = "获取平台账户账簿信息(平台)")
-	@GetMapping("/plat/getDetail")
-	public Rresult queryPlatAcct() {
+	@ApiOperation(value = "获取账户账簿信息", notes = "获取平台账户账簿信息")
+	@GetMapping("/getDetail")
+	public NewApiRespDto queryPlatAcct() {
 		return acctInfoMainService.getDetailPlat();
 	}
 

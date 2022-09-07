@@ -7,14 +7,14 @@ import lombok.Data;
 
 
 /**
- * @Description 平台提现
+ * @Description 平台/资方/商户管理端提现
  * @Author : hwx
  * @Date : 2022/05/24 16：18
  * @Version : 1.0
  */
 @Data
-@ApiModel(value = "平台提现请求业务参数")
-public class PlatWithdrawReqDto {
+@ApiModel(value = "平台/资方/商户管理端提现请求业务参数")
+public class WithdrawReqDto {
 
     /**
      * 外部提现订单号
@@ -31,7 +31,7 @@ public class PlatWithdrawReqDto {
     @NotNull
     @RangeValues({"P", "M", "F"})
     @ApiModelProperty(value = "所属源类型")
-    private String blngSrcTp;
+    private String organType;
 
     /**
      * 所属源编号
@@ -41,7 +41,7 @@ public class PlatWithdrawReqDto {
     @NotContainChinese
     @NotContainSpecialChar
     @ApiModelProperty(value = "所属源编号")
-    private String blngSrcId;
+    private String organId;
 
     /**
      * 账户编号

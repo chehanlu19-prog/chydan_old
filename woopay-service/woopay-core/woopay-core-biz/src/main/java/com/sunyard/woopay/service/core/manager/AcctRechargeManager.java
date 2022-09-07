@@ -6,9 +6,6 @@ import com.kuye.chydan.service.channel.dto.request.RechargeDto;
 import com.kuye.chydan.service.channel.dto.response.RechargeResDto;
 import com.kuye.chydan.service.channel.feign.ChydanCpcnServiceFeign;
 import com.kuye.chydan.service.core.dto.req.CapitalLogCreateReqDto;
-import com.kuye.chydan.service.order.dto.OrderLogFundDto;
-import com.kuye.chydan.service.order.dto.req.GalleryCreateReqDto;
-import com.kuye.chydan.service.order.dto.req.GalleryLogUpdateReqDto;
 import com.kuye.chydan.service.order.dto.resp.GalleryCreateRespDto;
 import com.kuye.chydan.service.order.feign.ChydanAcctFeign;
 import com.kuye.chydan.service.order.dto.req.account.ElecBookPo;
@@ -29,7 +26,6 @@ import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.builder.OrderLogFundBuilder;
 import com.sunyard.woopay.data.entity.CapitalLogGallery;
 import com.sunyard.woopay.data.entity.OrderLogFund;
-import com.sunyard.woopay.service.core.builder.GalleryCreateReqDtoBuilder;
 import com.sunyard.woopay.service.core.dto.CapitallogCreateReqDtoBuilder;
 import com.sunyard.woopay.service.core.dto.req.AcctRechargeReqContent;
 import com.sunyard.woopay.service.core.dto.resp.OrderPayRechargeRespContent;
@@ -48,7 +44,7 @@ import java.math.BigDecimal;
  */
 @Slf4j
 @Service
-public class PlatAcctRechargeManager {
+public class AcctRechargeManager {
 
     @Autowired(required = false)
     private ChydanOrderFeign woopayOrderFeign;
@@ -76,12 +72,12 @@ public class PlatAcctRechargeManager {
      * @param reqDto
      * @return
      */
-    public NewApiRespDto<OrderPayRechargeRespContent> rechargePlat(AcctRechargeReqContent reqDto) {
+    public NewApiRespDto<OrderPayRechargeRespContent> recharge(AcctRechargeReqContent reqDto) {
             // 管理端发起需获取当前用户信息
-            WoopayUser user = getUser();
-            // 存入
-            reqDto.setOperatorId(user.getId().toString());
-            reqDto.setOperatorName(user.getUsername());
+        WoopayUser user = getUser();
+        // 存入
+        reqDto.setOperatorId(user.getId().toString());
+        reqDto.setOperatorName(user.getUsername());
 //        }
         // 根据账户号+账簿类型查询电子账簿
         ElecBookPo elecBookPo = queryAndValidate(reqDto.getAcctNo(), reqDto.getBookType());
@@ -91,7 +87,7 @@ public class PlatAcctRechargeManager {
         OrderLogFund orderLogFund = packOrderLog(reqDto, elecBookPo);
         //入参转化
 //		OrderLogFundDto orderLogFundReqDto = BeanUtils.copyProperties(orderLogFund, OrderLogFundDto.class);
-        log.info("资方充值订单流水：{}",orderLogFund);
+        log.info("充值订单流水：{}",orderLogFund);
         R<Boolean> r = orderLogFundService.saveFundLog(orderLogFund);
         if (r.isFail()|| !r.getData()) {
 //            throw new BusinessProcessFailException(OrderPayDealError.ORDER_RECORD_FAIL.getCode(), r.getMsg());
@@ -171,8 +167,8 @@ public class PlatAcctRechargeManager {
                 .actionType("0")
                 .requestDate(DateUtils.getDate())
                 .requestTime(DateUtils.getTime())
-                .blngSrcTp(content.getBlngSrcTp())
-                .blngSrcId(content.getBlngSrcId())
+                .blngSrcTp(content.getOrganType())
+                .blngSrcId(content.getOrganId())
                 .acctNo(content.getAcctNo())
                 .bookType(content.getBookType())
                 .bookNo(elecBookPo.getBookNo())
@@ -189,11 +185,11 @@ public class PlatAcctRechargeManager {
     }
 
     private void validateBlngSrc(ElecBookPo elecBookPo, AcctRechargeReqContent content) {
-        if (!StringUtils.equals(elecBookPo.getBlngSrcTp(), content.getBlngSrcTp())) {
-            ParamValidateUtils.throwIllegalParamException("blngSrcTp");
+        if (!StringUtils.equals(elecBookPo.getBlngSrcTp(), content.getOrganType())) {
+            ParamValidateUtils.throwIllegalParamException("organType");
         }
-        if (!StringUtils.equals(elecBookPo.getBlngSrcId(), content.getBlngSrcId())) {
-            ParamValidateUtils.throwIllegalParamException("blngSrcId");
+        if (!StringUtils.equals(elecBookPo.getBlngSrcId(), content.getOrganId())) {
+            ParamValidateUtils.throwIllegalParamException("organId");
         }
     }
 

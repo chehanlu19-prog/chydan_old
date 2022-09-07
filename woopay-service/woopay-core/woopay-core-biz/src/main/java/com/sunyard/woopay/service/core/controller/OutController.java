@@ -3,6 +3,7 @@ package com.sunyard.woopay.service.core.controller;
 import com.alibaba.fastjson.JSON;
 import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.core.util.Rresult;
+import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.service.core.dto.req.*;
 import com.sunyard.woopay.service.core.manager.*;
 import io.swagger.annotations.Api;
@@ -36,10 +37,10 @@ public class OutController {
 	private PayerWithPayeeManager payerWithPayeeManager;
 
 	@Autowired
-	private PlatWithdrawManager platWithdrawManager;
+	private AcctWithdrawManager acctWithdrawManager;
 
 	@Autowired
-	private PlatAcctRechargeManager platAcctRechargeManager;
+	private AcctRechargeManager acctRechargeManager;
 
 	@Autowired
 	private PlatAcctTransManager platAcctTransManager;
@@ -59,30 +60,30 @@ public class OutController {
 	}
 
 	/**
-	 * 平台提现,获取收款方和付款方信息
+	 * 提现,获取收款方和付款方信息
 	 *
 	 * @param dto
 	 * @return
 	 */
-	@ApiOperation(value = "平台提现,获取收款方和付款方信息", notes = "平台提现,获取收款方和付款方信息")
+	@ApiOperation(value = "提现,获取收款方和付款方信息", notes = "提现,获取收款方和付款方信息")
 	@PostMapping("/getBookNoAndBankList")
-	public Rresult getPayerWithPayee(@RequestBody PayeeAndPayerReqDto dto) {
+	public NewApiRespDto getPayerWithPayee(@RequestBody PayeeAndPayerReqDto dto) {
 		log.info("查询收款方和付款方信息,入参信息:{}", dto);
 		return payerWithPayeeManager.getPayee(dto);
 
 	}
 
 	/**
-	 * 管理控制台提现_平台
+	 * 管理控制台提现_平台/资方/商户
 	 *
 	 * @param reqDto
 	 * @return
 	 */
-	@ApiOperation(value = "管理控制台提现_平台", notes = "管理控制台提现_平台")
+	@ApiOperation(value = "管理控制台提现_平台/资方/商户", notes = "管理控制台提现_平台/资方/商户")
 	@PostMapping(value = "/platform/withdraw")
-	public NewApiRespDto platWithdrawInner(@RequestBody PlatWithdrawReqDto reqDto) {
+	public NewApiRespDto platWithdrawInner(@RequestBody WithdrawReqDto reqDto) {
 		log.info("控制台提现请求参数:{}", JSON.toJSON(reqDto));
-		return platWithdrawManager.platWithdraw(reqDto);
+		return acctWithdrawManager.withdraw(reqDto);
 	}
 
 	/**
@@ -102,6 +103,6 @@ public class OutController {
 	@PostMapping(value = "/acct/recharge")
 	public NewApiRespDto platAcctRecharge(@RequestBody AcctRechargeReqContent reqDto) {
 		log.info("管理控制台充值入参(新):{}", JSON.toJSON(reqDto));
-		return (platAcctRechargeManager.rechargePlat(reqDto));
+		return (acctRechargeManager.recharge(reqDto));
 	}
 }

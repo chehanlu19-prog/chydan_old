@@ -22,6 +22,7 @@ import com.kuye.chydan.common.core.constant.R;
 import com.kuye.chydan.service.channel.dto.request.AcctInfoRespDto;
 import com.kuye.chydan.service.order.dto.req.account.AcctInfoMainBookDto;
 import com.kuye.chydan.service.order.dto.req.account.AcctInfoMainDto;
+import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.data.entity.AcctInfoMain;
 
@@ -48,7 +49,7 @@ public interface AcctInfoMainService {
 
 	com.sunyard.woopay.common.core.util.R<AcctInfoRespDto> queryAcctBanlance(String outUserId);
 
-    Rresult getDetailPlat();
+    NewApiRespDto getDetailPlat();
 
     Rresult nonWithdraw(AcctInfoMainDto acctInfoMain);
 
