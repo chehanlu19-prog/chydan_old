@@ -31,16 +31,17 @@ public class CreateUnionCustomerReqDto implements ApiReqContentDto {
 	private String customerId;
 
 	/**
-	 * 商户备用字段
+	 * 用户额外信息
 	 */
 	@Validated
-	@ApiModelProperty(value = "商户备用字段")
-	private MerchantRemarkDto merchantRemark;
+	@ApiModelProperty(value = "用户额外信息")
+	private CreateUnionMerchantRemarkDto customerRemark;
 
 	@Override
 	public void validateParam() {
 		ParamValidateUtils.validate(this);
-		if (merchantRemark != null && merchantRemark.getMbrInfo() != null && merchantRemark.getMbrInfo().getMbrPhn() != null && merchantRemark.getMbrInfo().getMbrPhn() != "" && !(RegularUtil.regularEx(Regulars.regEx5, merchantRemark.getMbrInfo().getMbrPhn()))) {
+		if (customerRemark != null && customerRemark.getMbrInfo() != null && customerRemark.getMbrInfo().getMbrPhn() != null
+				&& customerRemark.getMbrInfo().getMbrPhn() != "" && !(RegularUtil.regularEx(Regulars.regEx5, customerRemark.getMbrInfo().getMbrPhn()))) {
 			throw new ParamValidateMissException(ParamValidateError.MOBILE_NUMBER_ERROR);
 		}
 	}

@@ -350,8 +350,8 @@ public class CreateOrderManager {
 		}
 		CustomerInfo customerInfo = new CustomerInfo();
 		customerInfo.setCustomerId(orderReqDto.getCustomerInfo().getCustomerId());
-		if (orderReqDto.getCustomerInfo().getMerchantRemark() != null) {
-			customerInfo.setUserRemark(JSONObject.parseObject(JSONObject.toJSONString(orderReqDto.getCustomerInfo().getMerchantRemark())));
+		if (orderReqDto.getCustomerInfo().getCustomerRemark() != null) {
+			customerInfo.setUserRemark(JSONObject.parseObject(JSONObject.toJSONString(orderReqDto.getCustomerInfo().getCustomerRemark())));
 		}
 
 		if (!CollectionUtils.isEmpty(orderReqDto.getGoodInfoList())) {
