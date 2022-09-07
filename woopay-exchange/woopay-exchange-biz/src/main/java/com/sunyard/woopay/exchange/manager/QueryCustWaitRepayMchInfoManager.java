@@ -32,13 +32,10 @@ public class QueryCustWaitRepayMchInfoManager {
 		log.info("校验参数");
 		reqDto.validateParam();
 		QueryCustWaitRepayMchInfoRespDto queryCustWaitRepayMchInfoRespDto = new QueryCustWaitRepayMchInfoRespDto();
-		NewResponseDto newResponseDto = new NewResponseDto();
 		//查询订单信息
 		SingleResponse<QueryCustWaitRepayMchInfoResp> resDto = chydanOrderFeign.queryCustWaitRepayMchInfo(QueryCustWaitRepayMchInfoReq.build(reqDto.getUserId()));
-		if(null == resDto){
-			newResponseDto.setCode(BizDealError.MCHINFO_QUERY_ERROR.getCode());
-			newResponseDto.setMsg(BizDealError.MCHINFO_QUERY_ERROR.getMsg());
-			return NewApiRespDto.fail(newResponseDto);
+		if(!resDto.isSuccess() || null == resDto){
+			return NewApiRespDto.success(NewResponseDto.successResp(null));
 		}
 		QueryCustWaitRepayMchInfoResp QueryCustWaitRepayMchInfoResp = resDto.getData();
 		if(!QueryCustWaitRepayMchInfoResp.getMerchantInfos().isEmpty()){
