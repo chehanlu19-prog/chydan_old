@@ -21,4 +21,6 @@ public class CustNameResultDto {
 
 	@ApiModelProperty(value = "手机号")
 	private String phoneNumber;
+
+	private String idName;
 }
