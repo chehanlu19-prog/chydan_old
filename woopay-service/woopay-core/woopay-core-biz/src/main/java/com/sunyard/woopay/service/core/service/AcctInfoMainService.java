@@ -49,7 +49,7 @@ public interface AcctInfoMainService {
 
 	com.sunyard.woopay.common.core.util.R<AcctInfoRespDto> queryAcctBanlance(String outUserId);
 
-    NewApiRespDto getDetailPlat();
+    NewApiRespDto getDetailAcct();
 
     Rresult nonWithdraw(AcctInfoMainDto acctInfoMain);
 

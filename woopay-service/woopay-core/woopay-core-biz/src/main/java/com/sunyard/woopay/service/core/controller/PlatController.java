@@ -5,16 +5,14 @@ import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.service.core.dto.req.*;
 import com.sunyard.woopay.service.core.manager.*;
+import com.sunyard.woopay.service.core.service.AcctInfoMainService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * @author ：hwx
@@ -44,6 +42,9 @@ public class PlatController {
 
 	@Autowired
 	private PlatAcctTransManager platAcctTransManager;
+
+	@Autowired
+	private AcctInfoMainService acctInfoMainService;
 
 	/**
 	 * 发送短信验证码
@@ -106,5 +107,16 @@ public class PlatController {
 	public NewApiRespDto platAcctRecharge(@RequestBody AcctRechargeReqContent reqDto) {
 		log.info("管理控制台充值入参(新):{}", JSON.toJSON(reqDto));
 		return (acctRechargeManager.recharge(reqDto));
+	}
+
+	/**
+	 * 获取账户账簿信息
+	 *
+	 * @return
+	 */
+	@ApiOperation(value = "获取账户账簿信息", notes = "获取账户账簿信息")
+	@GetMapping("/getDetail")
+	public NewApiRespDto queryPlatAcct() {
+		return acctInfoMainService.getDetailAcct();
 	}
 }

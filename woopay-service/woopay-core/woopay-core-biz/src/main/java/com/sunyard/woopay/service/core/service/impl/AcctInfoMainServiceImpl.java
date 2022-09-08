@@ -60,6 +60,7 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -215,8 +216,7 @@ public class AcctInfoMainServiceImpl implements AcctInfoMainService {
 	}
 
 	@Override
-	public NewApiRespDto getDetailPlat() {
-		AcctInfoMainBookDto acctInfoMainBookDto = new AcctInfoMainBookDto();
+	public NewApiRespDto getDetailAcct() {
 		QueryAcctInfoReq queryAcctInfoReq=new QueryAcctInfoReq();
 		Page page = new Page();
 		WoopayUser woopayUser = SecurityUtils.getUser();
@@ -230,6 +230,9 @@ public class AcctInfoMainServiceImpl implements AcctInfoMainService {
 		List<CoreAcqGalleryInfo> listGallery = coreAcqGalleryInfoService.selectGalleryInfos();
 
 		SingleResponse<List<AcctInfoMainDto>> acctResult=acctFeign.listAccts(queryAcctInfoReq,SecurityConstants.FROM_IN);
+		if(!acctResult.isSuccess()||acctResult.getData().size()==0){
+			NewApiRespDto.success(NewResponseDto.successResp(new ArrayList<>()));
+		}
 		List<AcctInfoMainDto> list=acctResult.getData();
 		for (int i = 0; i < list.size(); i++) {
 			for (CoreAcqGalleryInfo coreAcqGalleryInfo : listGallery) {

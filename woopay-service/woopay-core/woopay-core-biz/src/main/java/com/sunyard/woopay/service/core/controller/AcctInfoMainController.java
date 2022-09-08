@@ -156,7 +156,7 @@ public class AcctInfoMainController {
 	@ApiOperation(value = "获取账户账簿信息", notes = "获取账户账簿信息")
 	@GetMapping("/getDetail")
 	public NewApiRespDto queryPlatAcct() {
-		return acctInfoMainService.getDetailPlat();
+		return acctInfoMainService.getDetailAcct();
 	}
 
 	/**
