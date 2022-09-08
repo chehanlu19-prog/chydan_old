@@ -5,7 +5,7 @@ import com.kuye.chydan.common.core.constant.Page;
 import com.kuye.chydan.service.order.dto.resp.contract.QueryContractRespDto;
 import com.kuye.chydan.service.order.dto.resp.orderbizinfo.FullPayQueryRespDto;
 import com.alibaba.fastjson.JSONObject;
-import com.kuye.chydan.service.order.dto.resp.orderbizinfo.PayingQueryOrderRespDto;
+import com.kuye.chydan.service.order.dto.resp.orderbizinfo.OrderInfoListRespDto;
 import com.kuye.chydan.service.order.dto.resp.orderbizinfo.QueryByAppRespDto;
 import com.kuye.chydan.service.order.dto.resp.repay.CreateOverdueRepayRespDto;
 import com.kuye.chydan.service.order.dto.resp.repay.CreateRepayRespDto;
@@ -187,7 +187,7 @@ public class OrderApiController {
 	@NewApiSign
 	@Inner(value = false)
 	@PostMapping("/order/pay/paging/query")
-	public NewApiRespDto<List<PayingQueryOrderRespDto.OrderInfoList>> payingQuery(@RequestBody NewApiReqDto<PayingQueryOrderReqDto> dto) {
+	public NewApiRespDto<List<OrderInfoListRespDto>> payingQuery(@RequestBody NewApiReqDto<PayingQueryOrderReqDto> dto) {
 		log.info("用户订单列表查询:{}", JSON.toJSON(dto));
 		return payingQueryManager.payingQuery(dto.getContent());
 	}

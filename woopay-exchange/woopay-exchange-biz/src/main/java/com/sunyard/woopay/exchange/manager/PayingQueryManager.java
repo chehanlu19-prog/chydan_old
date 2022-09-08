@@ -4,23 +4,19 @@ import com.alibaba.fastjson.JSON;
 import com.kuye.chydan.common.core.constant.SecurityConstants;
 import com.kuye.chydan.common.core.dto.v2.SingleResponse;
 import com.kuye.chydan.common.core.util.BeanUtils;
-import com.kuye.chydan.service.order.dto.common.OrderInfo;
 import com.kuye.chydan.service.order.dto.req.orderbizinfo.FullPayQueryReqDto;
 import com.kuye.chydan.service.order.dto.req.orderbizinfo.QueryByAppReq;
 import com.kuye.chydan.service.order.dto.resp.orderbizinfo.FullPayQueryRespDto;
-import com.kuye.chydan.service.order.dto.resp.orderbizinfo.PayingQueryOrderRespDto;
+import com.kuye.chydan.service.order.dto.resp.orderbizinfo.OrderInfoListRespDto;
 import com.kuye.chydan.service.order.dto.resp.orderbizinfo.QueryByAppRespDto;
 import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
 import com.sunyard.woopay.common.core.constant.errorCodeEnums.BizDealError;
 import com.sunyard.woopay.common.core.dto.NewApiReqDto;
 import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.core.dto.NewResponseDto;
-import com.sunyard.woopay.common.core.util.CollectionUtils;
-import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.exchange.dto.order.query.FullPayResQueryReqDto;
 import com.sunyard.woopay.exchange.dto.order.query.PayingQueryOrderReqDto;
 import com.sunyard.woopay.exchange.dto.order.query.QueryByAppReqDto;
-import com.sunyard.woopay.exchange.enums.QueryResEnum;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -47,14 +43,14 @@ public class PayingQueryManager {
 	 * @param dto
 	 * @return
 	 */
-	public NewApiRespDto<List<PayingQueryOrderRespDto.OrderInfoList>> payingQuery(PayingQueryOrderReqDto dto) {
+	public NewApiRespDto<List<OrderInfoListRespDto>> payingQuery(PayingQueryOrderReqDto dto) {
 
 		try {
 
 			//入参转化
 			com.kuye.chydan.service.order.dto.req.orderbizinfo.PayingQueryOrderReqDto payingQueryOrderReqDto = BeanUtils.copyProperties(dto, com.kuye.chydan.service.order.dto.req.orderbizinfo.PayingQueryOrderReqDto.class);
 			//请求order
-			SingleResponse<List<PayingQueryOrderRespDto.OrderInfoList>> orderResponse = orderFeign.customerOrderList(payingQueryOrderReqDto, SecurityConstants.FROM_IN);
+			SingleResponse<List<OrderInfoListRespDto>> orderResponse = orderFeign.customerOrderList(payingQueryOrderReqDto, SecurityConstants.FROM_IN);
 			if (orderResponse.isSuccess()) {
 				//成功
 				log.info("用户订单列表查询成功,响应结果:{}", JSON.toJSONString(orderResponse.getData()));
@@ -108,6 +104,7 @@ public class PayingQueryManager {
 
 	/**
 	 * 全额支付结果查询
+	 *
 	 * @param apiReqDto
 	 * @return
 	 */
