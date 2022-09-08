@@ -5,8 +5,9 @@ import com.sunyard.woopay.common.core.util.enums.EnumAware;
 
 public enum OrderSourceEnums implements EnumAware {
 
+	ORDER_CHYDAN_APP("ORDER_CHYDAN_APP","04","chydan应用app"),
 	ORDER_MER_APP("ORDER_MER_APP","00","商户app"),
-	ORDER_MER_MINI_APP("ORDER_MER_APP","01","商户小程序"),
+	ORDER_MER_MINI_APP("ORDER_MER_MINI_APP","01","商户小程序"),
 	ORDER_WECHAT_APP("ORDER_WECHAT_APP","03","微信小程序"),
 	ORDER_MER_SYSTEM("ORDER_MER_SYSTEM","02","商户收银系统"),
 	;

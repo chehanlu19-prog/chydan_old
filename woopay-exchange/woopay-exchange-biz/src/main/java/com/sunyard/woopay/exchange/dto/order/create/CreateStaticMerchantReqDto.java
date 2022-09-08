@@ -30,15 +30,23 @@ public class CreateStaticMerchantReqDto implements ApiReqContentDto {
 	@NotNull
 	private String merchantName;
 
-	@NotNull
-	private String logoUrl;
+	private String appId;
 
 	/**
-	 * 场景信息
+	 * 门店编号
 	 */
-	@ApiModelProperty(value = "场景信息")
-	@Validated
-	private StaticScenesInfoDto storeInfo;
+	@NotNull
+	@MaxLength(64)
+	@ApiModelProperty(value = "门店编号")
+	private String storeId;
+
+	/**
+	 * 门店名称
+	 */
+	@NotNull
+	@MaxLength(256)
+	@ApiModelProperty(value = "门店名称")
+	private String storeName;
 
 	@Override
 	public void validateParam() {

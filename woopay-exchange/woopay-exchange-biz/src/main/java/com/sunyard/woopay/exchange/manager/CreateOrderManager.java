@@ -4,8 +4,9 @@ import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.kuye.chydan.common.core.dto.v2.SingleResponse;
-import com.kuye.chydan.service.order.dto.common.GoodInfo;
+import com.kuye.chydan.service.order.dto.common.GoodInfoList;
 import com.kuye.chydan.service.order.dto.req.orderbizinfo.*;
+import com.kuye.chydan.service.order.dto.resp.orderbizinfo.GoodInfo;
 import com.kuye.chydan.service.order.dto.resp.orderbizinfo.OrderInfoRes;
 import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
@@ -236,7 +237,7 @@ public class CreateOrderManager {
 		String var2 = ProductCodeEnum.transCodeByStr(orderReqDto.getBizScenes());
 		orderInfo.setProductCode(var2 == null ? ProductCodeEnum.ONLINE.getCode() : var2);
 		orderInfo.setSubject(orderReqDto.getOrderInfo().getSubject());
-		orderInfo.setOrderSumAmt(orderReqDto.getOrderInfo().getSumAmt());
+		orderInfo.setOrderAmt(orderReqDto.getOrderInfo().getSumAmt());
 		String var3 = OrderStageFlagEnum.getCodeByStr(orderReqDto.getOrderInfo().getDisableStg());
 		orderInfo.setDisableStg(var3 == null ? OrderStageFlagEnum.CAN_STAGE.getCode() : var3);
 		String var4 = OrderType.getCodeByStr(orderReqDto.getOrderInfo().getDisableStg());
@@ -248,9 +249,9 @@ public class CreateOrderManager {
 			customerInfo.setUserRemark(JSONObject.parseObject(JSONObject.toJSONString(orderReqDto.getMerchantRemark())));
 		}
 		if (!CollectionUtils.isEmpty(orderReqDto.getGoodInfoList())) {
-			List<GoodInfo> list = new ArrayList<>(orderReqDto.getGoodInfoList().size());
+			List<GoodInfoList> list = new ArrayList<>(orderReqDto.getGoodInfoList().size());
 			orderReqDto.getGoodInfoList().forEach(i -> {
-				GoodInfo goodInfo = new GoodInfo();
+				GoodInfoList goodInfo = new GoodInfoList();
 				BeanUtils.copyProperties(i, goodInfo);
 				if (StringUtils.isNotEmpty(i.getGoodPrice())) {
 					goodInfo.setGoodPrice(new BigDecimal(i.getGoodPrice()));
@@ -292,29 +293,27 @@ public class CreateOrderManager {
 		orderInfo.setSourceId(reqDto.getSourceId());
 		orderInfo.setOrderSource(OrderSourceEnums.ORDER_WECHAT_APP.getCode());
 		orderInfo.setProductCode(ProductCodeEnum.STATIC_CODE.getCode());
-		String subject = orderReqDto.getMerchantInfo().getMerchantName() + orderReqDto.getMerchantInfo().getStoreInfo().getStoreName() + "的商品订单";
+		String subject = orderReqDto.getMerchantInfo().getMerchantName() + orderReqDto.getMerchantInfo().getStoreName() + "的商品订单";
 		orderInfo.setSubject(subject);
-		orderInfo.setOrderSumAmt(orderReqDto.getOrderSumAmt());
+		orderInfo.setOrderAmt(orderReqDto.getOrderAmt());
 		orderInfo.setOrderType(OrderType.CHYDAN_PAY.getCode());
 		orderInfo.setDisableStg(OrderStageFlagEnum.CAN_STAGE.getCode());
-		if (orderReqDto.getExtendParams() != null) {
-			orderInfo.setExtendParams(JSONObject.parseObject(JSONObject.toJSONString(orderReqDto.getExtendParams())));
-		}
 		CustomerInfo customerInfo = new CustomerInfo();
 		customerInfo.setCustomerId(orderReqDto.getCustomerId());
-		List<GoodInfo> list = new ArrayList<>(1);
-		GoodInfo goodInfo = new GoodInfo();
-		goodInfo.setMrchntName(orderReqDto.getMerchantInfo().getMerchantName());
+		List<GoodInfoList> list = new ArrayList<>(1);
+		GoodInfoList goodInfo = new GoodInfoList();
 		goodInfo.setGoodName(subject);
 		goodInfo.setQuantity(1);
-		goodInfo.setGoodImage(orderReqDto.getMerchantInfo().getLogoUrl());
-		goodInfo.setGoodPrice(new BigDecimal(orderReqDto.getOrderSumAmt()));
+		goodInfo.setGoodImage(orderReqDto.getLogoUrl());
+		goodInfo.setGoodPrice(new BigDecimal(orderReqDto.getOrderAmt()));
 		list.add(goodInfo);
 		orderInfo.setGoodInfo(list);
 
 		MerchantInfo merchantInfo = new MerchantInfo();
 		merchantInfo.setMerchantId(orderReqDto.getMerchantInfo().getMerchantId());
-		merchantInfo.setStoreInfo(new StoreInfo(orderReqDto.getMerchantInfo().getStoreInfo().getStoreId(), orderReqDto.getMerchantInfo().getStoreInfo().getStoreName()));
+		merchantInfo.setMerchantName(orderReqDto.getMerchantInfo().getMerchantName());
+		merchantInfo.setAppId(orderReqDto.getMerchantInfo().getAppId());
+		merchantInfo.setStoreInfo(new StoreInfo(orderReqDto.getMerchantInfo().getStoreId(), orderReqDto.getMerchantInfo().getStoreName()));
 		if (orderReqDto.getExtendParams() != null) {
 			orderInfo.setExtendParams(JSONObject.parseObject(JSONObject.toJSONString(orderReqDto.getExtendParams())));
 		}
@@ -333,20 +332,16 @@ public class CreateOrderManager {
 		OrderInfo orderInfo = new OrderInfo();
 		orderInfo.setSourceType(reqDto.getSourceType());
 		orderInfo.setSourceId(reqDto.getSourceId());
-		orderInfo.setOutOrderId(orderReqDto.getOrderInfo().getOutOrderId());
-		String var1 = OrderSourceEnums.transCodeByStr(orderReqDto.getOrderInfo().getBizChannel());
-		orderInfo.setOrderSource(var1 == null ? OrderSourceEnums.ORDER_WECHAT_APP.getCode() : var1);
-		String var2 = ProductCodeEnum.transCodeByStr(orderReqDto.getOrderInfo().getBizCode());
-		orderInfo.setProductCode(var2 == null ? ProductCodeEnum.ONLINE.getCode() : var2);
-		orderInfo.setSubject(orderReqDto.getOrderInfo().getSubject());
-		orderInfo.setOrderSumAmt(orderReqDto.getOrderInfo().getOrderSumAmt());
-		String var3 = OrderType.getCodeByStr(orderReqDto.getOrderInfo().getDisableStg());
-		orderInfo.setOrderType(var3 == null ? OrderType.CHYDAN_PAY.getCode() : var3);
-		String var4 = OrderStageFlagEnum.getCodeByStr(orderReqDto.getOrderInfo().getDisableStg());
-		orderInfo.setDisableStg(var4 == null ? OrderStageFlagEnum.CAN_STAGE.getCode() : var4);
-		orderInfo.setOverTime(orderReqDto.getOrderInfo().getOverTime());
+		orderInfo.setOutOrderId(orderReqDto.getOutOrderId());
+		orderInfo.setOrderSource(orderReqDto.getOrderSource());
+		orderInfo.setProductCode(orderReqDto.getProductCode());
+		orderInfo.setSubject(orderReqDto.getSubject());
+		orderInfo.setOrderAmt(orderReqDto.getOrderAmt());
+		orderInfo.setOrderType(orderReqDto.getOrderType());
+		orderInfo.setDisableStg(orderReqDto.getDisableStg());
+		orderInfo.setOverTime(orderReqDto.getOverTime());
 		if (orderReqDto.getExtendParams() != null) {
-			orderInfo.setExtendParams(JSONObject.parseObject(orderReqDto.getExtendParams()));
+			orderInfo.setExtendParams(JSONObject.parseObject(JSONObject.toJSONString(orderReqDto.getExtendParams())));
 		}
 		CustomerInfo customerInfo = new CustomerInfo();
 		customerInfo.setCustomerId(orderReqDto.getCustomerInfo().getCustomerId());
@@ -355,9 +350,9 @@ public class CreateOrderManager {
 		}
 
 		if (!CollectionUtils.isEmpty(orderReqDto.getGoodInfoList())) {
-			List<GoodInfo> list = new ArrayList<>(orderReqDto.getGoodInfoList().size());
+			List<GoodInfoList> list = new ArrayList<>(orderReqDto.getGoodInfoList().size());
 			orderReqDto.getGoodInfoList().forEach(i -> {
-				GoodInfo goodInfo = new GoodInfo();
+				GoodInfoList goodInfo = new GoodInfoList();
 				BeanUtils.copyProperties(i, goodInfo);
 				if (StringUtils.isNotEmpty(i.getGoodPrice())) {
 					goodInfo.setGoodPrice(new BigDecimal(i.getGoodPrice()));
@@ -371,10 +366,11 @@ public class CreateOrderManager {
 		}
 		MerchantInfo merchantInfo = new MerchantInfo();
 		merchantInfo.setMerchantId(orderReqDto.getMerchantInfo().getMerchantId());
+		merchantInfo.setMerchantName(orderReqDto.getMerchantInfo().getMerchantName());
 		merchantInfo.setAppId(orderReqDto.getMerchantInfo().getAppId());
-		if (orderReqDto.getMerchantInfo().getScenesInfo() != null) {
-			merchantInfo.setStoreInfo(new StoreInfo(orderReqDto.getMerchantInfo().getScenesInfo().getStoreId(),
-					orderReqDto.getMerchantInfo().getScenesInfo().getStoreName()));
+		if (orderReqDto.getMerchantInfo().getStoreId() != null) {
+			merchantInfo.setStoreInfo(new StoreInfo(orderReqDto.getMerchantInfo().getStoreId(),
+					orderReqDto.getMerchantInfo().getStoreName()));
 		}
 		merchantInfo.setReturnUrl(orderReqDto.getMerchantInfo().getReturnUrl());
 		merchantInfo.setCancelUrl(orderReqDto.getMerchantInfo().getQuitUrl());

@@ -33,6 +33,8 @@ public class CreateUnionMerchantReqDto implements ApiReqContentDto {
 	@MaxLength(64)
 	private String merchantId;
 
+	private String merchantName;
+
 	/**
 	 * app
 	 */
@@ -62,11 +64,19 @@ public class CreateUnionMerchantReqDto implements ApiReqContentDto {
 
 
 	/**
-	 * 场景信息
+	 * 门店编号
 	 */
-	@ApiModelProperty(value = "场景信息")
-	@Validated
-	private ScenesInfoDto scenesInfo;
+    @NotNull
+	@MaxLength(64)
+	@ApiModelProperty(value = "门店编号")
+	private String storeId;
+
+	/**
+	 * 门店名称
+	 */
+	@MaxLength(256)
+	@ApiModelProperty(value = "门店名称")
+	private String storeName;
 
 	@Override
 	public void validateParam() {

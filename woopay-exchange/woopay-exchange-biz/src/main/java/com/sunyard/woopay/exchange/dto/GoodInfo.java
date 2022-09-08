@@ -20,49 +20,46 @@ import lombok.NoArgsConstructor;
 @ApiModel(value = "商品")
 public class GoodInfo {
 
-    /**
-     * 品牌名称
-     */
-    @MaxLength(256)
-    @ApiModelProperty(value = "品牌名称")
-    private String mrchntName;
+	/**
+	 * 商品名称
+	 */
+	@NotNull
+	@MaxLength(256)
+	@ApiModelProperty(value = "商品名称")
+	private String goodName;
 
-    /**
-     * 商品名称
-     */
-    @NotNull
-    @MaxLength(256)
-    @ApiModelProperty(value = "商品名称")
-    private String goodName;
+	/**
+	 * 商品价格
+	 */
+	@NotNull
+	@Amount
+	@ApiModelProperty(value = "商品价格")
+	private String goodPrice;
 
-    /**
-     * 商品图片
-     */
-    @MatchPatternList(regexp = {"", Regulars.regEx3, Regulars.regEx12, Regulars.regEx13, Regulars.regEx14}, matchAll = false)
-    @ApiModelProperty(value = "商品图片")
-    private String goodImage;
+	/**
+	 * 商品数量
+	 */
+	@Validated
+	@MaxLength(64)
+	@ApiModelProperty(value = "商品数量")
+	private String quantity;
 
-    /**
-     * 商品描述
-     */
-    @NotNull
-    @MaxLength(255)
-    @ApiModelProperty(value = "商品描述")
-    private String goodDesc;
 
-    /**
-     * 商品价格
-     */
-    @NotNull
-    @Amount
-    @ApiModelProperty(value = "商品价格")
-    private String goodPrice;
+	/**
+	 * 商品图片
+	 */
+	@MatchPatternList(regexp = {"", Regulars.regEx3, Regulars.regEx12, Regulars.regEx13, Regulars.regEx14}, matchAll = false)
+	@ApiModelProperty(value = "商品图片")
+	private String goodImage;
 
-    /**
-     * 商品数量
-     */
-    @Validated
-    @MaxLength(64)
-    @ApiModelProperty(value = "商品数量")
-    private String quantity ;
+	/**
+	 * 品牌名称
+	 */
+	@MaxLength(256)
+	@ApiModelProperty(value = "品牌名称")
+	private String brandName;
+
+	private String goodsCategory;
+
+	private String goodId;
 }

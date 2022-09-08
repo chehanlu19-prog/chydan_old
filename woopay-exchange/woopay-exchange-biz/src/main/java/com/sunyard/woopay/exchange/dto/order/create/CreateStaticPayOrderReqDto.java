@@ -34,8 +34,7 @@ public class CreateStaticPayOrderReqDto implements ApiReqContentDto {
 	@NotNull
 	@MaxLength(32)
 	@Amount
-	private String orderSumAmt;
-
+	private String orderAmt;
 
 	/**
 	 * 商户
@@ -43,6 +42,9 @@ public class CreateStaticPayOrderReqDto implements ApiReqContentDto {
 	@Validated
 	@ApiModelProperty(value = "商户")
 	private CreateStaticMerchantReqDto merchantInfo;
+
+	 @NotNull
+	 private String logoUrl;
 
 
 	@ApiModelProperty(value = "业务扩展信息")
