@@ -21,12 +21,17 @@ public class FirstPayResultQueryResponse extends WoopayResponseContent {
 	/**
 	 * 订单类型
 	 */
-	private String bizType;
+	private String orderType;
 
 	/**
 	 * 订单来源
 	 */
-	private String sourceType;
+	private String orderSource;
+
+	/**
+	 * 产品码
+	 */
+	private String productCode;
 
 	/**
 	 * 订单状态
@@ -66,7 +71,7 @@ public class FirstPayResultQueryResponse extends WoopayResponseContent {
 	/**
 	 * 支付完成时间
 	 */
-	private String paidTime;
+	private String payTime;
 
 	/**
 	 * 跳转商家地址
@@ -74,19 +79,29 @@ public class FirstPayResultQueryResponse extends WoopayResponseContent {
 	private String returnUrl;
 
 	/**
+	 * 已退金额
+	 */
+	private String refundAmt;
+
+	/**
+	 * 已退营销金额
+	 */
+	private String refundDiscountAmt;
+
+	/**
 	 * 营销调整信息
 	 */
-	private List<DiscountInfo> discountInfo;
+	private List<DiscountInfoList> discountInfoLists;
 
 	/**
 	 * 分期付款信息
 	 */
-	private List<DeferredPayInfo> deferredPayInfo;
+	private List<PayInfoList> payInfoLists;
 
 	/**
 	 * 商品信息
 	 */
-	private List<GoodInfo> goodInfo;
+	private List<GoodInfo> goodInfoList;
 
 	/**
 	 * 提示信息
@@ -104,43 +119,41 @@ public class FirstPayResultQueryResponse extends WoopayResponseContent {
 	private CustomerInfo customerInfo;
 
 	@Data
-	public static class DiscountInfo{
+	public static class DiscountInfoList{
 		/**
-		 * 调整编号
+		 * 调整流水编号
 		 */
-		private String id;
+		private String discountMktId;
+		/**
+		 * 营销类型
+		 */
+		private String discountType;
+		/**
+		 * 活动Id
+		 */
+		private String activity;
 		/**
 		 * 营销名称
 		 */
-		private String displayName;
-
+		private String discountName;
 		/**
-		 * 营销金额
+		 * 出账帐薄号
 		 */
-		private DiscountAmount discountAmount;
+		private String outAcctNo;
 	}
 
 	@Data
-	public static class DiscountAmount{
-
-		/**
-		 * 金额
-		 */
-		private String amount;
-
-		/**
-		 * 币种
-		 */
-		private String currency;
-	}
-
-	@Data
-	public static class DeferredPayInfo{
+	public static class PayInfoList{
 
 		/**
 		 * 序号
 		 */
 		private int seqno;
+
+		/**
+		 * 支付子单号
+		 */
+		private String subOrderId;
 
 		/**
 		 * 状态
@@ -153,29 +166,19 @@ public class FirstPayResultQueryResponse extends WoopayResponseContent {
 		private String payType;
 
 		/**
-		 * 支付时间
-		 */
-		private String payTime;
-
-		/**
 		 * 计划付款时间
 		 */
-		private String planPayDate;
-
-		/**
-		 * 支付金额
-		 */
-		private String payAmt;
+		private String planRepayDate;
 
 		/**
 		 * 计划付款金额
 		 */
-		private String planPayAmt;
+		private String planRepayAmt;
 
 		/**
-		 * 已退金额
+		 * 支付金额
 		 */
-		private String refundAmt;
+		private String paidAmt;
 
 		/**
 		 * 优惠金额
@@ -183,29 +186,33 @@ public class FirstPayResultQueryResponse extends WoopayResponseContent {
 		private String discountAmt;
 
 		/**
-		 * 已退营销金额
+		 * 支付时间
 		 */
-		private String refundDiscountAmt;
+		private String paidTime;
 
 		/**
 		 * 逾期支付金额
 		 */
-		private String overduePayAmt;
+		private String overdueAmt;
 
 		/**
 		 * 逾期天数
 		 */
 		private String overdueDays;
+		/**
+		 * 已退营销金额
+		 */
+		private String refundDiscountAmt;
 
 		/**
 		 * 支付单号
 		 */
-		private String payOrderId;
+		private String payNo;
 
 		/**
 		 * 买断标识
 		 */
-		private String buyoutFlag;
+		private String depositLoanStatus;
 	}
 
 	@Data
@@ -234,7 +241,7 @@ public class FirstPayResultQueryResponse extends WoopayResponseContent {
 		/**
 		 * 品牌名称
 		 */
-		private String mrchntName;
+		private String brandName;
 
 		/**
 		 * 商品类目
@@ -263,12 +270,22 @@ public class FirstPayResultQueryResponse extends WoopayResponseContent {
 		/**
 		 * 商家小程序ID
 		 */
-		private String appId;
+		private String merchantAppId;
 
 		/**
 		 * 商户别名
 		 */
 		private String aliaseName;
+
+		/**
+		 * 门店Id
+		 */
+		private String storeId;
+
+		/**
+		 * 门店名称
+		 */
+		private String storeName;
 	}
 
 	@Data
@@ -283,5 +300,9 @@ public class FirstPayResultQueryResponse extends WoopayResponseContent {
 		 * 客户名称
 		 */
 		private String customerName;
+		/**
+		 * 客户名称
+		 */
+		private String customerPhone;
 	}
 }

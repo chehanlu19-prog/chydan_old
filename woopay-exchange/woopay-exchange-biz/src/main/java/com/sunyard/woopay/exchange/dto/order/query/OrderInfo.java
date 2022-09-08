@@ -24,7 +24,7 @@ class OrderInfo {
 	private String orderStatus;
 	private String merchantId;
 	private String subject;
-	private List<GoodInfo> goodInfoList;
+	private List<GoodInfoList> goodInfoList;
 	private String planRepayDate;
 	private String waitRepayAmt;
 	private String waitPeriod;

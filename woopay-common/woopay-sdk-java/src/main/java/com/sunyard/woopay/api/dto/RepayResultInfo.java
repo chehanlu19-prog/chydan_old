@@ -60,10 +60,7 @@ public class RepayResultInfo {
      */
     private String returnUrl;
 
-	/**
-	 * 分期付款信息
-	 */
-    private List<FirstPayResultQueryResponse.DeferredPayInfo> deferredPayInfo;
+
 
     /**
      * 商品信息

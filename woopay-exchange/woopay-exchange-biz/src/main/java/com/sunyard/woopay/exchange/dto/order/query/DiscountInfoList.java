@@ -12,18 +12,25 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class DiscountInfo {
+public class DiscountInfoList {
 	/**
-	 * 调整编号
+	 * 调整流水编号
 	 */
-	private String id;
+	private String discountMktId;
+	/**
+	 * 营销类型
+	 */
+	private String discountType;
+	/**
+	 * 活动Id
+	 */
+	private String activity;
 	/**
 	 * 营销名称
 	 */
-	private String displayName;
-
+	private String discountName;
 	/**
-	 * 营销金额
+	 * 出账帐薄号
 	 */
-	private DiscountAmount discountAmount;
+	private String outAcctNo;
 }

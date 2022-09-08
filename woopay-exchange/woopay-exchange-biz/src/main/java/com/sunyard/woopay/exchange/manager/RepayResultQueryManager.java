@@ -9,12 +9,9 @@ import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
 import com.sunyard.woopay.common.core.constant.errorCodeEnums.BizDealError;
 import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.core.dto.NewResponseDto;
-import com.sunyard.woopay.exchange.dto.order.query.DeferredPayInfo;
-import com.sunyard.woopay.exchange.dto.order.query.DiscountAmount;
-import com.sunyard.woopay.exchange.dto.order.query.DiscountInfo;
+import com.sunyard.woopay.exchange.dto.order.query.DiscountInfoList;
 import com.sunyard.woopay.exchange.dto.order.repay.QueryRepayResultReqDto;
 import com.sunyard.woopay.exchange.dto.order.repay.QueryRepayResultResDto;
-import com.sunyard.woopay.exchange.dto.order.repay.RepayResultInfoResDto;
 import com.sunyard.woopay.exchange.util.CopyUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -53,41 +50,41 @@ public class RepayResultQueryManager {
 			return NewApiRespDto.fail(newResponseDto);
 		}
 		QueryRepayResultRes queryRepayResultRes = resDto.getData();
-		if(!queryRepayResultRes.getRepayResultInfo().isEmpty()){
-			List<RepayResultInfoResDto> repayResultInfoResDtos = new ArrayList<>();
-			for(RepayResultInfoRes repayResultInfoRes:queryRepayResultRes.getRepayResultInfo()){
-				RepayResultInfoResDto resultInfoResDto = new RepayResultInfoResDto();
-				BeanUtils.copyProperties(repayResultInfoRes,resultInfoResDto);
-				List<DeferredPayInfo> deferredPayInfoList = CopyUtil.copyList(repayResultInfoRes.getDeferredPayInfo(),DeferredPayInfo::new);
-				List<DiscountInfo> discountInfoList = new ArrayList<>();
-				for(com.kuye.chydan.service.order.dto.common.DiscountInfo info:repayResultInfoRes.getDiscountInfo()){
-					DiscountInfo discountInfo = new DiscountInfo();
-					org.springframework.beans.BeanUtils.copyProperties(info,discountInfo);
-					DiscountAmount discountAmount = new DiscountAmount();
-					org.springframework.beans.BeanUtils.copyProperties(info.getDiscountAmount(),discountAmount);
-					discountInfo.setDiscountAmount(discountAmount);
-					discountInfoList.add(discountInfo);
-				}
-//				List<DiscountInfo> discountInfoList = CopyUtil.copyList(repayResultInfoRes.getDiscountInfo(), DiscountInfo::new);
-				resultInfoResDto.setDeferredPayInfo(deferredPayInfoList);
-				resultInfoResDto.setDiscountInfo(discountInfoList);
-				repayResultInfoResDtos.add(resultInfoResDto);
-			}
-			queryRepayResultResDto.setRepayResultInfo(repayResultInfoResDtos);
-		}
-		if(!queryRepayResultRes.getDiscountInfo().isEmpty()){
-			List<DiscountInfo> discountInfoList = new ArrayList<>();
-			for(com.kuye.chydan.service.order.dto.common.DiscountInfo info:queryRepayResultRes.getDiscountInfo()){
-				DiscountInfo discountInfo = new DiscountInfo();
-				org.springframework.beans.BeanUtils.copyProperties(info,discountInfo);
-				DiscountAmount discountAmount = new DiscountAmount();
-				org.springframework.beans.BeanUtils.copyProperties(info.getDiscountAmount(),discountAmount);
-				discountInfo.setDiscountAmount(discountAmount);
-				discountInfoList.add(discountInfo);
-			}
-			queryRepayResultResDto.setDiscountInfo(discountInfoList);
-		}
-		queryRepayResultResDto.setRepaymentAmount(queryRepayResultRes.getRepaymentAmount());
+//		if(!queryRepayResultRes.getRepayResultInfo().isEmpty()){
+//			List<RepayResultInfoResDto> repayResultInfoResDtos = new ArrayList<>();
+//			for(RepayResultInfoRes repayResultInfoRes:queryRepayResultRes.getRepayResultInfo()){
+//				RepayResultInfoResDto resultInfoResDto = new RepayResultInfoResDto();
+//				BeanUtils.copyProperties(repayResultInfoRes,resultInfoResDto);
+//				List<DeferredPayInfo> deferredPayInfoList = CopyUtil.copyList(repayResultInfoRes.getDeferredPayInfo(),DeferredPayInfo::new);
+//				List<DiscountInfoList> discountInfoList = new ArrayList<>();
+//				for(com.kuye.chydan.service.order.dto.common.DiscountInfo info:repayResultInfoRes.getDiscountInfo()){
+//					DiscountInfoList discountInfo = new DiscountInfoList();
+//					org.springframework.beans.BeanUtils.copyProperties(info,discountInfo);
+//					DiscountAmount discountAmount = new DiscountAmount();
+//					org.springframework.beans.BeanUtils.copyProperties(info.getDiscountAmount(),discountAmount);
+//					discountInfo.setDiscountAmount(discountAmount);
+//					discountInfoList.add(discountInfo);
+//				}
+////				List<DiscountInfo> discountInfoList = CopyUtil.copyList(repayResultInfoRes.getDiscountInfo(), DiscountInfo::new);
+//				resultInfoResDto.setDeferredPayInfo(deferredPayInfoList);
+//				resultInfoResDto.setDiscountInfo(discountInfoList);
+//				repayResultInfoResDtos.add(resultInfoResDto);
+//			}
+//			queryRepayResultResDto.setRepayResultInfo(repayResultInfoResDtos);
+//		}
+//		if(!queryRepayResultRes.getDiscountInfo().isEmpty()){
+//			List<DiscountInfoList> discountInfoList = new ArrayList<>();
+//			for(com.kuye.chydan.service.order.dto.common.DiscountInfo info:queryRepayResultRes.getDiscountInfo()){
+//				DiscountInfoList discountInfo = new DiscountInfoList();
+//				org.springframework.beans.BeanUtils.copyProperties(info,discountInfo);
+//				DiscountAmount discountAmount = new DiscountAmount();
+//				org.springframework.beans.BeanUtils.copyProperties(info.getDiscountAmount(),discountAmount);
+//				discountInfo.setDiscountAmount(discountAmount);
+//				discountInfoList.add(discountInfo);
+//			}
+//			queryRepayResultResDto.setDiscountInfo(discountInfoList);
+//		}
+//		queryRepayResultResDto.setRepaymentAmount(queryRepayResultRes.getRepaymentAmount());
 		return NewApiRespDto.success(NewResponseDto.successResp(queryRepayResultResDto));
 	}
 

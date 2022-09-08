@@ -9,7 +9,7 @@ import lombok.Data;
  * @date 2022/8/18 12:10
  */
 @Data
-public class GoodInfo {
+public class GoodInfoList {
 
 	/**
 	 * 商品名称
@@ -34,7 +34,7 @@ public class GoodInfo {
 	/**
 	 * 品牌名称
 	 */
-	private String mrchntName;
+	private String brandName;
 
 	/**
 	 * 商品类目
