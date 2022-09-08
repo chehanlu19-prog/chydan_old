@@ -3,7 +3,6 @@ package com.sunyard.woopay.service.core.controller;
 import com.alibaba.fastjson.JSON;
 import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.core.util.Rresult;
-import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.service.core.dto.req.*;
 import com.sunyard.woopay.service.core.manager.*;
 import io.swagger.annotations.Api;
@@ -11,6 +10,7 @@ import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -26,9 +26,9 @@ import org.springframework.web.bind.annotation.RestController;
 @Slf4j
 @RestController
 @AllArgsConstructor
-@RequestMapping("/core/account")
-@Api(value = "outCommon", tags = "提供外部/管理端接口")
-public class OutController {
+@RequestMapping("/core/platform")
+@Api(value = "outCommon", tags = "提供平台管理端接口")
+public class PlatController {
 
 	@Autowired
 	private SmsCodeManager smsSendManager;
@@ -79,9 +79,10 @@ public class OutController {
 	 * @param reqDto
 	 * @return
 	 */
-	@ApiOperation(value = "管理控制台提现_平台/资方/商户", notes = "管理控制台提现_平台/资方/商户")
-	@PostMapping(value = "/platform/withdraw")
-	public NewApiRespDto platWithdrawInner(@RequestBody WithdrawReqDto reqDto) {
+	@ApiOperation(value = "管理控制台提现_平台", notes = "管理控制台提现_平台")
+	@PostMapping(value = "/withdraw")
+//	@PreAuthorize("@pms.hasPermission('plat_withdraw)" )
+	public NewApiRespDto platWithdraw(@RequestBody WithdrawReqDto reqDto) {
 		log.info("控制台提现请求参数:{}", JSON.toJSON(reqDto));
 		return acctWithdrawManager.withdraw(reqDto);
 	}
@@ -93,14 +94,15 @@ public class OutController {
 	 * @return
 	 */
 	@ApiOperation(value = "管理控制台_平台账簿划转", notes = "管理控制台_平台账簿划转")
-	@PostMapping(value = "/platform/trans")
-	public Rresult platAcctTrans(@RequestBody PlatAcctTransReqDto reqDto) {
+	@PostMapping(value = "/trans")
+	public NewApiRespDto platAcctTrans(@RequestBody PlatAcctTransReqDto reqDto) {
 		log.info("平台账簿划转请求参数:{}", JSON.toJSON(reqDto));
 		return platAcctTransManager.platAcctTrans(reqDto);
 	}
 
 	@ApiOperation(value = "管理控制台充值(新)", notes = "管理控制台充值(新)")
-	@PostMapping(value = "/acct/recharge")
+	@PostMapping(value = "/recharge")
+//	@PreAuthorize("@pms.hasPermission('plat_withdraw)" )
 	public NewApiRespDto platAcctRecharge(@RequestBody AcctRechargeReqContent reqDto) {
 		log.info("管理控制台充值入参(新):{}", JSON.toJSON(reqDto));
 		return (acctRechargeManager.recharge(reqDto));
