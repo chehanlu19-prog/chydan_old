@@ -15,14 +15,17 @@ import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.NewApiReqDto;
 import com.sunyard.woopay.common.core.dto.NewApiRespDto;
+import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.sign.annotation.ApiSign;
-import com.sunyard.woopay.service.core.manager.FunderAcctQueryManager;
-import com.sunyard.woopay.service.core.manager.FunderRechargeManager;
-import com.sunyard.woopay.service.core.manager.FunderWithdrawManager;
+import com.sunyard.woopay.service.core.dto.req.AcctRechargeReqContent;
+import com.sunyard.woopay.service.core.dto.req.PlatAcctTransReqDto;
+import com.sunyard.woopay.service.core.dto.req.WithdrawReqDto;
+import com.sunyard.woopay.service.core.manager.*;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -48,6 +51,12 @@ public class FunderController {
 
     @Autowired
     private FunderRechargeManager funderRechargeManager;
+
+    @Autowired
+    private AcctWithdrawManager acctWithdrawManager;
+
+    @Autowired
+    private AcctRechargeManager acctRechargeManager;
 
     /**
      * 资金方查询账户信息
@@ -84,5 +93,33 @@ public class FunderController {
     public SingleResponse<BankAcctListRespDto> queryBankAcct(@RequestBody BankAcctReqDto reqDto)  {
         log.info("资方绑定银行账户查询请求参数:{}", JSON.toJSON(reqDto));
         return queryFunderAccountManager.queryBankAcct(reqDto);
+    }
+
+
+    /**
+     * 管理控制台提现_资方
+     *
+     * @param reqDto
+     * @return
+     */
+    @ApiOperation(value = "管理控制台提现_资方", notes = "管理控制台提现_资方")
+    @PostMapping(value = "/withdraw")
+//    @PreAuthorize("@pms.hasPermission('funder_withdraw)" )
+    public NewApiRespDto funderWithdraw(@RequestBody WithdrawReqDto reqDto) {
+        log.info("资方-控制台提现请求参数:{}", JSON.toJSON(reqDto));
+        return acctWithdrawManager.withdraw(reqDto);
+    }
+
+    /**
+     * 管理控制台充值_资方
+     * @param reqDto
+     * @return
+     */
+    @ApiOperation(value = "管理控制台充值_资方", notes = "管理控制台充值_资方")
+    @PostMapping(value = "/recharge")
+//    @PreAuthorize("@pms.hasPermission('funder_recharge)" )
+    public NewApiRespDto funderAcctRecharge(@RequestBody AcctRechargeReqContent reqDto) {
+        log.info("资方-管理控制台充值入参(新):{}", JSON.toJSON(reqDto));
+        return (acctRechargeManager.recharge(reqDto));
     }
 }
