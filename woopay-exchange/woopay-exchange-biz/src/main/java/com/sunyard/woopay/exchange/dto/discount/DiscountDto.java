@@ -21,8 +21,6 @@ public class DiscountDto implements ApiReqContentDto {
 	 * 调整流水编号
 	 */
 	@NotNull
-	@Pattern(regexp = Regulars.regEx2)
-	@RangeLength(min = 8, max = 128)
 	@ApiModelProperty(value="调整流水编号")
 	private String discountMktId;
 
@@ -30,7 +28,6 @@ public class DiscountDto implements ApiReqContentDto {
 	 * 调整金额
 	 */
 	@NotNull
-	@MaxLength(32)
 	@Amount
 	@ApiModelProperty(value="调整金额")
 	private String discountAmt;
@@ -38,9 +35,7 @@ public class DiscountDto implements ApiReqContentDto {
 	/**
 	 * 调整活动编号
 	 */
-	@NotNull
 	@Pattern(regexp = Regulars.regEx2)
-	@RangeLength(min = 8, max = 128)
 	@ApiModelProperty(value="调整活动编号")
 	private String activityId;
 
