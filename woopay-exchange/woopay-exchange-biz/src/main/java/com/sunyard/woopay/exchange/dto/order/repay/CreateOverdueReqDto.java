@@ -16,7 +16,7 @@ import lombok.NoArgsConstructor;
 public class CreateOverdueReqDto implements ApiReqContentDto {
 
 	@NotNull
-	private String bizChannel;
+	private String orderSource;
 	@NotNull
 	private String customerId;
 	
