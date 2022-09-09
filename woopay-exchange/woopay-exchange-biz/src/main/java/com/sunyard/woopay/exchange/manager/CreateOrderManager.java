@@ -205,8 +205,6 @@ public class CreateOrderManager {
 		String url = cashierUrl + "?data=" + data;
 		//返回成功信息
 		CreatePayOrderRespDto respDto = new CreatePayOrderRespDto();
-		respDto.setResult("SUCCESS");
-		respDto.setResultMsg("通过");
 		respDto.setAppId(appId);
 		respDto.setUrl(url);
 
