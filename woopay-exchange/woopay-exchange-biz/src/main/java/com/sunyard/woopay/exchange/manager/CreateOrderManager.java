@@ -6,7 +6,6 @@ import com.alibaba.fastjson.JSONObject;
 import com.kuye.chydan.common.core.dto.v2.SingleResponse;
 import com.kuye.chydan.service.order.dto.common.GoodInfoList;
 import com.kuye.chydan.service.order.dto.req.orderbizinfo.*;
-import com.kuye.chydan.service.order.dto.resp.orderbizinfo.GoodInfo;
 import com.kuye.chydan.service.order.dto.resp.orderbizinfo.OrderInfoRes;
 import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
