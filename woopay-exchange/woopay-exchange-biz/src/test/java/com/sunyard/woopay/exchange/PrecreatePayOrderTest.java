@@ -71,15 +71,13 @@ public class PrecreatePayOrderTest {
 
 		List<GoodInfo> goodInfoList = new ArrayList<>();
 		GoodInfo goodInfo = new GoodInfo();
-		goodInfo.setMrchntName("10");
+		goodInfo.setBrandName("10");
 		goodInfo.setGoodName("商品一");
-		goodInfo.setGoodDesc("描述一");
 		goodInfo.setGoodPrice("300.00");
 		goodInfoList.add(goodInfo);
 		GoodInfo goodInfo1 = new GoodInfo();
-		goodInfo1.setMrchntName("品牌二");
+		goodInfo1.setBrandName("品牌二");
 		goodInfo1.setGoodName("商品二");
-		goodInfo1.setGoodDesc("描述二");
 		goodInfo1.setGoodPrice("100.00");
 		goodInfoList.add(goodInfo1);
 		bizContent.put( "goodInfoList" , goodInfoList );

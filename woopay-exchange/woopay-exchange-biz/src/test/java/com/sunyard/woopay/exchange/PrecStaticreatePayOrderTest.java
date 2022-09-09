@@ -74,9 +74,8 @@ public class PrecStaticreatePayOrderTest {
 
 		List<GoodInfo> goodInfoList = new ArrayList<>();
 		GoodInfo goodInfo = new GoodInfo();
-		goodInfo.setMrchntName("10");
+		goodInfo.setBrandName("10");
 		goodInfo.setGoodName("商品一");
-		goodInfo.setGoodDesc("描述一");
 		goodInfo.setGoodPrice("300.00");
 		goodInfo.setGoodImage("http://www.tetet.com/index.html?q=1&m=test");
 
