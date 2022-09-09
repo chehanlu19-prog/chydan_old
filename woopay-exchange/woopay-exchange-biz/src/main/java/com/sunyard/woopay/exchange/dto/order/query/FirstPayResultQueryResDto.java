@@ -94,12 +94,12 @@ public class FirstPayResultQueryResDto {
 	/**
 	 * 营销调整信息
 	 */
-	private List<DiscountInfoList> discountInfoLists;
+	private List<DiscountInfoList> discountInfoList;
 
 	/**
 	 * 分期付款信息
 	 */
-	private List<PayInfoList> payInfoLists;
+	private List<PayInfoList> payInfoList;
 
 	/**
 	 * 商品信息

@@ -24,7 +24,7 @@ public class DiscountInfoList {
 	/**
 	 * 活动Id
 	 */
-	private String activity;
+	private String activityId;
 	/**
 	 * 营销名称
 	 */
