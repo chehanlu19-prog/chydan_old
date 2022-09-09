@@ -14,7 +14,6 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -50,26 +49,18 @@ public class FirstPayResultQueryManager {
 		log.info("首款支付结果查询出参{}",firstPayResultQueryRes);
 		BeanUtils.copyProperties(firstPayResultQueryRes,firstPayResultQueryResDto);
 
-//		if(!firstPayResultQueryRes.getDiscountInfo().isEmpty()){
-//			List<DiscountInfoList> discountInfoList = new ArrayList<>();
-//			for(com.kuye.chydan.service.order.dto.common.DiscountInfo info:firstPayResultQueryRes.getDiscountInfo()){
-//				DiscountInfoList discountInfo = new DiscountInfoList();
-//				BeanUtils.copyProperties(info,discountInfo);
-//				DiscountAmount discountAmount = new DiscountAmount();
-//				BeanUtils.copyProperties(info.getDiscountAmount(),discountAmount);
-//				discountInfo.setDiscountAmount(discountAmount);
-//				discountInfoList.add(discountInfo);
-//			}
-//			firstPayResultQueryResDto.setDiscountInfo(discountInfoList);
-//		}
-//		if(!firstPayResultQueryRes.getDeferredPayInfo().isEmpty()){
-//			List<DeferredPayInfo> deferredPayInfoList = CopyUtil.copyList(firstPayResultQueryRes.getDeferredPayInfo(), DeferredPayInfo::new);
-//			firstPayResultQueryResDto.setDeferredPayInfo(deferredPayInfoList);
-//		}
-//		if(!firstPayResultQueryRes.getGoodInfo().isEmpty()){
-//			List<GoodInfoList> goodInfoList = CopyUtil.copyList(firstPayResultQueryRes.getGoodInfo(), GoodInfoList::new);
-//			firstPayResultQueryResDto.setGoodInfo(goodInfoList);
-//		}
+		if(null !=firstPayResultQueryRes.getDiscountInfoList() && !firstPayResultQueryRes.getDiscountInfoList().isEmpty()){
+			List<DiscountInfoList> discountInfoList = CopyUtil.copyList(firstPayResultQueryRes.getDiscountInfoList(),DiscountInfoList::new);
+			firstPayResultQueryResDto.setDiscountInfoList(discountInfoList);
+		}
+		if(null !=firstPayResultQueryRes.getPayInfoList() && !firstPayResultQueryRes.getPayInfoList().isEmpty()){
+			List<PayInfoList> payInfoLists = CopyUtil.copyList(firstPayResultQueryRes.getPayInfoList(), PayInfoList::new);
+			firstPayResultQueryResDto.setPayInfoList(payInfoLists);
+		}
+		if(null != firstPayResultQueryRes.getGoodInfoList() && !firstPayResultQueryRes.getGoodInfoList().isEmpty()){
+			List<GoodInfoList> goodInfoList = CopyUtil.copyList(firstPayResultQueryRes.getGoodInfoList(), GoodInfoList::new);
+			firstPayResultQueryResDto.setGoodInfoList(goodInfoList);
+		}
 		MerchantInfo merchantInfo = new MerchantInfo();
 		BeanUtils.copyProperties(firstPayResultQueryRes.getMerchantInfo(),merchantInfo);
 		firstPayResultQueryResDto.setMerchantInfo(merchantInfo);

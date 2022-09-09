@@ -30,6 +30,10 @@ public class DiscountInfoList {
 	 */
 	private String discountName;
 	/**
+	 * 营销金额
+	 */
+	private String discountAmt;
+	/**
 	 * 出账帐薄号
 	 */
 	private String outAcctNo;

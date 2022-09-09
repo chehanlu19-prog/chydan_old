@@ -1,5 +1,6 @@
 package com.sunyard.woopay.exchange.dto.order;
 
+import com.sunyard.woopay.exchange.dto.order.query.DiscountInfoList;
 import com.sunyard.woopay.exchange.dto.order.query.GoodInfoList;
 import com.sunyard.woopay.exchange.dto.order.query.MerchantInfo;
 import com.sunyard.woopay.exchange.dto.order.query.PayInfoList;
@@ -93,7 +94,7 @@ public class OrderInfoList {
 	/**
 	 * 分期付款信息
 	 */
-	private List<PayInfoList> payInfoLists;
+	private List<PayInfoList> payInfoList;
 
 	/**
 	 * 商品信息
@@ -109,5 +110,9 @@ public class OrderInfoList {
 	 * 商户信息
 	 */
 	private MerchantInfo merchantInfo;
+	/**
+	 * 商品信息
+	 */
+	private List<DiscountInfoList> discountInfoList;
 
 }
