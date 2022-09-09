@@ -32,16 +32,6 @@ public class CreateUnionPayOrderReqDto implements ApiReqContentDto {
 	@ApiModelProperty(value = "外部订单号")
 	private String outOrderId;
 
-	/**
-	 * 订单类型
-	 */
-	@NotNull
-	@RangeValues({"FULL_PAY", "CHYDAN_PAY"})
-	@NotContainChinese
-	@RangeLength(min = 1, max = 32)
-	@ApiModelProperty(value = "订单类型")
-	private String orderType;
-
 
 	/**
 	 * 支订单来源

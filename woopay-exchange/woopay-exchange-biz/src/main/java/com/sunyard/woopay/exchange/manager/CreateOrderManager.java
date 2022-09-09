@@ -336,7 +336,8 @@ public class CreateOrderManager {
 		orderInfo.setProductCode(orderReqDto.getProductCode());
 		orderInfo.setSubject(orderReqDto.getSubject());
 		orderInfo.setOrderAmt(orderReqDto.getOrderAmt());
-		orderInfo.setOrderType(orderReqDto.getOrderType());
+
+		orderInfo.setOrderType(OrderType.getCodeByStr(orderReqDto.getDisableStg()));
 		orderInfo.setDisableStg(orderReqDto.getDisableStg());
 		orderInfo.setOverTime(orderReqDto.getOverTime());
 		if (orderReqDto.getExtendParams() != null) {
