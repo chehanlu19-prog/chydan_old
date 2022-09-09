@@ -20,6 +20,12 @@ public class DiscountRespListDto {
 	private String discountMktId;
 
 	/**
+	 * 实际调整金额
+	 */
+	@ApiModelProperty(value="实际调整金额")
+	private String actualDiscountAmt;
+
+	/**
 	 * 状态
 	 */
 	@ApiModelProperty(value="状态")

@@ -54,18 +54,22 @@ public class DiscountManager {
 		payDiscountReqDto.setDiscountList(discountListDtos);
 		SingleResponse<PayDiscountRes> response = chydanOrderFeign.payDiscount(payDiscountReqDto);
 		if(!response.isSuccess()){
-			newResponseDto.setCode(response.getErrCode());
-			newResponseDto.setMsg(response.getErrMessage());
-			return NewApiRespDto.fail(newResponseDto);
+			if(null != response.getData()){
+				PayDiscountRes payDiscountRes = response.getData();
+				newResponseDto.setCode(BizDealError.ORDER_MKT_USERD.getCode());
+				newResponseDto.setMsg(BizDealError.ORDER_MKT_USERD.getMsg());
+				List<DiscountRespListDto> discountRespListDtos = CopyUtil.copyList(payDiscountRes.getDiscountList(),DiscountRespListDto::new);
+				payDiscountResDto.setDiscountList(discountRespListDtos);
+				return NewApiRespDto.success(NewResponseDto.successResp(payDiscountResDto));
+			}else{
+				newResponseDto.setCode(response.getErrCode());
+				newResponseDto.setMsg(response.getErrMessage());
+				return NewApiRespDto.fail(newResponseDto);
+			}
 		}
 		PayDiscountRes payDiscountRes = response.getData();
-		if(null != payDiscountRes){
-			newResponseDto.setCode(BizDealError.ORDER_MKT_USERD.getCode());
-			newResponseDto.setMsg(BizDealError.ORDER_MKT_USERD.getMsg());
-			List<DiscountRespListDto> discountRespListDtos = CopyUtil.copyList(payDiscountRes.getDiscountList(),DiscountRespListDto::new);
-			payDiscountResDto.setDiscountList(discountRespListDtos);
-			return NewApiRespDto.success(NewResponseDto.successResp(payDiscountResDto));
-		}
+		List<DiscountRespListDto> discountRespListDtos = CopyUtil.copyList(payDiscountRes.getDiscountList(),DiscountRespListDto::new);
+		payDiscountResDto.setDiscountList(discountRespListDtos);
 		return NewApiRespDto.success(NewResponseDto.successResp(payDiscountResDto));
 	}
 
@@ -93,18 +97,22 @@ public class DiscountManager {
 		repayDiscountReqDto.setDiscountList(discountListDtos);
 		SingleResponse<PayDiscountRes> response = chydanOrderFeign.repayDiscount(repayDiscountReqDto);
 		if(!response.isSuccess()){
-			newResponseDto.setCode(response.getErrCode());
-			newResponseDto.setMsg(response.getErrMessage());
-			return NewApiRespDto.fail(newResponseDto);
+			if(null != response.getData()){
+				PayDiscountRes payDiscountRes = response.getData();
+				newResponseDto.setCode(BizDealError.ORDER_MKT_USERD.getCode());
+				newResponseDto.setMsg(BizDealError.ORDER_MKT_USERD.getMsg());
+				List<DiscountRespListDto> discountRespListDtos = CopyUtil.copyList(payDiscountRes.getDiscountList(),DiscountRespListDto::new);
+				payDiscountResDto.setDiscountList(discountRespListDtos);
+				return NewApiRespDto.success(NewResponseDto.successResp(payDiscountResDto));
+			}else{
+				newResponseDto.setCode(response.getErrCode());
+				newResponseDto.setMsg(response.getErrMessage());
+				return NewApiRespDto.fail(newResponseDto);
+			}
 		}
 		PayDiscountRes payDiscountRes = response.getData();
-		if(null != payDiscountRes){
-			newResponseDto.setCode(BizDealError.ORDER_MKT_USERD.getCode());
-			newResponseDto.setMsg(BizDealError.ORDER_MKT_USERD.getMsg());
-			List<DiscountRespListDto> discountRespListDtos = CopyUtil.copyList(payDiscountRes.getDiscountList(),DiscountRespListDto::new);
-			payDiscountResDto.setDiscountList(discountRespListDtos);
-			return NewApiRespDto.success(NewResponseDto.successResp(payDiscountResDto));
-		}
+		List<DiscountRespListDto> discountRespListDtos = CopyUtil.copyList(payDiscountRes.getDiscountList(),DiscountRespListDto::new);
+		payDiscountResDto.setDiscountList(discountRespListDtos);
 		return NewApiRespDto.success(NewResponseDto.successResp(payDiscountResDto));
 	}
 }
