@@ -394,6 +394,7 @@ public class CreateOrderManager {
 		preDataDto.setGalleryId(orderInfoRes.getGalleryId());
 		preDataDto.setDefaultQuota(orderInfoRes.getDefaultQuota());
 		preDataDto.setUsableQuota(orderInfoRes.getUsableQuota());
+		preDataDto.setOrderAmt(orderInfoRes.getOrderAmt());
 		//是否可分期
 		if (OrderStageFlagEnum.CAN_STAGE.getCode().equals(orderInfoRes.getCanStage())) {
 			preDataDto.setCanStage("Y");
@@ -401,7 +402,7 @@ public class CreateOrderManager {
 			preDataDto.setCanStage("N");
 		}
 		preDataDto.setMsg(orderInfoRes.getMsg());
-		preDataDto.setToken(token);//token
+		preDataDto.setToken(token);
 		//组装data
 		String dataTxt = JSON.toJSONString(preDataDto);
 		//BASE64转码

@@ -74,5 +74,7 @@ public class CreatePayOrderDataDto {
 	@ApiModelProperty(value="token")
 	private String token;
 
+	private String orderAmt;
+
 
 }
