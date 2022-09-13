@@ -1,11 +1,14 @@
 package com.sunyard.woopay.exchange.dto.order.create;
 
 import com.sunyard.woopay.common.core.annotation.*;
-import com.sunyard.woopay.common.core.constant.regEx.Regulars;
 import com.sunyard.woopay.common.core.dto.ApiReqContentDto;
+import com.sunyard.woopay.common.core.exception.ParamValidateMissException;
 import com.sunyard.woopay.common.core.util.ParamValidateUtils;
+import com.sunyard.woopay.exchange.enums.ParamValidateError;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
+
+import java.math.BigDecimal;
 
 /**
  * @author zyf
@@ -15,7 +18,6 @@ import lombok.Data;
  */
 @Data
 public class CreateOrderInfoDto implements ApiReqContentDto {
-
 
 
 	/**
@@ -54,5 +56,8 @@ public class CreateOrderInfoDto implements ApiReqContentDto {
 	@Override
 	public void validateParam() {
 		ParamValidateUtils.validate(this);
+		if (this.sumAmt == null || new BigDecimal(this.sumAmt).compareTo(new BigDecimal("0.04")) < 0) {
+			throw new ParamValidateMissException(ParamValidateError.AMT_ILL_ERROR);
+		}
 	}
 }

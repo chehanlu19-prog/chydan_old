@@ -51,7 +51,6 @@ public class CreateStaticMerchantReqDto implements ApiReqContentDto {
 	@Override
 	public void validateParam() {
 		ParamValidateUtils.validate(this);
-
 	}
 
 }

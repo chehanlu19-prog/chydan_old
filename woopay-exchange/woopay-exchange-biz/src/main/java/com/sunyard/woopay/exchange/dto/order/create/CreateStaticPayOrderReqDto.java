@@ -5,18 +5,22 @@ import com.sunyard.woopay.common.core.annotation.MaxLength;
 import com.sunyard.woopay.common.core.annotation.NotNull;
 import com.sunyard.woopay.common.core.annotation.Validated;
 import com.sunyard.woopay.common.core.dto.ApiReqContentDto;
+import com.sunyard.woopay.common.core.exception.ParamValidateMissException;
 import com.sunyard.woopay.common.core.util.ParamValidateUtils;
+import com.sunyard.woopay.exchange.enums.ParamValidateError;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
+import java.math.BigDecimal;
 
- /**
-  * @Description 
-  *   @Author lvzhen
-  *   @Date 2022/09/02 14:37:47
-  *  @version 1.0
-  */
+
+/**
+ * @version 1.0
+ * @Description
+ * @Author lvzhen
+ * @Date 2022/09/02 14:37:47
+ */
 @Data
 @ApiModel(value = "支付订单预创建请求业务参数")
 public class CreateStaticPayOrderReqDto implements ApiReqContentDto {
@@ -43,8 +47,8 @@ public class CreateStaticPayOrderReqDto implements ApiReqContentDto {
 	@ApiModelProperty(value = "商户")
 	private CreateStaticMerchantReqDto merchantInfo;
 
-	 @NotNull
-	 private String logoUrl;
+	@NotNull
+	private String logoUrl;
 
 
 	@ApiModelProperty(value = "业务扩展信息")
@@ -53,6 +57,9 @@ public class CreateStaticPayOrderReqDto implements ApiReqContentDto {
 	@Override
 	public void validateParam() {
 		ParamValidateUtils.validate(this);
+		if (this.orderAmt == null || new BigDecimal(this.orderAmt).compareTo(new BigDecimal("0.04")) < 0) {
+			throw new ParamValidateMissException(ParamValidateError.AMT_ILL_ERROR);
+		}
 	}
 
 }

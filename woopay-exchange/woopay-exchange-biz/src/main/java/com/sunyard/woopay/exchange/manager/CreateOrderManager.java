@@ -78,9 +78,10 @@ public class CreateOrderManager {
 		reqDto.validateParam();
 
 		SingleResponse<OrderInfoRes> orderResult = null;
+		// 组装参数
+		CreateOrderReq createOrderReq = onlineBuildParams(reqDto);
+
 		try {
-			// 组装参数
-			CreateOrderReq createOrderReq = onlineBuildParams(reqDto);
 			log.info("线上创建订单入参：[{}]", JSONUtil.toJsonStr(createOrderReq));
 			orderResult = chydanOrderFeign.createOrder(createOrderReq, SecurityConstants.FROM_IN);
 
@@ -130,11 +131,11 @@ public class CreateOrderManager {
 	public NewApiRespDto<String> createOrderOffline(NewApiReqDto<CreateStaticPayOrderReqDto> reqDto) {
 
 		reqDto.validateParam();
-
+		// 组装参数
+		CreateOrderReq createOrderReq = offlineBuildParams(reqDto);
 		SingleResponse<OrderInfoRes> orderResult = null;
 		try {
-			// 组装参数
-			CreateOrderReq createOrderReq = offlineBuildParams(reqDto);
+
 			log.info("线下创建订单入参：[{}]", JSONUtil.toJsonStr(createOrderReq));
 			orderResult = chydanOrderFeign.createOrder(createOrderReq, SecurityConstants.FROM_IN);
 
@@ -169,11 +170,10 @@ public class CreateOrderManager {
 	public NewApiRespDto<String> createOrderUnifiedOrder(NewApiReqDto<CreateUnionPayOrderReqDto> reqDto) {
 
 		reqDto.validateParam();
-
+		// 组装参数
+		CreateOrderReq createOrderReq = unifiedOrderBuildParams(reqDto);
 		SingleResponse<OrderInfoRes> orderResult = null;
 		try {
-			// 组装参数
-			CreateOrderReq createOrderReq = unifiedOrderBuildParams(reqDto);
 			log.info("统一创建订单入参：[{}]", JSONUtil.toJsonStr(createOrderReq));
 			orderResult = chydanOrderFeign.createOrder(createOrderReq, SecurityConstants.FROM_IN);
 
@@ -224,6 +224,8 @@ public class CreateOrderManager {
 	 */
 	private CreateOrderReq onlineBuildParams(NewApiReqDto<CreatePayOrderReqDto> reqDto) {
 		CreatePayOrderReqDto orderReqDto = reqDto.getContent();
+		orderReqDto.validateParam();
+		orderReqDto.getOrderInfo().validateParam();
 		CreateOrderReq createOrderReq = new CreateOrderReq();
 		OrderInfo orderInfo = new OrderInfo();
 		orderInfo.setOutOrderId(orderReqDto.getOutOrderId());
@@ -282,6 +284,8 @@ public class CreateOrderManager {
 	 */
 	private CreateOrderReq offlineBuildParams(NewApiReqDto<CreateStaticPayOrderReqDto> reqDto) {
 		CreateStaticPayOrderReqDto orderReqDto = reqDto.getContent();
+		orderReqDto.validateParam();
+
 		CreateOrderReq createOrderReq = new CreateOrderReq();
 		OrderInfo orderInfo = new OrderInfo();
 		String outOrderId = sequence.nextNo();
@@ -325,6 +329,9 @@ public class CreateOrderManager {
 	 */
 	private CreateOrderReq unifiedOrderBuildParams(NewApiReqDto<CreateUnionPayOrderReqDto> reqDto) {
 		CreateUnionPayOrderReqDto orderReqDto = reqDto.getContent();
+		orderReqDto.validateParam();
+		orderReqDto.getMerchantInfo().validateParam();
+		orderReqDto.getCustomerInfo().validateParam();
 		CreateOrderReq createOrderReq = new CreateOrderReq();
 		OrderInfo orderInfo = new OrderInfo();
 		orderInfo.setSourceType(reqDto.getSourceType());
