@@ -29,10 +29,7 @@ import com.sunyard.woopay.exchange.dto.order.query.FirstPayResultQueryReqDto;
 import com.sunyard.woopay.exchange.dto.order.query.FullPayResQueryReqDto;
 import com.sunyard.woopay.exchange.dto.order.query.PayingQueryOrderReqDto;
 import com.sunyard.woopay.exchange.dto.order.query.QueryByAppReqDto;
-import com.sunyard.woopay.exchange.dto.order.repay.CreateOverdueReqDto;
-import com.sunyard.woopay.exchange.dto.order.repay.CreateRepayReqDto;
-import com.sunyard.woopay.exchange.dto.order.repay.QueryRepayResultReqDto;
-import com.sunyard.woopay.exchange.dto.order.repay.QueryRepayResultResDto;
+import com.sunyard.woopay.exchange.dto.order.repay.*;
 import com.sunyard.woopay.exchange.dto.payment.FirstPayWXReqDto;
 import com.sunyard.woopay.exchange.dto.payment.RepaymentWXReqDto;
 import com.sunyard.woopay.exchange.dto.refund.RefundApplyReqDto;
@@ -86,11 +83,15 @@ public class OrderApiController {
 
 	@Autowired
 	private UserContractManager userContractManager;
+
 	@Autowired
 	private PaymentWXMananger paymentWXMananger;
 
 	@Autowired
 	private QueryCustWaitRepayMchInfoManager queryCustWaitRepayMchInfoManager;
+
+	@Autowired
+	private RepaymentManager repaymentManager;
 
 	/**
 	 * 首款支付结果查询
@@ -294,6 +295,19 @@ public class OrderApiController {
 	public NewApiRespDto<QueryRepayResultResDto> repayResultQuery(@RequestBody NewApiReqDto<QueryRepayResultReqDto> reqDto) {
 		log.info("还款支付结果查询:{}", JSON.toJSON(reqDto));
 		return repayResultQueryManager.repayResultQuery(reqDto.getContent());
+	}
+
+	/**
+	 * 还款订单查询
+	 * @param reqDto
+	 * @return
+	 */
+	@NewApiSign
+	@Inner(value = false)
+	@PostMapping(value = "/order/repayment/query")
+	public NewApiRespDto<QueryRepayResDto> repaymentQuery(@RequestBody NewApiReqDto<QueryRepayResultReqDto> reqDto) {
+		log.info("还款订单查询:{}", JSON.toJSON(reqDto));
+		return repaymentManager.repaymentQuery(reqDto.getContent());
 	}
 
 
