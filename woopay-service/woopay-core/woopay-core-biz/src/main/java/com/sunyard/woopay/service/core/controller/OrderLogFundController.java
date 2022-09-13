@@ -168,4 +168,30 @@ public class OrderLogFundController {
         reqDto.setBlngSrcId(organId);
         return NewApiRespDto.success(NewResponseDto.successResp(orderLogFundService.platFundOperateLog(reqDto)));
     }
+
+    /**
+     * 资金操作记录（资方）
+     * @param
+     * @return
+     */
+    @ApiOperation(value = "资金操作记录（商户）", notes = "资金操作记录（商户）")
+    @PostMapping(value = "/merchant/page")
+    public NewApiRespDto merchantFundOperateLog(@RequestBody PlatFundOperateLogReqDto reqDto) {
+        //获取当前登录用户信息
+        WoopayUser woopayUser = SecurityUtils.getUser();
+        if (woopayUser == null || woopayUser.getOrganId() == null || woopayUser.getOrganType() == null) {
+            //登录用户信息未获取到，返回访问权限不足
+            return NewApiRespDto.fail("FAIL","访问权限不足");
+        }
+        String organId = woopayUser.getOrganId();
+        String organType = woopayUser.getOrganType();
+        //商户查询时,只查询商户编号为当前机构编号的数据
+        if (!organType.equals("M")) {
+            //登录的用户不属于资方类型
+            return NewApiRespDto.fail("FAIL","访问权限不足");
+        }
+        reqDto.setBlngSrcTp(organType);
+        reqDto.setBlngSrcId(organId);
+        return NewApiRespDto.success(NewResponseDto.successResp(orderLogFundService.platFundOperateLog(reqDto)));
+    }
 }
