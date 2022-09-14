@@ -225,7 +225,7 @@ public class OpenApplyManager {
             OpenAccountResDto openAccountResDto = ConvertUtils.convertData(result.getData(), OpenAccountResDto.class);
             if (StringUtils.equals(openAccountResDto.getStatus(), "30")) {
                 // 30-成功
-                acctInfoMain.setOutAcctNo(openAccountResDto.getEAccountNumber());
+//                acctInfoMain.setOutAcctNo(openAccountResDto.getEAccountNumber());
                 acctInfoMain.setStatus(AcctOpenProcessEnum.OPEN_APPLY.getCode());
                 acctLogApply.setApplyStatus(AcctApplyStatusEnum.SUCCESS.getCode());
                 // 业务明细结果
@@ -235,7 +235,7 @@ public class OpenApplyManager {
             } else if (StringUtils.equals(openAccountResDto.getStatus(), "10")
                     || StringUtils.equals(openAccountResDto.getStatus(), "20")) {
                 // 10-受理成功 20-处理中
-                acctInfoMain.setOutAcctNo(openAccountResDto.getEAccountNumber());
+//                acctInfoMain.setOutAcctNo(openAccountResDto.getEAccountNumber());
                 acctInfoMain.setStatus(AcctOpenProcessEnum.OPEN_APPLY.getCode());
                 acctLogApply.setApplyStatus(AcctApplyStatusEnum.PROCESS.getCode());
                 // 业务明细结果
@@ -265,7 +265,7 @@ public class OpenApplyManager {
     private OpenAccountDto buildRequestParam(OpenAccountReqDto reqDto, OpenAccountDto openAccountDto, AcctInfoMainDto acctInfoMain, AcctLogApply acctLogApply) {
         try {
             openAccountDto.setTxSN(acctLogApply.getGalleryReqId());
-            openAccountDto.setUserID(acctInfoMain.getOutUserId());
+            openAccountDto.setUserID(acctInfoMain.getGalleryUserId());
             // 账户层级：1级
             openAccountDto.setAccountLevel("1");
             openAccountDto.setBusinessType("10");

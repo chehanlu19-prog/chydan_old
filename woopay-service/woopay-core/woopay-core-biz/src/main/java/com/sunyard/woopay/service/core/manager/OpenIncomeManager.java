@@ -155,7 +155,7 @@ public class OpenIncomeManager {
         try {
             // 请求参数
             MerchantIntoPieceDto intoPieceDto = new MerchantIntoPieceDto();
-            intoPieceDto.setUserID(acctInfoMain.getOutUserId());
+            intoPieceDto.setUserID(acctInfoMain.getGalleryUserId());
             intoPieceDto.setApplyNo(acctLogApply.getGalleryReqId());
             intoPieceDto.setBindingTxSN(acctLogApply.getGalleryReqId());
             intoPieceDto.setCategory(userIncomeApplyReqDto.getCategory());

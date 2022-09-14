@@ -172,7 +172,7 @@ public class OpenSignApplyManager {
             SignApplyDto signApplyDto = new SignApplyDto();
             BeanUtils.copyProperties(reqDto, signApplyDto);
             signApplyDto.setApplyNo(acctLogApply.getGalleryReqId());
-            signApplyDto.setUserID(acctInfoMain.getOutUserId());
+            signApplyDto.setUserID(acctInfoMain.getGalleryUserId());
             signApplyDto.setProtocolNumber(reqDto.getProtocolNumber());
             // 操作类型，10-签约(默认)，20-绑卡并签约
             signApplyDto.setOperationType("10");
