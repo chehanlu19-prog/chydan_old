@@ -9,6 +9,7 @@ import com.kuye.chydan.service.order.dto.OrderLogFundDto;
 import com.kuye.chydan.service.order.dto.builder.GalleryCreateReqDtoBuilder;
 import com.kuye.chydan.service.order.dto.req.GalleryCreateReqDto;
 import com.kuye.chydan.service.order.dto.req.GalleryLogUpdateReqDto;
+import com.kuye.chydan.service.order.dto.req.OrderLogFund;
 import com.kuye.chydan.service.order.dto.req.account.TransElecDto;
 import com.kuye.chydan.service.order.dto.resp.GalleryCreateRespDto;
 import com.kuye.chydan.service.order.dto.resp.account.BookQueryRespDto;
@@ -16,6 +17,7 @@ import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
 import com.sunyard.woopay.common.core.exception.UnknownException;
+import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.OrderPayDealError;
 import com.sunyard.woopay.common.core.util.enums.SystemError;
@@ -51,7 +53,7 @@ public class AsynWithdrawService {
         }
         // 组装通道报文
         WithDrawalDto withDrawalDto = packRechargeDto(r2.getData(), orderLogGallery, orderLogFund);
-        R<WithDrawalResDto> r3 = cpcnServiceFeign.withDrawal(withDrawalDto);
+        R<WithDrawalResDto> r3 = cpcnServiceFeign.withDrawal(withDrawalDto, SecurityConstants.FROM_IN);
         if (r3.isFail() || r3.getData() == null) {
             //TODO 下单失败 回退资金  冻结转可用
             log.info("下单失败,回退资金,冻结转可用:资金流水号{},账簿号{}",orderLogFund.getOrderId(),bookQueryRespDto.getBookNo());
@@ -88,7 +90,8 @@ public class AsynWithdrawService {
         // 更新充值订单状态
         orderLogFund.setOrderStatus("1");
         orderLogFund.setOrderStatusDesc("处理中");
-        R<Boolean> r2 = chydanOrderFeign.updateOrderLogFund(orderLogFund);
+		OrderLogFund orderLogFund1 = BeanUtils.copyProperties(orderLogFund, OrderLogFund.class);
+		R<Boolean> r2 = chydanOrderFeign.updateOrderLogFund(orderLogFund1);
         if (r2.isFail() || !r2.getData()) {
             throw new UnknownException(OrderPayDealError.ORDER_UPDATE_FAIL.getCode(), r2.getMsg());
         }
@@ -106,7 +109,8 @@ public class AsynWithdrawService {
         // 更新提现订单状态
         orderLogFund.setOrderStatus("6");
         orderLogFund.setOrderStatusDesc("已失败");
-        R<Boolean> r2 = chydanOrderFeign.updateOrderLogFund(orderLogFund);
+		OrderLogFund orderLogFund1 = BeanUtils.copyProperties(orderLogFund, OrderLogFund.class);
+        R<Boolean> r2 = chydanOrderFeign.updateOrderLogFund(orderLogFund1);
         if (r2.isFail() || !r2.getData()) {
             throw new UnknownException(OrderPayDealError.ORDER_UPDATE_FAIL.getCode(), r2.getMsg());
         }
@@ -142,7 +146,8 @@ public class AsynWithdrawService {
         }
         orderLogFund.setOrderStatus("6");
         orderLogFund.setOrderStatusDesc("已失败");
-        R<Boolean> r = chydanOrderFeign.updateOrderLogFund(orderLogFund);
+		OrderLogFund orderLogFund1 = BeanUtils.copyProperties(orderLogFund, OrderLogFund.class);
+        R<Boolean> r = chydanOrderFeign.updateOrderLogFund(orderLogFund1);
         if (r.isFail() || !r.getData()) {
             throw new UnknownException(OrderPayDealError.ORDER_UPDATE_FAIL.getCode(), r.getMsg());
         }
