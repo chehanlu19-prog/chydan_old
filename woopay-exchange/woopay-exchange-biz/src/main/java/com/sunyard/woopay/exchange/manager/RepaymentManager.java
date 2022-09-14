@@ -60,7 +60,7 @@ public class RepaymentManager {
 				BeanUtils.copyProperties(orderInfoList,infoList);
 				if(null != orderInfoList.getPayInfo() && !orderInfoList.getPayInfo().isEmpty()){
 					List<PayInfoList> payInfoLists = CopyUtil.copyList(orderInfoList.getPayInfo() ,PayInfoList::new);
-					infoList.setPayInfo(payInfoLists);
+					infoList.setPayInfoList(payInfoLists);
 				}
 				MerchantInfo merchantInfo = new MerchantInfo();
 				BeanUtils.copyProperties(orderInfoList.getMerchantInfo(),merchantInfo);

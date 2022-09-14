@@ -92,7 +92,7 @@ public class RepaymentOrderInfoList {
 	/**
 	 * 分期付款信息
 	 */
-	private List<PayInfoList> payInfo;
+	private List<PayInfoList> payInfoList;
 
 	/**
 	 * 商户信息
