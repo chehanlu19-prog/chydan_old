@@ -78,7 +78,7 @@ public class CreateUnionPayOrderReqDto implements ApiReqContentDto {
 	/**
 	 * 支付超时时间
 	 */
-	@IsInteger(min = 5, max = 1440)
+	@IsInteger(min = 5, max = 120)
 	@ApiModelProperty(value = "支付超时时间")
 	private String overTime;
 
