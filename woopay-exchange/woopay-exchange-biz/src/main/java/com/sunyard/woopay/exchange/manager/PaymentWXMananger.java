@@ -5,6 +5,7 @@ import com.kuye.chydan.common.core.dto.v2.SingleResponse;
 import com.kuye.chydan.service.order.dto.common.RequesterInfo;
 import com.kuye.chydan.service.order.dto.payment.PaymentInfo;
 import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
+import com.kuye.chydan.service.order.feign.ChydanPaymentFeign;
 import com.sunyard.woopay.common.core.dto.NewApiReqDto;
 import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.core.exception.ParamValidateIllegalException;
@@ -29,7 +30,7 @@ import java.math.BigDecimal;
 public class PaymentWXMananger {
 
 	@Autowired(required = false)
-	private ChydanOrderFeign orderFeign;
+	private ChydanPaymentFeign orderFeign;
 
 	public NewApiRespDto<JSONObject> firstPayWx(NewApiReqDto<FirstPayWXReqDto> reqDto){
 
