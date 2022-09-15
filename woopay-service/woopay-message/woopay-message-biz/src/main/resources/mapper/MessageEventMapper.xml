@@ -188,7 +188,8 @@
 
 	<!--短信失败原因-->
 	<select id="smsFailReason" resultType="com.kuye.chydan.service.message.dto.FailReasonPo">
-		select count(result) num, any_value(msg) msg ,any_value(result) result from notify_log where log_id in(select max(l.log_id) from notify_log l,notify_task t
+		select count(result) num, any_value(msg) msg ,any_value(result) result, any_value(group_concat(distinct notify_addr SEPARATOR '、')) phoneNumber
+		from notify_log where log_id in(select max(l.log_id) from notify_log l,notify_task t
 		<where>
 			t.task_id=l.task_id
 			<if test="query.startTime !=null">

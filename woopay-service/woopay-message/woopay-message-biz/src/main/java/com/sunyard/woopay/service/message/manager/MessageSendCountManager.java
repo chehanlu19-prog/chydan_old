@@ -2,8 +2,13 @@ package com.sunyard.woopay.service.message.manager;
 
 import com.alibaba.fastjson.JSON;
 import com.kuye.chydan.common.core.constant.R;
+import com.kuye.chydan.common.core.constant.SecurityConstants;
+import com.kuye.chydan.common.core.dto.v2.SingleResponse;
 import com.kuye.chydan.service.message.dto.*;
+import com.kuye.chydan.service.order.dto.resp.RepayMsgSendRespDto;
+import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
 import com.sunyard.woopay.common.core.constant.enums.CreditTemplateTypeEnum;
+import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.service.message.service.MessageEventService;
 import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.extern.slf4j.Slf4j;
@@ -12,10 +17,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.time.LocalTime;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * @author ali.lv
@@ -34,6 +36,8 @@ public class MessageSendCountManager {
 	@Autowired
 	private MessageNotifyManager messageNotifyManager;
 
+	@Autowired
+	private ChydanOrderFeign chydanOrderFeign;
 	/**
 	 * 还款短信通知统计定时任务（提醒前一天晚上的逾期预警+早上的还款提醒和逾期提醒）
 	 * 10：30
@@ -52,15 +56,16 @@ public class MessageSendCountManager {
 			content.append("<tr><th align=\"center\">通知名称</th><th align=\"center\">通知类型</th><th align=\"center\">应发条数</th><th align=\"center\">成功条数</th><th align=\"center\">失败条数</th><th align=\"center\">失败原因</th></tr>");
 
 			//TODO
-//			R<RepayMsgSendRespDto> msgSendRespDto = intoFeign.repayMsgSend(SecurityConstants.FROM_IN);
-			R<RepayMsgSendRespDto> msgSendRespDto = null;
-			if(msgSendRespDto.isFail()){
+			SingleResponse<RepayMsgSendRespDto> msgSendRespDto = chydanOrderFeign.repayMsgSend(SecurityConstants.FROM_IN);
+			if(!msgSendRespDto.isSuccess()){
 				log.info("查询消息发送条数失败");
 				return;
 			}
 			List<RepayMsgSendRespDto.MsgSendListDto> msgCountList = msgSendRespDto.getData().getMsgSendList();
 			List<String> sendTypeList = Arrays.asList(CreditTemplateTypeEnum.PENGING_REPAY.getCode(),CreditTemplateTypeEnum.OVERDUE_WARN.getCode(),CreditTemplateTypeEnum.OVERDUE_NOTIFY.getCode(),CreditTemplateTypeEnum.EXPIRE_REPAY.getCode());
 			String sendType = "";
+			boolean sendMsgFailFlag = false;
+			List<String> msgFailPhoneList = new ArrayList<>();
 			for(int i=0;i<sendTypeList.size();i++){
 				if(CreditTemplateTypeEnum.PENGING_REPAY.getCode().equals(sendTypeList.get(i))){
 					sendType = "待付款提醒(今日)";
@@ -72,6 +77,7 @@ public class MessageSendCountManager {
 					sendType = "到期提醒(今日)";
 				}
 				boolean flag = false;
+				String msgFailPhone = "";
 				if(!msgCountList.isEmpty()){
 					for(RepayMsgSendRespDto.MsgSendListDto msgSendCount:msgCountList){
 						MsgSendCountReqDto smsFailReqDto = new MsgSendCountReqDto();
@@ -122,24 +128,41 @@ public class MessageSendCountManager {
 						String pRFailReason = "";
 						int msgSendFailNum = 0;
 						int msgSysBrokenNum = 0;
+						String unKnowResultPhone = "";
+						String sysBrokenPhone = "";
+						String sendFPhone = "";
 						for(FailReasonPo reasonPo:pRFailReasonList){
+							sendMsgFailFlag = true;
 							if("S".equals(reasonPo.getResult())){
 								reasonPo.setMsg("发送结果未知");
 								pRFailReason = pRFailReason + reasonPo.getMsg()+":"+reasonPo.getNum()+"个;<br/>";
+								unKnowResultPhone = "发送结果未知 " + reasonPo.getPhoneNumber();
 							}else if("F".equals(reasonPo.getResult())){
 								msgSysBrokenNum = msgSysBrokenNum + reasonPo.getNum();
+								sysBrokenPhone = "系统故障失败 " + reasonPo.getPhoneNumber();
 							}else{
 								msgSendFailNum = msgSendFailNum + reasonPo.getNum();
+								sendFPhone = "通道发送失败 " + reasonPo.getPhoneNumber();
 							}
 						}
 						if(msgSendFailNum > 0){
 							pRFailReason = pRFailReason + "通道发送失败:"+msgSendFailNum+"个;<br/>";
 						}
 						if(msgSendCount.getSendMsgFailNum()>0){
+							sendMsgFailFlag = true;
+							if(StringUtils.isNotEmpty(sysBrokenPhone)){
+								sysBrokenPhone = sysBrokenPhone + "," + msgSendCount.getSendMsgFailPhone();
+							}else{
+								sysBrokenPhone = "系统故障失败 " + msgSendCount.getSendMsgFailPhone();
+							}
 							msgSysBrokenNum = msgSysBrokenNum + msgSendCount.getSendMsgFailNum();
 						}
 						if(msgSysBrokenNum>0){
 							pRFailReason = pRFailReason + "系统故障失败:"+msgSysBrokenNum+"个;";
+						}
+						if(StringUtils.isNotEmpty(unKnowResultPhone) || StringUtils.isNotEmpty(sysBrokenPhone) || StringUtils.isNotEmpty(sendFPhone)){
+							msgFailPhone = sendType +":" +unKnowResultPhone + sysBrokenPhone + sendFPhone;
+							msgFailPhoneList.add(msgFailPhone);
 						}
 						content.append("<td align=\"center\">"+pRFailReason+"</td>");
 						content.append("</tr>");
@@ -212,6 +235,12 @@ public class MessageSendCountManager {
 				}
 			}
 			content.append("</table>");
+			if(sendMsgFailFlag){
+				content.append("<br/>发送结果为失败及未知的短信收件人手机号（只展示有失败/未知的通知名称，没有的不展示）:<br/>");
+				for(int i=0;i<msgFailPhoneList.size();i++){
+					content.append(i+1 + "、" + msgFailPhoneList.get(i) + "<br/>");
+				}
+			}
 			content.append("</body></html>");
 			smsFailEmailDto.setContent(content.toString());
 			todayFail(smsFailEmailDto);

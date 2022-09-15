@@ -156,7 +156,11 @@
 			<groupId>com.sunyard</groupId>
 			<artifactId>woopay-common-job</artifactId>
 		</dependency>
-	</dependencies>
+        <dependency>
+            <groupId>com.kuye</groupId>
+            <artifactId>chydan-order-api</artifactId>
+        </dependency>
+    </dependencies>
     <build>
         <plugins>
             <plugin>
