@@ -179,10 +179,10 @@ public class OpenRetryImageFileManager {
 //                            .eq(AcctInfoMain::getBlngSrcId, reqDto.getBlngSrcId())
 //                            .eq(AcctInfoMain::getGalleryId, reqDto.getGalleryId()));
             AcctInfoMainDto acctInfoMain = orderFeign.findOneAcct(reqDto.getBlngSrcId(), reqDto.getBlngSrcTp(), reqDto.getGalleryId(),"").getData();
-            if(null==acctInfoMain || StringUtils.isEmpty(acctInfoMain.getOutUserId())){
+            if(null==acctInfoMain || StringUtils.isEmpty(acctInfoMain.getGalleryUserId())){
                 throw new RuntimeException("电子账户查询异常失败");
             }
-            photoCopyCollectDto.setUserID(acctInfoMain.getOutUserId());
+            photoCopyCollectDto.setUserID(acctInfoMain.getGalleryUserId());
             // 11-壹企付-实名用户补充影印件
             photoCopyCollectDto.setBusinessType("11");
             // 交易流水号

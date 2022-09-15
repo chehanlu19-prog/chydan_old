@@ -82,7 +82,7 @@ public class AcctWithdrawManager {
     }
 
     public NewApiRespDto withdrawPlat(WithdrawReqDto withdrawReqDto,WoopayUser woopayUser){
-        log.info("平台提现入参:{}",withdrawReqDto);
+        log.info("提现入参:{}",withdrawReqDto);
         //校验验证码
         //存放验证码的key
         String redisKey="phone:smsCode:withdraw:";

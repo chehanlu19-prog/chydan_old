@@ -18,6 +18,7 @@ package com.sunyard.woopay.service.core.service.impl;
 
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.kuye.chydan.common.core.constant.R;
 import com.kuye.chydan.common.core.dto.v2.SingleResponse;
 import com.kuye.chydan.service.channel.dto.request.AcctInfoRespDto;
 import com.kuye.chydan.service.channel.dto.request.UserInfoQueryDto;
@@ -41,18 +42,17 @@ import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.core.dto.NewResponseDto;
 import com.sunyard.woopay.common.core.exception.AccountException;
 import com.sunyard.woopay.common.core.util.BeanUtils;
-import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.security.service.WoopayUser;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
-import com.sunyard.woopay.data.entity.AcctInfoElecBook;
 import com.sunyard.woopay.data.entity.AcctInfoMain;
 import com.sunyard.woopay.data.entity.CoreAcqGalleryInfo;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.service.core.manager.CoreInnerInvokeManager;
 import com.sunyard.woopay.service.core.service.AcctInfoMainService;
 import com.sunyard.woopay.service.core.service.CoreAcqGalleryInfoService;
+import com.sunyard.woopay.service.core.service.CoreOrganInfoService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -73,8 +73,6 @@ import java.util.List;
 @Slf4j
 public class AcctInfoMainServiceImpl implements AcctInfoMainService {
 
-//	@Autowired
-//	private AcctInfoElecBookMapper acctInfoElecBookMapper;
 
 	@Autowired(required = false)
 	private ChydanCpcnServiceFeign cpcnServiceFeign;
@@ -93,6 +91,9 @@ public class AcctInfoMainServiceImpl implements AcctInfoMainService {
 
 	@Autowired
 	private ChydanAcctFeign acctFeign;
+
+	@Autowired
+	private CoreOrganInfoService coreOrganInfoService;
 
 	/**
 	 * 不可提现余额--默认值
@@ -185,9 +186,17 @@ public class AcctInfoMainServiceImpl implements AcctInfoMainService {
 	}
 
 	@Override
-	public com.kuye.chydan.common.core.constant.R<AcctInfoMainDto> findOne(String blngSrcId, String blngSrcTp, String galleryId, String outUserId) {
-
-		return chydanAcctFeign.findOneAcct(blngSrcId, blngSrcTp, galleryId, outUserId);
+	public R<AcctInfoMainDto> findOne(String blngSrcId, String blngSrcTp, String galleryId, String outUserId) {
+		QueryAcctInfoReq queryAcctInfoReq=new QueryAcctInfoReq();
+		queryAcctInfoReq.setUserId(blngSrcId);
+		queryAcctInfoReq.setUserType(blngSrcTp);
+		queryAcctInfoReq.setGalleryId(galleryId);
+		queryAcctInfoReq.setGalleryUserId(outUserId);
+		SingleResponse<List<AcctInfoMainDto>> list=acctFeign.listAccts(queryAcctInfoReq,SecurityConstants.FROM_IN);
+		if(!list.isSuccess()||list.getData().size()==0){
+			R.failed(NewResponseDto.successResp(new ArrayList<>()));
+		}
+		return R.ok(list.getData().get(0));
 	}
 
 
@@ -263,7 +272,7 @@ public class AcctInfoMainServiceImpl implements AcctInfoMainService {
 		com.kuye.chydan.common.core.constant.R result = chydanAcctFeign.updateAcct(acctInfoMain);
 		if (result.isSuccess()) {
 			//查询商户信息
-			R<CoreOrganInfo> r = coreInnerInvokeManager.queryOrgInfoByCondition(new OrganInfoQueryDto(info.getUserType(), info.getUserId()));
+			com.sunyard.woopay.common.core.util.R<CoreOrganInfo> r = coreInnerInvokeManager.queryOrgInfoByCondition(new OrganInfoQueryDto(info.getUserType(), info.getUserId()));
 			log.info("查询商户信息出参{}", r.getData());
 			CoreOrganInfo coreOrganInfo = r.getData();
 			if (actionAmt.compareTo(info.getWithdrawLimitAmt()) == -1) {

@@ -106,8 +106,8 @@ public class OpenAndBindCardListener {
 			}
 			// 查询开户申请流水，并校验状态是否已更新
 			QueryWrapper queryWrapper = new QueryWrapper();
-			queryWrapper.eq("blng_src_id", dto.getBlngSrcId());
-			queryWrapper.eq("blng_src_tp", dto.getBlngSrcTp());
+			queryWrapper.eq("blng_src_id", dto.getUserId());
+			queryWrapper.eq("blng_src_tp", dto.getUserType());
 			queryWrapper.eq("gallery_id", dto.getGalleryId());
 			queryWrapper.eq("apply_type", applyType);
 			queryWrapper.eq("deleted_flag", DeletedFlagEnum.DEFAULT.getCode());

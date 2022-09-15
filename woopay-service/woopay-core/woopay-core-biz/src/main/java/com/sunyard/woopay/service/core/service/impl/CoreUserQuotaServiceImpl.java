@@ -149,7 +149,7 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 			if(r.isFail()){
 				return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto(BizDealError.ORDER_NO_ERROR.getCode(),BizDealError.ORDER_NO_ERROR.getMsg())));
 			}
-			orderLogPay = ConvertUtils.convertData(r.getData(), QueryOrderInfoResDto.class);
+			orderLogPay = r.getData();
 		}
 		//证件信息
 		JSONObject idCardJson = JSONObject.parseObject(customerInf.getIdCardInfo());

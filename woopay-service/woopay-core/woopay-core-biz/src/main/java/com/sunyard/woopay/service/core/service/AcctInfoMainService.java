@@ -47,7 +47,7 @@ public interface AcctInfoMainService {
 
     R<AcctInfoMainDto> findOne(String blngSrcId, String blngSrcTp, String galleryId, String outUserId);
 
-	com.sunyard.woopay.common.core.util.R<AcctInfoRespDto> queryAcctBanlance(String outUserId);
+	R<AcctInfoRespDto> queryAcctBanlance(String outUserId);
 
     NewApiRespDto getDetailAcct();
 
