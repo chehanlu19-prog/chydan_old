@@ -17,16 +17,14 @@
 
 package com.sunyard.woopay.data.entity;
 
-import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.extension.activerecord.Model;
-import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import java.io.Serializable;
+
 import java.time.LocalDateTime;
 
 /**
@@ -57,6 +55,11 @@ private static final long serialVersionUID = 1L;
      */
     @ApiModelProperty(value="客户在woopay小程序的唯一识别号")
     private String unionId;
+	/**
+	 * 客户在woopay小程序的唯一识别号
+	 */
+	@ApiModelProperty(value="客户在woopay小程序的唯一识别号")
+	private String openId;
     /**
      * 手机号码
      */

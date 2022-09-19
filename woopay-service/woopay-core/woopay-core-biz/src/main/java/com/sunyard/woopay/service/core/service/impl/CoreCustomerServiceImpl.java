@@ -134,6 +134,7 @@ public class CoreCustomerServiceImpl implements CustomerService {
         coreCustomerInf.setCustomerName(syncDto.getCustomerName());
         coreCustomerInf.setPhoneNumber(syncDto.getPhoneNumber());
         coreCustomerInf.setUnionId(syncDto.getUnionId());
+        coreCustomerInf.setOpenId(syncDto.getOpenId());
         coreCustomerInf.setCreatedTime(LocalDateTime.now());
         if (isNotBlank(syncDto.getExt())) {
             coreCustomerInf.setExt(syncDto.getExt());

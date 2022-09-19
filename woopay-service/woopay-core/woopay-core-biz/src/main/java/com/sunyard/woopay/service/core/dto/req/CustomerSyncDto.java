@@ -39,6 +39,9 @@ public class CustomerSyncDto implements ApiReqContentDto, Serializable {
     @ApiModelProperty(value = "客户在woopay小程序的唯一识别号")
     private String unionId;
 
+	@ApiModelProperty(value = "客户在woopay小程序的唯一识别号")
+	private String openId;
+
     @ApiModelProperty(value = "扩展字段")
     private String ext;
 

@@ -85,11 +85,21 @@ public class DiscountManager {
 		NewResponseDto newResponseDto = new NewResponseDto();
 		RepayDiscountReqDto repayDiscountReqDto = new RepayDiscountReqDto();
 		repayDiscountReqDto.setRepayOrderId(reqDto.getRepayOrderId());
+		if(reqDto.getDiscountList().size()>1){
+			newResponseDto.setCode(BizDealError.ONLYONE_ADJUSTED_USED.getCode());
+			newResponseDto.setMsg(BizDealError.ONLYONE_ADJUSTED_USED.getMsg());
+			return NewApiRespDto.fail(newResponseDto);
+		}
 		for(DiscountDto discountDto : reqDto.getDiscountList()){
 			discountDto.validateParam();
 			if(new BigDecimal(discountDto.getDiscountAmt()).compareTo(new BigDecimal(0))<=0){
 				newResponseDto.setCode(BizDealError.ADJUST_AMOUNT_ILLEGEL.getCode());
 				newResponseDto.setMsg(BizDealError.ADJUST_AMOUNT_ILLEGEL.getMsg());
+				return NewApiRespDto.fail(newResponseDto);
+			}
+			if("vouche".equals(discountDto.getDiscountType())){
+				newResponseDto.setCode(BizDealError.REPAY_ADJUST_NOT_USE_VOUCHE.getCode());
+				newResponseDto.setMsg(BizDealError.REPAY_ADJUST_NOT_USE_VOUCHE.getMsg());
 				return NewApiRespDto.fail(newResponseDto);
 			}
 		}
