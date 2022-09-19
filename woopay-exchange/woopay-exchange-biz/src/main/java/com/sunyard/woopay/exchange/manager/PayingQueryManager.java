@@ -4,6 +4,8 @@ import com.alibaba.fastjson.JSON;
 import com.kuye.chydan.common.core.constant.SecurityConstants;
 import com.kuye.chydan.common.core.dto.v2.SingleResponse;
 import com.kuye.chydan.common.core.util.BeanUtils;
+import com.kuye.chydan.service.order.dto.WaitPayAmountDto;
+import com.kuye.chydan.service.order.dto.req.QueryCustWaitRepayMchInfoReq;
 import com.kuye.chydan.service.order.dto.req.orderbizinfo.FullPayQueryReqDto;
 import com.kuye.chydan.service.order.dto.req.orderbizinfo.QueryByAppReq;
 import com.kuye.chydan.service.order.dto.resp.orderbizinfo.FullPayQueryRespDto;
@@ -14,6 +16,7 @@ import com.sunyard.woopay.common.core.constant.errorCodeEnums.BizDealError;
 import com.sunyard.woopay.common.core.dto.NewApiReqDto;
 import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.core.dto.NewResponseDto;
+import com.sunyard.woopay.exchange.dto.QueryCustWaitRepayMchInfoReqDto;
 import com.sunyard.woopay.exchange.dto.order.query.FullPayResQueryReqDto;
 import com.sunyard.woopay.exchange.dto.order.query.PayingQueryOrderReqDto;
 import com.sunyard.woopay.exchange.dto.order.query.QueryByAppReqDto;
@@ -129,6 +132,25 @@ public class PayingQueryManager {
 			}
 		} catch (Exception e) {
 			log.error("全额支付结果查询,发生异常:{}", e.getMessage());
+			return NewApiRespDto.fail(BizDealError.ALL_SYS_ERROR.getCode(), BizDealError.ALL_SYS_ERROR.getMsg());
+		}
+	}
+
+	public NewApiRespDto<WaitPayAmountDto> getWaitPayAmount(QueryCustWaitRepayMchInfoReqDto reqDto){
+
+		try {
+			SingleResponse<WaitPayAmountDto> response=orderFeign.getWaitPayAmount(QueryCustWaitRepayMchInfoReq.build(reqDto.getUserId()),SecurityConstants.FROM_IN);
+			if (response.isSuccess()) {
+				//成功
+				log.info("获取待还款总金额，最近一次待还款金额,响应结果:{}", JSON.toJSONString(response.getData()));
+				return NewApiRespDto.success(NewResponseDto.successResp(response.getData()));
+			} else {
+				//失败
+				log.info("获取待还款总金额，最近一次待还款金额,响应结果:{}", JSON.toJSONString(response));
+				return NewApiRespDto.fail(response.getErrCode(), response.getErrMessage());
+			}
+		} catch (Exception e) {
+			log.error("获取待还款总金额，最近一次待还款金额,发生异常:{}", e.getMessage());
 			return NewApiRespDto.fail(BizDealError.ALL_SYS_ERROR.getCode(), BizDealError.ALL_SYS_ERROR.getMsg());
 		}
 	}

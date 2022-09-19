@@ -2,6 +2,7 @@ package com.sunyard.woopay.exchange.controller.outer;
 
 import com.alibaba.fastjson.JSON;
 import com.kuye.chydan.common.core.constant.Page;
+import com.kuye.chydan.service.order.dto.WaitPayAmountDto;
 import com.kuye.chydan.service.order.dto.resp.contract.QueryContractRespDto;
 import com.kuye.chydan.service.order.dto.resp.orderbizinfo.FullPayQueryRespDto;
 import com.alibaba.fastjson.JSONObject;
@@ -379,5 +380,16 @@ public class OrderApiController {
 	public NewApiRespDto<QueryCustWaitRepayMchInfoRespDto> queryCustWaitRepayMchInfo(@RequestBody NewApiReqDto<QueryCustWaitRepayMchInfoReqDto> reqDto) {
 		log.info("根据客户待还款订单查询商户信息请求参数:{}", JSON.toJSON(reqDto));
 		return queryCustWaitRepayMchInfoManager.queryCustWaitRepayMchInfo(reqDto.getContent());
+	}
+
+	/**
+	 * 获取待还款总金额，最近一次待还款金额
+	 */
+	@NewApiSign
+	@Inner(value = false)
+	@PostMapping(value = "cust/waitrepay/getWaitPayAmount")
+	public NewApiRespDto<WaitPayAmountDto> getWaitPayAmount(@RequestBody NewApiReqDto<QueryCustWaitRepayMchInfoReqDto> reqDto) {
+		log.info("获取待还款总金额，最近一次待还款金额请求参数:{}", JSON.toJSON(reqDto));
+		return payingQueryManager.getWaitPayAmount(reqDto.getContent());
 	}
 }
