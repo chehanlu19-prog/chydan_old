@@ -20,6 +20,7 @@ import com.sunyard.woopay.exchange.dto.MktReleaseReqDto;
 import com.sunyard.woopay.exchange.dto.QueryAcctReqDto;
 import com.sunyard.woopay.exchange.dto.QueryCodeStoreDto;
 import com.sunyard.woopay.exchange.dto.QueryMktAcctReqDto;
+import com.sunyard.woopay.exchange.dto.QueryPayOrderReqDto;
 import com.sunyard.woopay.exchange.dto.QuerySubscribeDto;
 import com.sunyard.woopay.exchange.dto.SubscribeReqDto;
 import com.sunyard.woopay.exchange.dto.core.customer.CustomerPhoneUpdReqDto;
@@ -101,6 +102,10 @@ public class ExchangeApiController {
 
 	@Autowired
 	private MessageManager messageManager;
+
+	@Autowired
+	@Qualifier(value = "queryPayOrderInfoService")
+	private AbstractCommonReqService queryPayOrderInfoService;
 	/**
 	 * 订阅通知
 	 *
@@ -268,5 +273,19 @@ public class ExchangeApiController {
 	public NewApiRespDto<String> mes(@RequestBody NewApiReqDto<MessageStatusReqDto> reqDto) {
 		log.info("短信平台通知拆蛋⽅短信通知结果请求:{}", JSON.toJSON(reqDto));
 		return messageManager.messageStatusNotify(reqDto.getContent());
+	}
+
+	/**
+	 * 支付订单查询-兼容老版本
+	 *
+	 * @param reqDto
+	 * @return
+	 */
+	@ApiSign
+	@Inner(value = false)
+	@PostMapping(value = "/order/pay/query")
+	public ApiRespDto<String> queryPayOrderInfo(@RequestBody ApiReqDto<QueryPayOrderReqDto> reqDto) {
+		log.info("支付订单查询-老版本请求参数:{}", JSON.toJSON(reqDto));
+		return queryPayOrderInfoService.service(reqDto);
 	}
 }
