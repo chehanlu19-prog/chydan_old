@@ -55,7 +55,7 @@ public class RefundOrderManager {
 		}
 		InvokeRefundRespDto invokeRefundRespDto = result.getData();
 		RefundOrderRespDto refundOrderRespDto = new RefundOrderRespDto();
-		refundOrderRespDto.setRfndAmt("");
+		refundOrderRespDto.setRfndAmt(invokeRefundRespDto.getRefundAmt());
 		refundOrderRespDto.setOutRfndOrdId(invokeRefundRespDto.getOutRefundOrderId());
 		refundOrderRespDto.setOrderStatus(invokeRefundRespDto.getRefundStatus());
 		refundOrderRespDto.setRfndOrdId(invokeRefundRespDto.getRefundOrderId());
