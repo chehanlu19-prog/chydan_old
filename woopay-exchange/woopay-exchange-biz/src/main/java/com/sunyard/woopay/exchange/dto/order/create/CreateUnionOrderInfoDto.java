@@ -55,7 +55,7 @@ public class CreateUnionOrderInfoDto implements ApiReqContentDto {
 	 */
 	@NotNull
 	@MaxLength(255)
-	@NotContainSpecialChar(isCpcn = true)
+//	@NotContainSpecialChar(isCpcn = true)
 	@ApiModelProperty(value = "订单标题")
 	private String subject;
 

@@ -25,7 +25,6 @@ public class CreateOrderInfoDto implements ApiReqContentDto {
 	 */
 	@NotNull
 	@MaxLength(255)
-	@NotContainSpecialChar(isCpcn = true)
 	@ApiModelProperty(value = "订单标题")
 	private String subject;
 

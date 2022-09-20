@@ -28,6 +28,7 @@ public class CreateStaticPayOrderReqDto implements ApiReqContentDto {
 	/**
 	 * 客户编号
 	 */
+	@NotNull
 	@MaxLength(64)
 	@ApiModelProperty(value = "客户编号")
 	private String customerId;
