@@ -103,7 +103,8 @@ public class CustomerLoginManager {
 		reqDto.setReqInfo(JSONUtil.toJsonStr(dto));
 		reqDto.setRespInfo(JSONUtil.toJsonStr(result));
 		log.info("用户登录》》》记录客户操作流水：{}", JSONUtil.toJsonStr(reqDto));
-		chydanOrderFeign.custOperate(reqDto);
+		// TODO 没有地方记
+//		chydanOrderFeign.custOperate(reqDto);
 	}
 
 }
