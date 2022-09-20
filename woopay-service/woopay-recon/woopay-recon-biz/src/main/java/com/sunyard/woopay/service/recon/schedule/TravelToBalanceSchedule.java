@@ -206,7 +206,7 @@ public class TravelToBalanceSchedule {
                 reqDto.setBlngSrcId(organInfo.getOrganId());
                 reqDto.setBlngSrcTp(organInfo.getType());
                 reqDto.setGalleryId(coreAcqGalleryInfo.getGalleryId());
-                R acctResult = chydanOrderFeign.queryElecBook(reqDto, SecurityConstants.FROM_IN);
+                R acctResult = chydanOrderFeign.queryElecBook("reqDto");
                 if(acctResult.isFail()){
                     log.error("====》查询商户的账簿信息失败,失败原因：{}",acctResult.getMsg());
                     throw new BusinessProcessFailException(ReconBizDealError.TR_BALANCE_ACCOUNT_QUERY_FAILD);

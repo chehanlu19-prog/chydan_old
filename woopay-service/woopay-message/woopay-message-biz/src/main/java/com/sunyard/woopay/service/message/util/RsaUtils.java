@@ -453,20 +453,20 @@ public class RsaUtils {
         return JSONUtil.toJsonStr(map);
     }
 
-    public static void main(String[] args) throws Exception {
-        String publicKey = null;
-        String privateKey = null;
-        try {
-            Map<String, Object> keyPair = RsaUtils.generateKeyPair();
-            publicKey = RsaUtils.getPublicKey(keyPair);
-            privateKey = RsaUtils.getPrivateKey(keyPair);
-            System.out.println("publicKey:" + publicKey);
-            System.out.println("privateKey:" + privateKey);
-        } catch (Exception e) {
-            log.error("异常原因:{}", e);
-        }
-        new RsaUtils().test(publicKey, privateKey);
-    }
+//    public static void main(String[] args) throws Exception {
+//        String publicKey = null;
+//        String privateKey = null;
+//        try {
+//            Map<String, Object> keyPair = RsaUtils.generateKeyPair();
+//            publicKey = RsaUtils.getPublicKey(keyPair);
+//            privateKey = RsaUtils.getPrivateKey(keyPair);
+//            System.out.println("publicKey:" + publicKey);
+//            System.out.println("privateKey:" + privateKey);
+//        } catch (Exception e) {
+//            log.error("异常原因:{}", e);
+//        }
+//        new RsaUtils().test(publicKey, privateKey);
+//    }
 
     /**
      * RSA使用Demo

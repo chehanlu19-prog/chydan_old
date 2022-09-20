@@ -46,6 +46,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 import java.util.List;
 
 /**
@@ -334,9 +335,9 @@ public class OrderApiController {
 	@NewApiSign
 	@Inner(value = false)
 	@PostMapping("/order/contract/download")
-	public NewApiRespDto<String> contractDownload(@RequestBody NewApiReqDto<UserContractDownDto> dto) {
+	public void contractDownload(@RequestBody NewApiReqDto<UserContractDownDto> dto, HttpServletResponse response) {
 		log.info("合同下载:{}", JSON.toJSON(dto));
-		return userContractManager.downloadContract(dto.getContent());
+		 userContractManager.downloadContract(dto.getContent(),response);
 	}
 
 

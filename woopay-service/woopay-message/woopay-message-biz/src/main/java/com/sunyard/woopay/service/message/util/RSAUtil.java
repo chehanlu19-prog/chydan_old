@@ -21,23 +21,23 @@ import java.util.Map;
 public class RSAUtil {
 	//用于封装随机产生的公钥与私钥
 	private static Map<Integer, String> keyMap = new HashMap();
-	public static void main(String[] args) throws Exception {
-		//生成公钥和私钥
-		genKeyPair();
-		//加密字符串
-
-		System.out.println("随机生成的公钥为：" + keyMap.get(0));
-		System.out.println("随机生成的私钥为：" + keyMap.get(1));
-
-		String message = "Hello，这是明文！！！";
-		System.out.println("原文为：" + message);
-
-		String messageEn = encrypt(message, keyMap.get(0));
-		System.out.println("加密后的字符串为：" + messageEn);
-
-		String messageDe = decrypt(messageEn, keyMap.get(1));
-		System.out.println("解密后的字符串为：" + messageDe);
-	}
+//	public static void main(String[] args) throws Exception {
+//		//生成公钥和私钥
+//		genKeyPair();
+//		//加密字符串
+//
+//		System.out.println("随机生成的公钥为：" + keyMap.get(0));
+//		System.out.println("随机生成的私钥为：" + keyMap.get(1));
+//
+//		String message = "Hello，这是明文！！！";
+//		System.out.println("原文为：" + message);
+//
+//		String messageEn = encrypt(message, keyMap.get(0));
+//		System.out.println("加密后的字符串为：" + messageEn);
+//
+//		String messageDe = decrypt(messageEn, keyMap.get(1));
+//		System.out.println("解密后的字符串为：" + messageDe);
+//	}
 
 	/**
 	 * 随机生成密钥对
