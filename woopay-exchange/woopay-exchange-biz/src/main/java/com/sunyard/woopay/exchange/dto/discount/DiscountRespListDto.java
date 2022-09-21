@@ -26,6 +26,12 @@ public class DiscountRespListDto {
 	private String actualDiscountAmt;
 
 	/**
+	 * 营销调整类型
+	 */
+	@ApiModelProperty(value="营销调整类型")
+	private String discountType;
+
+	/**
 	 * 状态
 	 */
 	@ApiModelProperty(value="状态")
