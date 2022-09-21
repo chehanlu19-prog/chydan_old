@@ -226,10 +226,8 @@ public class QueryPayOrderInfoServiceImpl extends AbstractCommonReqService<Query
 		}
 		queryPayOrderInfoRespDto.setOrderInfo(queryPayOrderRespOrderInfoDto);
 		if (dto.getPayTime() != null) {
-			queryPayOrderInfoRespDto.setBillDate(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss").format(dto.getPayTime()).substring(0, 8));
+			queryPayOrderInfoRespDto.setBillDate(DateTimeFormatter.ofPattern("yyyyMMddHHmmss").format(dto.getPayTime()).substring(0, 8));
 
-		}
-		if (dto.getPayTime() != null) {
 			queryPayOrderInfoRespDto.setOrderPayTime(DateTimeFormatter.ofPattern("yyyyMMddHHmmss").format(dto.getPayTime()) + "000");
 		}
 		return queryPayOrderInfoRespDto;

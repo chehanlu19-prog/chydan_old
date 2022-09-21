@@ -34,6 +34,10 @@ public class DiscountInfoList {
 	 */
 	private String discountAmt;
 	/**
+	 * 实际调整金额
+	 */
+	private String actualDiscountAmt;
+	/**
 	 * 出账帐薄号
 	 */
 	private String outAcctNo;
