@@ -56,6 +56,7 @@ public class DiscountDto implements ApiReqContentDto {
 	/**
 	 * 营销类型
 	 */
+	@NotNull
 	@ApiModelProperty(value="营销类型")
 	private String discountType;
 

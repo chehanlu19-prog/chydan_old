@@ -16,6 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.util.HashSet;
 import java.util.List;
 
 /**
@@ -42,6 +43,7 @@ public class DiscountManager {
 		NewResponseDto newResponseDto = new NewResponseDto();
 		PayDiscountReqDto payDiscountReqDto = new PayDiscountReqDto();
 		payDiscountReqDto.setOrderId(reqDto.getOrderId());
+		HashSet<String> discountDtoSet = new HashSet<>();
 		for(DiscountDto discountDto : reqDto.getDiscountList()){
 			discountDto.validateParam();
 			if(new BigDecimal(discountDto.getDiscountAmt()).compareTo(new BigDecimal(0))<=0){
@@ -49,6 +51,12 @@ public class DiscountManager {
 				newResponseDto.setMsg(BizDealError.ADJUST_AMOUNT_ILLEGEL.getMsg());
 				return NewApiRespDto.fail(newResponseDto);
 			}
+			discountDtoSet.add(discountDto.getDiscountType());
+		}
+		if(discountDtoSet.size() != reqDto.getDiscountList().size()){
+			newResponseDto.setCode(BizDealError.CONPOU_VORCHE_ONLY_USE_ONE.getCode());
+			newResponseDto.setMsg(BizDealError.CONPOU_VORCHE_ONLY_USE_ONE.getMsg());
+			return NewApiRespDto.fail(newResponseDto);
 		}
 		List<DiscountListDto> discountListDtos = CopyUtil.copyList(reqDto.getDiscountList(),DiscountListDto::new);
 		payDiscountReqDto.setDiscountList(discountListDtos);
