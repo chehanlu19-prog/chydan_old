@@ -31,7 +31,7 @@ import com.sunyard.woopay.exchange.dto.order.query.FullPayResQueryReqDto;
 import com.sunyard.woopay.exchange.dto.order.query.PayingQueryOrderReqDto;
 import com.sunyard.woopay.exchange.dto.order.query.QueryByAppReqDto;
 import com.sunyard.woopay.exchange.dto.order.repay.*;
-import com.sunyard.woopay.exchange.dto.payment.FirstPayWXReqDto;
+import com.sunyard.woopay.exchange.dto.payment.PaymentWXReqDto;
 import com.sunyard.woopay.exchange.dto.payment.RepaymentWXReqDto;
 import com.sunyard.woopay.exchange.dto.refund.RefundApplyReqDto;
 import com.sunyard.woopay.exchange.dto.refund.RefundApplyRespDto;
@@ -322,7 +322,7 @@ public class OrderApiController {
 	@NewApiSign
 	@Inner(value = false)
 	@PostMapping(value = "order/firstpay/wx")
-	public NewApiRespDto<JSONObject> firstPayWX(@RequestBody NewApiReqDto<FirstPayWXReqDto> reqDto, HttpServletRequest request) {
+	public NewApiRespDto<JSONObject> firstPayWX(@RequestBody NewApiReqDto<PaymentWXReqDto> reqDto, HttpServletRequest request) {
 		log.info("请求地址为:{}:{}",request.getRemoteAddr(),request.getHeader("x-forwarded-for"));
 		log.info("首款微信支付请求参数:{}", JSON.toJSON(reqDto));
 		reqDto.getContent().getDeviceInfo().setIp(request.getRemoteAddr());
@@ -349,9 +349,9 @@ public class OrderApiController {
 	@NewApiSign
 	@Inner(value = false)
 	@PostMapping(value = "order/fullpay/wx")
-	public NewApiRespDto<JSONObject> fullPayWX(@RequestBody NewApiReqDto<FirstPayWXReqDto> reqDto, HttpServletRequest request) {
+	public NewApiRespDto<JSONObject> fullPayWX(@RequestBody NewApiReqDto<PaymentWXReqDto> reqDto, HttpServletRequest request) {
 		log.info("请求地址为:{}:{}",request.getRemoteAddr(),request.getHeader("x-forwarded-for"));
-		log.info("首款微信支付请求参数:{}", JSON.toJSON(reqDto));
+		log.info("全额微信支付请求参数:{}", JSON.toJSON(reqDto));
 		reqDto.getContent().getDeviceInfo().setIp(request.getRemoteAddr());
 		return paymentWXMananger.fullPayWx(reqDto);
 	}
