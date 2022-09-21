@@ -153,13 +153,9 @@ public class UserContractManager {
 		OutputStream oStream = null;
 		try {
 			oStream = new BufferedOutputStream(response.getOutputStream());
-			ApiRespDto apiRespDto = new ApiRespDto();
-			apiRespDto.setCode("40004");
-			apiRespDto.setMsg("业务处理失败");
-			apiRespDto.setSubCode("OD_CONTRACT_NOT_FOUND");
-			apiRespDto.setSubMsg("抱歉，请耐心等待协议签署");
-			apiRespDto.setSign("");
-			apiRespDto.setBizContent("");
+			NewApiRespDto apiRespDto = new NewApiRespDto();
+			apiRespDto.setCode("OD_CONTRACT_NOT_FOUND");
+			apiRespDto.setMsg("抱歉,请耐心等待协议签署");
 			oStream.write(JSONObject.toJSONBytes(apiRespDto));
 			log.info("下载合同失败，返回结果为:{}", JSONObject.toJSONString(apiRespDto));
 
