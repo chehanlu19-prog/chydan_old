@@ -4,14 +4,13 @@ import com.alibaba.fastjson.JSONObject;
 import com.kuye.chydan.common.core.dto.v2.SingleResponse;
 import com.kuye.chydan.service.order.dto.common.RequesterInfo;
 import com.kuye.chydan.service.order.dto.payment.PaymentInfo;
-import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
 import com.kuye.chydan.service.order.feign.ChydanPaymentFeign;
 import com.sunyard.woopay.common.core.dto.NewApiReqDto;
 import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.core.exception.ParamValidateIllegalException;
 import com.sunyard.woopay.common.core.util.DateUtils;
 import com.sunyard.woopay.common.core.util.enums.ParamValidateError;
-import com.sunyard.woopay.exchange.dto.payment.FirstPayWXReqDto;
+import com.sunyard.woopay.exchange.dto.payment.PaymentWXReqDto;
 import com.sunyard.woopay.exchange.dto.payment.RepaymentWXReqDto;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
@@ -32,7 +31,7 @@ public class PaymentWXMananger {
 	@Autowired(required = false)
 	private ChydanPaymentFeign orderFeign;
 
-	public NewApiRespDto<JSONObject> firstPayWx(NewApiReqDto<FirstPayWXReqDto> reqDto){
+	public NewApiRespDto<JSONObject> firstPayWx(NewApiReqDto<PaymentWXReqDto> reqDto){
 
 		PaymentInfo paymentInfo = reqConvert(reqDto);
 		SingleResponse<JSONObject> response = orderFeign.firstPayWX(paymentInfo);
@@ -49,7 +48,7 @@ public class PaymentWXMananger {
 	 * @param reqDto
 	 * @return
 	 */
-	public NewApiRespDto<JSONObject> fullPayWx(NewApiReqDto<FirstPayWXReqDto> reqDto){
+	public NewApiRespDto<JSONObject> fullPayWx(NewApiReqDto<PaymentWXReqDto> reqDto){
 
 		PaymentInfo paymentInfo = reqConvert(reqDto);
 		SingleResponse<JSONObject> response = orderFeign.fullPayWX(paymentInfo);
@@ -85,7 +84,7 @@ public class PaymentWXMananger {
 	 * @param reqDto
 	 * @return
 	 */
-	private static PaymentInfo reqConvert(NewApiReqDto<FirstPayWXReqDto> reqDto){
+	private static PaymentInfo reqConvert(NewApiReqDto<PaymentWXReqDto> reqDto){
 		PaymentInfo paymentInfo = new PaymentInfo();
 
 		BeanUtils.copyProperties(reqDto.getContent(),paymentInfo);
