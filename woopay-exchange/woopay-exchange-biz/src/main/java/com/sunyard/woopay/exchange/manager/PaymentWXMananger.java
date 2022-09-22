@@ -35,6 +35,7 @@ public class PaymentWXMananger {
 
 		PaymentInfo paymentInfo = reqConvert(reqDto);
 		SingleResponse<JSONObject> response = orderFeign.firstPayWX(paymentInfo);
+		log.info("订单：{}，首款微信支付返回结果：{}。",paymentInfo.getOrderId(),response);
 		if( response.isSuccess() ){
 			return rspConvert(response);
 		}else {
@@ -52,6 +53,7 @@ public class PaymentWXMananger {
 
 		PaymentInfo paymentInfo = reqConvert(reqDto);
 		SingleResponse<JSONObject> response = orderFeign.fullPayWX(paymentInfo);
+		log.info("订单：{}，全额微信支付返回结果：{}。",paymentInfo.getOrderId(),response);
 		if( response.isSuccess() ){
 			return rspConvert(response);
 		}else {
@@ -69,6 +71,7 @@ public class PaymentWXMananger {
 
 		PaymentInfo paymentInfo = RepayReqConvert(reqDto);
 		SingleResponse<JSONObject> response = orderFeign.repaymentWX(paymentInfo);
+		log.info("还款订单：{}，微信支付返回结果：{}。",paymentInfo.getOrderId(),response);
 		if( response.isSuccess() ){
 			return rspConvert(response);
 		}else {
