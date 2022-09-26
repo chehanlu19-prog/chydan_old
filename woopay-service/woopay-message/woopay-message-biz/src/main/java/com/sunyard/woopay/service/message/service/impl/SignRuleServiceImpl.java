@@ -76,7 +76,7 @@ public class SignRuleServiceImpl extends ServiceImpl<SignRuleMapper, SignRule> i
 			Map<String,String> contentMap = JSON.parseObject(enventContent,Map.class);
 			SignKeys signKeys = pageSignKeys(signRule);
 			// 签名
-			String sign = signService.sign(contentMap,signKeys);
+			String sign = signService.sign(JSON.parseObject(enventContent,Map.class),signKeys);
 			//将签名放入签名字段
 			contentMap.put(signRule.getSignColumn(),sign);
 			log.info("签名密文为:{}", sign);
