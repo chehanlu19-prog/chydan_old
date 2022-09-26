@@ -31,6 +31,8 @@ import com.sunyard.woopay.service.message.util.Base64Util;
 import com.sunyard.woopay.service.message.util.RSAUtil;
 import org.springframework.stereotype.Service;
 
+import java.util.Base64;
+
 /**
  * @author wd
  * @program: woopay
@@ -146,7 +148,8 @@ public class EncryptRuleServiceImpl extends ServiceImpl<EncryptRuleMapper, Encry
 		try {
 			if (EncryptTypeEnum.BASE64.getCode().equals(encryptType)) {
 				//（2）BASE64加密
-				encryptData = Base64Util.encode(encryptData);
+				//encryptData = Base64Util.encode(encryptData);
+				encryptData = Base64.getEncoder().encodeToString(encryptData.getBytes("UTF-8"));
 			} else if (EncryptTypeEnum.AES.getCode().equals(encryptType)) {
 				//（1）AES加密
 				encryptData = AesUtil.encrypt(encryptData);

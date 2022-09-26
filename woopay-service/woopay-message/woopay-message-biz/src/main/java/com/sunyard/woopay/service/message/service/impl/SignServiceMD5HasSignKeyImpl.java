@@ -22,9 +22,9 @@ public class SignServiceMD5HasSignKeyImpl implements SignService {
     @Override
     public boolean validateSign(Map<String, String> parameters, String sign, SignKeys keys) {
     	//移除sign字段
-		if(parameters.containsKey(keys.getSignColumn())){
+	/*	if(parameters.containsKey(keys.getSignColumn())){
 			parameters.remove(keys.getSignColumn());
-		}
+		}*/
         // 根据上送参数+md5密钥值计算签名
         String ourSign = this.sign(parameters, keys);
         // 比较签名
