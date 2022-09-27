@@ -61,8 +61,8 @@ public class AcctInfoMainController {
 	@ApiOperation(value = "分页查询", notes = "分页查询")
 	@GetMapping("/page")
 	@PreAuthorize("@pms.hasPermission('account_acctinfomain_view')")
-	public R getAcctInfoMainPage(Page page, AcctInfoMainBookDto acctInfoMain) {
-		return R.ok(acctInfoMainService.pageInfo(page, acctInfoMain));
+	public Rresult getAcctInfoMainPage(Page page, AcctInfoMainBookDto acctInfoMain) {
+		return Rresult.ok(acctInfoMainService.pageInfo(page, acctInfoMain));
 	}
 
 	/**
@@ -78,18 +78,6 @@ public class AcctInfoMainController {
 		return orderFeign.getByAcctNo(acctNo);
 	}
 
-	/**
-	 * 新增账户信息表
-	 * @param acctInfoMain 账户信息表
-	 * @return R
-	 */
-//    @ApiOperation(value = "新增账户信息表", notes = "新增账户信息表")
-//    @SysLog("新增账户信息表" )
-//    @PostMapping
-//    @PreAuthorize("@pms.hasPermission('account_acctinfomain_add')" )
-//    public R save(@RequestBody AcctInfoMain acctInfoMain) {
-//        return R.ok(acctInfoMainService.save(acctInfoMain));
-//    }
 
 	/**
 	 * 修改账户信息表

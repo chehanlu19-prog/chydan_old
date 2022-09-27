@@ -132,22 +132,29 @@ public class AcctInfoMainServiceImpl implements AcctInfoMainService {
 	}
 
 	@Override
-	public Page<AcctInfoMainBookDto> pageInfo(Page page, AcctInfoMainBookDto acctInfoMainBookDto) {
+	public Page<AcctInfoMainDto> pageInfo(Page page, AcctInfoMainBookDto acctInfoMainBookDto) {
 		WoopayUser woopayUser = SecurityUtils.getUser();
 		if (!StringUtils.equals(woopayUser.getOrganType(), OrganTypeEnum.PLATFORM.getType())) {
 			acctInfoMainBookDto.setUserId(SecurityUtils.getUser().getOrganId());
 		}
-		com.kuye.chydan.common.core.constant.R<com.kuye.chydan.common.core.constant.Page<AcctInfoMainBookDto>> resultList = chydanAcctFeign.pageAcctInfo(page.getSize(), page.getTotal(), page.getCurrent(), acctInfoMainBookDto);
-		com.kuye.chydan.common.core.constant.Page<AcctInfoMainBookDto> pageList = resultList.getData();
-		Page<AcctInfoMainBookDto> resultPage = new Page<>(pageList.getCurrent(), pageList.getSize(), pageList.getTotal());
-		resultPage.setRecords(pageList.getRecords());
-		List<AcctInfoMainBookDto> list = resultPage.getRecords();
-		for (int i = 0; i < list.size(); i++) {
-			com.kuye.chydan.common.core.constant.R<List<AcctInfoMainBookDto>> result = chydanAcctFeign.pageInfoBook(list.get(i).getAcctNo());
-			List<AcctInfoMainBookDto> bookList = result.getData();
-			list.get(i).setChildren(bookList);
+		QueryAcctInfoReq queryAcctInfoReq=new QueryAcctInfoReq();
+		BeanUtils.copyProperties(acctInfoMainBookDto,queryAcctInfoReq);
+		com.kuye.chydan.common.core.constant.Page page1=new com.kuye.chydan.common.core.constant.Page<>();
+		page1.setSize(page.getSize());
+		page1.setCurrent(page.getCurrent());
+		page1.setTotal(page.getTotal());
+		queryAcctInfoReq.setPage(page1);
+		SingleResponse<List<AcctInfoMainDto>> resultList = acctFeign.listAccts(queryAcctInfoReq,SecurityConstants.FROM_IN);
+		List<AcctInfoMainDto> pageList = resultList.getData();
+		Page<AcctInfoMainDto> resultPage = new Page<>(page.getCurrent(), page.getSize(), page.getTotal());
+//		List<AcctInfoMainBookDto> list = resultPage.getRecords();
+		for (int i = 0; i < pageList.size(); i++) {
+			queryAcctInfoReq.setAcctNo(pageList.get(i).getAcctNo());
+			SingleResponse<List<AcctInfoBookDto>>  result = acctFeign.listBooks(queryAcctInfoReq,SecurityConstants.FROM_IN);
+			List<AcctInfoBookDto> bookList = result.getData();
+			pageList.get(i).setBooks(bookList);
 		}
-		return resultPage.setRecords(list);
+		return resultPage.setRecords(pageList);
 	}
 
 	@Override

@@ -41,7 +41,7 @@ public interface AcctInfoMainService {
      */
     Boolean insert(AcctInfoMain acctInfoMain);
 
-	Page<AcctInfoMainBookDto> pageInfo(Page page, AcctInfoMainBookDto acctInfoMain);
+	Page<AcctInfoMainDto> pageInfo(Page page, AcctInfoMainBookDto acctInfoMain);
 
 	Page<AcctInfoMainBookDto> pageInfoMorF(Page page, AcctInfoMainBookDto acctInfoMain) throws Exception;
 
