@@ -293,6 +293,32 @@ public class AcctInfoMainServiceImpl implements AcctInfoMainService {
 		}
 	}
 
+	@Override
+	public Rresult getByAcctNo(String acctNo) {
+		SingleResponse<AcctInfoMainDto> response=acctFeign.getByAcctNo(acctNo,SecurityConstants.FROM_IN);
+		return Rresult.ok(response.getData());
+	}
+
+	@Override
+	public Rresult updateAcct(AcctInfoMainDto acctInfoMain) {
+		SingleResponse response=acctFeign.updateAcct(acctInfoMain,SecurityConstants.FROM_IN);
+		if(response.isSuccess()){
+			return Rresult.ok(null,"修改账户信息成功");
+		}else {
+			return Rresult.failed("FAILED","修改账户信息失败");
+		}
+	}
+
+	@Override
+	public Rresult removeAcct(String acctNo) {
+		SingleResponse response=acctFeign.removeAcct(acctNo,SecurityConstants.FROM_IN);
+		if(response.isSuccess()){
+			return Rresult.ok(null,"删除账户信息成功");
+		}else {
+			return Rresult.failed("FAILED","删除账户信息失败");
+		}
+	}
+
 	private Rresult sendWarnNonWithd(BigDecimal oldAmt, CoreOrganInfo coreOrganInfo, BigDecimal actionAmt, String actionName) {
 		//原设定的不可提现值
 		String oriNonWithdrawAmt = String.valueOf(oldAmt);

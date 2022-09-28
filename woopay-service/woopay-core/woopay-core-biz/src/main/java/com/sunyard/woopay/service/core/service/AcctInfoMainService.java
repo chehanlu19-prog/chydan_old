@@ -53,4 +53,9 @@ public interface AcctInfoMainService {
 
     Rresult nonWithdraw(AcctInfoMainDto acctInfoMain);
 
+    Rresult getByAcctNo(String acctNo);
+
+    Rresult updateAcct(AcctInfoMainDto acctInfoMain);
+
+    Rresult removeAcct(String acctNo);
 }

@@ -74,8 +74,8 @@ public class AcctInfoMainController {
 	@ApiOperation(value = "通过id查询", notes = "通过id查询")
 	@GetMapping("/{acctNo}")
 	@PreAuthorize("@pms.hasPermission('account_acctinfomain_view')")
-	public com.kuye.chydan.common.core.constant.R getById(@PathVariable("acctNo") String acctNo) {
-		return orderFeign.getByAcctNo(acctNo);
+	public Rresult getById(@PathVariable("acctNo") String acctNo) {
+		return acctInfoMainService.getByAcctNo(acctNo);
 	}
 
 
@@ -89,8 +89,8 @@ public class AcctInfoMainController {
 	@SysLog("修改账户信息表")
 	@PutMapping
 	@PreAuthorize("@pms.hasPermission('account_acctinfomain_edit')")
-	public com.kuye.chydan.common.core.constant.R updateById(@RequestBody AcctInfoMainDto dto) {
-		return orderFeign.updateAcct(dto);
+	public Rresult updateById(@RequestBody AcctInfoMainDto dto) {
+		return acctInfoMainService.updateAcct(dto);
 	}
 
 	/**
@@ -103,8 +103,8 @@ public class AcctInfoMainController {
 	@SysLog("通过id删除账户信息表")
 	@DeleteMapping("/{acctNo}")
 	@PreAuthorize("@pms.hasPermission('account_acctinfomain_del')")
-	public com.kuye.chydan.common.core.constant.R removeById(@PathVariable String acctNo) {
-		return orderFeign.removeAcct(acctNo);
+	public Rresult removeById(@PathVariable String acctNo) {
+		return acctInfoMainService.removeAcct(acctNo);
 	}
 
 
