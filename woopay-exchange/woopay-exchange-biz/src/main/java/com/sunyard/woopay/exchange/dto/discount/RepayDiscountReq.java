@@ -1,5 +1,6 @@
 package com.sunyard.woopay.exchange.dto.discount;
 
+import com.sunyard.woopay.common.core.annotation.NotNull;
 import com.sunyard.woopay.common.core.dto.ApiReqContentDto;
 import com.sunyard.woopay.common.core.util.ParamValidateUtils;
 import lombok.AllArgsConstructor;
@@ -21,6 +22,7 @@ public class RepayDiscountReq implements ApiReqContentDto {
 	/**
 	 * 订单编号
 	 */
+	@NotNull
 	private String repayOrderId;
 
 	/**
