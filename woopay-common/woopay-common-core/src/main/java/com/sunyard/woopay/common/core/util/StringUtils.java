@@ -831,4 +831,26 @@ public class StringUtils {
 		}
 		return null;
 	}
+
+	/**
+	 * 去除特殊字符
+	 *
+	 * @param str
+	 * @return
+	 */
+	public static String splitSpecialChar(String str) {
+		if (StringUtils.isNotEmpty(str)) {
+			Matcher matcher = StringUtils.filterSpecialCharCpcn(str);
+			if (matcher != null && matcher.find()) {
+				str = matcher.replaceAll("").trim();
+			}
+			int subjectByteLength = StringUtils.getByteLength(str);
+			if (subjectByteLength > 64) {
+				return str.substring(0, 32);
+			} else {
+				return str;
+			}
+		}
+		return str;
+	}
 }

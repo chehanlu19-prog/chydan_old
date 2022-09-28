@@ -53,6 +53,8 @@ public class OrderManager {
 	 * @return com.sunyard.woopay.common.core.util.R<com.sunyard.woopay.service.channel.dto.response.PayApiResDto>
 	 */
     public R<PayApiResDto> payApi(PayApiDto payApiDto) throws Exception {
+		// 对标题处理一下
+		payApiDto.setGoodsName(StringUtils.splitSpecialChar(payApiDto.getGoodsName()));
         // 2.创建交易请求对象
         Tx5011Request tx5011Request = new Tx5011Request();
         BeanUtils.copyProperties(payApiDto,tx5011Request);
