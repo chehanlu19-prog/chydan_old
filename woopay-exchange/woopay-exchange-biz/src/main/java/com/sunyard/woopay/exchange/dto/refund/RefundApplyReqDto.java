@@ -23,7 +23,6 @@ public class RefundApplyReqDto implements ApiReqContentDto {
 	/**
 	 * 操作者编号
 	 */
-//	@NotNull
 	@NotContainChinese
 	@NotContainSpecialChar
 	@RangeLength(max = 32)
@@ -53,6 +52,7 @@ public class RefundApplyReqDto implements ApiReqContentDto {
 	/**
 	 * 外部退款订单号
 	 */
+	@NotNull
 	@Pattern(regexp = Regulars.regEx2)
 	@RangeLength(min = 12, max = 64)
 	@ApiModelProperty(value="外部退款订单号")
