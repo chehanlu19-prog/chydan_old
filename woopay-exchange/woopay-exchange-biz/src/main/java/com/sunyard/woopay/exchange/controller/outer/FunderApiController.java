@@ -5,15 +5,16 @@ import com.kuye.chydan.service.core.dto.resp.FunderRechargeRespContent;
 import com.kuye.chydan.service.core.dto.resp.FunderWithdrawRespDto;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
-import com.sunyard.woopay.common.core.dto.NewApiReqDto;
-import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.sign.annotation.ApiSign;
-import com.sunyard.woopay.common.sign.annotation.NewApiSign;
+import com.sunyard.woopay.exchange.dto.DepositCancelNotifyReqDto;
+import com.sunyard.woopay.exchange.dto.DepositFunderNotifyReqDto;
 import com.sunyard.woopay.exchange.dto.FunderWithdrawReqDto;
 import com.sunyard.woopay.exchange.dto.QueryFunderAccountReqDto;
+import com.sunyard.woopay.exchange.dto.ResultRespDto;
 import com.sunyard.woopay.exchange.dto.account.AcctFundRechargeDto;
 import com.sunyard.woopay.exchange.dto.account.BankAcctReqDto;
+import com.sunyard.woopay.exchange.manager.DepositManager;
 import com.sunyard.woopay.exchange.manager.FunderManager;
 import com.sunyard.woopay.exchange.manager.QueryFunderAccountManager;
 import io.swagger.annotations.ApiOperation;
@@ -40,6 +41,9 @@ public class FunderApiController {
 
 	@Autowired
 	private FunderManager funderManager;
+
+	@Autowired
+	private DepositManager depositManager;
 
 	/**
 	 * 资金方查询账户信息
@@ -80,4 +84,24 @@ public class FunderApiController {
 		log.info("资方绑定银行账户查询请求参数:{}", JSON.toJSON(reqDto));
 		return queryFunderAccountManager.queryBankAcct(reqDto);
 	}
+
+	@Inner(value = false)
+	@ApiSign
+	@ApiOperation(value = "资方保证金通知", notes = "资方保证金通知")
+	@PostMapping(value = "/security/deposit/change/notify")
+	public ApiRespDto<ResultRespDto> depositChange(@RequestBody ApiReqDto<DepositFunderNotifyReqDto> reqDto) {
+		log.info("资方保证金通知请求参数:{}", JSON.toJSON(reqDto));
+		return depositManager.depositChange(reqDto);
+	}
+
+	@Inner(value = false)
+	@ApiSign
+	@ApiOperation(value = "资金方取消收买通知", notes = "资金方取消收买通知")
+	@PostMapping(value = "/loan/cancel/notify")
+	public ApiRespDto<ResultRespDto> depositCancelNotify(@RequestBody ApiReqDto<DepositCancelNotifyReqDto> reqDto) {
+		log.info("资金方撤销放款通知请求参数:{}", JSON.toJSON(reqDto));
+		return  depositManager.depositCancelNotify(reqDto);
+	}
+
+
 }
