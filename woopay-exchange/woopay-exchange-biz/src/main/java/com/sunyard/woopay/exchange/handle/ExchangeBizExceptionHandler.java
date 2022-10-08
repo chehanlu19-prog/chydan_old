@@ -48,14 +48,14 @@ public class ExchangeBizExceptionHandler {
 	 */
 	@ExceptionHandler(Exception.class)
 	public Object handleException(HttpServletRequest request, Exception e) {
+		log.error("未知错误 ex={}", e);
 		String version = VersionType.isNewApi(request.getRequestURI());
 		if (StringUtils.isNotEmpty(version) && VersionType.VERSION_V11.getCode().equals(version)) {
-			NewApiRespDto respDto = NewApiRespDto.fail(ResultCode.FAIL.getCode(), ResultCode.FAIL.getMsg());
+			NewApiRespDto respDto = NewApiRespDto.fail(ResultCode.FAIL.getCode(), e.getMessage());
 			return respDto;
 		}
 		ApiRespDto resp = ApiRespDto.fail(ApiRespCode.FAIL.getCode(), e.getMessage());
 		// TODO 签名
-		log.error("未知错误 ex={}", e);
 		return resp;
 	}
 
@@ -67,14 +67,15 @@ public class ExchangeBizExceptionHandler {
 	 */
 	@ExceptionHandler(ParamValidateMissException.class)
 	public Object handleParamValidateMissException(HttpServletRequest request, ParamValidateMissException e) {
+		log.error("缺少必须参数 ex={}", e.getMessage());
+
 		String version = VersionType.isNewApi(request.getRequestURI());
 		if (StringUtils.isNotEmpty(version) && VersionType.VERSION_V11.getCode().equals(version)) {
-			NewApiRespDto respDto = NewApiRespDto.fail(ResultCode.FAIL.getCode(), ResultCode.FAIL.getMsg());
+			NewApiRespDto respDto = NewApiRespDto.fail(ResultCode.MISS_PARAM.getCode(), e.getMessage());
 			return respDto;
 		}
 		ApiRespDto resp = ApiRespDto.fail(ApiRespCode.MISS_PARAM, e);
 		// TODO 签名
-		log.error("缺少必须参数 ex={}", e.getMessage());
 		return resp;
 	}
 
@@ -86,14 +87,15 @@ public class ExchangeBizExceptionHandler {
 	 */
 	@ExceptionHandler(ParamValidateIllegalException.class)
 	public Object handleParamValidateIllegalException(HttpServletRequest request, ParamValidateIllegalException e) {
+		log.error("非法参数 ex={}", e.getMessage());
+
 		String version = VersionType.isNewApi(request.getRequestURI());
 		if (StringUtils.isNotEmpty(version) && VersionType.VERSION_V11.getCode().equals(version)) {
-			NewApiRespDto respDto = NewApiRespDto.fail(ResultCode.FAIL.getCode(), ResultCode.FAIL.getMsg());
+			NewApiRespDto respDto = NewApiRespDto.fail(ResultCode.ILLEGAL_PARAM.getCode(), e.getMessage());
 			return respDto;
 		}
 		ApiRespDto resp = ApiRespDto.fail(ApiRespCode.ILLEGAL_PARAM, e);
 		// TODO 签名
-		log.error("非法参数 ex={}", e.getMessage());
 		return resp;
 	}
 
@@ -105,14 +107,14 @@ public class ExchangeBizExceptionHandler {
 	 */
 	@ExceptionHandler({OrderPayDealException.class, BusinessProcessFailException.class})
 	public Object handleOrderPayDealException(HttpServletRequest request, OrderPayDealException e) {
+		log.error("业务处理失败 ex={}", e.getMessage());
 		String version = VersionType.isNewApi(request.getRequestURI());
 		if (StringUtils.isNotEmpty(version) && VersionType.VERSION_V11.getCode().equals(version)) {
-			NewApiRespDto respDto = NewApiRespDto.fail(ResultCode.FAIL.getCode(), ResultCode.FAIL.getMsg());
+			NewApiRespDto respDto = NewApiRespDto.fail(ResultCode.DEAL_BIZ_ERROR.getCode(), e.getMessage());
 			return respDto;
 		}
 		ApiRespDto resp = ApiRespDto.fail(ApiRespCode.DEAL_BIZ_ERROR, e);
 		// TODO 签名
-		log.error("业务处理失败 ex={}", e.getMessage());
 		return resp;
 	}
 
@@ -124,14 +126,34 @@ public class ExchangeBizExceptionHandler {
 	 */
 	@ExceptionHandler(AuthValidateException.class)
 	public Object handleAuthValidateException(HttpServletRequest request, AuthValidateException e) {
+		log.error("权限不足 ex={}", e.getMessage());
 		String version = VersionType.isNewApi(request.getRequestURI());
 		if (StringUtils.isNotEmpty(version) && VersionType.VERSION_V11.getCode().equals(version)) {
-			NewApiRespDto respDto = NewApiRespDto.fail(ResultCode.FAIL.getCode(), ResultCode.FAIL.getMsg());
+			NewApiRespDto respDto = NewApiRespDto.fail(ResultCode.AUTH_NOT_ENOUGH.getCode(), ResultCode.AUTH_NOT_ENOUGH.getMsg());
 			return respDto;
 		}
 		ApiRespDto resp = ApiRespDto.fail(ApiRespCode.AUTH_NOT_ENOUGH, e);
 		// TODO 签名
-		log.error("权限不足 ex={}", e.getMessage());
 		return resp;
 	}
+
+	/**
+	 * 自定义异常.
+	 *
+	 * @param e the e
+	 * @return R
+	 */
+	@ExceptionHandler(NewBizException.class)
+	public Object NewBizException(HttpServletRequest request, NewBizException e) {
+		log.error("自定义异常 ex={}", e);
+		String version = VersionType.isNewApi(request.getRequestURI());
+		if (StringUtils.isNotEmpty(version) && VersionType.VERSION_V11.getCode().equals(version)) {
+			NewApiRespDto respDto = NewApiRespDto.fail(e.getCode(), e.getMsg());
+			return respDto;
+		}
+		ApiRespDto resp = ApiRespDto.fail(e.getCode(), e.getMsg());
+		// TODO 签名
+		return resp;
+	}
+
 }

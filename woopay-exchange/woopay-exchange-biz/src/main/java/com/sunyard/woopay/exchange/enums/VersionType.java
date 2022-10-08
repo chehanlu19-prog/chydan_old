@@ -56,7 +56,7 @@ public enum VersionType implements EnumAware {
 	public static String isNewApi(String str) {
 		VersionType[] versionTypes = VersionType.values();
 		for (VersionType item : versionTypes) {
-			if (item.getCode().contains(str)) {
+			if (item.getCode().equals(str)) {
 				return item.getMsg();
 			}
 		}

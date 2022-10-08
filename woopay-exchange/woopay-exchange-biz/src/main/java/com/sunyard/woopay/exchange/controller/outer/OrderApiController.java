@@ -14,6 +14,7 @@ import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.NewApiReqDto;
 import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.security.annotation.Inner;
+import com.sunyard.woopay.common.sign.annotation.ApiSign;
 import com.sunyard.woopay.common.sign.annotation.NewApiSign;
 import com.sunyard.woopay.exchange.dto.QueryCustWaitRepayMchInfoReqDto;
 import com.sunyard.woopay.exchange.dto.QueryCustWaitRepayMchInfoRespDto;
@@ -117,7 +118,7 @@ public class OrderApiController {
 	 * @param reqDto
 	 * @return
 	 */
-	@NewApiSign
+	@ApiSign
 	@Inner(value = false)
 	@PostMapping(value = "order/pay/precreate")
 	public ApiRespDto<String> payPrecreate(@RequestBody NewApiReqDto<CreatePayOrderReqDto> reqDto) {
@@ -266,10 +267,10 @@ public class OrderApiController {
 	 * @param reqDto
 	 * @return
 	 */
-	@NewApiSign
+	@ApiSign
 	@Inner(value = false)
 	@PostMapping(value = "/order/refund")
-	public NewApiRespDto<RefundOrderRespDto> refundOrder(@RequestBody NewApiReqDto<RefundOrderReqDto> reqDto) {
+	public ApiRespDto<RefundOrderRespDto> refundOrder(@RequestBody NewApiReqDto<RefundOrderReqDto> reqDto) {
 		log.info("订单退款请求参数:{}", JSON.toJSON(reqDto));
 		return refundOrderManager.refundOrder(reqDto);
 	}
