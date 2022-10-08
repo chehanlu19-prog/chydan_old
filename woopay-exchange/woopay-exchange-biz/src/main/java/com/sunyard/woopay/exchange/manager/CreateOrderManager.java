@@ -9,9 +9,7 @@ import com.kuye.chydan.service.order.dto.req.orderbizinfo.*;
 import com.kuye.chydan.service.order.dto.resp.orderbizinfo.OrderInfoRes;
 import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
-import com.sunyard.woopay.common.core.dto.NewApiReqDto;
-import com.sunyard.woopay.common.core.dto.NewApiRespDto;
-import com.sunyard.woopay.common.core.dto.NewResponseDto;
+import com.sunyard.woopay.common.core.dto.*;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.DateUtils;
 import com.sunyard.woopay.common.core.util.StringUtils;
@@ -73,7 +71,7 @@ public class CreateOrderManager {
 	 * @param reqDto
 	 * @return
 	 */
-	public NewApiRespDto<String> createOrderOnline(NewApiReqDto<CreatePayOrderReqDto> reqDto) {
+	public ApiRespDto<String> createOrderOnline(NewApiReqDto<CreatePayOrderReqDto> reqDto) {
 
 		reqDto.validateParam();
 
@@ -87,16 +85,16 @@ public class CreateOrderManager {
 
 		} catch (Exception e) {
 			log.info("创建订单异常：{}", e.getMessage());
-			return NewApiRespDto.fail(NewResponseDto.failureResp(OrderPayDealError.SYSTEM_ERROR.getCode(), OrderPayDealError.SYSTEM_ERROR.getMsg()));
+			return ApiRespDto.fail(ResponseDto.failureResp(OrderPayDealError.SYSTEM_ERROR.getCode(), OrderPayDealError.SYSTEM_ERROR.getMsg()));
 
 		}
 		if (orderResult == null) {
 			log.info("创建订单失败：调用order模块失败");
-			return NewApiRespDto.fail(NewResponseDto.failureResp(OrderPayDealError.SYSTEM_ERROR.getCode(), OrderPayDealError.SYSTEM_ERROR.getMsg()));
+			return ApiRespDto.fail(ResponseDto.failureResp(OrderPayDealError.SYSTEM_ERROR.getCode(), OrderPayDealError.SYSTEM_ERROR.getMsg()));
 		}
 		if (!orderResult.isSuccess()) {
 			log.info("创建订单失败：{}", JSONUtil.toJsonStr(orderResult));
-			return NewApiRespDto.fail(NewResponseDto.failureResp(orderResult.getErrCode(), orderResult.getErrMessage()));
+			return ApiRespDto.fail(ResponseDto.failureResp(orderResult.getErrCode(), orderResult.getErrMessage()));
 		}
 
 		OrderInfoRes orderResultData = orderResult.getData();
@@ -105,7 +103,7 @@ public class CreateOrderManager {
 		String token = tokenService.sign(woopayTokenInfo);
 		if (StringUtils.isEmpty(token)) {
 			log.error("token生成异常！");
-			return NewApiRespDto.fail(NewResponseDto.failureResp("40001015", "token生成异常"));
+			return ApiRespDto.fail(ResponseDto.failureResp("40001015", "token生成异常"));
 		}
 		//创建data信息
 
@@ -118,7 +116,7 @@ public class CreateOrderManager {
 		orderRespDto.setAppId(appId);
 		orderRespDto.setUrl(url);
 
-		return NewApiRespDto.success(NewResponseDto.successResp(orderRespDto));
+		return ApiRespDto.success(ResponseDto.successResp(orderRespDto));
 	}
 
 
