@@ -17,8 +17,13 @@
 
 package com.sunyard.woopay.service.core.controller;
 
+import com.kuye.chydan.common.core.dto.v2.SingleResponse;
+import com.kuye.chydan.service.order.dto.account.QueryAcctInfoReq;
+import com.kuye.chydan.service.order.dto.req.account.AcctInfoBookDto;
 import com.kuye.chydan.service.order.dto.req.account.ElecBookCreateReqDto;
+import com.kuye.chydan.service.order.feign.ChydanAcctFeign;
 import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
+import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
 import io.swagger.annotations.Api;
@@ -34,6 +39,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+
 
 /**
  * 电子账簿信息表
@@ -48,7 +55,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class AcctInfoElecBookController {
 
     @Autowired(required = false)
-    private ChydanOrderFeign orderFeign;
+    private ChydanAcctFeign chydanAcctFeign;
 
 //    private final AcctInfoElecBookService acctInfoElecBookService;
 //
@@ -77,7 +84,8 @@ public class AcctInfoElecBookController {
     @GetMapping("/{bookNo}" )
     @PreAuthorize("@pms.hasPermission('account_acctinfoelecbook_view')" )
     public R getById(@PathVariable("bookNo" ) String bookNo) {
-        return R.ok(orderFeign.queryElecBook(bookNo));
+        SingleResponse<AcctInfoBookDto> result= chydanAcctFeign.getByBookNo(bookNo, SecurityConstants.FROM_IN);
+        return R.ok(result.getData());
     }
 //
 //    /**
@@ -115,22 +123,27 @@ public class AcctInfoElecBookController {
     @SysLog("通过id删除电子账簿信息表" )
     @DeleteMapping("/{bookNo}" )
     @PreAuthorize("@pms.hasPermission('account_acctinfoelecbook_del')" )
-    public com.kuye.chydan.common.core.constant.R removeById(@PathVariable String bookNo) {
-        return orderFeign.removeAcctBook(bookNo);
+    public R removeById(@PathVariable String bookNo) {
+        SingleResponse result=chydanAcctFeign.removeAcctBook(bookNo,SecurityConstants.FROM_IN);
+        if(result.isSuccess()){
+            return R.ok();
+        }else {
+            return R.failed("删除失败");
+        }
     }
 
 
-	/**
-	 * 电子账簿开通
-	 * @param elecBookCreateReqDto
-	 * @return
-	 */
-	@ApiOperation(value = "电子账簿开通", notes = "电子账簿开通")
-	@PostMapping("/openBook")
-	@PreAuthorize("@pms.hasPermission('account_acctinfoelecbook_open')")
-	@SysLog("电子账簿开通")
-//	@Inner(value = false)
-	public com.kuye.chydan.common.core.constant.R queryByBookNo(@RequestBody ElecBookCreateReqDto elecBookCreateReqDto) {
-		return orderFeign.createElecBook(elecBookCreateReqDto);
-	}
+//	/**
+//	 * 电子账簿开通
+//	 * @param elecBookCreateReqDto
+//	 * @return
+//	 */
+//	@ApiOperation(value = "电子账簿开通", notes = "电子账簿开通")
+//	@PostMapping("/openBook")
+//	@PreAuthorize("@pms.hasPermission('account_acctinfoelecbook_open')")
+//	@SysLog("电子账簿开通")
+////	@Inner(value = false)
+//	public com.kuye.chydan.common.core.constant.R queryByBookNo(@RequestBody ElecBookCreateReqDto elecBookCreateReqDto) {
+//		return orderFeign.createElecBook(elecBookCreateReqDto);
+//	}
 }
