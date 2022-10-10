@@ -19,10 +19,10 @@ package com.sunyard.woopay.common.security.component;
 
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
+import com.kuye.chydan.common.core.dto.v2.WoopayUser;
 import com.sunyard.woopay.common.core.constant.CommonConstants;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.security.exception.WoopayAuth2Exception;
-import com.sunyard.woopay.common.security.service.WoopayUser;
 import com.sunyard.woopay.common.security.util.WoopaySecurityMessageSourceUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;

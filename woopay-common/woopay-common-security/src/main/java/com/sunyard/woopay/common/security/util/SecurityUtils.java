@@ -18,8 +18,8 @@
 package com.sunyard.woopay.common.security.util;
 
 import cn.hutool.core.util.StrUtil;
+import com.kuye.chydan.common.core.dto.v2.WoopayUser;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
-import com.sunyard.woopay.common.security.service.WoopayUser;
 import lombok.experimental.UtilityClass;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;

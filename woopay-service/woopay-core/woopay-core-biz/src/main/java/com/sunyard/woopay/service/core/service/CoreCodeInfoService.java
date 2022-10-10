@@ -18,7 +18,7 @@
 package com.sunyard.woopay.service.core.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.sunyard.woopay.common.security.service.WoopayUser;
+import com.kuye.chydan.common.core.dto.v2.WoopayUser;
 import com.sunyard.woopay.data.entity.CoreCodeInfo;
 import com.sunyard.woopay.data.entity.CoreStoreInfo;
 import com.sunyard.woopay.data.po.StaticCodeFilePathQueryDto;

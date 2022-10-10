@@ -28,7 +28,6 @@ import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.excel.annotation.ResponseExcel;
 import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.common.security.annotation.Inner;
-import com.sunyard.woopay.common.security.service.WoopayUser;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.data.entity.OrderLogFund;
 import com.sunyard.woopay.data.po.PlatFundOperateLogReqDto;

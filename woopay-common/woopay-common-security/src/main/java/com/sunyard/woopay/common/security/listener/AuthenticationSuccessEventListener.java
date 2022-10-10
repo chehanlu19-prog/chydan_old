@@ -18,8 +18,8 @@
 package com.sunyard.woopay.common.security.listener;
 
 import cn.hutool.core.collection.CollUtil;
+import com.kuye.chydan.common.core.dto.v2.WoopayUser;
 import com.sunyard.woopay.common.security.handler.AuthenticationSuccessHandler;
-import com.sunyard.woopay.common.security.service.WoopayUser;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationListener;
 import org.springframework.security.authentication.event.AuthenticationSuccessEvent;

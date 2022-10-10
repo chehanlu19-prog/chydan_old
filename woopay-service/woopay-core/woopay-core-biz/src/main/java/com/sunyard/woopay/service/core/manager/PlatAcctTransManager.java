@@ -1,6 +1,7 @@
 package com.sunyard.woopay.service.core.manager;
 
 import com.kuye.chydan.common.core.dto.v2.SingleResponse;
+import com.kuye.chydan.common.core.dto.v2.WoopayUser;
 import com.kuye.chydan.common.core.util.BeanUtils;
 import com.kuye.chydan.common.core.util.StringUtils;
 import com.kuye.chydan.service.order.dto.OrderLogFundDto;
@@ -21,7 +22,6 @@ import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.core.util.enums.SystemError;
-import com.sunyard.woopay.common.security.service.WoopayUser;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.builder.OrderLogFundBuilder;

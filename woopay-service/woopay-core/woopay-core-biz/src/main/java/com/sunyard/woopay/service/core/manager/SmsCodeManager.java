@@ -2,6 +2,7 @@ package com.sunyard.woopay.service.core.manager;
 
 import cn.hutool.json.JSONUtil;
 import com.kuye.chydan.common.core.constant.R;
+import com.kuye.chydan.common.core.dto.v2.WoopayUser;
 import com.kuye.chydan.service.message.api.feign.ChydanMessageNotifyFeign;
 import com.kuye.chydan.service.message.dto.EventParam;
 import com.kuye.chydan.service.message.dto.MessageNotifyRequestDto;
@@ -12,7 +13,6 @@ import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.core.util.StringUtils;
-import com.sunyard.woopay.common.security.service.WoopayUser;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.service.core.dto.req.WithdrawalSmsReqDto;
 import lombok.RequiredArgsConstructor;

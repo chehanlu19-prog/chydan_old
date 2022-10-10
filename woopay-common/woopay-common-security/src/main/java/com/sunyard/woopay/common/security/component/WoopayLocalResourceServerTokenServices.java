@@ -1,7 +1,7 @@
 package com.sunyard.woopay.common.security.component;
 
+import com.kuye.chydan.common.core.dto.v2.WoopayUser;
 import com.sunyard.woopay.common.security.exception.UnauthorizedException;
-import com.sunyard.woopay.common.security.service.WoopayUser;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Primary;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;

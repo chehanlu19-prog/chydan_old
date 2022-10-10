@@ -1,6 +1,6 @@
 package com.sunyard.woopay.common.websocket.custom;
 
-import com.sunyard.woopay.common.security.service.WoopayUser;
+import com.kuye.chydan.common.core.dto.v2.WoopayUser;
 import com.sunyard.woopay.common.websocket.holder.SessionKeyGenerator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cloud.client.ServiceInstance;

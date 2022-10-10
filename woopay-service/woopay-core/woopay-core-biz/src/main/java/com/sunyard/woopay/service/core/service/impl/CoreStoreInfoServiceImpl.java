@@ -45,7 +45,6 @@ import com.sunyard.woopay.common.excel.vo.ErrorMessage;
 import com.sunyard.woopay.common.oss.OssProperties;
 import com.sunyard.woopay.common.oss.service.OssService;
 import com.sunyard.woopay.common.oss.service.OssTemplate;
-import com.sunyard.woopay.common.security.service.WoopayUser;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.CoreBizFile;
