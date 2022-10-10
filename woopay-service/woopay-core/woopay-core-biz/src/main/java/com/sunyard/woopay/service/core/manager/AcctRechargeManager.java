@@ -1,6 +1,7 @@
 package com.sunyard.woopay.service.core.manager;
 
 import com.kuye.chydan.common.core.dto.v2.SingleResponse;
+import com.kuye.chydan.common.core.dto.v2.WoopayUser;
 import com.kuye.chydan.service.channel.dto.builder.RechargeDtoBuilder;
 import com.kuye.chydan.service.channel.dto.request.RechargeDto;
 import com.kuye.chydan.service.channel.dto.response.RechargeResDto;
