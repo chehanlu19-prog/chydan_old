@@ -25,6 +25,7 @@ import com.kuye.chydan.service.order.feign.ChydanAcctFeign;
 import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.log.annotation.SysLog;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -83,9 +84,9 @@ public class AcctInfoElecBookController {
     @ApiOperation(value = "通过id查询", notes = "通过id查询")
     @GetMapping("/{bookNo}" )
     @PreAuthorize("@pms.hasPermission('account_acctinfoelecbook_view')" )
-    public R getById(@PathVariable("bookNo" ) String bookNo) {
+    public Rresult getById(@PathVariable("bookNo" ) String bookNo) {
         SingleResponse<AcctInfoBookDto> result= chydanAcctFeign.getByBookNo(bookNo, SecurityConstants.FROM_IN);
-        return R.ok(result.getData());
+        return Rresult.ok(result.getData());
     }
 //
 //    /**
@@ -123,12 +124,12 @@ public class AcctInfoElecBookController {
     @SysLog("通过id删除电子账簿信息表" )
     @DeleteMapping("/{bookNo}" )
     @PreAuthorize("@pms.hasPermission('account_acctinfoelecbook_del')" )
-    public R removeById(@PathVariable String bookNo) {
+    public Rresult removeById(@PathVariable String bookNo) {
         SingleResponse result=chydanAcctFeign.removeAcctBook(bookNo,SecurityConstants.FROM_IN);
         if(result.isSuccess()){
-            return R.ok();
+            return Rresult.ok();
         }else {
-            return R.failed("删除失败");
+            return Rresult.failed("删除失败");
         }
     }
 
