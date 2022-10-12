@@ -273,19 +273,26 @@ public class AcctInfoMainServiceImpl implements AcctInfoMainService {
 		//获取操作人信息
 		WoopayUser woopayUser = SecurityUtils.getUser();
 		//查询账户信息
-		AcctInfoMainDto info = chydanAcctFeign.getByAcctNo(acctInfoMain.getAcctNo()).getData();
+		SingleResponse<AcctInfoMainDto> info = acctFeign.getByAcctNo(acctInfoMain.getAcctNo(),SecurityConstants.FROM_IN);
+		if(info.getData()==null){
+			return Rresult.failed("FAIL", "账户不存在");
+		}
+		AcctInfoMainDto acctInfoMainDto=info.getData();
 		//更改的不可提现余额值
 		BigDecimal actionAmt = acctInfoMain.getWithdrawLimitAmt();
-		com.kuye.chydan.common.core.constant.R result = chydanAcctFeign.updateAcct(acctInfoMain);
+		//原本的不可提现余额值
+		BigDecimal actionAmtOld = acctInfoMainDto.getWithdrawLimitAmt();
+		acctInfoMainDto.setWithdrawLimitAmt(actionAmt);
+		SingleResponse result = acctFeign.updateAcct(acctInfoMainDto,SecurityConstants.FROM_IN);
 		if (result.isSuccess()) {
 			//查询商户信息
-			com.sunyard.woopay.common.core.util.R<CoreOrganInfo> r = coreInnerInvokeManager.queryOrgInfoByCondition(new OrganInfoQueryDto(info.getUserType(), info.getUserId()));
+			com.sunyard.woopay.common.core.util.R<CoreOrganInfo> r = coreInnerInvokeManager.queryOrgInfoByCondition(new OrganInfoQueryDto(acctInfoMainDto.getUserType(), acctInfoMainDto.getUserId()));
 			log.info("查询商户信息出参{}", r.getData());
 			CoreOrganInfo coreOrganInfo = r.getData();
-			if (actionAmt.compareTo(info.getWithdrawLimitAmt()) == -1) {
+			if (actionAmt.compareTo(actionAmtOld) == -1) {
 				//调低的时候/调整到某一风险值，配置保存后，邮件预警，通知到相关责任人。
 				log.info("调低的时候/调整到某一风险值，配置保存后，邮件预警，通知到相关责任人。");
-				sendWarnNonWithd(info.getWithdrawLimitAmt(), coreOrganInfo, acctInfoMain.getWithdrawLimitAmt(), woopayUser.getUsername());
+				sendWarnNonWithd(acctInfoMainDto.getWithdrawLimitAmt(), coreOrganInfo, acctInfoMain.getWithdrawLimitAmt(), woopayUser.getUsername());
 			}
 			return Rresult.ok();
 		} else {
