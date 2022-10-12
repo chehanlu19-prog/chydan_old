@@ -3,30 +3,16 @@ package com.sunyard.woopay.service.core.manager;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.kuye.chydan.service.core.dto.req.AcqRuleQueryDto;
-import com.kuye.chydan.service.core.dto.req.CodeStoreDto;
-import com.kuye.chydan.service.core.dto.req.CoreOrganQueryDto;
-import com.kuye.chydan.service.core.dto.req.CustNameQueryDto;
-import com.kuye.chydan.service.core.dto.req.InnerPayMethInfoQueryDto;
-import com.kuye.chydan.service.core.dto.req.OrgNameQueryDto;
-import com.kuye.chydan.service.core.dto.req.OrganInfoQueryDto;
-import com.kuye.chydan.service.core.dto.req.PayMethQueryDto;
+import com.kuye.chydan.service.core.dto.req.*;
 import com.kuye.chydan.service.core.dto.resp.CoreOrganResultDto;
 import com.kuye.chydan.service.core.dto.resp.CoreStoreResultDto;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
-import com.sunyard.woopay.data.entity.CoreAcqRoute;
-import com.sunyard.woopay.data.entity.CoreCodeBindInfo;
-import com.sunyard.woopay.data.entity.CoreCodeInfo;
-import com.sunyard.woopay.data.entity.CoreCustomerInf;
-import com.sunyard.woopay.data.entity.CoreOrganBizConf;
-import com.sunyard.woopay.data.entity.CoreOrganExpandInfo;
-import com.sunyard.woopay.data.entity.CoreOrganInfo;
-import com.sunyard.woopay.data.entity.CorePayMethInfo;
-import com.sunyard.woopay.data.entity.CoreStoreInfo;
+import com.sunyard.woopay.data.entity.*;
 import com.sunyard.woopay.data.mapper.CoreOrganBizConfMapper;
+import com.sunyard.woopay.data.mapper.CoreOrganExpandInfoMapper;
 import com.sunyard.woopay.data.po.CustNameResultDto;
 import com.sunyard.woopay.data.po.OrgNameResultDto;
 import com.sunyard.woopay.data.po.PayMethResultDto;
@@ -35,15 +21,7 @@ import com.sunyard.woopay.service.core.entity.ConsigneePo;
 import com.sunyard.woopay.service.core.entity.RetailerBussPo;
 import com.sunyard.woopay.service.core.entity.RetailerCertPo;
 import com.sunyard.woopay.service.core.enums.CoreBizError;
-import com.sunyard.woopay.service.core.service.CoreAcqRouteService;
-import com.sunyard.woopay.service.core.service.CoreCodeBindInfoService;
-import com.sunyard.woopay.service.core.service.CoreCodeInfoService;
-import com.sunyard.woopay.service.core.service.CoreCustomerInfService;
-import com.sunyard.woopay.service.core.service.CoreOrganBizConfService;
-import com.sunyard.woopay.service.core.service.CoreOrganExpandInfoService;
-import com.sunyard.woopay.service.core.service.CoreOrganInfoService;
-import com.sunyard.woopay.service.core.service.CoreStoreInfoService;
-import com.sunyard.woopay.service.core.service.CustomerService;
+import com.sunyard.woopay.service.core.service.*;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -78,8 +56,7 @@ public class CoreInnerInvokeManager {
 
 	private final CoreStoreInfoService coreStoreInfoService;
 
-	private final CoreOrganExpandInfoService coreOrganExpandInfoService;
-
+	private final CoreOrganExpandInfoMapper coreOrganExpandInfoMapper;
 
 	private final CoreOrganBizConfMapper coreOrganBizConfMapper;
 
@@ -252,7 +229,7 @@ public class CoreInnerInvokeManager {
 				QueryWrapper organExpInfoQuery = new QueryWrapper();
 				organExpInfoQuery.eq("organ_id",queryDto.getUserId());
 				organExpInfoQuery.in("param_name","CorporationInfo","Consignee");
-				List<CoreOrganExpandInfo> organExpInfoList = coreOrganExpandInfoService.list(organExpInfoQuery);
+				List<CoreOrganExpandInfo> organExpInfoList = coreOrganExpandInfoMapper.selectList(organExpInfoQuery);
 				if(organExpInfoList.isEmpty()){
 					return R.failed("查询企业拓展信息失败");
 				}
@@ -275,7 +252,7 @@ public class CoreInnerInvokeManager {
 				QueryWrapper organExpInfoQuery = new QueryWrapper();
 				organExpInfoQuery.eq("organ_id",queryDto.getUserId());
 				organExpInfoQuery.in("param_name","RetailerBussInfo","RetailerCertInfo");
-				List<CoreOrganExpandInfo> organExpInfoList = coreOrganExpandInfoService.list(organExpInfoQuery);
+				List<CoreOrganExpandInfo> organExpInfoList = coreOrganExpandInfoMapper.selectList(organExpInfoQuery);
 				if(organExpInfoList.isEmpty()){
 					return R.failed("查询个人拓展信息失败");
 				}
