@@ -10,8 +10,10 @@ import com.kuye.chydan.service.order.dto.req.CustOperateLogReqDto;
 import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.InvokeTypeEnum;
+import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.core.dto.NewResponseDto;
+import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.ParamValidateUtils;
 import com.sunyard.woopay.common.core.util.enums.ApiRespCode;
@@ -43,9 +45,9 @@ public class CustomerLoginManager {
 	 *
 	 * @param reqDto
 	 */
-	public NewApiRespDto<CustomerLoginResDto> service(CustomerLoginReqDto reqDto) {
+	public ApiRespDto<CustomerLoginResDto> service(CustomerLoginReqDto reqDto) {
 		//此处只做简单的参数检查，其他的业务逻辑交给具体的模块处理
-		NewApiRespDto<CustomerLoginResDto> apiRespDto;
+		ApiRespDto<CustomerLoginResDto> apiRespDto;
 		CustomerLoginResDto customerLoginResDto = new CustomerLoginResDto();
 		try {
 			// 为了捕获异常。
@@ -65,24 +67,24 @@ public class CustomerLoginManager {
 			if (result != null && result.isSuccess()) {
 				customerLoginResDto.setResult("S");
 				customerLoginResDto.setResultMsg("成功");
-				apiRespDto = NewApiRespDto.success();
+				apiRespDto = ApiRespDto.success();
 				apiRespDto.build(customerLoginResDto);
 			} else {
 				String subMsg = result == null ? null : result.getMsg();
 				customerLoginResDto.setResult("F");
 				customerLoginResDto.setResultMsg(subMsg);
-				apiRespDto = NewApiRespDto.fail(NewResponseDto.failureResp(null, subMsg));
+				apiRespDto = ApiRespDto.fail(ResponseDto.failureResp(null, subMsg));
 			}
 		} catch (Exception e) {
 			log.error("用户登录异常：{}", e.getMessage());
 			customerLoginResDto.setResult("F");
 			customerLoginResDto.setResultMsg(e.getMessage());
-			apiRespDto = NewApiRespDto.fail(ApiRespCode.MISS_PARAM.getCode(), ApiRespCode.MISS_PARAM.getMsg(),  null);
+			apiRespDto = ApiRespDto.fail(ApiRespCode.MISS_PARAM.getCode(), ApiRespCode.MISS_PARAM.getMsg());
 		}
 
 		apiRespDto.build(customerLoginResDto);
 
-		saveLog(reqDto, apiRespDto);
+//		saveLog(reqDto, apiRespDto);
 
 		return apiRespDto;
 	}
