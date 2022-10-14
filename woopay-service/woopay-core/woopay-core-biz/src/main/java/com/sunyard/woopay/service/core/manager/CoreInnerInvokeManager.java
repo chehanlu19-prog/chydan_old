@@ -5,14 +5,32 @@ import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.kuye.chydan.service.core.dto.req.*;
+import com.kuye.chydan.service.core.dto.req.AcqRuleQueryDto;
+import com.kuye.chydan.service.core.dto.req.CodeStoreDto;
+import com.kuye.chydan.service.core.dto.req.CoreOrganQueryDto;
+import com.kuye.chydan.service.core.dto.req.CustNameQueryDto;
+import com.kuye.chydan.service.core.dto.req.InnerPayMethInfoQueryDto;
+import com.kuye.chydan.service.core.dto.req.OrgNameQueryDto;
+import com.kuye.chydan.service.core.dto.req.OrganInfoQueryDto;
+import com.kuye.chydan.service.core.dto.req.PayMethQueryDto;
 import com.kuye.chydan.service.core.dto.resp.CoreOrganResultDto;
 import com.kuye.chydan.service.core.dto.resp.CoreStoreResultDto;
+import com.kuye.chydan.service.core.dto.resp.MchStoreInfo;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
+import com.sunyard.woopay.common.core.util.BeanUtils;
+import com.sunyard.woopay.common.core.util.CollectionUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
-import com.sunyard.woopay.data.entity.*;
+import com.sunyard.woopay.data.entity.CoreAcqRoute;
+import com.sunyard.woopay.data.entity.CoreCodeBindInfo;
+import com.sunyard.woopay.data.entity.CoreCodeInfo;
+import com.sunyard.woopay.data.entity.CoreCustomerInf;
+import com.sunyard.woopay.data.entity.CoreOrganBizConf;
+import com.sunyard.woopay.data.entity.CoreOrganExpandInfo;
+import com.sunyard.woopay.data.entity.CoreOrganInfo;
+import com.sunyard.woopay.data.entity.CorePayMethInfo;
+import com.sunyard.woopay.data.entity.CoreStoreInfo;
 import com.sunyard.woopay.data.mapper.CoreOrganBizConfMapper;
 import com.sunyard.woopay.data.mapper.CoreOrganExpandInfoMapper;
 import com.sunyard.woopay.data.mapper.CoreStoreInfoMapper;
@@ -24,12 +42,20 @@ import com.sunyard.woopay.service.core.entity.ConsigneePo;
 import com.sunyard.woopay.service.core.entity.RetailerBussPo;
 import com.sunyard.woopay.service.core.entity.RetailerCertPo;
 import com.sunyard.woopay.service.core.enums.CoreBizError;
-import com.sunyard.woopay.service.core.service.*;
+import com.sunyard.woopay.service.core.service.CoreAcqRouteService;
+import com.sunyard.woopay.service.core.service.CoreCodeBindInfoService;
+import com.sunyard.woopay.service.core.service.CoreCodeInfoService;
+import com.sunyard.woopay.service.core.service.CoreCustomerInfService;
+import com.sunyard.woopay.service.core.service.CoreOrganBizConfService;
+import com.sunyard.woopay.service.core.service.CoreOrganInfoService;
+import com.sunyard.woopay.service.core.service.CoreStoreInfoService;
+import com.sunyard.woopay.service.core.service.CustomerService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.apache.commons.lang.StringUtils.isBlank;
@@ -288,13 +314,22 @@ public class CoreInnerInvokeManager {
 		}
 	}
 
-	public R queryStoreList(OrganInfoQueryDto req){
+	public R<List<MchStoreInfo>> queryStoreList(OrganInfoQueryDto req){
 		List<CoreStoreInfo> storeInfos = coreStoreInfoMapper.selectList(Wrappers.lambdaQuery(CoreStoreInfo.class)
 				.eq(StringUtils.isNotEmpty(req.getOrganId()), CoreStoreInfo::getOrganId, req.getOrganId())
 				.eq(CoreStoreInfo::getStatus, "00")
 				.eq(CoreStoreInfo::getDeletedFlag, "0")
 		);
 		log.info("查到的门店列表信息:{}", JSON.toJSONString(storeInfos));
-		return R.ok(storeInfos);
+		if (CollectionUtils.isNotEmpty(storeInfos)){
+			ArrayList<MchStoreInfo> resList = new ArrayList<>(storeInfos.size());
+			for (CoreStoreInfo storeInfo : storeInfos) {
+
+				MchStoreInfo mchStoreInfo = BeanUtils.copyProperties(storeInfo, MchStoreInfo.class);
+				resList.add(mchStoreInfo);
+			}
+			return R.ok(resList);
+		}
+		return R.ok(new ArrayList<>(0));
 	}
 }

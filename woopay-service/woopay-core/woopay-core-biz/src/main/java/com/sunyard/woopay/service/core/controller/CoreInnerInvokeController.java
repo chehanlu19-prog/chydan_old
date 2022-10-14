@@ -10,6 +10,7 @@ import com.kuye.chydan.service.core.dto.req.OrgNameQueryDto;
 import com.kuye.chydan.service.core.dto.req.OrganInfoQueryDto;
 import com.kuye.chydan.service.core.dto.req.PayMethQueryDto;
 import com.kuye.chydan.service.core.dto.resp.CoreStoreResultDto;
+import com.kuye.chydan.service.core.dto.resp.MchStoreInfo;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.data.entity.CoreAcqRoute;
@@ -184,7 +185,7 @@ public class CoreInnerInvokeController {
 	@ApiOperation(value = "内部接口-查询商家下的门店列表信息")
 	@PostMapping(value = "/query/StoreList")
 	@Inner(value = false)
-	R queryStoreList(@RequestBody OrganInfoQueryDto req) {
+	R<List<MchStoreInfo>> queryStoreList(@RequestBody OrganInfoQueryDto req) {
 		log.info("查询商家下的门店列表信息入参: {}", JSONUtil.toJsonStr(req));
 		R result = coreInnerInvokeManager.queryStoreList(req);
 
