@@ -2,7 +2,9 @@ package com.sunyard.woopay.service.core.manager;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.json.JSONUtil;
+import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.kuye.chydan.service.core.dto.req.*;
 import com.kuye.chydan.service.core.dto.resp.CoreOrganResultDto;
 import com.kuye.chydan.service.core.dto.resp.CoreStoreResultDto;
@@ -13,6 +15,7 @@ import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.data.entity.*;
 import com.sunyard.woopay.data.mapper.CoreOrganBizConfMapper;
 import com.sunyard.woopay.data.mapper.CoreOrganExpandInfoMapper;
+import com.sunyard.woopay.data.mapper.CoreStoreInfoMapper;
 import com.sunyard.woopay.data.po.CustNameResultDto;
 import com.sunyard.woopay.data.po.OrgNameResultDto;
 import com.sunyard.woopay.data.po.PayMethResultDto;
@@ -24,6 +27,7 @@ import com.sunyard.woopay.service.core.enums.CoreBizError;
 import com.sunyard.woopay.service.core.service.*;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -59,6 +63,9 @@ public class CoreInnerInvokeManager {
 	private final CoreOrganExpandInfoMapper coreOrganExpandInfoMapper;
 
 	private final CoreOrganBizConfMapper coreOrganBizConfMapper;
+
+	@Autowired(required = false)
+	private CoreStoreInfoMapper coreStoreInfoMapper;
 
 	public R<OrgNameResultDto> queryOrgNameById(OrgNameQueryDto reqDto) {
 		OrgNameResultDto orgNameResultDto = coreOrganInfoService.queryOrgNameById(reqDto.getOrganId());
@@ -279,5 +286,15 @@ public class CoreInnerInvokeManager {
 			log.error("查询机构信息异常");
 			return R.failed("查询机构信息异常");
 		}
+	}
+
+	public R queryStoreList(OrganInfoQueryDto req){
+		List<CoreStoreInfo> storeInfos = coreStoreInfoMapper.selectList(Wrappers.lambdaQuery(CoreStoreInfo.class)
+				.eq(StringUtils.isNotEmpty(req.getOrganId()), CoreStoreInfo::getOrganId, req.getOrganId())
+				.eq(CoreStoreInfo::getStatus, "00")
+				.eq(CoreStoreInfo::getDeletedFlag, "0")
+		);
+		log.info("查到的门店列表信息:{}", JSON.toJSONString(storeInfos));
+		return R.ok(storeInfos);
 	}
 }

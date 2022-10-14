@@ -180,4 +180,14 @@ public class CoreInnerInvokeController {
 		log.info("查询机构信息返回参数 {}", JSONUtil.toJsonStr(result));
 		return result;
 	}
+
+	@ApiOperation(value = "内部接口-查询商家下的门店列表信息")
+	@PostMapping(value = "/query/StoreList")
+	@Inner(value = false)
+	R queryStoreList(@RequestBody OrganInfoQueryDto req) {
+		log.info("查询商家下的门店列表信息入参: {}", JSONUtil.toJsonStr(req));
+		R result = coreInnerInvokeManager.queryStoreList(req);
+
+		return result;
+	}
 }
