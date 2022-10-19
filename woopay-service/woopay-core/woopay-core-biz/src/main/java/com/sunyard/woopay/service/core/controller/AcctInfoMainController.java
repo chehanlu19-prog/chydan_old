@@ -20,16 +20,15 @@ package com.sunyard.woopay.service.core.controller;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.kuye.chydan.service.order.dto.req.account.AcctInfoMainBookDto;
 import com.kuye.chydan.service.order.dto.req.account.AcctInfoMainDto;
-import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
 import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.service.core.service.AcctInfoMainService;
+import com.sunyard.woopay.service.core.service.AcctLogApplyService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -48,8 +47,7 @@ public class AcctInfoMainController {
 
 	private final AcctInfoMainService acctInfoMainService;
 
-	@Autowired(required = false)
-	private ChydanOrderFeign orderFeign;
+	private final AcctLogApplyService acctLogApplyService;
 
 	/**
 	 * 分页查询

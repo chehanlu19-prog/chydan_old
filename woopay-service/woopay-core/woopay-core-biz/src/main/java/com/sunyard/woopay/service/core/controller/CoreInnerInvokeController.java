@@ -1,14 +1,8 @@
 package com.sunyard.woopay.service.core.controller;
 
 import cn.hutool.json.JSONUtil;
-import com.kuye.chydan.service.core.dto.req.AcqRuleQueryDto;
-import com.kuye.chydan.service.core.dto.req.CodeStoreDto;
-import com.kuye.chydan.service.core.dto.req.CoreOrganQueryDto;
-import com.kuye.chydan.service.core.dto.req.CustNameQueryDto;
-import com.kuye.chydan.service.core.dto.req.InnerPayMethInfoQueryDto;
-import com.kuye.chydan.service.core.dto.req.OrgNameQueryDto;
-import com.kuye.chydan.service.core.dto.req.OrganInfoQueryDto;
-import com.kuye.chydan.service.core.dto.req.PayMethQueryDto;
+import com.kuye.chydan.service.core.dto.req.*;
+import com.kuye.chydan.service.core.dto.resp.AppliedMchInfoRespDto;
 import com.kuye.chydan.service.core.dto.resp.CoreStoreResultDto;
 import com.kuye.chydan.service.core.dto.resp.MchStoreInfo;
 import com.sunyard.woopay.common.core.util.R;
@@ -190,5 +184,15 @@ public class CoreInnerInvokeController {
 		R result = coreInnerInvokeManager.queryStoreList(req);
 
 		return result;
+	}
+
+	/**
+	 * 查询签约商户信息
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "查询签约商户信息(商户)", notes = "查询签约商户信息(商户)")
+	@PostMapping("/apply/mch")
+	public R<List<AppliedMchInfoRespDto>> applyMchInfo(@RequestBody AppliedMchInfoReqDto reqDto) {
+		return R.ok(coreInnerInvokeManager.queryApplyMchInfo(reqDto));
 	}
 }
