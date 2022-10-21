@@ -30,6 +30,8 @@ import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.common.risk.dto.CommonDateDto;
+import com.sunyard.woopay.common.risk.dto.PersonalDataDto;
+import com.sunyard.woopay.common.risk.dto.StatDataDto;
 import com.sunyard.woopay.common.risk.dto.req.RiskInterfaceReqDto;
 import com.sunyard.woopay.common.risk.dto.resp.AccessRespDto;
 import com.sunyard.woopay.common.risk.dto.resp.RiskInterfaceRespDto;
@@ -386,8 +388,20 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 		commonDateDto.setIdNo(req.getIdNo());
 		commonDateDto.setIdType(req.getIdType());//身份证
 		commonDateDto.setMobile(req.getPhoneNumber());
+		commonDateDto.setProvince(req.getProvince());//省份
+		commonDateDto.setCity(req.getCity());
 		riskInterfaceReqDto.setCommonData(commonDateDto);
 		riskInterfaceReqDto.setAntifraudData(req.getOtherInfo());
+		if(StringUtils.isNotEmpty(req.getMerchantId())){
+			PersonalDataDto personalDataDto = new PersonalDataDto();
+			personalDataDto.setMerchantId(req.getMerchantId());
+			riskInterfaceReqDto.setPersonalData(personalDataDto);
+		}
+		if(com.sunyard.woopay.common.core.util.StringUtils.isNotEmpty(req.getPayScenes())){
+			StatDataDto statDataDto = new StatDataDto();
+			statDataDto.setBizScenes(req.getPayScenes());
+			riskInterfaceReqDto.setStatData(statDataDto);
+		}
 		return riskInterfaceReqDto;
 	}
 
