@@ -57,9 +57,7 @@ public class PayingQueryManager {
 			if (orderResponse.isSuccess()) {
 				//成功
 				log.info("用户订单列表查询成功,响应结果:{}", JSON.toJSONString(orderResponse.getData()));
-//				if (CollectionUtils.isEmpty( orderResponse.getData())){
-//					return NewApiRespDto.fail(QueryResEnum.NO_RES.getCode(), QueryResEnum.NO_RES.getMsg());
-//				}
+
 				return NewApiRespDto.success(NewResponseDto.successResp(orderResponse.getData()));
 			} else {
 				//失败
@@ -90,9 +88,7 @@ public class PayingQueryManager {
 			if (orderResponse.isSuccess()) {
 				//成功
 				log.info("支付订单查询成功,响应结果:{}", JSON.toJSONString(orderResponse.getData()));
-//				if (orderResponse.getData() == null){
-//					return NewApiRespDto.fail(QueryResEnum.NO_RES.getCode(), QueryResEnum.NO_RES.getMsg());
-//				}
+
 				return NewApiRespDto.success(NewResponseDto.successResp(orderResponse.getData()));
 			} else {
 				//失败
@@ -121,9 +117,7 @@ public class PayingQueryManager {
 			if (orderResponse.isSuccess()) {
 				//成功
 				log.info("全额支付结果查询,响应结果:{}", JSON.toJSONString(orderResponse.getData()));
-//				if (orderResponse.getData() == null){
-//					return NewApiRespDto.fail(QueryResEnum.NO_RES.getCode(), QueryResEnum.NO_RES.getMsg());
-//				}
+
 				return NewApiRespDto.success(NewResponseDto.successResp(orderResponse.getData()));
 			} else {
 				//失败
