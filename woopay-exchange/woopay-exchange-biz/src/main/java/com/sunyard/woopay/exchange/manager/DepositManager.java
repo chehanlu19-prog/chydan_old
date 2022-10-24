@@ -1,15 +1,21 @@
 package com.sunyard.woopay.exchange.manager;
 
 import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONObject;
 import com.kuye.chydan.common.core.constant.SecurityConstants;
 import com.kuye.chydan.common.core.dto.v2.SingleResponse;
 import com.kuye.chydan.common.core.util.BeanUtils;
+import com.kuye.chydan.service.message.api.feign.ChydanMessageNotifyFeign;
+import com.kuye.chydan.service.message.dto.EventParam;
+import com.kuye.chydan.service.message.dto.MessageNotifyRequestDto;
+import com.kuye.chydan.service.order.dto.common.EmailInfoDto;
 import com.kuye.chydan.service.order.dto.common.ResultRespDto;
 import com.kuye.chydan.service.order.dto.req.deposit.CancelNotifyReqDto;
 import com.kuye.chydan.service.order.dto.req.deposit.DepositNotifyReqDto;
 import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
+import com.sunyard.woopay.common.core.util.CollectionUtils;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.common.core.util.enums.ResultCode;
 import com.sunyard.woopay.exchange.dto.DepositAmtChgInfo;
@@ -18,7 +24,10 @@ import com.sunyard.woopay.exchange.dto.DepositCancelNotifyReqDto;
 import com.sunyard.woopay.exchange.dto.DepositFunderNotifyReqDto;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
 
 /**
  * @author taoye
@@ -32,6 +41,12 @@ public class DepositManager {
 	@Autowired(required = false)
 	private ChydanOrderFeign orderFeign;
 
+	@Autowired(required = false)
+	private ChydanMessageNotifyFeign messageNotifyFeign;
+
+	@Autowired
+	private Environment env;
+
 	public ApiRespDto depositChange(ApiReqDto<DepositFunderNotifyReqDto> reqDto) {
 		try {
 			//入参转化
@@ -43,7 +58,7 @@ public class DepositManager {
 			if (funderReq != null) {
 				reqOrderDto.setNoticeType(funderReq.getNoticeType());
 				reqOrderDto.setOrderId(funderReq.getOrderId());
-				reqOrderDto.setRepayPlanList(funderReq.getRepayPlanList());
+				reqOrderDto.setRepayPlanList(CollectionUtils.isEmpty(funderReq.getRepayPlanList()) ? new ArrayList<>(0) : funderReq.getRepayPlanList());
 				reqOrderDto.setChangedTime(funderReq.getChangedTime());
 				reqOrderDto.setContent(funderReq.getContent());
 				DepositAmtChgInfo funderAmtChgInfo = funderReq.getDepositAmtChgInfo();
@@ -77,7 +92,7 @@ public class DepositManager {
 				} else {
 					//失败
 					log.error("资方保证金通知,响应失败:{}", JSON.toJSONString(response));
-					// TODO: 2022/9/28 这里要加个邮件预警
+					errMsgParam("资方保证金通知",JSON.toJSONString(reqDto),JSON.toJSONString(response));
 					ResultRespDto respDto = new ResultRespDto();
 					respDto.setResult(response.getErrCode());
 					respDto.setResultMsg(response.getErrMessage());
@@ -91,7 +106,7 @@ public class DepositManager {
 				objectApiRespDto.setMsg(RespCode.UNKNOWN_ERROR.getMsg());
 				objectApiRespDto.setSubCode(ResultCode.UNKNOWN_ERROR.getCode());
 				objectApiRespDto.setSubMsg(ResultCode.UNKNOWN_ERROR.getMsg());
-				// TODO: 2022/9/28 这里要加个邮件预警
+				errMsgParam("资方保证金通知",JSON.toJSONString(reqDto),JSON.toJSONString(objectApiRespDto));
 				return objectApiRespDto;
 			}
 		} catch (Exception e) {
@@ -101,7 +116,7 @@ public class DepositManager {
 			objectApiRespDto.setMsg(RespCode.UNKNOWN_EXCEPTION.getMsg());
 			objectApiRespDto.setSubCode(ResultCode.UNKNOWN_ERROR.getCode());
 			objectApiRespDto.setSubMsg(ResultCode.UNKNOWN_ERROR.getMsg());
-			// TODO: 2022/9/28 这里要加个邮件预警
+			errMsgParam("资方保证金通知",JSON.toJSONString(reqDto),JSON.toJSONString(e.getMessage()));
 			return objectApiRespDto;
 		}
 
@@ -139,7 +154,11 @@ public class DepositManager {
 					return ApiRespDto.success().build(r.getData());
 				} else {
 					//失败
-					return ApiRespDto.success().build(r.getData());
+					errMsgParam("资金方取消收买通知",JSON.toJSONString(reqDto),JSON.toJSONString(r.getData()));
+					ResultRespDto respDto = new ResultRespDto();
+					respDto.setResult(r.getErrCode());
+					respDto.setResultMsg(r.getErrMessage());
+					return ApiRespDto.success().build(respDto);
 				}
 			} else {
 				//请求order异常
@@ -148,7 +167,7 @@ public class DepositManager {
 				objectApiRespDto.setMsg(RespCode.UNKNOWN_ERROR.getMsg());
 				objectApiRespDto.setSubCode(ResultCode.UNKNOWN_ERROR.getCode());
 				objectApiRespDto.setSubMsg(ResultCode.UNKNOWN_ERROR.getMsg());
-				// TODO: 2022/9/28 这里要加个邮件预警
+				errMsgParam("资金方取消收买通知",JSON.toJSONString(reqDto),JSON.toJSONString(objectApiRespDto));
 				return objectApiRespDto;
 			}
 
@@ -159,9 +178,49 @@ public class DepositManager {
 			objectApiRespDto.setMsg(RespCode.UNKNOWN_ERROR.getMsg());
 			objectApiRespDto.setSubCode(ResultCode.UNKNOWN_ERROR.getCode());
 			objectApiRespDto.setSubMsg(ResultCode.UNKNOWN_ERROR.getMsg());
-			// TODO: 2022/9/28 这里要加个邮件预警
+			errMsgParam("资金方取消收买通知",JSON.toJSONString(reqDto),e.getMessage());
 			return objectApiRespDto;
 		}
 
+	}
+
+	private void errMsgParam(String inteface,String param,String res){
+		EmailInfoDto dto = new EmailInfoDto();
+		dto.setInteface(inteface);
+		dto.setFileInfo(Thread.currentThread().getStackTrace()[1].getFileName());
+		dto.setParam(param);
+		dto.setRes(res);
+		dto.setName("");
+		sendErrorEmail(dto);
+	}
+
+
+	/**
+	 * 发送错误邮件
+	 * @param
+	 */
+	public void sendErrorEmail(EmailInfoDto dto) {
+		/**
+		 *         - 邮件模板：
+		 *           - 标题：$env$的$inteface$发生异常、错误
+		 *           - 正文：报错地址:$fileInfo$，请求参数:$param$，响应结果;$res$，负责人;$name$,请核对
+		 */
+		//封装消息参数
+		MessageNotifyRequestDto messageNotifyRequestDto = new MessageNotifyRequestDto();
+		JSONObject requestJson = new JSONObject();
+		EventParam eventParam = new EventParam();
+		eventParam.setTemplateParam(requestJson);
+		//参数
+		requestJson.put("env", env.getProperty("envir"));
+		requestJson.put("inteface", dto.getInteface());
+		requestJson.put("fileInfo",dto.getFileInfo());
+		requestJson.put("param",dto.getParam());
+		requestJson.put("res",dto.getRes());
+		requestJson.put("name",dto.getName());
+		log.info("异常邮件预警参数:{}", requestJson);
+		messageNotifyRequestDto.setEventId("EventId_00028");
+		messageNotifyRequestDto.setEventContent(String.valueOf(requestJson));
+		messageNotifyRequestDto.setEventParam(eventParam);
+		messageNotifyFeign.sendNotify(messageNotifyRequestDto, com.sunyard.woopay.common.core.constant.SecurityConstants.FROM_IN);
 	}
 }
