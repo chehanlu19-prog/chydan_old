@@ -2,6 +2,7 @@ package com.sunyard.woopay.exchange.controller.outer;
 
 import com.alibaba.fastjson.JSON;
 import com.kuye.chydan.common.core.constant.Rresult;
+import com.kuye.chydan.service.core.dto.resp.QueryStoreByMerchantRespDto;
 import com.kuye.chydan.service.recon.dto.DownloadBillRespDto;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
@@ -21,12 +22,15 @@ import com.sunyard.woopay.exchange.dto.QueryAcctReqDto;
 import com.sunyard.woopay.exchange.dto.QueryCodeStoreDto;
 import com.sunyard.woopay.exchange.dto.QueryMktAcctReqDto;
 import com.sunyard.woopay.exchange.dto.QueryPayOrderReqDto;
+import com.sunyard.woopay.exchange.dto.QueryStoreByMerchantReq;
+import com.sunyard.woopay.exchange.dto.QueryStoreByMerchantRes;
 import com.sunyard.woopay.exchange.dto.QuerySubscribeDto;
 import com.sunyard.woopay.exchange.dto.SubscribeReqDto;
 import com.sunyard.woopay.exchange.dto.core.customer.CustomerPhoneUpdReqDto;
 import com.sunyard.woopay.exchange.manager.CustomerLoginManager;
 import com.sunyard.woopay.exchange.manager.CustomerPhoneManager;
 import com.sunyard.woopay.exchange.manager.MessageManager;
+import com.sunyard.woopay.exchange.manager.QueryStoreListManager;
 import com.sunyard.woopay.exchange.manager.QuerySubscribeManager;
 import com.sunyard.woopay.exchange.manager.SubscribeManager;
 import com.sunyard.woopay.exchange.manager.UserContractManager;
@@ -106,6 +110,9 @@ public class ExchangeApiController {
 	@Autowired
 	@Qualifier(value = "queryPayOrderInfoService")
 	private AbstractCommonReqService queryPayOrderInfoService;
+
+	@Autowired
+	private QueryStoreListManager queryStoreListManager;
 	/**
 	 * 订阅通知
 	 *
@@ -287,5 +294,13 @@ public class ExchangeApiController {
 	public ApiRespDto<String> queryPayOrderInfo(@RequestBody ApiReqDto<QueryPayOrderReqDto> reqDto) {
 		log.info("支付订单查询-老版本请求参数:{}", JSON.toJSON(reqDto));
 		return queryPayOrderInfoService.service(reqDto);
+	}
+
+	@ApiSign
+	@Inner(value = false)
+	@PostMapping(value = "merchant/store/query")
+	public ApiRespDto<QueryStoreByMerchantRes> queryStoreByMerchant(@RequestBody ApiReqDto<QueryStoreByMerchantReq> reqDto) {
+		log.info("根据商户查询门店列表请求:{}", JSON.toJSON(reqDto));
+		return queryStoreListManager.queryStore(reqDto.getContent());
 	}
 }

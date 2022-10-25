@@ -1,6 +1,7 @@
 package com.sunyard.woopay.service.core.controller;
 
 import cn.hutool.json.JSONUtil;
+import com.alibaba.fastjson.JSON;
 import com.kuye.chydan.service.core.dto.req.*;
 import com.kuye.chydan.service.core.dto.resp.AppliedMchInfoRespDto;
 import com.kuye.chydan.service.core.dto.resp.CoreStoreResultDto;
@@ -194,5 +195,12 @@ public class CoreInnerInvokeController {
 	@PostMapping("/apply/mch")
 	public R<List<AppliedMchInfoRespDto>> applyMchInfo(@RequestBody AppliedMchInfoReqDto reqDto) {
 		return R.ok(coreInnerInvokeManager.queryApplyMchInfo(reqDto));
+	}
+
+	@Inner(value = false)
+	@PostMapping(value = "/get/storeList")
+	public R storeList(@RequestBody QueryStoreListDto dto) {
+		log.info("根据商家id:{}查询门店信息", JSON.toJSONString(dto));
+		return coreInnerInvokeManager.queryStoreInfoListByOrganId(dto.getMerchantId());
 	}
 }

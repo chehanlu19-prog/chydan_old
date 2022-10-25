@@ -10,7 +10,10 @@ import com.kuye.chydan.service.core.dto.resp.AppliedMchInfoRespDto;
 import com.kuye.chydan.service.core.dto.resp.CoreOrganResultDto;
 import com.kuye.chydan.service.core.dto.resp.CoreStoreResultDto;
 import com.kuye.chydan.service.core.dto.resp.MchStoreInfo;
+import com.kuye.chydan.service.core.dto.resp.QueryStoreByMerchantRespDto;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
+import com.sunyard.woopay.common.core.dto.ApiRespDto;
+import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.*;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.data.entity.*;
@@ -40,6 +43,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import static org.apache.commons.lang.StringUtils.isBlank;
 
@@ -369,5 +373,36 @@ public class CoreInnerInvokeManager {
 			respDtoList.add(respDto);
 		}
 		return respDtoList;
+	}
+
+
+	public R<List<QueryStoreByMerchantRespDto>> queryStoreInfoListByOrganId(String organId){
+		log.info("根据商家id查询门店列表信息");
+		List<QueryStoreByMerchantRespDto> storeLists = new ArrayList<>();
+
+		List<CoreStoreInfo> storeInfos = coreStoreInfoService.queryStoreInfoListByOrganId(organId);
+		if (CollectionUtils.isNotEmpty(storeInfos)){
+
+			storeInfos.stream()
+					.filter(coreStoreInfo -> StringUtils.isNotEmpty(coreStoreInfo.getStoreId()))
+					.distinct()
+					.forEach(coreStoreInfo -> {
+						QueryStoreByMerchantRespDto store = new QueryStoreByMerchantRespDto();
+						store.setStoreId(coreStoreInfo.getStoreId());
+						store.setStoreName(coreStoreInfo.getStoreName());
+						storeLists.add(store);
+					});
+			List<QueryStoreByMerchantRespDto> list = storeLists.stream()
+					.distinct()
+					.collect(Collectors.toList());
+
+			log.info("查询门店信息响应成功:{}", JSON.toJSONString(list));
+			return R.ok(list);
+		}else {
+			//返回一个空的list
+
+			log.info("查询门店信息响应成功,未查询到门店信息");
+			return R.ok(new ArrayList<>(0));
+		}
 	}
 }
