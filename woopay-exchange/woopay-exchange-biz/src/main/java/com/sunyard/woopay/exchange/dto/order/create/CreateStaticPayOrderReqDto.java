@@ -55,6 +55,16 @@ public class CreateStaticPayOrderReqDto implements ApiReqContentDto {
 	@ApiModelProperty(value = "业务扩展信息")
 	private ExtendParamInfo extendParams;
 
+	@MaxLength(32)
+	@Amount
+	@ApiModelProperty(value = "商家优惠金额")
+	private String mchMktAmt;
+
+	@MaxLength(32)
+	@Amount
+	@ApiModelProperty(value = "商家订单金额")
+	private String mchOrderAmt;
+
 	@Override
 	public void validateParam() {
 		ParamValidateUtils.validate(this);

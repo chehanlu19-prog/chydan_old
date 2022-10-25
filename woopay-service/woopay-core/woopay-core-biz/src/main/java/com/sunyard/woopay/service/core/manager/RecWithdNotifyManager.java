@@ -3,6 +3,7 @@ package com.sunyard.woopay.service.core.manager;
 import cn.hutool.json.JSONUtil;
 import com.kuye.chydan.common.core.dto.v2.SingleResponse;
 import com.kuye.chydan.service.channel.dto.notify.RechargeOrWithdrawNotifyDto;
+import com.kuye.chydan.service.core.dto.WithdrawrechargeNotifyDto;
 import com.kuye.chydan.service.order.dto.builder.AmtTradeAcctReqDtoBuilder;
 import com.kuye.chydan.service.order.dto.req.account.AmtTradeAcctReqDto;
 import com.kuye.chydan.service.order.dto.req.account.BookQueryReqDto;
@@ -16,6 +17,7 @@ import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.AcctTrxScenesEnum;
 import com.sunyard.woopay.common.core.dto.MessageDto;
 import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
+import com.sunyard.woopay.common.core.util.DateUtils;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.SystemError;
 import com.sunyard.woopay.data.entity.OrderLogFund;
@@ -53,6 +55,9 @@ public class RecWithdNotifyManager {
 
     @Autowired
     private ChydanAcctFeign accountServiceFeign;
+
+    @Autowired
+    private FunderManager funderManager;
 
 
     @RabbitListener(bindings = @QueueBinding(
@@ -161,29 +166,29 @@ public class RecWithdNotifyManager {
 
 
 	public void notifyFunder(OrderLogFundPo orderLogFundPo) {
-//		log.info("充值/提现结果通知资方");
-//		WithdrawrechargeNotifyDto notifyDto = new WithdrawrechargeNotifyDto();
-//		notifyDto.setOutOrderId(orderLogFundPo.getOutOrderId());
-//		notifyDto.setOrderId(orderLogFundPo.getOrderId());
-//		notifyDto.setAmount(orderLogFundPo.getActionAmt().toString());
-//		notifyDto.setNotifyType(orderLogFundPo.getActionType());
-//		String status;
-//		if (StringUtils.equals("4", orderLogFundPo.getOrderStatus())) {
-//			status = "02";
-//		} else if (StringUtils.equals("6", orderLogFundPo.getOrderStatus())) {
-//			status = "03";
-//		} else {
-//			status = "01";
-//		}
-//		notifyDto.setStatus(status);
-//		notifyDto.setRespMsg(orderLogFundPo.getRespMsg());
-//		notifyDto.setCreatedTime(orderLogFundPo.getCreatedTime().format(DateTimeFormatter.ofPattern(DateUtils.STYLE_FULL)));
-//		notifyDto.setCompTime(orderLogFundPo.getCompTime().format(DateTimeFormatter.ofPattern(DateUtils.STYLE_FULL)));
-//		try {
-//			intoFeign.withdrawrechargeNotify(notifyDto, SecurityConstants.FROM_IN);
-//		}catch (Exception e){
-//			log.info("发送充值提现结果通知异常：{}", e.getMessage());
-//		}
+		log.info("充值/提现结果通知资方");
+		WithdrawrechargeNotifyDto notifyDto = new WithdrawrechargeNotifyDto();
+		notifyDto.setOutOrderId(orderLogFundPo.getOutOrderId());
+		notifyDto.setOrderId(orderLogFundPo.getOrderId());
+		notifyDto.setAmount(orderLogFundPo.getActionAmt().toString());
+		notifyDto.setNotifyType(orderLogFundPo.getActionType());
+		String status;
+		if (StringUtils.equals("4", orderLogFundPo.getOrderStatus())) {
+			status = "02";
+		} else if (StringUtils.equals("6", orderLogFundPo.getOrderStatus())) {
+			status = "03";
+		} else {
+			status = "01";
+		}
+		notifyDto.setStatus(status);
+		notifyDto.setRespMsg(orderLogFundPo.getRespMsg());
+		notifyDto.setCreatedTime(orderLogFundPo.getCreatedTime().format(DateTimeFormatter.ofPattern(DateUtils.STYLE_FULL)));
+		notifyDto.setCompTime(orderLogFundPo.getCompTime().format(DateTimeFormatter.ofPattern(DateUtils.STYLE_FULL)));
+		try {
+			funderManager.withdrawrechargeNotify(notifyDto);
+		}catch (Exception e){
+			log.info("发送充值提现结果通知异常：{}", e.getMessage());
+		}
 
     }
 

@@ -297,6 +297,8 @@ public class CreateOrderManager {
 		orderInfo.setOrderAmt(orderReqDto.getOrderAmt());
 		orderInfo.setOrderType(OrderType.CHYDAN_PAY.getCode());
 		orderInfo.setDisableStg(OrderStageFlagEnum.CAN_STAGE.getCode());
+		orderInfo.setMchOrderAmt(orderReqDto.getMchOrderAmt());
+		orderInfo.setMchMktAmt(orderReqDto.getMchMktAmt());
 		CustomerInfo customerInfo = new CustomerInfo();
 		customerInfo.setCustomerId(orderReqDto.getCustomerId());
 		List<GoodInfoList> list = new ArrayList<>(1);
