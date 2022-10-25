@@ -225,6 +225,11 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 				msg = BizDealError.CR_ACCESS_FAILD.getMsg();
 				quotaResult.setResult(BizDealError.CR_ACCESS_FAILD.getCode());
 				quotaResult.setResultMsg(BizDealError.CR_ACCESS_FAILD.getMsg());
+				//TODO 授信失败 调用订单转全额付接口
+				if(StringUtils.isNotEmpty(quotaDto.getOrderId())){
+					log.info("授信失败,调用订单转全额付接口");
+					chydanOrderFeign.changeToFullPay(quotaDto.getOrderId(),BizDealError.CR_ACCESS_FAILD.getMsg(), com.kuye.chydan.common.core.constant.SecurityConstants.FROM_IN);
+				}
 			}else if(CanStageEnum.NO.getCode().equals(canStage)){
 				code = BizDealError.CR_SYS_RISK_ERROR.getCode();
 				msg = BizDealError.CR_SYS_RISK_ERROR.getMsg();

@@ -10,6 +10,7 @@ import com.kuye.chydan.service.core.dto.resp.CreditQuotaQueryRespDto;
 import com.kuye.chydan.service.order.dto.req.CustOperateLogReqDto;
 import com.kuye.chydan.service.order.dto.req.QuotaQueryReq;
 import com.kuye.chydan.service.order.dto.resp.UserQuotaResp;
+import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
 import com.kuye.chydan.service.order.feign.ChydanQuotaFeign;
 import com.sunyard.woopay.common.core.constant.enums.*;
 import com.sunyard.woopay.common.core.constant.enums.CreditStatusEnum;
@@ -125,6 +126,9 @@ public class CoreCustomerServiceImpl implements CustomerService {
     @Autowired
     private ChydanQuotaFeign quotaFeign;
 
+    @Autowired
+    private ChydanOrderFeign chydanOrderFeign;
+
 	@Override
     public ApiRespDto sync(ApiReqDto<CustomerSyncDto> apiReqDto) {
         CustomerSyncDto syncDto = apiReqDto.getContent();
@@ -234,6 +238,12 @@ public class CoreCustomerServiceImpl implements CustomerService {
                 coreCustomerInf.setErrCode(BizDealError.CR_AUTH_NUM_EXCE.getCode());
                 updateCustmerInf(coreCustomerInf);
 				customerOperateManager.custOperate(writeLog(coreCustomerInf,InvokeTypeEnum.REAL_NAME_AUTH.getCode(),"00",JSONObject.toJSONString(authDto),apiRespContentDto));
+                ///TODO 2022-10-25 失败次数大于3之后 调用订单转全额付接口
+                if(StringUtils.isNotEmpty(authDto.getOrderId())){
+                    log.info("实名失败次数大于3之后 调用订单转全额付接口");
+                    chydanOrderFeign.changeToFullPay(authDto.getOrderId(),BizDealError.CR_AUTH_NUM_EXCE.getMsg(),SecurityConstants.FROM_IN);
+                }
+//                chydanOrderFeign.changeToFullPay()
                 return ApiRespDto.success(ResponseDto.successResp(apiRespContentDto));
             }
         }else { //TODO 2022-08-22 customerInf更换为 coreCustomerInf
@@ -268,6 +278,11 @@ public class CoreCustomerServiceImpl implements CustomerService {
                     apiRespContentDto.setResultMsg(BizDealError.CR_AUTH_NUM_EXCE.getMsg());
                     coreCustomerInf.setErrCode(BizDealError.CR_AUTH_NUM_EXCE.getCode());
                     updateCustmerInf(coreCustomerInf);
+                    //TODO 2022-10-25 失败次数大于3之后 调用订单转全额付接口
+                    if(StringUtils.isNotEmpty(authDto.getOrderId())){
+                        log.info("实名失败次数大于3之后 调用订单转全额付接口");
+                        chydanOrderFeign.changeToFullPay(authDto.getOrderId(),BizDealError.CR_AUTH_NUM_EXCE.getMsg(),SecurityConstants.FROM_IN);
+                    }
 //                    intoFeign.custOperate(writeLog(coreCustomerInf,InvokeTypeEnum.REAL_NAME_AUTH.getCode(),"01",JSONObject.toJSONString(authDto),apiRespContentDto));
                     return ApiRespDto.success(ResponseDto.successResp(apiRespContentDto));
                 }
@@ -302,6 +317,11 @@ public class CoreCustomerServiceImpl implements CustomerService {
             apiRespContentDto.setResultMsg(BizDealError.CR_AUTH_NUM_EXCE.getMsg());
             coreCustomerInf.setErrCode(BizDealError.CR_AUTH_NUM_EXCE.getCode());
             updateCustmerInf(coreCustomerInf);
+            //TODO 2022-10-25 失败次数大于3之后 调用订单转全额付接口
+            if(StringUtils.isNotEmpty(customerFaceDto.getOrderId())){
+                log.info("实名失败次数大于3之后 调用订单转全额付接口");
+                chydanOrderFeign.changeToFullPay(customerFaceDto.getOrderId(),BizDealError.CR_AUTH_NUM_EXCE.getMsg(),SecurityConstants.FROM_IN);
+            }
 //            intoFeign.custOperate(writeLog(coreCustomerInf,InvokeTypeEnum.FACE_RECOGN.getCode(),JSONObject.toJSONString(customerFaceDto),apiRespContentDto));
             return ApiRespDto.success(ResponseDto.successResp(apiRespContentDto));
         }
@@ -325,6 +345,11 @@ public class CoreCustomerServiceImpl implements CustomerService {
             apiRespContentDto.setResultMsg(BizDealError.CR_FACE_NUM_EXCE.getMsg());
             coreCustomerInf.setErrCode(BizDealError.CR_FACE_NUM_EXCE.getCode());
             updateCustmerInf(coreCustomerInf);
+            //TODO 2022-10-25 失败次数大于3之后 调用订单转全额付接口
+            if(StringUtils.isNotEmpty(customerFaceDto.getOrderId())){
+                log.info("人脸认证失败次数大于3之后 调用订单转全额付接口");
+                chydanOrderFeign.changeToFullPay(customerFaceDto.getOrderId(),BizDealError.CR_FACE_NUM_EXCE.getMsg(),SecurityConstants.FROM_IN);
+            }
 //            intoFeign.custOperate(writeLog(coreCustomerInf,InvokeTypeEnum.FACE_RECOGN.getCode(),JSONObject.toJSONString(customerFaceDto),apiRespContentDto));
             return ApiRespDto.success(ResponseDto.successResp(apiRespContentDto));
         }

@@ -34,6 +34,9 @@ public class CustomerFaceDto implements ApiReqContentDto, Serializable {
     @ApiModelProperty(value = "E证通token",required = true)
     private String eidToken;
 
+    @ApiModelProperty(value = "订单号：支付链路传")
+    private String orderId;
+
     @Override
     public void validateParam() {
 		ParamValidateUtils.validate(this);

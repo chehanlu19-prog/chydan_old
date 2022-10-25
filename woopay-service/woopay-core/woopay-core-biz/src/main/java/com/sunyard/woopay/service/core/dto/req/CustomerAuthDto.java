@@ -30,6 +30,9 @@ public class CustomerAuthDto implements ApiReqContentDto, Serializable {
     @ApiModelProperty(value = "实名认证信息",required = true)
     private AuthInfo authInfo;
 
+    @ApiModelProperty(value = "订单号：支付链路传")
+    private String orderId;
+
     @Override
     public void validateParam() {
 		ParamValidateUtils.validate(this);
