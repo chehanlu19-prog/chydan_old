@@ -12,6 +12,7 @@ import com.sunyard.woopay.common.core.util.DateUtils;
 import com.sunyard.woopay.common.core.util.enums.ParamValidateError;
 import com.sunyard.woopay.exchange.dto.payment.PaymentWXReqDto;
 import com.sunyard.woopay.exchange.dto.payment.RepaymentWXReqDto;
+import com.sunyard.woopay.exchange.enums.TransMessageEnum;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.BeanUtils;
@@ -39,7 +40,8 @@ public class PaymentWXMananger {
 		if( response.isSuccess() ){
 			return rspConvert(response);
 		}else {
-			return NewApiRespDto.fail(response.getErrCode(),response.getErrMessage());
+			// 如果是需要转换的错误码，就转换一下msg。否则就直接返回msg。
+			return NewApiRespDto.fail(response.getErrCode(), TransMessageEnum.transMsg(response.getErrCode(),response.getErrMessage()));
 		}
 
 	}
