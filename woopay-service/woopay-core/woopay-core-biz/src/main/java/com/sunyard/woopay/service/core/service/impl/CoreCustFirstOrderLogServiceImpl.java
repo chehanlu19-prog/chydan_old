@@ -34,23 +34,30 @@ public class CoreCustFirstOrderLogServiceImpl extends ServiceImpl<CoreCustFirstO
         CustFirstOrderResp custFirstOrderResp=new CustFirstOrderResp();
         QueryWrapper<CoreCustFirstOrderLog> queryWrapper=new QueryWrapper<>();
         queryWrapper.eq("customer_id",req.getCustomerId());
-        List<CoreCustFirstOrderLog> list=baseMapper.selectList(queryWrapper);
+        List<CoreCustFirstOrderLog> listPlat=baseMapper.selectList(queryWrapper);
+        queryWrapper.eq("merchant_id",req.getMerchantId());
+        List<CoreCustFirstOrderLog> listMch=baseMapper.selectList(queryWrapper);
         custFirstOrderResp.setCustomerId(req.getCustomerId());
-        if(list.size()==0){
-            custFirstOrderResp.setCustType("NEW_CUST");
+        if(listMch.size()==0){
+            custFirstOrderResp.setCustMchType("NEW");
+        }else {
+            custFirstOrderResp.setCustMchType("OLD");
+        }
+        if(listPlat.size()==0){
+            custFirstOrderResp.setCustPlatType("NEW_CUST");
             //记录订单
             createLog(req);
             return SingleResponse.buildSuccess(custFirstOrderResp);
         }
-        for(CoreCustFirstOrderLog orderLog:list){
+        for(CoreCustFirstOrderLog orderLog:listPlat){
             switch (orderLog.getOrderType()){
                 case "CHYDAN_PAY":
                     custFirstOrderResp.setCustomerId(orderLog.getCustomerId());
-                    custFirstOrderResp.setCustType("OLD_CUST");
+                    custFirstOrderResp.setCustPlatType("OLD_CUST");
                     return SingleResponse.buildSuccess(custFirstOrderResp);
 //                    break
                 case "FULL_PAY":
-                    custFirstOrderResp.setCustType("NEW_CUST_FOUR");
+                    custFirstOrderResp.setCustPlatType("NEW_CUST_FOUR");
                     break;
                 default:break;
             }
