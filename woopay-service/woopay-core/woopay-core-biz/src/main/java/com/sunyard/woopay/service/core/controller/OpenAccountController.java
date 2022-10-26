@@ -18,23 +18,16 @@
 package com.sunyard.woopay.service.core.controller;
 
 import com.kuye.chydan.common.core.constant.R;
+import com.kuye.chydan.service.channel.dto.notify.AuthTypeItem;
+import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.security.annotation.Inner;
-import com.sunyard.woopay.service.core.dto.req.BindBankCardConfirmReqDto;
-import com.sunyard.woopay.service.core.dto.req.BindBankCardReqDto;
-import com.sunyard.woopay.service.core.dto.req.ImageFileCollectReqDto;
-import com.sunyard.woopay.service.core.dto.req.OpenAccountReqDto;
-import com.sunyard.woopay.service.core.dto.req.UserIncomeApplyReqDto;
-import com.sunyard.woopay.service.core.dto.req.UserSignApplyReqDto;
-import com.sunyard.woopay.service.core.manager.OpenApplyManager;
-import com.sunyard.woopay.service.core.manager.OpenBindCardManager;
-import com.sunyard.woopay.service.core.manager.OpenImageFileManager;
-import com.sunyard.woopay.service.core.manager.OpenIncomeManager;
-import com.sunyard.woopay.service.core.manager.OpenRetryImageFileManager;
-import com.sunyard.woopay.service.core.manager.OpenSignApplyManager;
+import com.sunyard.woopay.service.core.dto.req.*;
+import com.sunyard.woopay.service.core.manager.*;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -70,6 +63,9 @@ public class OpenAccountController {
 
     @Autowired
     private OpenRetryImageFileManager openRetryImageFileManager;
+
+	@Autowired
+	private TradeAuthManager tradeAuthManager;
 
     /**
      * 影印件采集上传
@@ -154,5 +150,17 @@ public class OpenAccountController {
     public R intoPiece(@RequestBody UserIncomeApplyReqDto userIncomeApplyReqDto) {
         return openIncomeManager.incomeApplyHandler(userIncomeApplyReqDto);
     }
+
+	/**
+	 * 用户权限开通查询
+	 * @param dto
+	 * @return
+	 */
+	@ApiOperation(value = "用户权限开通查询", notes = "用户权限开通查询")
+	@PostMapping("/getAuthType")
+	@PreAuthorize("@pms.hasPermission('get_auth_type')" )
+	public Rresult<AuthTypeItem> getOpenWindowData(@RequestBody TradeAuthDto dto){
+		return tradeAuthManager.getAuthType(dto);
+	}
 
 }
