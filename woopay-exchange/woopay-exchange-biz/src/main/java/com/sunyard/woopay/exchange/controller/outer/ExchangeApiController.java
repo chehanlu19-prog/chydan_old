@@ -113,19 +113,6 @@ public class ExchangeApiController {
 
 	@Autowired
 	private QueryStoreListManager queryStoreListManager;
-	/**
-	 * 订阅通知
-	 *
-	 * @param reqDto
-	 * @return
-	 */
-	@ApiSign
-	@Inner(value = false)
-	@PostMapping(value = "subscribe")
-	public ApiRespDto<String> subscribe(@RequestBody ApiReqDto<SubscribeReqDto> reqDto) {
-		log.info("订阅通知请求参数:{}", JSON.toJSON(reqDto));
-		return subscribeManager.subscribe(reqDto.getContent());
-	}
 
 	/**
 	 * 查询订阅通知

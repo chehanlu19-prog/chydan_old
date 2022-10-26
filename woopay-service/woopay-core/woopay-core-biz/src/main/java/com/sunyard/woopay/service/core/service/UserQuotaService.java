@@ -12,34 +12,10 @@ import com.sunyard.woopay.service.core.dto.UserQuotaResultDto;
  * @create: 2021-11-22 15:33
  **/
 public interface UserQuotaService {
-
-//    ApiRespDto<UserQuotaResultDto> apply(ApiReqDto<UserQuotaDto> apiReqDto);
-
 	/**
 	 * 用户授信
 	 * @param apiReqDto
 	 * @return
 	 */
 	ApiRespDto<UserQuotaResultDto> userApply(ApiReqDto<UserQuotaDto> apiReqDto);
-//
-//	/**
-//	 * 用户授信查询
-// 	 * @param apiReqDto
-//	 * @return
-//	 */
-////	ResponseDto<UserQuotaResultDto> userCreditQuotaQuery(CreditQuotaQueryReqDto apiReqDto);
-//
-//	/**
-//	 * 用户授信查询
-//	 * @param reqDto
-//	 * @return
-//	 */
-//	ResponseDto<CreditQuotaQueryRespDto> userCreditQuotaQuery(CreditQuotaQueryReqDto reqDto);
-//
-//	/**
-//	 * 支用检查
-//	 * @param apiReqDto
-//	 * @return
-//	 */
-//	ResponseDto<UserQuotaResultDto> orderRiskControl(ApiReqDto<RiskControlDto> apiReqDto);
 }

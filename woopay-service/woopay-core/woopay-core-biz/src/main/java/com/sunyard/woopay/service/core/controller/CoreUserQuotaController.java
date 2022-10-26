@@ -30,8 +30,6 @@ import org.springframework.web.bind.annotation.RestController;
 @Slf4j
 public class CoreUserQuotaController {
 
-
-
     @Autowired
     private UserQuotaService userQuotaService;
 
@@ -46,20 +44,4 @@ public class CoreUserQuotaController {
 		log.info("核心-用户授信 返回参数 {}", JSONUtil.toJsonStr(result));
 		return result;
     }
-
-//	/**
-//	 * 支用检查
-//	 * @param apiReqDto
-//	 * @return
-//	 */
-//	@ApiSign
-//	@Inner(value = false)
-//	@ApiOperation(value = "支用检查", notes = "支用检查")
-//	@PostMapping(value = "/risk/control")
-//	public ApiRespDto<UserQuotaResultDto> riskControl(@RequestBody ApiReqDto<RiskControlDto> apiReqDto) {
-//		log.info("支用检查请求参数:{}", JSON.toJSON(apiReqDto));
-//		ResponseDto<UserQuotaResultDto> result = userQuotaService.orderRiskControl(apiReqDto);
-//		log.info("核心-支用检查 返回参数 {}", JSONUtil.toJsonStr(result));
-//		return ApiRespDto.success(result);
-//	}
 }

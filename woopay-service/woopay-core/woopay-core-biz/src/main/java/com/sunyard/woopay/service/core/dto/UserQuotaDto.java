@@ -30,9 +30,6 @@ public class UserQuotaDto implements ApiReqContentDto {
 	@ApiModelProperty(value = "商户号")
 	private String merchantId;
 
-//    @ApiModelProperty(value = "资方编号")
-//    private String funderId;
-
 	@NotNull
 	@ApiModelProperty(value = "设备信息")
 	private DeviceInfo devcInfo;

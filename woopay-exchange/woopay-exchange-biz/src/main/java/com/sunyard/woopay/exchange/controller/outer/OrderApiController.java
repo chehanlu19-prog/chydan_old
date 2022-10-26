@@ -17,10 +17,7 @@ import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.sign.annotation.ApiSign;
 import com.sunyard.woopay.common.sign.annotation.NewApiSign;
-import com.sunyard.woopay.exchange.dto.QueryCustWaitRepayMchInfoReqDto;
-import com.sunyard.woopay.exchange.dto.QueryCustWaitRepayMchInfoRespDto;
-import com.sunyard.woopay.exchange.dto.UserContractDownDto;
-import com.sunyard.woopay.exchange.dto.UserContractQueryReqDto;
+import com.sunyard.woopay.exchange.dto.*;
 import com.sunyard.woopay.exchange.dto.core.customer.CustomerLoginReqDto;
 import com.sunyard.woopay.exchange.dto.core.customer.CustomerLoginResDto;
 import com.sunyard.woopay.exchange.dto.discount.DiscountReqDto;
@@ -97,6 +94,9 @@ public class OrderApiController {
 
 	@Autowired
 	private RepaymentManager repaymentManager;
+
+	@Autowired
+	private SubscribeManager subscribeManager;
 
 	/**
 	 * 首款支付结果查询
@@ -404,5 +404,17 @@ public class OrderApiController {
 	public NewApiRespDto<WaitPayAmountDto> getWaitPayAmount(@RequestBody NewApiReqDto<QueryCustWaitRepayMchInfoReqDto> reqDto) {
 		log.info("获取待还款总金额，最近一次待还款金额请求参数:{}", JSON.toJSON(reqDto));
 		return payingQueryManager.getWaitPayAmount(reqDto.getContent());
+	}
+
+	/**
+	 * @param reqDto
+	 * @return
+	 */
+	@NewApiSign
+	@Inner(value = false)
+	@PostMapping(value = "subscribe")
+	public NewApiRespDto<String> subscribe(@RequestBody NewApiReqDto<SubscribeReqDto> reqDto) {
+		log.info("订阅通知请求参数:{}", JSON.toJSON(reqDto));
+		return subscribeManager.subscribe(reqDto.getContent());
 	}
 }

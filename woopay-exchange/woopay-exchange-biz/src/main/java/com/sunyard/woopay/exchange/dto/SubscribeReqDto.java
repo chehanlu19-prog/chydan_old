@@ -22,7 +22,6 @@ public class SubscribeReqDto implements ApiReqContentDto {
 
 	@Override
 	public void validateParam() {
-		//必输性校验
 		ParamValidateUtils.validate(this);
 	}
 }
