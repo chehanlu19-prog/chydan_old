@@ -40,30 +40,32 @@ public class CoreCustFirstOrderLogServiceImpl extends ServiceImpl<CoreCustFirstO
         custFirstOrderResp.setCustomerId(req.getCustomerId());
         if(listMch.size()==0){
             custFirstOrderResp.setCustMchType("NEW");
+            //记录订单
+            createLog(req);
         }else {
+            Boolean flag=true;
+            for(CoreCustFirstOrderLog log:listMch){
+                if(log.getOrderType().equals(req.getOrderType())){
+                    flag=false;
+                }
+            }
+            if(flag){
+                createLog(req);
+            }
             custFirstOrderResp.setCustMchType("OLD");
         }
         if(listPlat.size()==0){
             custFirstOrderResp.setCustPlatType("NEW_CUST");
-            //记录订单
-            createLog(req);
             return SingleResponse.buildSuccess(custFirstOrderResp);
         }
         for(CoreCustFirstOrderLog orderLog:listPlat){
-            switch (orderLog.getOrderType()){
-                case "CHYDAN_PAY":
-                    custFirstOrderResp.setCustomerId(orderLog.getCustomerId());
-                    custFirstOrderResp.setCustPlatType("OLD_CUST");
-                    return SingleResponse.buildSuccess(custFirstOrderResp);
-//                    break
-                case "FULL_PAY":
-                    custFirstOrderResp.setCustPlatType("NEW_CUST_FOUR");
-                    break;
-                default:break;
-            }
-        }
-        if(req.getOrderType().equals("CHYDAN_PAY")){
-            createLog(req);
+          if(orderLog.getOrderType().equals("CHYDAN_PAY")){
+              custFirstOrderResp.setCustomerId(orderLog.getCustomerId());
+              custFirstOrderResp.setCustPlatType("OLD_CUST");
+              break;
+          }else if(orderLog.getOrderType().equals("CHYDAN_PAY")){
+             custFirstOrderResp.setCustPlatType("NEW_CUST_FOUR");
+          }
         }
         return SingleResponse.buildSuccess(custFirstOrderResp);
     }
