@@ -38,6 +38,7 @@ public class CoreCustFirstOrderLogServiceImpl extends ServiceImpl<CoreCustFirstO
         queryWrapper.eq("merchant_id",req.getMerchantId());
         List<CoreCustFirstOrderLog> listMch=baseMapper.selectList(queryWrapper);
         custFirstOrderResp.setCustomerId(req.getCustomerId());
+        custFirstOrderResp.setMerchantId(req.getMerchantId());
         if(listMch.size()==0){
             custFirstOrderResp.setCustMchType("NEW");
             //记录订单
