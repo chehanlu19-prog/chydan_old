@@ -1,5 +1,6 @@
 package com.sunyard.woopay.service.core.service.impl;
 
+import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
@@ -20,7 +21,6 @@ import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
-import com.sunyard.woopay.common.core.exception.OrderPayDealException;
 import com.sunyard.woopay.common.core.util.*;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.common.oss.service.OssService;
@@ -31,7 +31,6 @@ import com.sunyard.woopay.common.risk.dto.resp.RiskInterfaceRespDto;
 import com.sunyard.woopay.common.risk.service.RiskService;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.CoreCustomerInf;
-import com.sunyard.woopay.data.entity.CoreInvokeLog;
 import com.sunyard.woopay.data.entity.CrCustomerOperateLog;
 import com.sunyard.woopay.data.mapper.CoreCustomerInfMapper;
 import com.sunyard.woopay.data.mapper.CoreInvokeLogMapper;
@@ -43,7 +42,6 @@ import com.sunyard.woopay.service.core.dto.req.CustomerAuthDto;
 import com.sunyard.woopay.service.core.dto.req.CustomerFaceDto;
 import com.sunyard.woopay.service.core.dto.req.CustomerQueryDto;
 import com.sunyard.woopay.service.core.dto.req.CustomerSyncDto;
-import com.sunyard.woopay.service.core.enums.CoreBizError;
 import com.sunyard.woopay.service.core.manager.CustomerOperateManager;
 import com.sunyard.woopay.service.core.service.CrCustomerOperateLogService;
 import com.sunyard.woopay.service.core.service.CustomerService;
@@ -53,21 +51,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import org.springframework.util.DigestUtils;
 import sun.misc.BASE64Decoder;
-
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
-import java.net.URLEncoder;
-import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
-import java.util.Date;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-
 import static org.apache.commons.lang.StringUtils.isNotBlank;
 
 /**
@@ -241,7 +231,8 @@ public class CoreCustomerServiceImpl implements CustomerService {
                 ///TODO 2022-10-25 失败次数大于3之后 调用订单转全额付接口
                 if(StringUtils.isNotEmpty(authDto.getOrderId())){
                     log.info("实名失败次数大于3之后 调用订单转全额付接口");
-                    chydanOrderFeign.changeToFullPay(authDto.getOrderId(),BizDealError.CR_AUTH_NUM_EXCE.getMsg(),SecurityConstants.FROM_IN);
+                    SingleResponse result=chydanOrderFeign.changeToFullPay(authDto.getOrderId(),BizDealError.CR_AUTH_NUM_EXCE.getMsg(),SecurityConstants.FROM_IN);
+                    log.info("调用订单转全额付接口返回结果:[{}]", JSONUtil.toJsonStr(result));
                 }
 //                chydanOrderFeign.changeToFullPay()
                 return ApiRespDto.success(ResponseDto.successResp(apiRespContentDto));
@@ -281,7 +272,8 @@ public class CoreCustomerServiceImpl implements CustomerService {
                     //TODO 2022-10-25 失败次数大于3之后 调用订单转全额付接口
                     if(StringUtils.isNotEmpty(authDto.getOrderId())){
                         log.info("实名失败次数大于3之后 调用订单转全额付接口");
-                        chydanOrderFeign.changeToFullPay(authDto.getOrderId(),BizDealError.CR_AUTH_NUM_EXCE.getMsg(),SecurityConstants.FROM_IN);
+                        SingleResponse result=chydanOrderFeign.changeToFullPay(authDto.getOrderId(),BizDealError.CR_AUTH_NUM_EXCE.getMsg(),SecurityConstants.FROM_IN);
+                        log.info("调用订单转全额付接口返回结果:[{}]", JSONUtil.toJsonStr(result));
                     }
 //                    intoFeign.custOperate(writeLog(coreCustomerInf,InvokeTypeEnum.REAL_NAME_AUTH.getCode(),"01",JSONObject.toJSONString(authDto),apiRespContentDto));
                     return ApiRespDto.success(ResponseDto.successResp(apiRespContentDto));
@@ -320,7 +312,8 @@ public class CoreCustomerServiceImpl implements CustomerService {
             //TODO 2022-10-25 失败次数大于3之后 调用订单转全额付接口
             if(StringUtils.isNotEmpty(customerFaceDto.getOrderId())){
                 log.info("实名失败次数大于3之后 调用订单转全额付接口");
-                chydanOrderFeign.changeToFullPay(customerFaceDto.getOrderId(),BizDealError.CR_AUTH_NUM_EXCE.getMsg(),SecurityConstants.FROM_IN);
+                SingleResponse result=chydanOrderFeign.changeToFullPay(customerFaceDto.getOrderId(),BizDealError.CR_AUTH_NUM_EXCE.getMsg(),SecurityConstants.FROM_IN);
+                log.info("调用订单转全额付接口返回结果:[{}]", JSONUtil.toJsonStr(result));
             }
 //            intoFeign.custOperate(writeLog(coreCustomerInf,InvokeTypeEnum.FACE_RECOGN.getCode(),JSONObject.toJSONString(customerFaceDto),apiRespContentDto));
             return ApiRespDto.success(ResponseDto.successResp(apiRespContentDto));
@@ -348,7 +341,8 @@ public class CoreCustomerServiceImpl implements CustomerService {
             //TODO 2022-10-25 失败次数大于3之后 调用订单转全额付接口
             if(StringUtils.isNotEmpty(customerFaceDto.getOrderId())){
                 log.info("人脸认证失败次数大于3之后 调用订单转全额付接口");
-                chydanOrderFeign.changeToFullPay(customerFaceDto.getOrderId(),BizDealError.CR_FACE_NUM_EXCE.getMsg(),SecurityConstants.FROM_IN);
+                SingleResponse result=chydanOrderFeign.changeToFullPay(customerFaceDto.getOrderId(),BizDealError.CR_FACE_NUM_EXCE.getMsg(),SecurityConstants.FROM_IN);
+                log.info("调用订单转全额付接口返回结果:[{}]", JSONUtil.toJsonStr(result));
             }
 //            intoFeign.custOperate(writeLog(coreCustomerInf,InvokeTypeEnum.FACE_RECOGN.getCode(),JSONObject.toJSONString(customerFaceDto),apiRespContentDto));
             return ApiRespDto.success(ResponseDto.successResp(apiRespContentDto));

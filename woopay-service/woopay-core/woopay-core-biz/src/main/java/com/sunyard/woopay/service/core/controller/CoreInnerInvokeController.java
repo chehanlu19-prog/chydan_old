@@ -2,9 +2,11 @@ package com.sunyard.woopay.service.core.controller;
 
 import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSON;
+import com.kuye.chydan.common.core.dto.v2.SingleResponse;
 import com.kuye.chydan.service.core.dto.req.*;
 import com.kuye.chydan.service.core.dto.resp.AppliedMchInfoRespDto;
 import com.kuye.chydan.service.core.dto.resp.CoreStoreResultDto;
+import com.kuye.chydan.service.core.dto.resp.CustFirstOrderResp;
 import com.kuye.chydan.service.core.dto.resp.MchStoreInfo;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
@@ -17,6 +19,7 @@ import com.sunyard.woopay.data.po.CustNameResultDto;
 import com.sunyard.woopay.data.po.OrgNameResultDto;
 import com.sunyard.woopay.data.po.PayMethResultDto;
 import com.sunyard.woopay.service.core.manager.CoreInnerInvokeManager;
+import com.sunyard.woopay.service.core.service.CoreCustFirstOrderLogService;
 import com.sunyard.woopay.service.core.service.CoreStoreInfoService;
 import com.sunyard.woopay.service.core.service.PayMethodService;
 import io.swagger.annotations.Api;
@@ -47,7 +50,7 @@ public class CoreInnerInvokeController {
     private CoreInnerInvokeManager coreInnerInvokeManager;
 
 	@Autowired
-	private CoreStoreInfoService coreStoreInfoService;
+	private CoreCustFirstOrderLogService coreCustFirstOrderLogService;
 
 	@Autowired
 	private PayMethodService payMethodService;
@@ -202,5 +205,15 @@ public class CoreInnerInvokeController {
 	public R storeList(@RequestBody QueryStoreListDto dto) {
 		log.info("根据商家id:{}查询门店信息", JSON.toJSONString(dto));
 		return coreInnerInvokeManager.queryStoreInfoListByOrganId(dto.getMerchantId());
+	}
+
+	/**
+	 * 查询客户是否为新客
+	 */
+	@Inner(value = false)
+	@PostMapping(value = "/custFirstOrder")
+	public SingleResponse<CustFirstOrderResp> custFirstOrder(@RequestBody CustFirstOrderReq req) {
+		log.info("查询客户是否为新客:{}", JSON.toJSONString(req));
+		return coreCustFirstOrderLogService.custFirstOrderQuery(req);
 	}
 }
