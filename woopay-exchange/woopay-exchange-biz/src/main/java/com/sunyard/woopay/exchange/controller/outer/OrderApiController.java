@@ -456,7 +456,7 @@ public class OrderApiController {
 	@Inner(value = false)
 	@PostMapping(value = "order/pay/queryByMch")
 	public NewApiRespDto<QueryByAppRespDto> queryOrderByMch(@RequestBody NewApiReqDto<QueryPayOrderReqDto> reqDto){
-
-		return null;
+		log.info("商户查询订单支付结果：{}", JSON.toJSON(reqDto));
+		return payingQueryManager.queryOrderByMch(reqDto.getContent());
 	}
 }

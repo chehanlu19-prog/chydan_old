@@ -5,18 +5,18 @@ import com.kuye.chydan.common.core.constant.SecurityConstants;
 import com.kuye.chydan.common.core.dto.v2.SingleResponse;
 import com.kuye.chydan.common.core.util.BeanUtils;
 import com.kuye.chydan.service.order.dto.WaitPayAmountDto;
+import com.kuye.chydan.service.order.dto.common.PayInfoList;
 import com.kuye.chydan.service.order.dto.req.QueryCustWaitRepayMchInfoReq;
 import com.kuye.chydan.service.order.dto.req.orderbizinfo.FullPayQueryReqDto;
 import com.kuye.chydan.service.order.dto.req.orderbizinfo.QueryByAppReq;
-import com.kuye.chydan.service.order.dto.resp.orderbizinfo.FullPayQueryRespDto;
-import com.kuye.chydan.service.order.dto.resp.orderbizinfo.OrderInfoListRespDto;
-import com.kuye.chydan.service.order.dto.resp.orderbizinfo.QueryByAppRespDto;
+import com.kuye.chydan.service.order.dto.resp.orderbizinfo.*;
 import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
 import com.sunyard.woopay.common.core.constant.errorCodeEnums.BizDealError;
 import com.sunyard.woopay.common.core.dto.NewApiReqDto;
 import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.core.dto.NewResponseDto;
 import com.sunyard.woopay.exchange.dto.QueryCustWaitRepayMchInfoReqDto;
+import com.sunyard.woopay.exchange.dto.QueryPayOrderReqDto;
 import com.sunyard.woopay.exchange.dto.order.query.FullPayResQueryReqDto;
 import com.sunyard.woopay.exchange.dto.order.query.PayingQueryOrderReqDto;
 import com.sunyard.woopay.exchange.dto.order.query.QueryByAppReqDto;
@@ -24,6 +24,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 /**
@@ -130,10 +131,10 @@ public class PayingQueryManager {
 		}
 	}
 
-	public NewApiRespDto<WaitPayAmountDto> getWaitPayAmount(QueryCustWaitRepayMchInfoReqDto reqDto){
+	public NewApiRespDto<WaitPayAmountDto> getWaitPayAmount(QueryCustWaitRepayMchInfoReqDto reqDto) {
 
 		try {
-			SingleResponse<WaitPayAmountDto> response=orderFeign.getWaitPayAmount(QueryCustWaitRepayMchInfoReq.build(reqDto.getUserId()),SecurityConstants.FROM_IN);
+			SingleResponse<WaitPayAmountDto> response = orderFeign.getWaitPayAmount(QueryCustWaitRepayMchInfoReq.build(reqDto.getUserId()), SecurityConstants.FROM_IN);
 			if (response.isSuccess()) {
 				//成功
 				log.info("获取待还款总金额，最近一次待还款金额,响应结果:{}", JSON.toJSONString(response.getData()));
@@ -149,5 +150,66 @@ public class PayingQueryManager {
 		}
 	}
 
+	/**
+	 * 商户查询支付订单
+	 *
+	 * @param dto
+	 * @return
+	 */
+	public NewApiRespDto<QueryByAppRespDto> queryOrderByMch(QueryPayOrderReqDto dto) {
+		try {
+			//入参转化
+			QueryByAppReq queryByAppReq = BeanUtils.copyProperties(dto, QueryByAppReq.class);
+			//请求order
+			SingleResponse<QueryByAppRespDto> response = orderFeign.payQueryByApp(queryByAppReq, SecurityConstants.FROM_IN);
+			if (response.isSuccess()) {
+				//成功
+				log.info("商户查询订单支付结果成功:{}", JSON.toJSONString(response.getData()));
+				return NewApiRespDto.success(NewResponseDto.successResp(paySuccNotifyConverter(response.getData())));
+			}
+			return NewApiRespDto.fail(response.getErrCode(), response.getErrMessage());
+		} catch (Exception e) {
+			log.error("商户查询订单支付结果:{}", e.getMessage());
+			return NewApiRespDto.fail(BizDealError.ALL_SYS_ERROR.getCode(), BizDealError.ALL_SYS_ERROR.getMsg());
+		}
+
+	}
+
+	/**
+	 * 组装响应
+	 *
+	 * @param queryByAppRespDto
+	 * @return
+	 */
+	public QueryByMchRespDto paySuccNotifyConverter(QueryByAppRespDto queryByAppRespDto) {
+		if (queryByAppRespDto == null) {
+			return null;
+		}
+		QueryByMchRespDto reqDto = new QueryByMchRespDto();
+		//组装客户信息
+		CustomerNoticeDto customerNoticeDto = new CustomerNoticeDto();
+		customerNoticeDto.setCustomerId(queryByAppRespDto.getCustomerInfo().getCustomerId());
+		customerNoticeDto.setCustomerName(queryByAppRespDto.getCustomerInfo().getCustomerName());
+		reqDto.setCustomerInfo(customerNoticeDto);
+		// 商户信息
+		MerchantNoticeDto merchantNoticeDto = new MerchantNoticeDto();
+		merchantNoticeDto.setMerchantId(queryByAppRespDto.getMerchantInfo().getMerchantId());
+		merchantNoticeDto.setMerchantName(queryByAppRespDto.getMerchantInfo().getMerchantName());
+		reqDto.setMerchantInfo(merchantNoticeDto);
+		//组装订单信息
+		OrderNoticeDto orderNoticeDto = new OrderNoticeDto();
+		orderNoticeDto.setDisableStg(queryByAppRespDto.getDisableStg());
+		orderNoticeDto.setSubject(queryByAppRespDto.getSubject());
+		orderNoticeDto.setOrderAmt(queryByAppRespDto.getOrderAmt());
+		PayInfoList payInfoList = queryByAppRespDto.getPayInfoList().stream().filter(i -> i.getSeqno() == 0).findFirst().orElse(null);
+		orderNoticeDto.setPaidAmt(payInfoList == null ? queryByAppRespDto.getPaidAmt().toString() : payInfoList.getPaidAmt());
+		reqDto.setOrderInfo(orderNoticeDto);
+		DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+		reqDto.setCreatedTime(dateTimeFormatter.format(queryByAppRespDto.getCreatedTime()));
+		if (queryByAppRespDto.getPayTime() != null) {
+			reqDto.setPaidTime(dateTimeFormatter.format(queryByAppRespDto.getPayTime()));
+		}
+		return reqDto;
+	}
 }
 
