@@ -417,4 +417,17 @@ public class OrderApiController {
 		log.info("订阅通知请求参数:{}", JSON.toJSON(reqDto));
 		return subscribeManager.subscribe(reqDto.getContent());
 	}
+
+	/**
+	 * 外部订单查询
+	 * @param reqDto
+	 * @return
+	 */
+	@NewApiSign
+	@Inner(value = false)
+	@PostMapping(value = "order/pay/queryByMch")
+	public NewApiRespDto<QueryByAppRespDto> queryOrderByMch(@RequestBody NewApiReqDto<QueryPayOrderReqDto> reqDto){
+
+		return null;
+	}
 }

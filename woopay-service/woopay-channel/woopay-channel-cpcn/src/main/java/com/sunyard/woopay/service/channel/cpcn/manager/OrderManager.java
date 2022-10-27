@@ -1,6 +1,7 @@
 package com.sunyard.woopay.service.channel.cpcn.manager;
 
 import cn.hutool.json.JSONUtil;
+import com.kuye.chydan.service.channel.dto.notify.AuthTypeItem;
 import com.kuye.chydan.service.channel.dto.request.*;
 import com.kuye.chydan.service.channel.dto.response.*;
 import com.sunyard.woopay.common.core.util.BeanUtils;
