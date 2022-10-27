@@ -147,14 +147,14 @@ public class DepositManager {
 
 			//请求order
 			SingleResponse<ResultRespDto> r = orderFeign.depositCancelNotify(reqOrderDto, SecurityConstants.FROM_IN);
-			log.info("");
+			log.info("资金方撤销放款通知,收到订单服务响应:{}",JSON.toJSONString(r));
 			if (r != null) {
 				if (r.isSuccess()) {
 					//成功
 					return ApiRespDto.success().build(r.getData());
 				} else {
 					//失败
-					errMsgParam("资金方取消收买通知",JSON.toJSONString(reqDto),JSON.toJSONString(r.getData()));
+					errMsgParam("资金方取消收买通知",JSON.toJSONString(reqDto),JSON.toJSONString(r));
 					ResultRespDto respDto = new ResultRespDto();
 					respDto.setResult(r.getErrCode());
 					respDto.setResultMsg(r.getErrMessage());
