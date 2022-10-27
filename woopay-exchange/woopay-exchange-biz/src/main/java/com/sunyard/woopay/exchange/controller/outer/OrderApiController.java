@@ -33,8 +33,12 @@ import com.sunyard.woopay.exchange.dto.order.query.QueryByAppReqDto;
 import com.sunyard.woopay.exchange.dto.order.repay.*;
 import com.sunyard.woopay.exchange.dto.payment.PaymentWXReqDto;
 import com.sunyard.woopay.exchange.dto.payment.RepaymentWXReqDto;
+import com.sunyard.woopay.exchange.dto.refund.QueryRefundOrderMchReqDto;
+import com.sunyard.woopay.exchange.dto.refund.QueryRefundOrderMchRespDto;
 import com.sunyard.woopay.exchange.dto.refund.RefundApplyReqDto;
 import com.sunyard.woopay.exchange.dto.refund.RefundApplyRespDto;
+import com.sunyard.woopay.exchange.dto.refund.old.QueryRefundOrderReqDto;
+import com.sunyard.woopay.exchange.dto.refund.old.QueryRefundOrderRespDto;
 import com.sunyard.woopay.exchange.dto.refund.old.RefundOrderReqDto;
 import com.sunyard.woopay.exchange.dto.refund.old.RefundOrderRespDto;
 import com.sunyard.woopay.exchange.manager.*;
@@ -293,7 +297,32 @@ public class OrderApiController {
 		log.info("订单退款请求参数:{}", JSON.toJSON(reqDto));
 		return refundOrderManager.refundApply(reqDto);
 	}
-
+	/**
+	 * 退款订单查询（驿氪）
+	 *
+	 * @param reqDto
+	 * @return
+	 */
+	@NewApiSign
+	@Inner(value = false)
+	@PostMapping(value = "/order/refund/query")
+	public ApiRespDto<QueryRefundOrderRespDto> queryRefundOrder(@RequestBody ApiReqDto<QueryRefundOrderReqDto> reqDto) {
+		log.info("退款订单查询请求参数:{}", JSON.toJSON(reqDto));
+		return refundOrderManager.queryRefundOrder(reqDto);
+	}
+	/**
+	 * 退款订单查询（新商家）
+	 *
+	 * @param reqDto
+	 * @return
+	 */
+	@NewApiSign
+	@Inner(value = false)
+	@PostMapping(value = "/order/refund/query/merchant")
+	public NewApiRespDto<QueryRefundOrderMchRespDto> queryRefundInfo(@RequestBody NewApiReqDto<QueryRefundOrderMchReqDto> reqDto) {
+		log.info("退款订单查询请求参数:{}", JSON.toJSON(reqDto));
+		return refundOrderManager.queryRefundInfo(reqDto);
+	}
 	/**
 	 * 还款支付结果查询
 	 *
