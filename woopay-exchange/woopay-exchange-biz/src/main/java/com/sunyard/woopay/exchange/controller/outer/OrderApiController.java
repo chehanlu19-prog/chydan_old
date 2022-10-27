@@ -303,10 +303,10 @@ public class OrderApiController {
 	 * @param reqDto
 	 * @return
 	 */
-	@NewApiSign
+	@ApiSign
 	@Inner(value = false)
 	@PostMapping(value = "/order/refund/query")
-	public ApiRespDto<QueryRefundOrderRespDto> queryRefundOrder(@RequestBody ApiReqDto<QueryRefundOrderReqDto> reqDto) {
+	public ApiRespDto<QueryRefundOrderMchRespDto> queryRefundOrder(@RequestBody ApiReqDto<QueryRefundOrderMchReqDto> reqDto) {
 		log.info("退款订单查询请求参数:{}", JSON.toJSON(reqDto));
 		return refundOrderManager.queryRefundOrder(reqDto);
 	}

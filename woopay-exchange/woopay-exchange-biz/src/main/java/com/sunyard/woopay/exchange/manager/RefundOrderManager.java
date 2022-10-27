@@ -100,20 +100,20 @@ public class RefundOrderManager {
 	 * @param reqDto
 	 * @return
 	 */
-	public ApiRespDto<QueryRefundOrderRespDto> queryRefundOrder(ApiReqDto<QueryRefundOrderReqDto> reqDto){
+	public ApiRespDto<QueryRefundOrderMchRespDto> queryRefundOrder(ApiReqDto<QueryRefundOrderMchReqDto> reqDto){
 		reqDto.validateParam();
-		QueryRefundOrderReqDto queryRefundOrderReqDto = reqDto.getContent();
+		QueryRefundOrderMchReqDto queryRefundOrderMchReqDto = reqDto.getContent();
 		QueryRefundReqDto orderReqDto = new QueryRefundReqDto();
-		orderReqDto.setOutRefundOrderId(queryRefundOrderReqDto.getOutRfndOrdId());
-		orderReqDto.setRefundOrderId(queryRefundOrderReqDto.getRfndOrdId());
+		BeanUtil.copyProperties(queryRefundOrderMchReqDto,orderReqDto);
+		//调交易中心-退款订单查询
 		SingleResponse<QueryRefundRespDto> result = chydanOrderFeign.queryRefundInfo(orderReqDto);
 		if(!result.isSuccess()){
 			return ApiRespDto.fail(result.getErrCode(),result.getErrMessage());
 		}
 		QueryRefundRespDto orderRespDto = result.getData();
-		QueryRefundOrderRespDto queryRefundOrderRespDto = new QueryRefundOrderRespDto();
-		BeanUtil.copyProperties(orderRespDto, queryRefundOrderRespDto);
-		return ApiRespDto.success(ResponseDto.successResp(queryRefundOrderRespDto));
+		QueryRefundOrderMchRespDto queryRefundOrderMchRespDto = new QueryRefundOrderMchRespDto();
+		BeanUtil.copyProperties(orderRespDto, queryRefundOrderMchRespDto);
+		return ApiRespDto.success(ResponseDto.successResp(queryRefundOrderMchRespDto));
 	}
 
 	/**
@@ -126,7 +126,7 @@ public class RefundOrderManager {
 		QueryRefundOrderMchReqDto queryRefundOrderMchReqDto = reqDto.getContent();
 		QueryRefundReqDto orderReqDto = new QueryRefundReqDto();
 		BeanUtil.copyProperties(queryRefundOrderMchReqDto,orderReqDto);
-
+		//调交易中心-退款订单查询
 		SingleResponse<QueryRefundRespDto> result = chydanOrderFeign.queryRefundInfo(orderReqDto);
 		if(!result.isSuccess()){
 			return NewApiRespDto.fail(result.getErrCode(),result.getErrMessage());
