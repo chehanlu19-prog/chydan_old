@@ -38,5 +38,6 @@
                         <result property="deletedFlag" column="DELETED_FLAG"/>
                         <result property="createdTime" column="CREATED_TIME"/>
                         <result property="updatedTime" column="UPDATED_TIME"/>
-            </resultMap>
+                        <result property="versionType" column="version_type"/>
+  </resultMap>
 </mapper>
