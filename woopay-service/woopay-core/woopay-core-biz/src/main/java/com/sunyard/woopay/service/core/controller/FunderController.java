@@ -1,7 +1,6 @@
 package com.sunyard.woopay.service.core.controller;
 
 import com.alibaba.fastjson.JSON;
-import com.kuye.chydan.common.core.constant.R;
 import com.kuye.chydan.common.core.dto.v2.SingleResponse;
 import com.kuye.chydan.service.channel.dto.request.AcctInfoRespDto;
 import com.kuye.chydan.service.core.dto.account.BankAcctListRespDto;
@@ -11,18 +10,23 @@ import com.kuye.chydan.service.core.dto.req.FunderWithdrawReqDto;
 import com.kuye.chydan.service.core.dto.req.QueryFunderReqDto;
 import com.kuye.chydan.service.core.dto.resp.FunderRechargeRespContent;
 import com.kuye.chydan.service.core.dto.resp.FunderWithdrawRespDto;
+import com.kuye.chydan.service.core.dto.resp.OrderLogFundRes;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.NewApiReqDto;
 import com.sunyard.woopay.common.core.dto.NewApiRespDto;
+import com.sunyard.woopay.common.core.util.BeanUtils;
+import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.sign.annotation.ApiSign;
+import com.sunyard.woopay.data.entity.OrderLogFund;
 import com.sunyard.woopay.service.core.dto.req.AcctRechargeReqContent;
 import com.sunyard.woopay.service.core.dto.req.PlatAcctTransReqDto;
 import com.sunyard.woopay.service.core.dto.req.WithdrawReqDto;
 import com.sunyard.woopay.service.core.manager.*;
 import com.sunyard.woopay.service.core.service.AcctInfoMainService;
+import com.sunyard.woopay.service.core.service.OrderLogFundService;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -58,6 +62,9 @@ public class FunderController {
 
     @Autowired
     private AcctInfoMainService acctInfoMainService;
+
+	@Autowired
+	private  OrderLogFundService orderLogFundService;
 
     /**
      * 资金方查询账户信息
@@ -134,4 +141,16 @@ public class FunderController {
     public NewApiRespDto queryPlatAcct() {
         return acctInfoMainService.getDetailAcct();
     }
+
+
+	@Inner(value = false)
+	@ApiOperation(value = "查询充值/提现订单", notes = "查询充值/提现订单")
+	@RequestMapping(value = "/withdrawandrecharge/query")
+	public SingleResponse<OrderLogFundRes> queryWithdrawAndRecharge(@RequestParam("outOrderId") String outOrderId) {
+		OrderLogFund logFund = orderLogFundService.queryWithdrawandRecharge(outOrderId, null);
+		OrderLogFundRes res = new OrderLogFundRes();
+		BeanUtils.copyProperties(logFund, res);
+		return SingleResponse.buildSuccess(res);
+	}
+
 }

@@ -7,11 +7,7 @@ import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.sign.annotation.ApiSign;
-import com.sunyard.woopay.exchange.dto.DepositCancelNotifyReqDto;
-import com.sunyard.woopay.exchange.dto.DepositFunderNotifyReqDto;
-import com.sunyard.woopay.exchange.dto.FunderWithdrawReqDto;
-import com.sunyard.woopay.exchange.dto.QueryFunderAccountReqDto;
-import com.sunyard.woopay.exchange.dto.ResultRespDto;
+import com.sunyard.woopay.exchange.dto.*;
 import com.sunyard.woopay.exchange.dto.account.AcctFundRechargeDto;
 import com.sunyard.woopay.exchange.dto.account.BankAcctReqDto;
 import com.sunyard.woopay.exchange.manager.DepositManager;
@@ -101,6 +97,20 @@ public class FunderApiController {
 	public ApiRespDto<ResultRespDto> depositCancelNotify(@RequestBody ApiReqDto<DepositCancelNotifyReqDto> reqDto) {
 		log.info("资金方撤销放款通知请求参数:{}", JSON.toJSON(reqDto));
 		return  depositManager.depositCancelNotify(reqDto);
+	}
+
+	/**
+	 *提现充值结果查询
+	 * @param reqDto
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiSign
+	@ApiOperation(value = "提现充值结果查询", notes = "提现充值结果查询")
+	@PostMapping(value = "/account/withdrawrecharge/query")
+	public ApiRespDto<ResultRespDto> queryWithdrawrecharge(@RequestBody ApiReqDto<QueryFunderWithDrawReqDto> reqDto) {
+		log.info("资方提现充值结果查询:{}", JSON.toJSON(reqDto));
+		return  funderManager.queryFunderWithdraw(reqDto.getContent());
 	}
 
 
