@@ -26,14 +26,14 @@ public class DownloadReconBillReqDto implements ApiReqContentDto {
 	 * 商户号
 	 */
 	@ApiModelProperty(value="商户号")
-	private String organId;
+	private String merchantId;
 
 	/**
 	 * 账单类型
-	 * 01-日账单
-	 * 02-月账单
+	 * DAY_BILL-01-日账单
+	 * MONTH_BILL-02-月账单
 	 */
-	@ApiModelProperty(value="账单类型")
+	@ApiModelProperty(value="账单类型 DAY_BILL-01-日账单 MONTH_BILL-02-月账单 ")
 	private String fileType;
 
 	/**
@@ -47,7 +47,7 @@ public class DownloadReconBillReqDto implements ApiReqContentDto {
 	public void validateParam() {
 		//必输性校验
 		//商户主体号
-		if(StringUtils.isEmpty(organId)){
+		if(StringUtils.isEmpty(merchantId)){
 			throw new ParamValidateMissException(ParamValidateError.ORGAN_ID_NO_ERROR);
 		}
 		if(StringUtils.isEmpty(fileType)){

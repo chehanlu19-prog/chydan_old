@@ -27,13 +27,7 @@ import com.sunyard.woopay.exchange.dto.QueryStoreByMerchantRes;
 import com.sunyard.woopay.exchange.dto.QuerySubscribeDto;
 import com.sunyard.woopay.exchange.dto.SubscribeReqDto;
 import com.sunyard.woopay.exchange.dto.core.customer.CustomerPhoneUpdReqDto;
-import com.sunyard.woopay.exchange.manager.CustomerLoginManager;
-import com.sunyard.woopay.exchange.manager.CustomerPhoneManager;
-import com.sunyard.woopay.exchange.manager.MessageManager;
-import com.sunyard.woopay.exchange.manager.QueryStoreListManager;
-import com.sunyard.woopay.exchange.manager.QuerySubscribeManager;
-import com.sunyard.woopay.exchange.manager.SubscribeManager;
-import com.sunyard.woopay.exchange.manager.UserContractManager;
+import com.sunyard.woopay.exchange.manager.*;
 import com.sunyard.woopay.exchange.service.AbstractCommonReqService;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
@@ -113,6 +107,9 @@ public class ExchangeApiController {
 
 	@Autowired
 	private QueryStoreListManager queryStoreListManager;
+
+	@Autowired
+	private DownloadBillManager downloadBillManager;
 
 	/**
 	 * 查询订阅通知
@@ -289,5 +286,19 @@ public class ExchangeApiController {
 	public ApiRespDto<QueryStoreByMerchantRes> queryStoreByMerchant(@RequestBody ApiReqDto<QueryStoreByMerchantReq> reqDto) {
 		log.info("根据商户查询门店列表请求:{}", JSON.toJSON(reqDto));
 		return queryStoreListManager.queryStore(reqDto.getContent());
+	}
+
+	/**
+	 * 用于获取商户指定日期对账文件的下载地址。
+	 *
+	 * @param reqDto
+	 * @return
+	 */
+	@NewApiSign
+	@Inner(value = false)
+	@PostMapping(value = "/bill/download/query")
+	public NewApiRespDto<DownloadBillRespDto> downloadBillQuery(@RequestBody NewApiReqDto<DownloadReconBillReqDto> reqDto) {
+		log.info("获取商户指定日期对账文件的下载地址请求参数:{}", JSON.toJSON(reqDto));
+		return downloadBillManager.downloadBillQuery(reqDto.getContent());
 	}
 }
