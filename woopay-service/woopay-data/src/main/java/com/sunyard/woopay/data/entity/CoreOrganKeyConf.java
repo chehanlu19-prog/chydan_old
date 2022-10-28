@@ -113,4 +113,8 @@ private static final long serialVersionUID = 1L;
      */
     @ApiModelProperty(value="更新时间")
     private LocalDateTime updatedTime;
+
+
+    private String versionType;
+
     }
