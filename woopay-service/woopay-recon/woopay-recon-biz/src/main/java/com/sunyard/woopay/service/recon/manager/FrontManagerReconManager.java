@@ -316,7 +316,7 @@ public class FrontManagerReconManager {
 		}
 		String url = reconFileService.getFileUrl(fileBucket,reOrganBillFileLog.getBillFileName(),expireTime, Calendar.SECOND);
 		DownloadBillRespDto respDto = new DownloadBillRespDto();
-		respDto.setFileDownload(url);
+		respDto.setBillDownloadUrl(url);
 		return R.ok(respDto);
 	}
 
