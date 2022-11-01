@@ -72,7 +72,7 @@ public class CreateOrderManager {
 	 * @param reqDto
 	 * @return
 	 */
-	public ApiRespDto<String> createOrderOnline(NewApiReqDto<CreatePayOrderReqDto> reqDto) {
+	public ApiRespDto<String> createOrderOnline(ApiReqDto<CreatePayOrderReqDto> reqDto) {
 
 		reqDto.validateParam();
 
@@ -221,7 +221,7 @@ public class CreateOrderManager {
 	/**
 	 * 创建参数：线上
 	 */
-	private CreateOrderReq onlineBuildParams(NewApiReqDto<CreatePayOrderReqDto> reqDto) {
+	private CreateOrderReq onlineBuildParams(ApiReqDto<CreatePayOrderReqDto> reqDto) {
 		CreatePayOrderReqDto orderReqDto = reqDto.getContent();
 		orderReqDto.validateParam();
 		orderReqDto.getOrderInfo().validateParam();

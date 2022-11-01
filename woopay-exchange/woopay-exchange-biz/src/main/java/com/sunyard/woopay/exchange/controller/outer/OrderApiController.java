@@ -126,7 +126,7 @@ public class OrderApiController {
 	@ApiSign
 	@Inner(value = false)
 	@PostMapping(value = "order/pay/precreate")
-	public ApiRespDto<String> payPrecreate(@RequestBody NewApiReqDto<CreatePayOrderReqDto> reqDto) {
+	public ApiRespDto<String> payPrecreate(@RequestBody ApiReqDto<CreatePayOrderReqDto> reqDto) {
 		log.info("线上订单创建请求参数:{}", JSON.toJSON(reqDto));
 		return createOrderManager.createOrderOnline(reqDto);
 	}
