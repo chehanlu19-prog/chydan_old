@@ -27,6 +27,7 @@ import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.klock.annotation.Klock;
 import org.springframework.stereotype.Service;
 
 import javax.servlet.http.HttpServletResponse;
@@ -84,6 +85,7 @@ public class EsealManager {
 	 * @param reqDto
 	 * @return
 	 */
+	@Klock(keys = {"#reqDto.customerId"})
 	public R<CustEsealQueryRespDto> custEsealQuery(CustEsealQueryReqDto reqDto) {
 		try {
 			CustEsealQueryRespDto custEsealQueryRespDto = new CustEsealQueryRespDto();
