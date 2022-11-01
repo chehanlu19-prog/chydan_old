@@ -100,7 +100,7 @@ public class CreateOrderManager {
 
 		OrderInfoRes orderResultData = orderResult.getData();
 		// 生成token
-		WoopayTokenInfo woopayTokenInfo = createTokenUserInfo(reqDto, JSONUtil.toJsonStr(reqDto.getContent().getDevcInfo()), orderResultData.getOrderId());
+		WoopayTokenInfo woopayTokenInfo = createTokenUserInfo(reqDto.getSourceType(),reqDto.getSourceId(), JSONUtil.toJsonStr(reqDto.getContent().getDevcInfo()), orderResultData.getOrderId());
 		String token = tokenService.sign(woopayTokenInfo);
 		if (StringUtils.isEmpty(token)) {
 			log.error("token生成异常！");
@@ -193,7 +193,7 @@ public class CreateOrderManager {
 		log.info("订单信息为：【{}】", JSONUtil.toJsonStr(orderResultData));
 
 		// 生成token
-		WoopayTokenInfo woopayTokenInfo = createTokenUserInfo(reqDto, "", orderResultData.getOrderId());
+		WoopayTokenInfo woopayTokenInfo = createTokenUserInfo(reqDto.getSourceType(),reqDto.getSourceId(), "", orderResultData.getOrderId());
 		String token = tokenService.sign(woopayTokenInfo);
 		if (StringUtils.isEmpty(token)) {
 			log.error("token生成异常！");
@@ -213,8 +213,8 @@ public class CreateOrderManager {
 	/**
 	 * token的User信息生成
 	 */
-	private WoopayTokenInfo createTokenUserInfo(NewApiReqDto reqDto, String devcInfoStr, String orderId) {
-		return new WoopayTokenInfo(reqDto.getSourceType(), reqDto.getSourceId(), orderId,
+	private WoopayTokenInfo createTokenUserInfo(String sourceType, String sourceId, String devcInfoStr, String orderId) {
+		return new WoopayTokenInfo(sourceType, sourceId, orderId,
 				devcInfoStr, DateUtils.format(new Date(), DateUtils.STYLE_YYYYMMDDHHMMSS_24));
 	}
 
