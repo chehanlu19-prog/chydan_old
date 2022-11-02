@@ -65,6 +65,8 @@ public class CustomerManager {
 
 			// 查询客户信息
 			CoreCustomerInf customerInf = coreCustomerInfService.getById(dto.getCustomerId());
+			String customerName ;
+			String phoneNumber ;
 			if (customerInf == null) {
 				log.info("新用户登录，保存用户的基本信息：{}", JSONUtil.toJsonStr(dto));
 				customerInf = new CoreCustomerInf();
@@ -79,12 +81,20 @@ public class CustomerManager {
 				customerInf.setCustomerStatus("01");
 				customerInf.setDeletedFlag(DeletedFlagEnum.DEFAULT.getCode());
 				coreCustomerInfService.save(customerInf);
+
+				customerName = dto.getCustomerName();
+				phoneNumber  = dto.getPhoneNumber();
+			}else{
+				customerName = customerInf.getIdName();
+				phoneNumber = customerInf.getPhoneNumber();
 			}
 			if (StringUtils.isNotEmpty(dto.getOrderId())) {
 				// 如果有订单信息
 				OrderLinkCustomerReq orderReqDto = new OrderLinkCustomerReq();
 				orderReqDto.setOrderId(dto.getOrderId());
 				orderReqDto.setCustomerId(dto.getCustomerId());
+				orderReqDto.setCustomerName(customerName);
+				orderReqDto.setPhoneNumber(phoneNumber);
 				log.info("订单设置用户id入参：{}", JSONUtil.toJsonStr(orderReqDto));
 				woopayOrderFeign.customerOrder(orderReqDto, SecurityConstants.FROM);
 			}
