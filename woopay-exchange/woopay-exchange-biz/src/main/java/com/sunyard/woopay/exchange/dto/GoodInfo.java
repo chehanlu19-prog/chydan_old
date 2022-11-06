@@ -62,4 +62,6 @@ public class GoodInfo {
 	private String goodsCategory;
 
 	private String goodId;
+
+	private String goodDesc;
 }
