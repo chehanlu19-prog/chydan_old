@@ -181,6 +181,7 @@ public class CoreOrganExpandInfoController {
 	@PostMapping("/bindBankCardComfirm")
 	@ApiOperation(value = "绑卡确认", notes = "绑卡确认 返回code=0为成功，其他均为失败")
 	public R bindBankCardComfirm(@RequestBody BindConfirmDto bindConfirmDto){
+		bindConfirmDto.setSMSCode(bindConfirmDto.getAmount1());
 		log.info("绑卡确认：{}", JSONUtil.toJsonStr(bindConfirmDto));
 		return coreOrganExpandInfoService.bindCardConfirm(bindConfirmDto);
 	}

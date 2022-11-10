@@ -18,4 +18,6 @@ public class BindConfirmDto {
 
 	@ApiModelProperty(value="打款验证金额")
 	private String Amount;
+
+	private String amount1;
 }
