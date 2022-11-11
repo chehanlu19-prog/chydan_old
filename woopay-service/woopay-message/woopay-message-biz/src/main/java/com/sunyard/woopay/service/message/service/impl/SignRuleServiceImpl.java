@@ -142,7 +142,7 @@ public class SignRuleServiceImpl extends ServiceImpl<SignRuleMapper, SignRule> i
 			//json字符串转化为map
 			Map<String,String> resultMap = JSON.parseObject(resultJson,Map.class);
 			// 验签结果
-			return signService.validateSign(AnnotationUtils.read(resultMap, SignField.class),resultObj.get(signRule.getSignColumn()).toString(), signKeys);
+			return signService.validateSign(resultMap,resultObj.get(signRule.getSignColumn()).toString(), signKeys);
 		}
 		return true;
 	}
