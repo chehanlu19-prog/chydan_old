@@ -22,6 +22,7 @@ import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.kuye.chydan.service.message.dto.SignKeys;
 import com.sunyard.woopay.common.core.annotation.SignField;
+import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.util.AnnotationUtils;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.service.message.entity.SignRule;
@@ -139,10 +140,11 @@ public class SignRuleServiceImpl extends ServiceImpl<SignRuleMapper, SignRule> i
 			SignKeys signKeys = pageSignKeys(signRule);
 			//将响应结果转化为json对象
 			JSONObject resultObj = JSONUtil.parseObj(resultJson);
+			ApiRespDto response = JSONUtil.toBean(resultJson, ApiRespDto.class);
 			//json字符串转化为map
-			Map<String,String> resultMap = JSON.parseObject(resultJson,Map.class);
+			//Map<String,String> resultMap = JSON.parseObject(resultJson,Map.class);
 			// 验签结果
-			return signService.validateSign(resultMap,resultObj.get(signRule.getSignColumn()).toString(), signKeys);
+			return signService.validateSign(AnnotationUtils.read(response, SignField.class),resultObj.get(signRule.getSignColumn()).toString(), signKeys);
 		}
 		return true;
 	}
