@@ -4,10 +4,7 @@ import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSON;
 import com.kuye.chydan.common.core.dto.v2.SingleResponse;
 import com.kuye.chydan.service.core.dto.req.*;
-import com.kuye.chydan.service.core.dto.resp.AppliedMchInfoRespDto;
-import com.kuye.chydan.service.core.dto.resp.CoreStoreResultDto;
-import com.kuye.chydan.service.core.dto.resp.CustFirstOrderResp;
-import com.kuye.chydan.service.core.dto.resp.MchStoreInfo;
+import com.kuye.chydan.service.core.dto.resp.*;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.data.entity.CoreAcqRoute;
@@ -169,6 +166,15 @@ public class CoreInnerInvokeController {
 		return result;
 	}
 
+	@ApiOperation(value = "内部接口-查询门店信息")
+	@PostMapping(value = "/query/queryStoreById")
+	@Inner(value = false)
+	R<CoreStoreInfoRespDto> queryStoreById(@RequestBody CoreStoreInfoReqDto coreStoreInfo) {
+		log.info("查询门店信息请求参数 {}", JSONUtil.toJsonStr(coreStoreInfo));
+		R<CoreStoreInfoRespDto> result = coreInnerInvokeManager.queryStoreById(coreStoreInfo);
+		log.info("查询门店信息返回参数 {}", JSONUtil.toJsonStr(result));
+		return result;
+	}
 
 	@ApiOperation(value = "内部接口-查询机构信息")
 	@PostMapping(value = "/query/organInfo")

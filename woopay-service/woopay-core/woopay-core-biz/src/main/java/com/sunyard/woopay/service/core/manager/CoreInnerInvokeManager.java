@@ -6,17 +6,14 @@ import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.kuye.chydan.service.core.dto.req.*;
-import com.kuye.chydan.service.core.dto.resp.AppliedMchInfoRespDto;
-import com.kuye.chydan.service.core.dto.resp.CoreOrganResultDto;
-import com.kuye.chydan.service.core.dto.resp.CoreStoreResultDto;
-import com.kuye.chydan.service.core.dto.resp.MchStoreInfo;
-import com.kuye.chydan.service.core.dto.resp.QueryStoreByMerchantRespDto;
+import com.kuye.chydan.service.core.dto.resp.*;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.*;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.data.entity.*;
+import com.sunyard.woopay.data.entity.CorePayMethInfo;
 import com.sunyard.woopay.data.mapper.*;
 import com.sunyard.woopay.data.po.CustNameResultDto;
 import com.sunyard.woopay.data.po.OrgNameResultDto;
@@ -234,6 +231,22 @@ public class CoreInnerInvokeManager {
 			R.failed("门店已经关闭！");
 		}
 		return R.ok(result);
+	}
+
+	public R<CoreStoreInfoRespDto> queryStoreById(CoreStoreInfoReqDto coreStoreInfo){
+		log.info("内部接口查询门店信息入参 {}", JSONUtil.toJsonStr(coreStoreInfo));
+		CoreStoreInfo result = coreStoreInfoService.getOne(Wrappers.lambdaQuery(CoreStoreInfo.class)
+				.eq(CoreStoreInfo::getId, coreStoreInfo.getId())
+				.eq(CoreStoreInfo::getDeletedFlag, DeletedFlagEnum.DEFAULT.getCode()));
+		if(result==null){
+			R.failed("门店不存在！");
+		}
+		if(result.getStatus().equals("01")){
+			R.failed("门店已经关闭！");
+		}
+		CoreStoreInfoRespDto respDto = new CoreStoreInfoRespDto();
+		BeanUtils.copyProperties(result,respDto);
+		return R.ok(respDto);
 	}
 
 	/**
