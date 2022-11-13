@@ -403,10 +403,10 @@ public class CreateOrderManager {
 		preDataDto.setUsableQuota(orderInfoRes.getUsableQuota());
 		preDataDto.setOrderAmt(orderInfoRes.getOrderAmt());
 		//是否可分期
-		if (OrderStageFlagEnum.CAN_STAGE.getCode().equals(orderInfoRes.getCanStage())) {
-			preDataDto.setCanStage("Y");
-		} else {
+		if (OrderStageFlagEnum.DIS_STAGE.getCode().equals(orderInfoRes.getCanStage())) {
 			preDataDto.setCanStage("N");
+		} else {
+			preDataDto.setCanStage("Y");
 		}
 		preDataDto.setMsg(orderInfoRes.getMsg());
 		preDataDto.setToken(token);
