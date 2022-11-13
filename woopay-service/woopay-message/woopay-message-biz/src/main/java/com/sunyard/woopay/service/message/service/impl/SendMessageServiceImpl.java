@@ -66,6 +66,11 @@ public class SendMessageServiceImpl implements SendMessageService {
 		updateTaskStatus(messageNotify, result);
 		log.info("http请求result:{}",result);
 		log.info("http请求messageNotify:{}",messageNotify);
+		//若返回的不是成功，则不进行验签
+		if(!result.isResult()){
+			result.setReturnMessage(result.getReturnMessage());
+			return result;
+		}
 		//验签
 		boolean signResult = signRuleService.validateSign(messageNotify.getMessageEvent().getSignRule(),result.getReturnMessage());
 		if (!signResult) {
