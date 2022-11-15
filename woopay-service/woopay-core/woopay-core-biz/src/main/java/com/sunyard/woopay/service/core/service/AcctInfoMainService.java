@@ -19,12 +19,12 @@ package com.sunyard.woopay.service.core.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.kuye.chydan.common.core.constant.R;
-import com.kuye.chydan.service.channel.dto.request.AcctInfoRespDto;
 import com.kuye.chydan.service.order.dto.req.account.AcctInfoMainBookDto;
 import com.kuye.chydan.service.order.dto.req.account.AcctInfoMainDto;
 import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.data.entity.AcctInfoMain;
+import com.sunyard.woopay.service.core.dto.resp.AcctInfoRespDto;
 
 /**
  * 账户信息表
