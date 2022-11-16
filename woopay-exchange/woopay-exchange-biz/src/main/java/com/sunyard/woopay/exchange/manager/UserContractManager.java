@@ -14,7 +14,6 @@ import com.kuye.chydan.service.order.dto.resp.contract.DownloadContractRespDto;
 import com.kuye.chydan.service.order.dto.resp.contract.QueryContractRespDto;
 import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
 import com.sunyard.woopay.common.core.constant.errorCodeEnums.BizDealError;
-import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.core.dto.NewResponseDto;
 import com.sunyard.woopay.common.oss.service.OssService;
@@ -79,10 +78,14 @@ public class UserContractManager {
 
 			} else {
 				log.info("合同下载失败");
+				response.setContentType("application/json;charset=utf-8");
+				responseError(response);
 				//return NewApiRespDto.fail(QueryResEnum.OD_CONTRACT_NOT_FOUND.getCode(), QueryResEnum.OD_CONTRACT_NOT_FOUND.getMsg());
 			}
 		} catch (Exception e) {
 			log.info("合同下载异常:{}", e.getMessage());
+			response.setContentType("application/json;charset=utf-8");
+			responseError(response);
 			//return NewApiRespDto.fail(QueryResEnum.OD_CONTRACT_NOT_FOUND.getCode(), QueryResEnum.OD_CONTRACT_NOT_FOUND.getMsg());
 		}
 
