@@ -20,6 +20,8 @@ import com.sunyard.woopay.exchange.dto.MktApplyReqDto;
 import com.sunyard.woopay.exchange.dto.MktReleaseReqDto;
 import com.sunyard.woopay.exchange.dto.QueryAcctReqDto;
 import com.sunyard.woopay.exchange.dto.QueryCodeStoreDto;
+import com.sunyard.woopay.exchange.dto.QueryMchDisRespDto;
+import com.sunyard.woopay.exchange.dto.QueryMchDiscountReqDto;
 import com.sunyard.woopay.exchange.dto.QueryMktAcctReqDto;
 import com.sunyard.woopay.exchange.dto.QueryPayOrderReqDto;
 import com.sunyard.woopay.exchange.dto.QueryStoreByMerchantReq;
@@ -110,6 +112,9 @@ public class ExchangeApiController {
 
 	@Autowired
 	private DownloadBillManager downloadBillManager;
+
+	@Autowired
+	private QueryMchDiscManager queryMchDiscManager;
 
 	/**
 	 * 查询订阅通知
@@ -300,5 +305,13 @@ public class ExchangeApiController {
 	public NewApiRespDto<DownloadBillRespDto> downloadBillQuery(@RequestBody NewApiReqDto<DownloadReconBillReqDto> reqDto) {
 		log.info("获取商户指定日期对账文件的下载地址请求参数:{}", JSON.toJSON(reqDto));
 		return downloadBillManager.downloadBillQuery(reqDto.getContent());
+	}
+
+	@ApiSign
+	@Inner(value = false)
+	@PostMapping(value = "/mchDiscount/query")
+	public ApiRespDto<QueryMchDisRespDto> mchDiscountQuery(@RequestBody ApiReqDto<QueryMchDiscountReqDto> reqDto) {
+		log.info("查询用户使用商家优惠请求:{}", JSON.toJSON(reqDto));
+		return queryMchDiscManager.mchDiscountQuery(reqDto);
 	}
 }
