@@ -18,10 +18,14 @@
 package com.sunyard.woopay.service.core.controller;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.kuye.chydan.common.core.dto.v2.SingleResponse;
+import com.kuye.chydan.service.core.dto.resp.EnterpriseInfoResp;
+import com.kuye.chydan.service.core.dto.resp.RelateInfoResp;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.core.util.enums.ResultCode;
 import com.sunyard.woopay.common.log.annotation.SysLog;
+import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.data.po.OrgExpandResultDto;
 import com.sunyard.woopay.service.core.manager.OrganAndExpandManager;
@@ -33,14 +37,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.annotations.Param;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 
 /**
@@ -161,7 +160,6 @@ public class CoreOrganInfoController {
 		return R.ok(coreOrganInfoService.AddOrUpd(coreOrganInfo));
 	}
 
-
 	/**
 	 * 校验平台名称不可重复
 	 *
@@ -276,6 +274,39 @@ public class CoreOrganInfoController {
 
 		log.info("通过id删除机构信息表+资方计费规则,organId:{}",organId);
 		return  organAndExpandManager.deleteFunderInfoAndExpand(organId);
+	}
+
+	/**
+	 * 根据统一社会信用代码查询企业信息
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "根据统一社会信用代码查询企业信息", notes = "根据统一社会信用代码查询企业信息")
+	@GetMapping("/getEnt/byUscc")
+	public SingleResponse<EnterpriseInfoResp> getByUscc(@Param("succ") String uscc) {
+		log.info("根据统一社会信用代码查询企业信息入参{}",uscc);
+		return organAndExpandManager.getEntInfo(uscc);
+	}
+
+	/**
+	 * 根据统一社会信用代码查询关联商户
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "根据统一社会信用代码查询关联商户", notes = "根据统一社会信用代码查询关联商户")
+	@GetMapping("/relate/merchant/byUscc")
+	public SingleResponse<RelateInfoResp> getRelateMerchant(@Param("succ") String uscc) {
+		log.info("根据统一社会信用代码查询关联商户入参{}",uscc);
+		return organAndExpandManager.getMerchantInfo(uscc);
+	}
+
+	/**
+	 * 根据关联收款账号查询门店
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "根据统一社会信用代码查询门店", notes = "根据统一社会信用代码查询门店")
+	@GetMapping("/relate/store/byUscc")
+	public SingleResponse<List<RelateInfoResp>> getRelateStore(@RequestParam("account") String account) {
+		log.info("根据关联收款账号查询门店入参{}",account);
+		return organAndExpandManager.getStoreList(account);
 	}
 
 }

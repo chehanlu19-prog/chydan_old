@@ -36,4 +36,11 @@
 	<select id="getOpenWindowData" parameterType="String" resultType="Map">
 		select ORGAN_EXPAND_ID as organExpandId,ORGAN_ID as organId,PARAM_NAME as paramName,PARAM_VALUE as paramValue from core_organ_expand_info where ORGAN_ID=#{organId}
 	</select>
+
+	<select id="queryEntByUscc" resultType="com.sunyard.woopay.data.entity.CoreOrganExpandInfo">
+		select * from core_organ_expand_info where PARAM_VALUE->'$.unifiedSocialCreditCode' = #{uscc} and deletedFlag='0'
+	</select>
+	<select id="queryRetailByUscc" resultType="com.sunyard.woopay.data.entity.CoreOrganExpandInfo">
+		select * from core_organ_expand_info where PARAM_VALUE->'$.retailerRegNumber' = #{uscc} and deletedFlag='0'
+	</select>
 </mapper>
