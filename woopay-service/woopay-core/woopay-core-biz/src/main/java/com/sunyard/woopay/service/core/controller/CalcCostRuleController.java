@@ -127,7 +127,7 @@ public class CalcCostRuleController {
      * @return excel 文件流
      */
     //@Inner(value = false)
-    @ResponseExcel(name = "计费规则")
+    @ResponseExcel(name = "calcCostRule")
     @GetMapping("/export")
     @PreAuthorize("@pms.hasPermission('data_calccostrule_export')" )
     public List<CalcCostRuleRespDto> export(CalcCostRule calcCostRule) {
