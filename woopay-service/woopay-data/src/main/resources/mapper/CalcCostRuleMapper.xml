@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  ~
+  ~      Copyright (c) 2018-2025, woopay All rights reserved.
+  ~
+  ~  Redistribution and use in source and binary forms, with or without
+  ~  modification, are permitted provided that the following conditions are met:
+  ~
+  ~ Redistributions of source code must retain the above copyright notice,
+  ~  this list of conditions and the following disclaimer.
+  ~  Redistributions in binary form must reproduce the above copyright
+  ~  notice, this list of conditions and the following disclaimer in the
+  ~  documentation and/or other materials provided with the distribution.
+  ~  Neither the name of the pig4cloud.com developer nor the names of its
+  ~  contributors may be used to endorse or promote products derived from
+  ~  this software without specific prior written permission.
+  ~  Author: woopay
+  ~
+  -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.sunyard.woopay.data.mapper.CalcCostRuleMapper">
+
+	<resultMap id="calcCostRuleMap" type="com.sunyard.woopay.data.entity.CalcCostRule">
+		<id property="ruleId" column="RULE_ID"/>
+		<result property="ruleName" column="RULE_NAME"/>
+		<result property="blngSrcType" column="BLNG_SRC_TYPE"/>
+		<result property="blngSrcId" column="BLNG_SRC_ID"/>
+		<result property="blngGalleryNo" column="BLNG_GALLERY_NO"/>
+		<result property="type" column="TYPE"/>
+		<result property="category" column="CATEGORY"/>
+		<result property="formula" column="FORMULA"/>
+		<result property="status" column="STATUS"/>
+		<result property="payMethId" column="PAY_METH_ID"/>
+		<result property="payChannel" column="PAY_CHANNEL"/>
+		<result property="deletedFlag" column="DELETED_FLAG"/>
+		<result property="createdUserId" column="CREATED_USER_ID"/>
+		<result property="updatedUserId" column="UPDATED_USER_ID"/>
+		<result property="createdTime" column="CREATED_TIME"/>
+		<result property="updatedTime" column="UPDATED_TIME"/>
+	</resultMap>
+	<select id="download" resultType="com.sunyard.woopay.data.entity.CalcCostRule">
+
+
+		SELECT
+			IFNULL(r.RULE_ID,'-') as RULE_ID,
+			IFNULL(r.RULE_NAME,'-') as RULE_NAME,
+			CASE BLNG_SRC_TYPE
+				WHEN 'P' THEN '平台'
+				WHEN 'M' THEN '商户'
+				WHEN 'F' THEN '资方'
+				ELSE '-'
+				END BLNG_SRC_TYPE,
+			IFNULL(o.NAME  ,'-') BLNG_SRC_ID ,
+			IFNULL(g.GALLERY_NAME,'-')  as BLNG_GALLERY_NO,
+			CASE r.TYPE
+				WHEN '01' THEN '平台服务费'
+				WHEN '03' THEN '通道手续费'
+				WHEN '04' THEN '提现手续费'
+				ELSE '-'
+				END TYPE,
+			case r.CATEGORY
+				when '10' then '默认(所有类目通用)'
+				when '05' then '自动还款'
+				when '04' then '手动还款'
+				when '03' then '客户主扫-静态码'
+				when '02' then '客户主扫-动态码'
+				when '01' then '客户被扫支付'
+				when '00' then '线上支付'
+				else '-'
+				end CATEGORY,
+			IFNULL(r.FORMULA,'-') FORMULA,
+			case r.PAY_METH_ID
+				when '00' then '微信'
+				when '05' then '网银'
+				ELSE '-'
+				end PAY_METH_ID,
+			CASE  r.PAY_CHANNEL
+				WHEN '01' THEN 'app'
+				WHEN '02' THEN '小程序'
+				WHEN '03' THEN 'H5'
+				ELSE '-'
+				END PAY_CHANNEL,
+			CASE r.STATUS
+				WHEN '00' THEN '正常'
+				WHEN '01' THEN '关闭'
+				WHEN '02' THEN '注销'
+				ELSE '-'
+				END STATUS,
+			IFNULL(cu.username,'-' ) CREATED_USER_ID,
+			IFNULL(uu.username,'-' ) UPDATED_USER_ID,
+			r.CREATED_TIME,
+			r.UPDATED_TIME
+		FROM (SELECT * FROM  calc_cost_rule WHERE DELETED_FLAG = '0') r
+				 LEFT JOIN (SELECT * FROM sys_user WHERE del_flag = '0') cu on r.CREATED_USER_ID = cu.user_id
+				 left JOIN (SELECT * FROM sys_user WHERE del_flag = '0') uu on r.CREATED_USER_ID = uu.user_id
+				 LEFT JOIN (SELECT * FROM  core_acq_gallery_info WHERE DELETED_FLAG = '0') g on r.BLNG_GALLERY_NO = g.GALLERY_ID
+				 LEFT JOIN (SELECT * FROM  core_organ_info WHERE DELETED_FLAG = '0') o on r.BLNG_SRC_ID = o.ORGAN_ID
+		order by r.RULE_ID
+
+	</select>
+</mapper>

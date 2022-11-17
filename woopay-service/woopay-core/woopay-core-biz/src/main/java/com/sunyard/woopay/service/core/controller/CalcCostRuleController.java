@@ -23,6 +23,7 @@ import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.excel.annotation.ResponseExcel;
 import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.data.entity.CalcCostRule;
+import com.sunyard.woopay.service.core.dto.resp.CalcCostRuleRespDto;
 import com.sunyard.woopay.service.core.service.CalcCostRuleService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -125,11 +126,12 @@ public class CalcCostRuleController {
      * @param calcCostRule 查询条件
      * @return excel 文件流
      */
-    @ResponseExcel
+    //@Inner(value = false)
+    @ResponseExcel(name = "计费规则")
     @GetMapping("/export")
     @PreAuthorize("@pms.hasPermission('data_calccostrule_export')" )
-    public List<CalcCostRule> export(CalcCostRule calcCostRule) {
-        return calcCostRuleService.list(Wrappers.query(calcCostRule));
+    public List<CalcCostRuleRespDto> export(CalcCostRule calcCostRule) {
+        return calcCostRuleService.download();
     }
 
 	@ApiOperation(value = "校验计费规则名称",notes = "校验计费规则名称")

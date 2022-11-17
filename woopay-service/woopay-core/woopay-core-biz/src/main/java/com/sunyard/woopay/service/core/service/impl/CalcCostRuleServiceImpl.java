@@ -20,12 +20,14 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
 import com.sunyard.woopay.common.core.constant.enums.BlngSrcTpEnum;
+import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.CalcCostRule;
 import com.sunyard.woopay.data.mapper.CalcCostRuleMapper;
 import com.sunyard.woopay.service.core.constant.CalcFeeTypeConst;
+import com.sunyard.woopay.service.core.dto.resp.CalcCostRuleRespDto;
 import com.sunyard.woopay.service.core.service.CalcCostRuleService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,6 +35,9 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.stream.Collectors;
 
 import static com.sunyard.woopay.common.core.util.StringUtils.isNotEmpty;
 
@@ -49,6 +54,9 @@ public class CalcCostRuleServiceImpl extends ServiceImpl<CalcCostRuleMapper, Cal
 	@Autowired
 	@Qualifier("snowflakeSequence")
 	private Sequence sequence;
+
+	@Autowired(required = false)
+	private  CalcCostRuleMapper calcCostRuleMapper;
 
 	@Override
 	public R<String> saveRule(CalcCostRule calcCostRule) {
@@ -154,6 +162,21 @@ public class CalcCostRuleServiceImpl extends ServiceImpl<CalcCostRuleMapper, Cal
 		queryWrapper.eq("RULE_NAME",calcCostRule.getRuleName());
 		queryWrapper.eq("DELETED_FLAG","0");
 		return SqlHelper.retBool(baseMapper.selectCount(queryWrapper));
+	}
+
+	@Override
+	public List<CalcCostRuleRespDto> download() {
+		List<CalcCostRule> list = calcCostRuleMapper.download();
+		List<CalcCostRuleRespDto> collect = list.stream()
+				.map(calcCostRule -> {
+					CalcCostRuleRespDto respDto = BeanUtils.copyProperties(calcCostRule, CalcCostRuleRespDto.class);
+					respDto.setCreatedTime(calcCostRule.getCreatedTime() != null ?
+							calcCostRule.getCreatedTime().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : "-");
+					respDto.setUpdatedTime(calcCostRule.getUpdatedTime() != null ?
+							calcCostRule.getUpdatedTime().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : "-");
+					return respDto;
+				}).collect(Collectors.toList());
+		return collect;
 	}
 
 	private boolean isPlatType(CalcCostRule calcCostRule) {

@@ -20,6 +20,9 @@ package com.sunyard.woopay.service.core.service;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.CalcCostRule;
+import com.sunyard.woopay.service.core.dto.resp.CalcCostRuleRespDto;
+
+import java.util.List;
 
 /**
  * 计费规则信息表
@@ -36,4 +39,6 @@ public interface CalcCostRuleService extends IService<CalcCostRule> {
 	Boolean deleteRule(String ruleId);
 
 	Boolean checkRuleName(CalcCostRule calcCostRule);
+
+	List<CalcCostRuleRespDto> download();
 }
