@@ -279,12 +279,13 @@ public class OrganAndExpandManager {
 				CorporationInfo corporationInfo = JSONUtil.toBean(JSONUtil.toJsonStr(organExpInfoResp.getParamValue()), CorporationInfo.class);
 				enterpriseInfoResp.setEntName(corporationInfo.getCorporationName());
 				enterpriseInfoResp.setUscc(uscc);
-				enterpriseInfoResp.setUnitType("ENTERPRISE");
+				enterpriseInfoResp.setUnitType(corporationInfo.getCorType());
 				enterpriseInfoResp.setOpFrom(corporationInfo.getAllLicenceIssDate());
 				enterpriseInfoResp.setOpTo(corporationInfo.getAllLicenceExpiryDate());
 				enterpriseInfoResp.setOpLoc(corporationInfo.getCorAddress());
 				enterpriseInfoResp.setIndustryCategory(corporationInfo.getIndustryBelongType());
 				enterpriseInfoResp.setIndustry(corporationInfo.getIndustry());
+				enterpriseInfoResp.setEntSize(corporationInfo.getScale());
 
 				QueryWrapper organExpInfoQuery = new QueryWrapper();
 				organExpInfoQuery.eq("organ_id",organExpInfoResp.getOrganId());
@@ -298,8 +299,8 @@ public class OrganAndExpandManager {
 				enterpriseInfoResp.setLegalPerson(legalPersonPo.getLegalPersonName());
 				enterpriseInfoResp.setLegalStartDate(legalPersonPo.getLegalPersonIssDate());
 				enterpriseInfoResp.setLegalEndDate(legalPersonPo.getLegalPersonExpiryDate());
-				enterpriseInfoResp.setLegalIDType(legalPersonPo.getLegalCredentialType());
-				enterpriseInfoResp.setLegalIDNo(legalPersonPo.getLegalCredentialNumber());
+				enterpriseInfoResp.setLegalIdType(legalPersonPo.getLegalCredentialType());
+				enterpriseInfoResp.setLegalIdNo(legalPersonPo.getLegalCredentialNumber());
 				enterpriseInfoResp.setLegalPhone(legalPersonPo.getLegalPersonContactNumber());
 
 				QueryWrapper photoQuery = new QueryWrapper();
@@ -323,7 +324,7 @@ public class OrganAndExpandManager {
 				RetailerBussPo retailerBussPo = JSONUtil.toBean(JSONUtil.toJsonStr(retailResp.getParamValue()), RetailerBussPo.class);
 				enterpriseInfoResp.setEntName(retailerBussPo.getRetailerName());
 				enterpriseInfoResp.setUscc(uscc);
-				enterpriseInfoResp.setUnitType("INDIVIDUAL");
+				enterpriseInfoResp.setUnitType("01");
 				enterpriseInfoResp.setOpFrom(retailerBussPo.getRetailerLicenseIssDate());
 				enterpriseInfoResp.setOpTo(retailerBussPo.getRetailerLicenseExpiryDate());
 				enterpriseInfoResp.setOpLoc(retailerBussPo.getRetailerAddress());
@@ -342,8 +343,8 @@ public class OrganAndExpandManager {
 				enterpriseInfoResp.setLegalPerson(retailerCertPo.getManagerName());
 				enterpriseInfoResp.setLegalStartDate(retailerCertPo.getManagerIssDate());
 				enterpriseInfoResp.setLegalEndDate(retailerCertPo.getManagerExpiryDate());
-				enterpriseInfoResp.setLegalIDType(retailerCertPo.getManagerCredentialType());
-				enterpriseInfoResp.setLegalIDNo(retailerCertPo.getManagerCredentialNumber());
+				enterpriseInfoResp.setLegalIdType(retailerCertPo.getManagerCredentialType());
+				enterpriseInfoResp.setLegalIdNo(retailerCertPo.getManagerCredentialNumber());
 				enterpriseInfoResp.setLegalPhone(retailerCertPo.getManagerContactNumber());
 
 				QueryWrapper photoQuery = new QueryWrapper();
