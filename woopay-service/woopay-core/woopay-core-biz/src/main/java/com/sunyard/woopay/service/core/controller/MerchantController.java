@@ -44,7 +44,7 @@ public class MerchantController {
     @PostMapping(value = "/withdraw")
 //    @PreAuthorize("@pms.hasPermission('merchant_withdraw)" )
     public NewApiRespDto platWithdrawInner(@RequestBody WithdrawReqDto reqDto) {
-        log.info("资方-控制台提现请求参数:{}", JSON.toJSON(reqDto));
+        log.info("商户-控制台提现请求参数:{}", JSON.toJSON(reqDto));
         return acctWithdrawManager.withdraw(reqDto);
     }
 
@@ -57,7 +57,7 @@ public class MerchantController {
     @PostMapping(value = "/recharge")
 //    @PreAuthorize("@pms.hasPermission('merchant_recharge)" )
     public NewApiRespDto platAcctRecharge(@RequestBody AcctRechargeReqContent reqDto) {
-        log.info("资方-管理控制台充值入参(新):{}", JSON.toJSON(reqDto));
+        log.info("商户-管理控制台充值入参(新):{}", JSON.toJSON(reqDto));
         return (acctRechargeManager.recharge(reqDto));
     }
 
