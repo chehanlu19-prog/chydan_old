@@ -126,6 +126,7 @@ public class SysDeptServiceImpl extends ServiceImpl<SysDeptMapper, SysDept> impl
 		QueryWrapper<SysDept> sysDeptQueryWrapper=new QueryWrapper<>();
 		sysDeptQueryWrapper.eq(sysDeptDto.getDeptId()!=null,"dept_id",sysDeptDto.getDeptId())
 				.eq(sysDeptDto.getName()!=null,"name",sysDeptDto.getName())
+				.eq(sysDeptDto.getDeptType()!=null,"dept_type",sysDeptDto.getDeptType())
 				.eq(sysDeptDto.getOrganId()!=null,"organ_id",sysDeptDto.getOrganId());
 		sysDeptQueryWrapper.eq("del_flag",DeletedFlagEnum.DEFAULT.getCode());
 		return R.ok(this.getOne(sysDeptQueryWrapper));

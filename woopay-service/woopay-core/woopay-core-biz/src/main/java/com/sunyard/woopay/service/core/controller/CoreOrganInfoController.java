@@ -276,37 +276,4 @@ public class CoreOrganInfoController {
 		return  organAndExpandManager.deleteFunderInfoAndExpand(organId);
 	}
 
-	/**
-	 * 根据统一社会信用代码查询企业信息
-	 */
-	@Inner(value = false)
-	@ApiOperation(value = "根据统一社会信用代码查询企业信息", notes = "根据统一社会信用代码查询企业信息")
-	@GetMapping("/getEnt/byUscc")
-	public SingleResponse<EnterpriseInfoResp> getByUscc(@Param("succ") String uscc) {
-		log.info("根据统一社会信用代码查询企业信息入参{}",uscc);
-		return organAndExpandManager.getEntInfo(uscc);
-	}
-
-	/**
-	 * 根据统一社会信用代码查询关联商户
-	 */
-	@Inner(value = false)
-	@ApiOperation(value = "根据统一社会信用代码查询关联商户", notes = "根据统一社会信用代码查询关联商户")
-	@GetMapping("/relate/merchant/byUscc")
-	public SingleResponse<RelateInfoResp> getRelateMerchant(@Param("succ") String uscc) {
-		log.info("根据统一社会信用代码查询关联商户入参{}",uscc);
-		return organAndExpandManager.getMerchantInfo(uscc);
-	}
-
-	/**
-	 * 根据关联收款账号查询门店
-	 */
-	@Inner(value = false)
-	@ApiOperation(value = "根据统一社会信用代码查询门店", notes = "根据统一社会信用代码查询门店")
-	@GetMapping("/relate/store/byUscc")
-	public SingleResponse<List<RelateInfoResp>> getRelateStore(@RequestParam("account") String account) {
-		log.info("根据关联收款账号查询门店入参{}",account);
-		return organAndExpandManager.getStoreList(account);
-	}
-
 }
