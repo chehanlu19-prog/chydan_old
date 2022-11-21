@@ -58,8 +58,8 @@ public class MallController {
 	 */
 	@Inner(value = false)
 	@ApiOperation(value = "根据统一社会信用代码查询门店", notes = "根据统一社会信用代码查询门店")
-	@GetMapping("/relate/store/byUscc")
-	public SingleResponse<List<RelateInfoResp>> getRelateStore(@RequestParam("account") String account) {
+	@GetMapping("/relate/store/byAcct")
+	public SingleResponse<List<RelateInfoResp>> getChydanStore(@RequestParam("account") String account) {
 		log.info("根据关联收款账号查询门店入参{}",account);
 		return mallManager.getStoreList(account);
 	}
