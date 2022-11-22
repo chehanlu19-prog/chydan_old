@@ -8,6 +8,7 @@ import com.kuye.chydan.service.order.dto.resp.contract.QueryContractRespDto;
 import com.kuye.chydan.service.order.dto.resp.orderbizinfo.FullPayQueryRespDto;
 import com.kuye.chydan.service.order.dto.resp.orderbizinfo.OrderInfoListRespDto;
 import com.kuye.chydan.service.order.dto.resp.orderbizinfo.QueryByAppRespDto;
+import com.kuye.chydan.service.order.dto.resp.orderbizinfo.QueryByMchRespDto;
 import com.kuye.chydan.service.order.dto.resp.repay.CreateOverdueRepayRespDto;
 import com.kuye.chydan.service.order.dto.resp.repay.CreateRepayRespDto;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
@@ -23,6 +24,7 @@ import com.sunyard.woopay.exchange.dto.core.customer.CustomerLoginResDto;
 import com.sunyard.woopay.exchange.dto.discount.DiscountReqDto;
 import com.sunyard.woopay.exchange.dto.discount.PayDiscountResDto;
 import com.sunyard.woopay.exchange.dto.discount.RepayDiscountReq;
+import com.sunyard.woopay.exchange.dto.order.create.CreateMallPayOrderReqDto;
 import com.sunyard.woopay.exchange.dto.order.create.CreatePayOrderReqDto;
 import com.sunyard.woopay.exchange.dto.order.create.CreateStaticPayOrderReqDto;
 import com.sunyard.woopay.exchange.dto.order.create.CreateUnionPayOrderReqDto;
@@ -37,8 +39,6 @@ import com.sunyard.woopay.exchange.dto.refund.QueryRefundOrderMchReqDto;
 import com.sunyard.woopay.exchange.dto.refund.QueryRefundOrderMchRespDto;
 import com.sunyard.woopay.exchange.dto.refund.RefundApplyReqDto;
 import com.sunyard.woopay.exchange.dto.refund.RefundApplyRespDto;
-import com.sunyard.woopay.exchange.dto.refund.old.QueryRefundOrderReqDto;
-import com.sunyard.woopay.exchange.dto.refund.old.QueryRefundOrderRespDto;
 import com.sunyard.woopay.exchange.dto.refund.old.RefundOrderReqDto;
 import com.sunyard.woopay.exchange.dto.refund.old.RefundOrderRespDto;
 import com.sunyard.woopay.exchange.manager.*;
@@ -101,6 +101,9 @@ public class OrderApiController {
 
 	@Autowired
 	private SubscribeManager subscribeManager;
+
+	@Autowired
+	private MallCreateOrderManager mallCreateOrderManager;
 
 	/**
 	 * 首款支付结果查询
@@ -455,8 +458,22 @@ public class OrderApiController {
 	@NewApiSign
 	@Inner(value = false)
 	@PostMapping(value = "order/pay/queryByMch")
-	public NewApiRespDto<QueryByAppRespDto> queryOrderByMch(@RequestBody NewApiReqDto<QueryPayOrderReqDto> reqDto){
+	public NewApiRespDto<QueryByMchRespDto> queryOrderByMch(@RequestBody NewApiReqDto<QueryPayOrderReqDto> reqDto){
 		log.info("商户查询订单支付结果：{}", JSON.toJSON(reqDto));
 		return payingQueryManager.queryOrderByMch(reqDto.getContent());
+	}
+
+	/**
+	 * 商场下单
+	 *
+	 * @param reqDto
+	 * @return
+	 */
+	@NewApiSign
+	@Inner(value = false)
+	@PostMapping(value = "order/pay/mallFullPay")
+	public NewApiRespDto<JSONObject> payMallFullPay(@RequestBody NewApiReqDto<CreateMallPayOrderReqDto> reqDto) {
+		log.info("商城下单请求参数:{}", JSON.toJSON(reqDto));
+		return mallCreateOrderManager.createMallOrder(reqDto);
 	}
 }

@@ -156,7 +156,7 @@ public class PayingQueryManager {
 	 * @param dto
 	 * @return
 	 */
-	public NewApiRespDto<QueryByAppRespDto> queryOrderByMch(QueryPayOrderReqDto dto) {
+	public NewApiRespDto<QueryByMchRespDto> queryOrderByMch(QueryPayOrderReqDto dto) {
 		try {
 			//入参转化
 			QueryByAppReq queryByAppReq = BeanUtils.copyProperties(dto, QueryByAppReq.class);
