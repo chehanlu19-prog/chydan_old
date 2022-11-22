@@ -74,7 +74,7 @@ public class CreateOrderManager {
 	 */
 	public ApiRespDto<String> createOrderOnline(ApiReqDto<CreatePayOrderReqDto> reqDto) {
 
-		reqDto.validateParam();
+//		reqDto.validateParam();
 
 		SingleResponse<OrderInfoRes> orderResult = null;
 		// 组装参数
@@ -223,8 +223,8 @@ public class CreateOrderManager {
 	 */
 	private CreateOrderReq onlineBuildParams(ApiReqDto<CreatePayOrderReqDto> reqDto) {
 		CreatePayOrderReqDto orderReqDto = reqDto.getContent();
-		orderReqDto.validateParam();
-		orderReqDto.getOrderInfo().validateParam();
+//		orderReqDto.validateParam();
+//		orderReqDto.getOrderInfo().validateParam();
 		CreateOrderReq createOrderReq = new CreateOrderReq();
 		OrderInfo orderInfo = new OrderInfo();
 		orderInfo.setOutOrderId(orderReqDto.getOutOrderId());
