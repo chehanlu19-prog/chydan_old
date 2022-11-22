@@ -56,7 +56,7 @@
         SELECT ID_CARD_INFO FROM core_customer_inf WHERE CUSTOMER_ID=#{customerId}
     </select>
 	<select id="queryCustNameById" resultType="com.sunyard.woopay.data.po.CustNameResultDto">
-		SELECT CUSTOMER_ID,CUSTOMER_NAME,PHONE_NUMBER,ID_NAME FROM core_customer_inf where CUSTOMER_ID=#{customerId}
+		SELECT CUSTOMER_ID,CUSTOMER_NAME,PHONE_NUMBER,ID_NAME,UNION_ID FROM core_customer_inf where CUSTOMER_ID=#{customerId}
 	</select>
 
     <update id="updateBatch" parameterType="java.util.List">
