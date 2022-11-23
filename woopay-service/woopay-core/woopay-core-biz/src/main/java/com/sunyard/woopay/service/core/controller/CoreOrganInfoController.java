@@ -18,6 +18,9 @@
 package com.sunyard.woopay.service.core.controller;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.kuye.chydan.common.core.dto.v2.SingleResponse;
+import com.kuye.chydan.service.core.dto.resp.EnterpriseInfoResp;
+import com.kuye.chydan.service.core.dto.resp.RelateInfoResp;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.core.util.enums.ResultCode;
@@ -35,6 +38,8 @@ import org.apache.ibatis.annotations.Param;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 
 /**
@@ -154,7 +159,6 @@ public class CoreOrganInfoController {
 	public R AddOrUpd(@RequestBody CoreOrganInfo coreOrganInfo) {
 		return R.ok(coreOrganInfoService.AddOrUpd(coreOrganInfo));
 	}
-
 
 	/**
 	 * 校验平台名称不可重复

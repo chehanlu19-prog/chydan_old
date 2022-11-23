@@ -1,22 +1,35 @@
 package com.sunyard.woopay.service.core.manager;
 
+import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
+import com.kuye.chydan.common.core.dto.v2.SingleResponse;
+import com.kuye.chydan.common.core.dto.v2.WoopayUser;
+import com.kuye.chydan.service.core.dto.resp.EnterpriseInfoResp;
+import com.kuye.chydan.service.core.dto.resp.RelateInfoResp;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
+import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.ResultCode;
-import com.sunyard.woopay.common.security.service.WoopayUser;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.CoreOrganExpandInfo;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
+import com.sunyard.woopay.data.entity.CoreStoreInfo;
+import com.sunyard.woopay.data.mapper.CoreOrganExpandInfoMapper;
 import com.sunyard.woopay.data.po.OrgExpandResultDto;
+import com.sunyard.woopay.service.core.dto.req.CorporationInfo;
+import com.sunyard.woopay.service.core.entity.LegalPersonPo;
+import com.sunyard.woopay.service.core.entity.PhotoCopyPo;
+import com.sunyard.woopay.service.core.entity.RetailerBussPo;
+import com.sunyard.woopay.service.core.entity.RetailerCertPo;
 import com.sunyard.woopay.service.core.enums.CreditConstants;
 import com.sunyard.woopay.service.core.service.CoreOrganExpandInfoService;
 import com.sunyard.woopay.service.core.service.CoreOrganInfoService;
+import com.sunyard.woopay.service.core.service.CoreStoreInfoService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -48,7 +61,13 @@ public class OrganAndExpandManager {
 	private CoreOrganInfoService coreOrganInfoService;
 
 	@Autowired
+	private CoreStoreInfoService coreStoreInfoService;
+
+	@Autowired
 	private CoreOrganExpandInfoService coreOrganExpandInfoService;
+
+	@Autowired
+	private CoreOrganExpandInfoMapper coreOrganExpandInfoMapper;
 
 	/**
 	 * 修改机构信息和关联的扩展信息，目前适用于富盛
@@ -249,5 +268,4 @@ public class OrganAndExpandManager {
 		}
 		return Rresult.failed(ResultCode.FAIL.getCode(), ResultCode.FAIL.getMsg());
 	}
-
 }

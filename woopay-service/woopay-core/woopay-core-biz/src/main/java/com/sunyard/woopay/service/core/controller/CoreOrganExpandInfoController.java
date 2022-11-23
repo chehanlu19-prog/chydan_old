@@ -20,14 +20,14 @@ package com.sunyard.woopay.service.core.controller;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.kuye.chydan.service.core.dto.req.OrganExpendInfoQueryDto;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.data.entity.CoreOrganExpandInfo;
-import com.sunyard.woopay.service.core.dto.BindConfirmDto;
-import com.sunyard.woopay.service.core.dto.IncomeApplyInfoDto;
-import com.sunyard.woopay.service.core.dto.SignApplyInfoDto;
-import com.sunyard.woopay.service.core.dto.req.OrganExpendInfoQueryDto;
+import com.sunyard.woopay.service.core.dto.req.BindConfirmDto;
+import com.sunyard.woopay.service.core.dto.req.IncomeApplyInfoDto;
+import com.sunyard.woopay.service.core.dto.req.SignApplyInfoDto;
 import com.sunyard.woopay.service.core.manager.OpenSignManager;
 import com.sunyard.woopay.service.core.service.CoreOrganExpandInfoService;
 import io.swagger.annotations.Api;
@@ -181,6 +181,7 @@ public class CoreOrganExpandInfoController {
 	@PostMapping("/bindBankCardComfirm")
 	@ApiOperation(value = "绑卡确认", notes = "绑卡确认 返回code=0为成功，其他均为失败")
 	public R bindBankCardComfirm(@RequestBody BindConfirmDto bindConfirmDto){
+		bindConfirmDto.setSMSCode(bindConfirmDto.getAmount1());
 		log.info("绑卡确认：{}", JSONUtil.toJsonStr(bindConfirmDto));
 		return coreOrganExpandInfoService.bindCardConfirm(bindConfirmDto);
 	}
@@ -192,7 +193,7 @@ public class CoreOrganExpandInfoController {
 //    @Inner(value = false)
     @PostMapping("/sign/apply")
     @ApiOperation(value = "签约申请", notes = "签约申请(organId必传)")
-    public R signApply(@RequestBody SignApplyInfoDto signApplyInfoDto){
+    public com.kuye.chydan.common.core.constant.R signApply(@RequestBody SignApplyInfoDto signApplyInfoDto){
 		log.info("签约申请：{}", JSONUtil.toJsonStr(signApplyInfoDto));
         return openSignManager.signApply(signApplyInfoDto);
     }
@@ -205,7 +206,7 @@ public class CoreOrganExpandInfoController {
 //    @Inner(value = false)
     @PostMapping("/income/apply")
     @ApiOperation(value = "进件申请", notes = "进件申请(organId必传)")
-    public R incomeApply(@RequestBody IncomeApplyInfoDto incomeApplyInfoDto){
+    public com.kuye.chydan.common.core.constant.R incomeApply(@RequestBody IncomeApplyInfoDto incomeApplyInfoDto){
 		log.info("进件申请：{}", JSONUtil.toJsonStr(incomeApplyInfoDto));
         return openSignManager.incomeApply(incomeApplyInfoDto);
     }

@@ -19,10 +19,10 @@ package com.sunyard.woopay.service.message.service.impl;
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.kuye.chydan.service.message.dto.SignRSAParam;
 import com.sunyard.woopay.common.core.util.StringUtils;
-import com.sunyard.woopay.service.message.constant.enums.EncryptTypeEnum;
-import com.sunyard.woopay.service.message.dto.SignRSAParam;
 import com.sunyard.woopay.service.message.entity.EncryptRule;
+import com.sunyard.woopay.service.message.enums.EncryptTypeEnum;
 import com.sunyard.woopay.service.message.exception.MessageNotifyException;
 import com.sunyard.woopay.service.message.mapper.EncryptRuleMapper;
 import com.sunyard.woopay.service.message.service.EncryptRuleService;
@@ -30,6 +30,8 @@ import com.sunyard.woopay.service.message.util.AesUtil;
 import com.sunyard.woopay.service.message.util.Base64Util;
 import com.sunyard.woopay.service.message.util.RSAUtil;
 import org.springframework.stereotype.Service;
+
+import java.util.Base64;
 
 /**
  * @author wd
@@ -146,7 +148,8 @@ public class EncryptRuleServiceImpl extends ServiceImpl<EncryptRuleMapper, Encry
 		try {
 			if (EncryptTypeEnum.BASE64.getCode().equals(encryptType)) {
 				//（2）BASE64加密
-				encryptData = Base64Util.encode(encryptData);
+				//encryptData = Base64Util.encode(encryptData);
+				encryptData = Base64.getEncoder().encodeToString(encryptData.getBytes("UTF-8"));
 			} else if (EncryptTypeEnum.AES.getCode().equals(encryptType)) {
 				//（1）AES加密
 				encryptData = AesUtil.encrypt(encryptData);

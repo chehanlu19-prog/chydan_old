@@ -20,17 +20,18 @@
 package com.sunyard.woopay.admin.controller;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.kuye.chydan.common.core.dto.v2.WoopayUser;
 import com.sunyard.woopay.admin.api.dto.SysDeptDto;
 import com.sunyard.woopay.admin.api.entity.SysDept;
 import com.sunyard.woopay.admin.api.entity.SysDeptRelation;
 import com.sunyard.woopay.admin.service.SysDeptRelationService;
 import com.sunyard.woopay.admin.service.SysDeptService;
 import com.sunyard.woopay.common.core.constant.enums.OrganTypeEnum;
+import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.common.security.annotation.Inner;
-import com.sunyard.woopay.common.security.service.WoopayUser;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
 import io.swagger.annotations.Api;
 import lombok.AllArgsConstructor;
@@ -168,5 +169,25 @@ public class SysDeptController {
                         .eq(SysDept::getOrganId, sysDeptDto.getOrganId())
                         .eq(SysDept::getName, sysDeptDto.getName())));
     }
+
+	/**
+	 * 新增部门
+	 *
+	 * @return
+	 */
+	@Inner(value = false)
+	@PostMapping(value = "/add")
+	public R<SysDept> addDept(@Valid @RequestBody SysDeptDto sysDeptDto) {
+		log.info("新增部门信息入参，{}",sysDeptDto);
+		SysDept sysDept = new SysDept();
+		BeanUtils.copyProperties(sysDeptDto,sysDept);
+		sysDeptService.saveDept(sysDept);
+		SysDept querySysDept = sysDeptService.getOne(Wrappers.<SysDept>lambdaQuery()
+				.eq(SysDept::getOrganId, sysDeptDto.getOrganId())
+				.eq(SysDept::getDeptType,"01"));
+		log.info("新增关联信息");
+		relationService.insertDeptRelation(querySysDept);
+		return R.ok(querySysDept);
+	}
 
 }

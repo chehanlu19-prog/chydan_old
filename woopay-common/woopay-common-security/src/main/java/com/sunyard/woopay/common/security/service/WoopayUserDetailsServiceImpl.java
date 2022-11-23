@@ -19,6 +19,7 @@ package com.sunyard.woopay.common.security.service;
 
 import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.StrUtil;
+import com.kuye.chydan.common.core.dto.v2.WoopayUser;
 import com.sunyard.woopay.admin.api.dto.UserInfo;
 import com.sunyard.woopay.admin.api.entity.SysUser;
 import com.sunyard.woopay.admin.api.feign.RemoteUserService;

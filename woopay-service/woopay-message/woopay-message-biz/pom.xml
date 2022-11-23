@@ -14,9 +14,9 @@
 
     <dependencies>
         <dependency>
-            <groupId>com.sunyard</groupId>
-            <artifactId>woopay-message-api</artifactId>
-            <version>1.0.0-SNAPSHOT</version>
+            <groupId>com.kuye</groupId>
+            <artifactId>chydan-message-api</artifactId>
+            <version>1.0.3-SNAPSHOT</version>
         </dependency>
         <!--日志处理-->
         <dependency>
@@ -134,7 +134,33 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-test</artifactId>
 		</dependency>
-	</dependencies>
+		<dependency>
+			<groupId>com.sun.mail</groupId>
+			<artifactId>jakarta.mail</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.amqp</groupId>
+			<artifactId>spring-amqp</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.amqp</groupId>
+			<artifactId>spring-rabbit</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.xuxueli</groupId>
+			<artifactId>xxl-job-core</artifactId>
+			<version>2.3.0</version>
+			<scope>compile</scope>
+		</dependency>
+		<dependency>
+			<groupId>com.sunyard</groupId>
+			<artifactId>woopay-common-job</artifactId>
+		</dependency>
+        <dependency>
+            <groupId>com.kuye</groupId>
+            <artifactId>chydan-order-api</artifactId>
+        </dependency>
+    </dependencies>
     <build>
         <plugins>
             <plugin>

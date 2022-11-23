@@ -1,19 +1,19 @@
 package com.sunyard.woopay.exchange.service.Impl;
 
+import com.kuye.chydan.common.core.constant.R;
+import com.kuye.chydan.service.core.api.feign.ChydanCoreFeign;
+import com.kuye.chydan.service.order.dto.req.account.BookQueryReqDto;
+import com.kuye.chydan.service.order.dto.resp.account.BookQueryRespDto;
+import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.AcctBookTypeEnum;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.BeanUtils;
-import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.exchange.dto.QueryMktAcctReqDto;
 import com.sunyard.woopay.exchange.dto.QueryMktAcctRespDto;
 import com.sunyard.woopay.exchange.service.AbstractCommonReqService;
-import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
-import com.sunyard.woopay.service.account.dto.req.BookQueryReqDto;
-import com.sunyard.woopay.service.account.dto.resp.BookQueryRespDto;
-import com.sunyard.woopay.service.core.api.feign.CoreFeign;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -31,10 +31,10 @@ import java.util.Map;
 public class QueryMktAcctServiceImpl extends AbstractCommonReqService<QueryMktAcctReqDto> {
 
 	@Autowired(required = false)
-	private AccountServiceFeign accountServiceFeign;
+	private ChydanOrderFeign chydanOrderFeign;
 
 	@Autowired(required = false)
-	private CoreFeign coreFeign;
+	private ChydanCoreFeign coreFeign;
 
 	@Override
 	public void bizValidate(ApiReqDto request, QueryMktAcctReqDto reqContentDto, Map<String, Object> context) {
@@ -49,7 +49,7 @@ public class QueryMktAcctServiceImpl extends AbstractCommonReqService<QueryMktAc
 		BookQueryReqDto bookQueryReqDto = new BookQueryReqDto();
 		bookQueryReqDto.setBlngSrcId(reqContentDto.getOrganId());
 		bookQueryReqDto.setBookType(AcctBookTypeEnum.MKT_BOOK.getCode());
-		R<BookQueryRespDto> bookQueryRespDtoR = accountServiceFeign.findElecBook(bookQueryReqDto, SecurityConstants.FROM_IN);
+		R<BookQueryRespDto> bookQueryRespDtoR = chydanOrderFeign.findElecBook(bookQueryReqDto, SecurityConstants.FROM_IN);
 		if(bookQueryRespDtoR.isFail()){
 			queryMktAcctRespDto.setResult("F");
 			queryMktAcctRespDto.setResultMsg(bookQueryRespDtoR.getMsg());

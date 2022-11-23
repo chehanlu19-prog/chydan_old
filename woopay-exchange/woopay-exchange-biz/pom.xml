@@ -12,25 +12,30 @@
 
     <artifactId>woopay-exchange-biz</artifactId>
     <dependencies>
+        <dependency>
+            <groupId>com.kuye</groupId>
+            <artifactId>chydan-core-api</artifactId>
+        </dependency>
 		<dependency>
 			<groupId>com.kuye</groupId>
 			<artifactId>chydan-order-api</artifactId>
 		</dependency>
-        <dependency>
-            <groupId>com.sunyard</groupId>
-            <artifactId>woopay-exchange-api</artifactId>
-            <version>1.0.0-SNAPSHOT</version>
-        </dependency>
-        <dependency>
-            <groupId>com.sunyard</groupId>
-            <artifactId>woopay-calc-api</artifactId>
-            <version>1.0.0-SNAPSHOT</version>
-        </dependency>
-        <dependency>
-            <groupId>com.sunyard</groupId>
-            <artifactId>woopay-core-api</artifactId>
-            <version>1.0.0-SNAPSHOT</version>
-        </dependency>
+		<dependency>
+			<groupId>com.kuye</groupId>
+			<artifactId>chydan-message-api</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.kuye</groupId>
+			<artifactId>chydan-channel-api</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.kuye</groupId>
+			<artifactId>chydan-recon-api</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.kuye</groupId>
+			<artifactId>chydan-api-common</artifactId>
+		</dependency>
         <!--日志处理-->
         <dependency>
             <groupId>com.sunyard</groupId>
@@ -134,7 +139,7 @@
         <dependency>
             <groupId>com.alibaba</groupId>
             <artifactId>fastjson</artifactId>
-            <version>1.2.7</version>
+            <version>1.2.75</version>
         </dependency>
         <dependency>
             <groupId>org.apache.httpcomponents</groupId>
@@ -163,57 +168,12 @@
         </dependency>
         <dependency>
             <groupId>com.sunyard</groupId>
-            <artifactId>woopay-order-api</artifactId>
-            <version>1.0.0-SNAPSHOT</version>
-        </dependency>
-        <dependency>
-            <groupId>com.sunyard</groupId>
-            <artifactId>woopay-account-api</artifactId>
-            <version>1.0.0-SNAPSHOT</version>
-        </dependency>
-        <dependency>
-            <groupId>com.sunyard</groupId>
-            <artifactId>woopay-channel-api</artifactId>
-            <version>1.0.0-SNAPSHOT</version>
-        </dependency>
-        <dependency>
-            <groupId>com.sunyard</groupId>
             <artifactId>woopay-common-security</artifactId>
             <version>1.0.0-SNAPSHOT</version>
         </dependency>
         <dependency>
             <groupId>com.sunyard</groupId>
             <artifactId>woopay-common-sequence</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>com.sunyard</groupId>
-            <artifactId>woopay-account-api</artifactId>
-            <version>1.0.0-SNAPSHOT</version>
-            <scope>compile</scope>
-        </dependency>
-        <dependency>
-            <groupId>com.sunyard</groupId>
-            <artifactId>woopay-credit-api</artifactId>
-            <version>1.0.0-SNAPSHOT</version>
-            <scope>compile</scope>
-        </dependency>
-        <dependency>
-            <groupId>com.sunyard</groupId>
-            <artifactId>woopay-message-api</artifactId>
-            <version>1.0.0-SNAPSHOT</version>
-            <scope>compile</scope>
-        </dependency>
-        <dependency>
-            <groupId>com.sunyard</groupId>
-            <artifactId>woopay-recon-api</artifactId>
-            <version>1.0.0-SNAPSHOT</version>
-            <scope>compile</scope>
-        </dependency>
-        <dependency>
-            <groupId>com.sunyard</groupId>
-            <artifactId>woopay-data</artifactId>
-            <version>1.0.0-SNAPSHOT</version>
-            <scope>compile</scope>
         </dependency>
         <dependency>
             <groupId>cpcn-payment-api</groupId>
@@ -249,7 +209,13 @@
 			<groupId>com.sunyard</groupId>
 			<artifactId>woopay-common-transaction</artifactId>
 		</dependency>
-    </dependencies>
+		<dependency>
+			<groupId>com.kuye</groupId>
+			<artifactId>chydan-recon-api</artifactId>
+			<version>1.0.3-SNAPSHOT</version>
+			<scope>compile</scope>
+		</dependency>
+	</dependencies>
     <build>
         <plugins>
             <plugin>

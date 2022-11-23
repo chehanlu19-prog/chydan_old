@@ -1,27 +1,19 @@
 package com.sunyard.woopay.exchange.service.Impl;
 
-import cn.hutool.json.JSONUtil;
-import com.alibaba.fastjson.JSONObject;
+import com.kuye.chydan.common.core.constant.R;
+import com.kuye.chydan.service.core.api.feign.ChydanCoreFeign;
+import com.kuye.chydan.service.core.dto.req.CodeStoreDto;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
-import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
-import com.sunyard.woopay.common.core.util.R;
-import com.sunyard.woopay.common.core.util.StringUtils;
-import com.sunyard.woopay.exchange.dto.*;
+import com.sunyard.woopay.exchange.dto.QueryCodeStoreDto;
+import com.sunyard.woopay.exchange.dto.QueryCodeStoreRespDto;
 import com.sunyard.woopay.exchange.service.AbstractCommonReqService;
-import com.sunyard.woopay.service.core.api.feign.CoreFeign;
-import com.sunyard.woopay.service.core.dto.CodeStoreDto;
-import com.sunyard.woopay.service.order.dto.req.PayOrderQueryReqDto;
-import com.sunyard.woopay.service.order.dto.resp.PayOrderQueryInfoRespDto;
-import com.sunyard.woopay.service.order.feign.WoopayOrderFeign;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang.StringEscapeUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
 import java.util.Map;
 
 /**
@@ -35,7 +27,7 @@ import java.util.Map;
 public class QueryCodeStorerServiceImpl extends AbstractCommonReqService<QueryCodeStoreDto> {
 
 	@Autowired(required = false)
-	private CoreFeign coreFeign;
+	private ChydanCoreFeign coreFeign;
 
 	@Override
 	public void bizValidate(ApiReqDto request, QueryCodeStoreDto reqContentDto, Map<String, Object> context) {

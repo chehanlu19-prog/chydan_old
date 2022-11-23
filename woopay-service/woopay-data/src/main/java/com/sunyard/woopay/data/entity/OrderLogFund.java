@@ -248,4 +248,13 @@ public class OrderLogFund extends Model<OrderLogFund> {
 	@ApiModelProperty(value = "收款方名称")
 	private String cashierName;
 
+    @ApiModelProperty(value = "完成时间")
+    private LocalDateTime compTime;
+
+    @ApiModelProperty(value = "返回码")
+    private String respCode;
+
+    @ApiModelProperty(value = "返回描述")
+    private String respMsg;
+
 }

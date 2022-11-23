@@ -3,6 +3,9 @@ package com.sunyard.woopay.service.core.manager;
 import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.codingapi.tx.annotation.TxTransaction;
+import com.kuye.chydan.service.core.dto.req.CustomerLoginDto;
+import com.kuye.chydan.service.order.dto.req.orderbizinfo.OrderLinkCustomerReq;
+import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
@@ -11,11 +14,8 @@ import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.ResultCode;
 import com.sunyard.woopay.data.entity.CoreCustomerInf;
 import com.sunyard.woopay.data.entity.CoreCustomerLoginInfo;
-import com.sunyard.woopay.service.core.dto.req.CustomerLoginDto;
 import com.sunyard.woopay.service.core.service.CoreCustomerInfService;
 import com.sunyard.woopay.service.core.service.CoreCustomerLoginInfoService;
-import com.sunyard.woopay.service.order.dto.req.order.OrderLinkCustomerReqDto;
-import com.sunyard.woopay.service.order.feign.WoopayOrderFeign;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -42,7 +42,7 @@ public class CustomerManager {
 	private CoreCustomerInfService coreCustomerInfService;
 
 	@Autowired(required = false)
-	private WoopayOrderFeign woopayOrderFeign;
+	private ChydanOrderFeign woopayOrderFeign;
 
 
 	/**
@@ -65,6 +65,8 @@ public class CustomerManager {
 
 			// 查询客户信息
 			CoreCustomerInf customerInf = coreCustomerInfService.getById(dto.getCustomerId());
+			String customerName ;
+			String phoneNumber ;
 			if (customerInf == null) {
 				log.info("新用户登录，保存用户的基本信息：{}", JSONUtil.toJsonStr(dto));
 				customerInf = new CoreCustomerInf();
@@ -79,12 +81,20 @@ public class CustomerManager {
 				customerInf.setCustomerStatus("01");
 				customerInf.setDeletedFlag(DeletedFlagEnum.DEFAULT.getCode());
 				coreCustomerInfService.save(customerInf);
+
+				customerName = dto.getCustomerName();
+				phoneNumber  = dto.getPhoneNumber();
+			}else{
+				customerName = customerInf.getIdName();
+				phoneNumber = customerInf.getPhoneNumber();
 			}
 			if (StringUtils.isNotEmpty(dto.getOrderId())) {
 				// 如果有订单信息
-				OrderLinkCustomerReqDto orderReqDto = new OrderLinkCustomerReqDto();
+				OrderLinkCustomerReq orderReqDto = new OrderLinkCustomerReq();
 				orderReqDto.setOrderId(dto.getOrderId());
 				orderReqDto.setCustomerId(dto.getCustomerId());
+				orderReqDto.setCustomerName(customerName);
+				orderReqDto.setPhoneNumber(phoneNumber);
 				log.info("订单设置用户id入参：{}", JSONUtil.toJsonStr(orderReqDto));
 				woopayOrderFeign.customerOrder(orderReqDto, SecurityConstants.FROM);
 			}

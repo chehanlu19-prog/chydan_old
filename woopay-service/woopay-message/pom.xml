@@ -16,7 +16,6 @@
 
     <!--项目子模块-->
     <modules>
-        <module>woopay-message-api</module>
         <module>woopay-message-biz</module>
     </modules>
 

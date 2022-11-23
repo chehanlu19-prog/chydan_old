@@ -14,7 +14,6 @@
     <description>支付核心</description>
 
     <modules>
-        <module>woopay-core-api</module>
         <module>woopay-core-biz</module>
     </modules>
 

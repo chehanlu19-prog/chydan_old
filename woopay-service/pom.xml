@@ -16,11 +16,7 @@
     <modules>
         <module>woopay-message</module>
         <module>woopay-recon</module>
-        <module>woopay-order</module>
         <module>woopay-channel</module>
-        <module>woopay-account</module>
-        <module>woopay-merchant-manager</module>
-        <module>woopay-calc</module>
         <module>woopay-report</module>
 		<module>woopay-data</module>
 		<module>woopay-core</module>

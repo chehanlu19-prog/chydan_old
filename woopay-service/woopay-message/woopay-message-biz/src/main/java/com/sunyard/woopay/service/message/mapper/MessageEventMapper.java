@@ -17,10 +17,14 @@
 
 package com.sunyard.woopay.service.message.mapper;
 
+import com.kuye.chydan.service.message.dto.FailReasonPo;
+import com.kuye.chydan.service.message.dto.MsgSendCountReqDto;
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
 import com.sunyard.woopay.service.message.entity.MessageEvent;
 import org.apache.ibatis.annotations.Mapper;
-import org.springframework.stereotype.Repository;
+import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
 
 /**
  * 消息事件
@@ -32,5 +36,11 @@ import org.springframework.stereotype.Repository;
 public interface MessageEventMapper extends WoopayBaseMapper<MessageEvent> {
 
 	MessageEvent findOneById(String eventId);
+
+	int queryMsgTotal(@Param("query") MsgSendCountReqDto dto);
+	int queryWechatTotal(@Param("query") MsgSendCountReqDto dto);
+
+	List<FailReasonPo> smsFailReason(@Param("query") MsgSendCountReqDto dto);
+	List<FailReasonPo> wechatFailReason(@Param("query") MsgSendCountReqDto dto);
 
 }

@@ -1,19 +1,15 @@
 package com.sunyard.woopay.service.recon.service.impl;
 
-import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.util.DateUtils;
 import com.sunyard.woopay.common.core.util.StringUtils;
-import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
 import com.sunyard.woopay.data.entity.*;
 import com.sunyard.woopay.data.mapper.*;
 import com.sunyard.woopay.data.po.CusumQueryResultPo;
 import com.sunyard.woopay.data.po.FinanceControlQueryResultPo;
 import com.sunyard.woopay.data.po.MchDetailResultPo;
 import com.sunyard.woopay.data.po.TrxQueryResultPo;
-import com.sunyard.woopay.service.account.dto.data.CorporationInfo;
-import com.sunyard.woopay.service.core.entity.RetailerBussPo;
 import com.sunyard.woopay.service.recon.service.DataboardService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
@@ -237,8 +233,8 @@ public class DataboardServiceImpl implements DataboardService {
 					}
 					for(CoreOrganExpandInfo organExpInfo:organExpInfoList){
 						if("CorporationInfo".equals(organExpInfo.getParamName())){
-							CorporationInfo corporationInfo = JSONUtil.toBean(JSONUtil.toJsonStr(organExpInfo.getParamValue()), CorporationInfo.class);
-							databoardMchDetail.setMerchantMainName(corporationInfo.getCorporationName());
+//							CorporationInfo corporationInfo = JSONUtil.toBean(JSONUtil.toJsonStr(organExpInfo.getParamValue()), CorporationInfo.class);
+//							databoardMchDetail.setMerchantMainName(corporationInfo.getCorporationName());
 						}
 					}
 				}else if("01".equals(coreOrganInfo.getUserType())){
@@ -252,8 +248,8 @@ public class DataboardServiceImpl implements DataboardService {
 					}
 					for(CoreOrganExpandInfo organExpInfo:organExpInfoList){
 						if("RetailerBussInfo".equals(organExpInfo.getParamName())){
-							RetailerBussPo retailerBussPo = JSONUtil.toBean(JSONUtil.toJsonStr(organExpInfo.getParamValue()), RetailerBussPo.class);
-							databoardMchDetail.setMerchantMainName(retailerBussPo.getRetailerName());
+//							RetailerBussPo retailerBussPo = JSONUtil.toBean(JSONUtil.toJsonStr(organExpInfo.getParamValue()), RetailerBussPo.class);
+//							databoardMchDetail.setMerchantMainName(retailerBussPo.getRetailerName());
 						}
 					}
 				}
@@ -409,7 +405,9 @@ public class DataboardServiceImpl implements DataboardService {
 				}
 				//当日逾期订单数、当日逾期订单人数、当日逾期总金额
 				String ydayExeDate = DateUtils.subtractDate(exeDate,1,DateUtils.STYLE_YYYYMMDD);
-				List<CrRepaymentPlan> repaymentPlanList = financeControlMapper.repaymentList(funderId,merchantId,ydayExeDate);
+				//TODO
+//				List<CrRepaymentPlan> repaymentPlanList = financeControlMapper.repaymentList(funderId,merchantId,ydayExeDate);
+				List<CrRepaymentPlan> repaymentPlanList = null;
 				if(repaymentPlanList.isEmpty()){
 					log.info("当日无逾期订单");
 				}else{
@@ -419,8 +417,9 @@ public class DataboardServiceImpl implements DataboardService {
 					List<String> cust = new ArrayList<>();
 					for(CrRepaymentPlan repaymentPlan:repaymentPlanList){
 						ovdTotalAmt = ovdTotalAmt.add(repaymentPlan.getPlanRepayAmt());
-						//查询该订单是否逾期过
-						List<CrRepaymentPlan> ovdOrderRepayList = financeControlMapper.ovdOrder(repaymentPlan.getPayOrderId(), String.valueOf(repaymentPlan.getCurrentDay()),null,null);
+						//查询该订单是否逾期过 TODO
+//						List<CrRepaymentPlan> ovdOrderRepayList = financeControlMapper.ovdOrder(repaymentPlan.getPayOrderId(), String.valueOf(repaymentPlan.getCurrentDay()),null,null);
+						List<CrRepaymentPlan> ovdOrderRepayList = null;
 						if(ovdOrderRepayList.isEmpty()){
 							ovdOrderNum = ovdOrderNum+1;
 						}
@@ -432,7 +431,9 @@ public class DataboardServiceImpl implements DataboardService {
 						}
 						//查询该客户是否逾期过
 						if(flag){
-							List<CrRepaymentPlan> ovdCustRepayList = financeControlMapper.ovdOrder(null, null, repaymentPlan.getCustomerId(), String.valueOf(repaymentPlan.getPlanRepayDate()));
+							//TODO
+//							List<CrRepaymentPlan> ovdCustRepayList = financeControlMapper.ovdOrder(null, null, repaymentPlan.getCustomerId(), String.valueOf(repaymentPlan.getPlanRepayDate()));
+							List<CrRepaymentPlan> ovdCustRepayList= null;
 							if(ovdCustRepayList.isEmpty()){
 								ovdCustNum = ovdCustNum+1;
 							}
@@ -472,7 +473,9 @@ public class DataboardServiceImpl implements DataboardService {
 				}
 				//当日需回购金额
 				String sixDate = DateUtils.subtractDate(exeDate,6,DateUtils.STYLE_YYYYMMDD);
-				List<CrRepaymentPlan> repayList = financeControlMapper.repaymentBayBack(funderId,merchantId,sixDate,exeDate);
+//				List<CrRepaymentPlan> repayList = financeControlMapper.repaymentBayBack(funderId,merchantId,sixDate,exeDate);
+				//TODO
+				List<CrRepaymentPlan> repayList = null;
 				if(repayList.isEmpty()){
 					log.info("无当日需回购订单");
 				}else{
@@ -485,8 +488,9 @@ public class DataboardServiceImpl implements DataboardService {
 						if(null != orderLogRefund){
 							flag=false;
 						}else{
-							//查询该订单是否逾期过
-							List<CrRepaymentPlan> ovdOrderRepayList = financeControlMapper.ovdOrder(repaymentPlan.getPayOrderId(), String.valueOf(repaymentPlan.getCurrentDay()), null, null);
+							//查询该订单是否逾期过 TODO
+//							List<CrRepaymentPlan> ovdOrderRepayList = financeControlMapper.ovdOrder(repaymentPlan.getPayOrderId(), String.valueOf(repaymentPlan.getCurrentDay()), null, null);
+							List<CrRepaymentPlan> ovdOrderRepayList = null;
 							if (ovdOrderRepayList.isEmpty()) {
 								log.info("该订单在当日首次逾期");
 							}else{

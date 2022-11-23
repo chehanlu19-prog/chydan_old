@@ -1,17 +1,22 @@
 package com.sunyard.woopay.service.core.controller;
 
 import cn.hutool.json.JSONUtil;
+import com.alibaba.fastjson.JSON;
+import com.kuye.chydan.common.core.dto.v2.SingleResponse;
+import com.kuye.chydan.service.core.dto.req.*;
+import com.kuye.chydan.service.core.dto.resp.*;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
-import com.sunyard.woopay.data.entity.*;
+import com.sunyard.woopay.data.entity.CoreAcqRoute;
+import com.sunyard.woopay.data.entity.CoreCustomerInf;
+import com.sunyard.woopay.data.entity.CoreOrganInfo;
+import com.sunyard.woopay.data.entity.CorePayMethInfo;
+import com.sunyard.woopay.data.entity.CoreStoreInfo;
 import com.sunyard.woopay.data.po.CustNameResultDto;
 import com.sunyard.woopay.data.po.OrgNameResultDto;
-import com.sunyard.woopay.service.core.dto.CodeStoreDto;
 import com.sunyard.woopay.data.po.PayMethResultDto;
-import com.sunyard.woopay.service.core.dto.PayMethQueryDto;
-import com.sunyard.woopay.service.core.dto.req.*;
-import com.sunyard.woopay.service.core.dto.resp.CoreStoreResultDto;
 import com.sunyard.woopay.service.core.manager.CoreInnerInvokeManager;
+import com.sunyard.woopay.service.core.service.CoreCustFirstOrderLogService;
 import com.sunyard.woopay.service.core.service.CoreStoreInfoService;
 import com.sunyard.woopay.service.core.service.PayMethodService;
 import io.swagger.annotations.Api;
@@ -42,7 +47,7 @@ public class CoreInnerInvokeController {
     private CoreInnerInvokeManager coreInnerInvokeManager;
 
 	@Autowired
-	private CoreStoreInfoService coreStoreInfoService;
+	private CoreCustFirstOrderLogService coreCustFirstOrderLogService;
 
 	@Autowired
 	private PayMethodService payMethodService;
@@ -161,6 +166,15 @@ public class CoreInnerInvokeController {
 		return result;
 	}
 
+	@ApiOperation(value = "内部接口-查询门店信息")
+	@PostMapping(value = "/query/queryStoreById")
+	@Inner(value = false)
+	R<CoreStoreInfoRespDto> queryStoreById(@RequestBody CoreStoreInfoReqDto coreStoreInfo) {
+		log.info("查询门店信息请求参数 {}", JSONUtil.toJsonStr(coreStoreInfo));
+		R<CoreStoreInfoRespDto> result = coreInnerInvokeManager.queryStoreById(coreStoreInfo);
+		log.info("查询门店信息返回参数 {}", JSONUtil.toJsonStr(result));
+		return result;
+	}
 
 	@ApiOperation(value = "内部接口-查询机构信息")
 	@PostMapping(value = "/query/organInfo")
@@ -170,5 +184,42 @@ public class CoreInnerInvokeController {
 		R<CoreStoreInfo> result = coreInnerInvokeManager.queryOrganInfo(queryDto);
 		log.info("查询机构信息返回参数 {}", JSONUtil.toJsonStr(result));
 		return result;
+	}
+
+	@ApiOperation(value = "内部接口-查询商家下的门店列表信息")
+	@PostMapping(value = "/query/StoreList")
+	@Inner(value = false)
+	R<List<MchStoreInfo>> queryStoreList(@RequestBody OrganInfoQueryDto req) {
+		log.info("查询商家下的门店列表信息入参: {}", JSONUtil.toJsonStr(req));
+		R result = coreInnerInvokeManager.queryStoreList(req);
+
+		return result;
+	}
+
+	/**
+	 * 查询签约商户信息
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "查询签约商户信息(商户)", notes = "查询签约商户信息(商户)")
+	@PostMapping("/apply/mch")
+	public R<List<AppliedMchInfoRespDto>> applyMchInfo(@RequestBody AppliedMchInfoReqDto reqDto) {
+		return R.ok(coreInnerInvokeManager.queryApplyMchInfo(reqDto));
+	}
+
+	@Inner(value = false)
+	@PostMapping(value = "/get/storeList")
+	public R storeList(@RequestBody QueryStoreListDto dto) {
+		log.info("根据商家id:{}查询门店信息", JSON.toJSONString(dto));
+		return coreInnerInvokeManager.queryStoreInfoListByOrganId(dto.getMerchantId());
+	}
+
+	/**
+	 * 查询客户是否为新客
+	 */
+	@Inner(value = false)
+	@PostMapping(value = "/custFirstOrder")
+	public SingleResponse<CustFirstOrderResp> custFirstOrder(@RequestBody CustFirstOrderReq req) {
+		log.info("查询客户是否为新客:{}", JSON.toJSONString(req));
+		return coreCustFirstOrderLogService.custFirstOrderQuery(req);
 	}
 }

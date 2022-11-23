@@ -12,27 +12,36 @@
     <artifactId>woopay-core-biz</artifactId>
 
     <dependencies>
+
+		<!-- 引入api-->
+		<dependency>
+			<groupId>com.kuye</groupId>
+			<artifactId>chydan-core-api</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.kuye</groupId>
+			<artifactId>chydan-message-api</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.kuye</groupId>
+			<artifactId>chydan-order-api</artifactId>
+		</dependency>
         <dependency>
-            <groupId>com.sunyard</groupId>
-            <artifactId>woopay-credit-api</artifactId>
-            <version>1.0.0-SNAPSHOT</version>
+            <groupId>com.kuye</groupId>
+            <artifactId>chydan-channel-api</artifactId>
         </dependency>
         <dependency>
             <groupId>com.sunyard</groupId>
             <artifactId>woopay-data</artifactId>
             <version>1.0.0-SNAPSHOT</version>
         </dependency>
+
+        <!--日志处理-->
         <dependency>
             <groupId>com.sunyard</groupId>
-            <artifactId>woopay-core-api</artifactId>
+            <artifactId>woopay-common-mq</artifactId>
             <version>1.0.0-SNAPSHOT</version>
         </dependency>
-		<dependency>
-			<groupId>com.sunyard</groupId>
-			<artifactId>woopay-order-api</artifactId>
-			<version>1.0.0-SNAPSHOT</version>
-		</dependency>
-        <!--日志处理-->
         <dependency>
             <groupId>com.sunyard</groupId>
             <artifactId>woopay-common-log</artifactId>
@@ -120,12 +129,7 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-undertow</artifactId>
         </dependency>
-        <!--账户服务-->
-        <dependency>
-            <groupId>com.sunyard</groupId>
-            <artifactId>woopay-account-api</artifactId>
-            <version>1.0.0-SNAPSHOT</version>
-        </dependency>
+
         <dependency>
             <groupId>net.logstash.logback</groupId>
             <artifactId>logstash-logback-encoder</artifactId>
@@ -161,6 +165,26 @@
             <groupId>com.sunyard</groupId>
             <artifactId>woopay-common-transaction</artifactId>
         </dependency>
+        <dependency>
+            <groupId>com.sunyard</groupId>
+            <artifactId>woopay-common-risk</artifactId>
+			<version>1.0.0-SNAPSHOT</version>
+        </dependency>
+		<dependency>
+			<groupId>com.sunyard</groupId>
+			<artifactId>woopay-common-rpc</artifactId>
+			<version>1.0.0-SNAPSHOT</version>
+		</dependency>
+        <dependency>
+            <groupId>com.kuye</groupId>
+            <artifactId>chydan-order-api</artifactId>
+            <version>1.0.3-SNAPSHOT</version>
+        </dependency>
+		<dependency>
+			<groupId>cn.keking</groupId>
+			<artifactId>spring-boot-klock-starter</artifactId>
+			<version>1.4-RELEASE</version>
+		</dependency>
 	</dependencies>
     <build>
         <plugins>

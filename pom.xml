@@ -214,8 +214,28 @@
             <!--woopay 公共版本定义-->
 			<dependency>
 				<groupId>com.kuye</groupId>
+				<artifactId>chydan-api-common</artifactId>
+				<version>${chydan-api.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.kuye</groupId>
+				<artifactId>chydan-core-api</artifactId>
+				<version>${chydan-api.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.kuye</groupId>
 				<artifactId>chydan-order-api</artifactId>
-				<version>1.0.3-SNAPSHOT</version>
+				<version>${chydan-api.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.kuye</groupId>
+				<artifactId>chydan-channel-api</artifactId>
+				<version>${chydan-api.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.kuye</groupId>
+				<artifactId>chydan-message-api</artifactId>
+				<version>${chydan-api.version}</version>
 			</dependency>
             <dependency>
                 <artifactId>
@@ -332,9 +352,6 @@
         </module>
         <module>
             woopay-common
-        </module>
-        <module>
-            woopay-credit
         </module>
         <module>
             woopay-exchange
@@ -463,6 +480,7 @@
         <ureport.version>2.2.9</ureport.version>
         <velocity.version>1.7</velocity.version>
         <xxl.job.version>2.3.0</xxl.job.version>
+
 		<chydan-api.version>1.0.3-SNAPSHOT</chydan-api.version>
     </properties>
     <repositories>

@@ -74,5 +74,9 @@
             <artifactId>fastjson</artifactId>
             <version>1.2.7</version>
         </dependency>
+		<dependency>
+			<groupId>com.kuye</groupId>
+			<artifactId>chydan-api-common</artifactId>
+		</dependency>
     </dependencies>
 </project>

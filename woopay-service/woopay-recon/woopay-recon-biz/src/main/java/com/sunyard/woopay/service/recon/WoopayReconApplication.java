@@ -19,7 +19,7 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
 @EnableWoopayXxlJob
 @EnableWoopaySwagger2
 @SpringCloudApplication
-@EnableWoopayFeignClients
+@EnableWoopayFeignClients(basePackages ={"com.sunyard.woopay","com.kuye.chydan"} )
 @EnableWoopayResourceServer
 @EnableTransactionManagement
 @MapperScan(basePackages = {"com.sunyard.woopay.data.mapper"})

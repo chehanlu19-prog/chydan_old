@@ -1,13 +1,16 @@
 package com.sunyard.woopay.service.core.controller;
 
 import cn.hutool.json.JSONUtil;
+import com.kuye.chydan.service.core.dto.req.PayMethQueryReqDto;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
+import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.common.security.annotation.Inner;
+import com.sunyard.woopay.common.security.annotation.ParamVerify;
 import com.sunyard.woopay.common.sign.annotation.ApiSign;
 import com.sunyard.woopay.data.po.PayMethResultDto;
-import com.sunyard.woopay.service.core.dto.PayMethQueryDto;
+import com.sunyard.woopay.service.core.dto.req.PayMethQueryDto;
 import com.sunyard.woopay.service.core.service.PayMethodService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -43,4 +46,16 @@ public class CorePayMethodController {
 		log.info("支付方式查询 返回参数{}", JSONUtil.toJsonStr(result));
 		return result;
     }
+
+	/**
+	 * 根据支付方式编号查询支付方式
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "根据支付方式编号查询支付方式", notes = "根据支付方式编号查询支付方式")
+	@PostMapping( value = "/pay/meth/name" )
+	@ParamVerify
+	public R<String> queryPayMethName(@RequestBody PayMethQueryReqDto reqDto) {
+		log.info("根据支付方式编号查询支付方式入参"+reqDto);
+		return R.ok(payMethodService.queryPayMethName(reqDto));
+	}
 }

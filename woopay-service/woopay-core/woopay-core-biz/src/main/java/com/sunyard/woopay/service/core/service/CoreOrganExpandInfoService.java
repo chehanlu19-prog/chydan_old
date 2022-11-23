@@ -20,7 +20,7 @@ package com.sunyard.woopay.service.core.service;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.CoreOrganExpandInfo;
-import com.sunyard.woopay.service.core.dto.BindConfirmDto;
+import com.sunyard.woopay.service.core.dto.req.BindConfirmDto;
 
 import java.util.Map;
 

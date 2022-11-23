@@ -2,22 +2,24 @@ package com.sunyard.woopay.exchange.aspect;
 
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
+import com.kuye.chydan.common.core.constant.R;
+import com.kuye.chydan.service.core.api.feign.ChydanCoreFeign;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.exception.ApiException;
 import com.sunyard.woopay.common.core.exception.OrderPayDealException;
 import com.sunyard.woopay.common.core.exception.ParamValidateIllegalException;
 import com.sunyard.woopay.common.core.exception.ParamValidateMissException;
-import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.enums.ApiRespCode;
 import com.sunyard.woopay.common.log.annotation.EventLog;
 import com.sunyard.woopay.common.log.annotation.RiskLog;
+import com.sunyard.woopay.common.log.dto.MajorEventLogDto;
+import com.sunyard.woopay.common.log.dto.RiskManageErrorLogDto;
 import com.sunyard.woopay.common.log.service.LogService;
 import com.sunyard.woopay.common.log.service.impl.LogServiceImpl;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.exchange.enums.OrderPayDealError;
-import com.sunyard.woopay.service.calc.api.feign.TxnBaseFeign;
-import com.sunyard.woopay.service.calc.entity.MajorEventLog;
-import com.sunyard.woopay.service.calc.entity.RiskManageErrorLog;
+/*import com.sunyard.woopay.service.calc.entity.MajorEventLog;
+import com.sunyard.woopay.service.calc.entity.RiskManageErrorLog;*/
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
@@ -49,7 +51,7 @@ public class LogAspect {
     private LogService logService;
 
     @Autowired
-    private TxnBaseFeign txnBaseFeign;
+    private ChydanCoreFeign coreFeign;
 
     @Autowired
     @Qualifier("snowflakeSequence")
@@ -71,7 +73,7 @@ public class LogAspect {
             String strMethodName = point.getSignature().getName();
             log.debug("[类名]:{},[方法]:{}", strClassName, strMethodName);
 
-            MajorEventLog majorEventLog = new MajorEventLog();
+            MajorEventLogDto majorEventLog = new MajorEventLogDto();
             majorEventLog.setId(sequence.nextNo());
             majorEventLog.setEventCode(eventLog.value().getCode());
             majorEventLog.setEventName(eventLog.value().getMsg());
@@ -90,7 +92,7 @@ public class LogAspect {
     @Around("riskLog()")
     public Object aroundRiskLog(ProceedingJoinPoint point) throws Throwable {
         ApiRespDto response = new ApiRespDto();
-        RiskManageErrorLog riskManageErrorLog = null;
+        RiskManageErrorLogDto riskManageErrorLog = null;
         try {
             RiskLog riskLog = ((MethodSignature) point.getSignature()).getMethod().getAnnotation(RiskLog.class);
             String strClassName = point.getTarget().getClass().getName();
@@ -140,7 +142,7 @@ public class LogAspect {
     }
 
     private void validateBlacklist(String bizSysId, String userId) {
-        R result = txnBaseFeign.selectBlacklistByBizSysIdAndBizUsrId(bizSysId, userId);
+        R result = coreFeign.selectBlacklistByBizSysIdAndBizUsrId(bizSysId, userId);
         if (result == null) {
             throw new OrderPayDealException(OrderPayDealError.BASE_TEX_SERVICE_ERROR);
         }
@@ -156,8 +158,8 @@ public class LogAspect {
      * @param riskLog
      * @return
      */
-    private RiskManageErrorLog initRiskManageErrorLog(JSONObject reqData, RiskLog riskLog, String bizSysId, String userId) {
-        RiskManageErrorLog riskManageErrorLog = new RiskManageErrorLog();
+    private RiskManageErrorLogDto initRiskManageErrorLog(JSONObject reqData, RiskLog riskLog, String bizSysId, String userId) {
+        RiskManageErrorLogDto riskManageErrorLog = new RiskManageErrorLogDto();
         riskManageErrorLog.setId(sequence.nextNo());
         riskManageErrorLog.setBizSysId(bizSysId);
         riskManageErrorLog.setBizUsrId(userId);

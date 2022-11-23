@@ -16,7 +16,6 @@
 
     <!--项目子模块-->
     <modules>
-        <module>woopay-exchange-api</module>
         <module>woopay-exchange-biz</module>
     </modules>
 </project>

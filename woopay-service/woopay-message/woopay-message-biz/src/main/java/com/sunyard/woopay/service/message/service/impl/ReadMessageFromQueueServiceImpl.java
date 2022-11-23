@@ -1,6 +1,8 @@
 package com.sunyard.woopay.service.message.service.impl;
 
 import cn.hutool.json.JSONUtil;
+import com.kuye.chydan.service.message.dto.EventParam;
+import com.kuye.chydan.service.message.dto.MessageNotifyRequestDto;
 import com.rabbitmq.client.Channel;
 import com.sunyard.woopay.service.message.config.MessageNotifyMQConfig;
 import com.sunyard.woopay.service.message.config.SendMessageQueryConfig;
@@ -9,6 +11,7 @@ import com.sunyard.woopay.service.message.dto.MessageNotifyResult;
 import com.sunyard.woopay.service.message.entity.NotifyTask;
 import com.sunyard.woopay.service.message.entity.RouteRule;
 import com.sunyard.woopay.service.message.factory.ServiceComFactory;
+import com.sunyard.woopay.service.message.manager.MessageNotifyManager;
 import com.sunyard.woopay.service.message.mapper.NotifyTaskMapper;
 import com.sunyard.woopay.service.message.rabbitMq.servcie.RabbitService;
 import com.sunyard.woopay.service.message.service.SendMessageByRouteService;
@@ -22,6 +25,9 @@ import org.springframework.stereotype.Service;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
+import java.util.Map;
 
 
 /**
@@ -44,27 +50,31 @@ public class ReadMessageFromQueueServiceImpl {
 	@Autowired
 	private SendMessageQueryConfig config;
 
-    @Autowired
-    private SendMessageService sendMessageService;
+	@Autowired
+	private SendMessageService sendMessageService;
+
+	@Autowired
+	private MessageNotifyManager messageNotifyManager;
 
 	@Autowired
 	private ServiceComFactory serviceFactory;
 
-    @Autowired
+	@Autowired
 	private SendMessageQueryConfig sendMessageQueryConfig;
 
-    @Autowired
+	@Autowired
 	private NotifyTaskMapper notifyTaskMapper;
 
 	/**
-     * 读取消息并通知
-     * @param channel
-     * @param message
-     */
+	 * 读取消息并通知
+	 * @param channel
+	 * @param message
+	 */
 	@RabbitListener(queues="${notify.queue.name}")
 	@RabbitHandler
-    public void notify(String messageContent, Channel channel, Message message) throws IOException {
+	public void notify(String messageContent, Channel channel, Message message) throws IOException {
 		MessageNotify messageNotify = JSONUtil.toBean(JSONUtil.parseObj(messageContent), MessageNotify.class);
+		log.info("监听队列中消息,【{}】",messageNotify);
 		if(messageNotify == null){
 			log.error("队列中消息内容不存在！！！");
 			return;
@@ -107,6 +117,12 @@ public class ReadMessageFromQueueServiceImpl {
 				//将消息通知次数更新到任务表中
 				messageNotify.getNotifyTask().setSendCnt(notifyCount);
 				sendMessageService.failTask(messageNotify.getNotifyTask());
+				//TODO 发送邮件提醒 非订阅消息失败
+				if(messageNotify.getMessageEvent().getEventId().equals("EventId_00034") || messageNotify.getMessageEvent().getEventId().equals("EventId_00035")
+						|| messageNotify.getMessageEvent().getEventId().equals("EventId_00001")){
+					return;
+				}
+				messageRetryFailed(messageNotify,result.toString());
 				return;
 			}
 			// 通知次数加1
@@ -133,8 +149,34 @@ public class ReadMessageFromQueueServiceImpl {
 				log.info("====================》处理消息队列中的消息出现异常，现已第{}次放回队列！！！",messageNotify.getNotifyCount());
 			} else {
 				sendMessageService.failTask(messageNotify.getNotifyTask());
+				//TODO 发送邮件提醒
+				messageRetryFailed(messageNotify,"消息中心处理消息发送出现异常"+e);
 			}
 			log.info("=============================================》消息中心处理发送任务id为：【{}】消息通知完毕！！！",messageNotify.getNotifyTask().getTaskId());
 		}
+	}
+
+	/**
+	 * 消息补发失败发送异常通知邮件
+	 */
+	public void messageRetryFailed(MessageNotify messageNotify,String errorMsg){
+		MessageNotifyRequestDto messageNotifyRequest = new MessageNotifyRequestDto();
+		messageNotifyRequest.setEventId("EventId_00036");
+		EventParam eventParam = new EventParam();
+		Map<String,Object> map = new HashMap();
+		//日期
+		String nowDate = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd"));
+		map.put("year", nowDate.substring(0,4));
+		map.put("month",nowDate.substring(4,6));
+		map.put("day",nowDate.substring(6,8));
+		map.put("taskId",messageNotify.getNotifyTask().getTaskId());
+		map.put("event_id",messageNotify.getMessageEvent().getEventId());
+		map.put("event_name",messageNotify.getMessageEvent().getEventName());
+		map.put("messageContents",messageNotify.getEventContent());
+		map.put("errorMsg", errorMsg);
+		eventParam.setTemplateParam(map);
+		messageNotifyRequest.setEventParam(eventParam);
+		log.info("【消息补发失败发送异常通知邮件】入参：{}",messageNotifyRequest);
+		messageNotifyManager.postMessage(messageNotifyRequest);
 	}
 }

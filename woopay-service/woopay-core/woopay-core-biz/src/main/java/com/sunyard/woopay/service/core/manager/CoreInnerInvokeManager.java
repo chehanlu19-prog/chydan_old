@@ -2,32 +2,45 @@ package com.sunyard.woopay.service.core.manager;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.json.JSONUtil;
+import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.kuye.chydan.service.core.dto.req.*;
+import com.kuye.chydan.service.core.dto.resp.*;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
-import com.sunyard.woopay.common.core.util.R;
-import com.sunyard.woopay.common.core.util.StringUtils;
+import com.sunyard.woopay.common.core.dto.ApiRespDto;
+import com.sunyard.woopay.common.core.dto.ResponseDto;
+import com.sunyard.woopay.common.core.util.*;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.data.entity.*;
-import com.sunyard.woopay.data.mapper.CoreOrganBizConfMapper;
+import com.sunyard.woopay.data.entity.CorePayMethInfo;
+import com.sunyard.woopay.data.mapper.*;
 import com.sunyard.woopay.data.po.CustNameResultDto;
 import com.sunyard.woopay.data.po.OrgNameResultDto;
 import com.sunyard.woopay.data.po.PayMethResultDto;
-import com.sunyard.woopay.service.account.dto.data.CorporationInfo;
-import com.sunyard.woopay.service.core.dto.CodeStoreDto;
-import com.sunyard.woopay.service.core.dto.PayMethQueryDto;
-import com.sunyard.woopay.service.core.dto.req.*;
-import com.sunyard.woopay.service.core.dto.resp.CoreOrganResultDto;
-import com.sunyard.woopay.service.core.dto.resp.CoreStoreResultDto;
+import com.sunyard.woopay.service.core.dto.req.CorporationInfo;
 import com.sunyard.woopay.service.core.entity.ConsigneePo;
 import com.sunyard.woopay.service.core.entity.RetailerBussPo;
 import com.sunyard.woopay.service.core.entity.RetailerCertPo;
 import com.sunyard.woopay.service.core.enums.CoreBizError;
-import com.sunyard.woopay.service.core.service.*;
+import com.sunyard.woopay.service.core.service.CoreAcqRouteService;
+import com.sunyard.woopay.service.core.service.CoreCodeBindInfoService;
+import com.sunyard.woopay.service.core.service.CoreCodeInfoService;
+import com.sunyard.woopay.service.core.service.CoreCustomerInfService;
+import com.sunyard.woopay.service.core.service.CoreOrganBizConfService;
+import com.sunyard.woopay.service.core.service.CoreOrganInfoService;
+import com.sunyard.woopay.service.core.service.CoreStoreInfoService;
+import com.sunyard.woopay.service.core.service.CustomerService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import static org.apache.commons.lang.StringUtils.isBlank;
 
@@ -57,10 +70,18 @@ public class CoreInnerInvokeManager {
 
 	private final CoreStoreInfoService coreStoreInfoService;
 
-	private final CoreOrganExpandInfoService coreOrganExpandInfoService;
-
+	private final CoreOrganExpandInfoMapper coreOrganExpandInfoMapper;
 
 	private final CoreOrganBizConfMapper coreOrganBizConfMapper;
+
+	@Autowired(required = false)
+	private CoreStoreInfoMapper coreStoreInfoMapper;
+
+	@Autowired(required = false)
+	private CalcCostRuleMapper calcCostRuleMapper;
+
+	@Autowired(required = false)
+	private AcctLogApplyMapper acctLogApplyMapper;
 
 	public R<OrgNameResultDto> queryOrgNameById(OrgNameQueryDto reqDto) {
 		OrgNameResultDto orgNameResultDto = coreOrganInfoService.queryOrgNameById(reqDto.getOrganId());
@@ -212,6 +233,22 @@ public class CoreInnerInvokeManager {
 		return R.ok(result);
 	}
 
+	public R<CoreStoreInfoRespDto> queryStoreById(CoreStoreInfoReqDto coreStoreInfo){
+		log.info("内部接口查询门店信息入参 {}", JSONUtil.toJsonStr(coreStoreInfo));
+		CoreStoreInfo result = coreStoreInfoService.getOne(Wrappers.lambdaQuery(CoreStoreInfo.class)
+				.eq(CoreStoreInfo::getId, coreStoreInfo.getId())
+				.eq(CoreStoreInfo::getDeletedFlag, DeletedFlagEnum.DEFAULT.getCode()));
+		if(result==null){
+			R.failed("门店不存在！");
+		}
+		if(result.getStatus().equals("01")){
+			R.failed("门店已经关闭！");
+		}
+		CoreStoreInfoRespDto respDto = new CoreStoreInfoRespDto();
+		BeanUtils.copyProperties(result,respDto);
+		return R.ok(respDto);
+	}
+
 	/**
 	 * 查询机构信息
 	 */
@@ -231,7 +268,7 @@ public class CoreInnerInvokeManager {
 				QueryWrapper organExpInfoQuery = new QueryWrapper();
 				organExpInfoQuery.eq("organ_id",queryDto.getUserId());
 				organExpInfoQuery.in("param_name","CorporationInfo","Consignee");
-				List<CoreOrganExpandInfo> organExpInfoList = coreOrganExpandInfoService.list(organExpInfoQuery);
+				List<CoreOrganExpandInfo> organExpInfoList = coreOrganExpandInfoMapper.selectList(organExpInfoQuery);
 				if(organExpInfoList.isEmpty()){
 					return R.failed("查询企业拓展信息失败");
 				}
@@ -254,7 +291,7 @@ public class CoreInnerInvokeManager {
 				QueryWrapper organExpInfoQuery = new QueryWrapper();
 				organExpInfoQuery.eq("organ_id",queryDto.getUserId());
 				organExpInfoQuery.in("param_name","RetailerBussInfo","RetailerCertInfo");
-				List<CoreOrganExpandInfo> organExpInfoList = coreOrganExpandInfoService.list(organExpInfoQuery);
+				List<CoreOrganExpandInfo> organExpInfoList = coreOrganExpandInfoMapper.selectList(organExpInfoQuery);
 				if(organExpInfoList.isEmpty()){
 					return R.failed("查询个人拓展信息失败");
 				}
@@ -280,6 +317,105 @@ public class CoreInnerInvokeManager {
 		}catch (Exception e){
 			log.error("查询机构信息异常");
 			return R.failed("查询机构信息异常");
+		}
+	}
+
+	public R<List<MchStoreInfo>> queryStoreList(OrganInfoQueryDto req){
+		List<CoreStoreInfo> storeInfos = coreStoreInfoMapper.selectList(Wrappers.lambdaQuery(CoreStoreInfo.class)
+				.eq(StringUtils.isNotEmpty(req.getOrganId()), CoreStoreInfo::getOrganId, req.getOrganId())
+				.eq(CoreStoreInfo::getStatus, "00")
+				.eq(CoreStoreInfo::getDeletedFlag, "0")
+		);
+		log.info("查到的门店列表信息:{}", JSON.toJSONString(storeInfos));
+		if (CollectionUtils.isNotEmpty(storeInfos)){
+			ArrayList<MchStoreInfo> resList = new ArrayList<>(storeInfos.size());
+			for (CoreStoreInfo storeInfo : storeInfos) {
+
+				MchStoreInfo mchStoreInfo = BeanUtils.copyProperties(storeInfo, MchStoreInfo.class);
+				resList.add(mchStoreInfo);
+			}
+			return R.ok(resList);
+		}
+		return R.ok(new ArrayList<>(0));
+	}
+
+	public List<AppliedMchInfoRespDto> queryApplyMchInfo(AppliedMchInfoReqDto reqDto) {
+		List<AppliedMchInfoRespDto> respDtoList = new ArrayList<>();
+		QueryWrapper qw = new QueryWrapper();
+		qw.eq("apply_type","05");
+		qw.eq("apply_status","S");
+		qw.eq("deleted_flag",'0');
+		qw.eq("blng_src_tp",reqDto.getUserType());
+		qw.le("updated_time",reqDto.getQueryDate());
+		List<AcctLogApply> acctLogApplyList = acctLogApplyMapper.selectList(qw);
+		if(null == acctLogApplyList || acctLogApplyList.isEmpty()){
+			return null;
+		}
+		for(AcctLogApply list:acctLogApplyList){
+			AppliedMchInfoRespDto respDto = new AppliedMchInfoRespDto();
+			respDto.setUserId(list.getBlngSrcId());
+			respDto.setUserName(list.getBlngSrcName());
+			if("M".equals(list.getBlngSrcTp())){
+				//查询商户主体名称
+				CoreOrganQueryDto coreOrganQueryDto =new CoreOrganQueryDto();
+				coreOrganQueryDto.setUserId(list.getBlngSrcId());
+				coreOrganQueryDto.setUserType(list.getBlngSrcTp());
+				R organInfo = queryOrganInfo(coreOrganQueryDto);
+				if (organInfo.isFail() || null == organInfo.getData()) {
+					return null;
+				}
+				CoreOrganResultDto coreOrganResultDto = (CoreOrganResultDto) organInfo.getData();
+				respDto.setUserMainName(coreOrganResultDto.getUserName());
+				if(reqDto.getQueryDate().equals(DateUtils.subtractDate(LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")),1,DateUtils.STYLE_YYYYMMDD))){
+					//查询费率
+					QueryWrapper serviceFeeWq = new QueryWrapper();
+					serviceFeeWq.eq("blng_src_type","M");
+					serviceFeeWq.eq("blng_src_id",list.getBlngSrcId());
+					serviceFeeWq.eq("type","01");
+					serviceFeeWq.eq("status", "00");
+					serviceFeeWq.eq("deleted_flag", DeletedFlagEnum.DEFAULT.getCode());
+					CalcCostRule calcCostRule = calcCostRuleMapper.selectOne(serviceFeeWq);
+					if(null == calcCostRule){
+						log.info("商户未配置服务费费率");
+					}else{
+						respDto.setServiceFee(calcCostRule.getFormula().substring(4));//服务费费率
+						respDto.setRakeBackFee("0");//返佣费率
+					}
+				}
+			}
+			respDtoList.add(respDto);
+		}
+		return respDtoList;
+	}
+
+
+	public R<List<QueryStoreByMerchantRespDto>> queryStoreInfoListByOrganId(String organId){
+		log.info("根据商家id查询门店列表信息");
+		List<QueryStoreByMerchantRespDto> storeLists = new ArrayList<>();
+
+		List<CoreStoreInfo> storeInfos = coreStoreInfoService.queryStoreInfoListByOrganId(organId);
+		if (CollectionUtils.isNotEmpty(storeInfos)){
+
+			storeInfos.stream()
+					.filter(coreStoreInfo -> StringUtils.isNotEmpty(coreStoreInfo.getStoreId()))
+					.distinct()
+					.forEach(coreStoreInfo -> {
+						QueryStoreByMerchantRespDto store = new QueryStoreByMerchantRespDto();
+						store.setStoreId(coreStoreInfo.getStoreId());
+						store.setStoreName(coreStoreInfo.getStoreName());
+						storeLists.add(store);
+					});
+			List<QueryStoreByMerchantRespDto> list = storeLists.stream()
+					.distinct()
+					.collect(Collectors.toList());
+
+			log.info("查询门店信息响应成功:{}", JSON.toJSONString(list));
+			return R.ok(list);
+		}else {
+			//返回一个空的list
+
+			log.info("查询门店信息响应成功,未查询到门店信息");
+			return R.ok(new ArrayList<>(0));
 		}
 	}
 }

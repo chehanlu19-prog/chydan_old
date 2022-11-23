@@ -1,6 +1,10 @@
 package com.sunyard.woopay.service.recon.manager;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.kuye.chydan.common.core.constant.R;
+import com.kuye.chydan.service.channel.dto.request.StatementDownloadDto;
+import com.kuye.chydan.service.channel.dto.response.StatementDownloadResDto;
+import com.kuye.chydan.service.channel.feign.ChydanCpcnServiceFeign;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.ReconGalleryTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.ReconProcessNodeEnum;
@@ -9,16 +13,12 @@ import com.sunyard.woopay.common.core.constant.enums.ReconProgressEnum;
 import com.sunyard.woopay.common.core.constant.errorCodeEnums.ReconBizDealError;
 import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
 import com.sunyard.woopay.common.core.util.NumberUtils;
-import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.oss.service.OssService;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.ReBillRecordLog;
 import com.sunyard.woopay.data.entity.ReGalleryBillData;
 import com.sunyard.woopay.data.entity.ReProcessDtlLog;
-import com.sunyard.woopay.service.channel.dto.request.StatementDownloadDto;
-import com.sunyard.woopay.service.channel.dto.response.StatementDownloadResDto;
-import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
 import com.sunyard.woopay.service.recon.service.ReBillRecordLogService;
 import com.sunyard.woopay.service.recon.service.ReGalleryBillDataService;
 import com.sunyard.woopay.service.recon.service.ReProcessDtlLogService;
@@ -47,7 +47,7 @@ import java.util.List;
 public class GalleryDownloadRecFile {
 
 	@Autowired(required=false)
-	private CpcnServiceFeign cpcnServiceFeign;
+	private ChydanCpcnServiceFeign cpcnServiceFeign;
 
 	@Autowired
 	@Qualifier("snowflakeSequence")

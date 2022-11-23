@@ -20,12 +20,13 @@ import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.kuye.chydan.service.message.dto.SignKeys;
 import com.sunyard.woopay.common.core.annotation.SignField;
+import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.util.AnnotationUtils;
 import com.sunyard.woopay.common.core.util.StringUtils;
-import com.sunyard.woopay.service.message.constant.enums.SignRuleEnum;
-import com.sunyard.woopay.service.message.dto.SignKeys;
 import com.sunyard.woopay.service.message.entity.SignRule;
+import com.sunyard.woopay.service.message.enums.SignRuleEnum;
 import com.sunyard.woopay.service.message.exception.MessageNotifyException;
 import com.sunyard.woopay.service.message.mapper.SignRuleMapper;
 import com.sunyard.woopay.service.message.service.SignRuleService;
@@ -76,7 +77,7 @@ public class SignRuleServiceImpl extends ServiceImpl<SignRuleMapper, SignRule> i
 			Map<String,String> contentMap = JSON.parseObject(enventContent,Map.class);
 			SignKeys signKeys = pageSignKeys(signRule);
 			// 签名
-			String sign = signService.sign(contentMap,signKeys);
+			String sign = signService.sign(JSON.parseObject(enventContent,Map.class),signKeys);
 			//将签名放入签名字段
 			contentMap.put(signRule.getSignColumn(),sign);
 			log.info("签名密文为:{}", sign);
@@ -139,10 +140,11 @@ public class SignRuleServiceImpl extends ServiceImpl<SignRuleMapper, SignRule> i
 			SignKeys signKeys = pageSignKeys(signRule);
 			//将响应结果转化为json对象
 			JSONObject resultObj = JSONUtil.parseObj(resultJson);
+			ApiRespDto response = JSONUtil.toBean(resultJson, ApiRespDto.class);
 			//json字符串转化为map
-			Map<String,String> resultMap = JSON.parseObject(resultJson,Map.class);
+			//Map<String,String> resultMap = JSON.parseObject(resultJson,Map.class);
 			// 验签结果
-			return signService.validateSign(AnnotationUtils.read(resultMap, SignField.class),resultObj.get(signRule.getSignColumn()).toString(), signKeys);
+			return signService.validateSign(AnnotationUtils.read(response, SignField.class),resultObj.get(signRule.getSignColumn()).toString(), signKeys);
 		}
 		return true;
 	}

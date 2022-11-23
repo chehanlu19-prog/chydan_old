@@ -22,6 +22,9 @@ public enum InvokeTypeEnum implements EnumAware {
 	LOAN_DENY("07","收买撤销通知"),
 
 	USER_LOGIN("08","用户登录"),
+    QUERY_WITHDRAW("09","资方查询充值提现结果"),
+    QUERY_ACCT("10","资方查询账户信息"),
+    QUERY_BANKCARD("11","资方查询绑定银行卡信息"),
 
 
 

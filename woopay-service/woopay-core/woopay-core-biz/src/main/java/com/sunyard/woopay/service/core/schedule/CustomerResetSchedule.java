@@ -1,6 +1,5 @@
 package com.sunyard.woopay.service.core.schedule;
 
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.data.entity.CoreCustomerInf;
 import com.sunyard.woopay.data.mapper.CoreCustomerInfMapper;
 import com.xxl.job.core.handler.annotation.XxlJob;
@@ -23,7 +22,7 @@ import java.util.List;
 @AllArgsConstructor
 public class CustomerResetSchedule {
 
-    @Autowired
+    @Autowired(required = false)
     private CoreCustomerInfMapper coreCustomerInfMapper;
 
     @XxlJob("resetCustomerFailAuthNum")

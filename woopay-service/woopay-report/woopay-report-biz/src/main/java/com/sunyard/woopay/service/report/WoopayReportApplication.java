@@ -13,7 +13,7 @@ import org.springframework.cloud.client.SpringCloudApplication;
  */
 @EnableWoopaySwagger2
 @SpringCloudApplication
-@EnableWoopayFeignClients
+@EnableWoopayFeignClients(basePackages ={"com.sunyard.woopay","com.kuye.chydan"} )
 @EnableWoopayResourceServer
 public class WoopayReportApplication {
     public static void main(String[] args) {

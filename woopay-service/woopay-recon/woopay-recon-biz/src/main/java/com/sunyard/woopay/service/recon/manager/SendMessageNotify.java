@@ -1,15 +1,15 @@
 package com.sunyard.woopay.service.recon.manager;
 
+import com.kuye.chydan.common.core.constant.R;
+import com.kuye.chydan.service.message.api.feign.ChydanMessageNotifyFeign;
+import com.kuye.chydan.service.message.dto.EventParam;
+import com.kuye.chydan.service.message.dto.MessageNotifyRequestDto;
+import com.kuye.chydan.service.recon.dto.MessageNotifyDto;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
-import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.ReProcessLog;
 import com.sunyard.woopay.data.entity.ReTaskErrorLog;
-import com.sunyard.woopay.service.message.api.feign.MessageNotifyFeign;
-import com.sunyard.woopay.service.message.dto.EventParam;
-import com.sunyard.woopay.service.message.dto.MessageNotifyRequestDto;
-import com.sunyard.woopay.service.recon.dto.MessageNotifyDto;
 import com.sunyard.woopay.service.recon.service.ReTaskErrorLogService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,7 +38,7 @@ public class SendMessageNotify {
 	private String pageUrl;
 
 	@Autowired
-	private MessageNotifyFeign messageNotifyFeign;
+	private ChydanMessageNotifyFeign messageNotifyFeign;
 
 	@Autowired
 	private ReTaskErrorLogService reTaskErrorLogService;

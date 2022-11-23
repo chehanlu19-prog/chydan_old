@@ -21,6 +21,8 @@ import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
 import com.sunyard.woopay.data.entity.CalcCostRule;
 import org.apache.ibatis.annotations.Mapper;
 
+import java.util.List;
+
 /**
  * 计费规则信息表
  *
@@ -30,4 +32,5 @@ import org.apache.ibatis.annotations.Mapper;
 @Mapper
 public interface CalcCostRuleMapper extends WoopayBaseMapper<CalcCostRule> {
 
+	List<CalcCostRule>  download();
 }

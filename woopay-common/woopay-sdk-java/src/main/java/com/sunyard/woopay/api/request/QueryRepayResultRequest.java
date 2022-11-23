@@ -1,28 +1,23 @@
 package com.sunyard.woopay.api.request;
 
 import com.sunyard.woopay.api.WoopayRequestContent;
-import com.sunyard.woopay.api.response.QueryRepayOrderResponse;
 import com.sunyard.woopay.api.response.QueryRepayResultResponse;
 import lombok.Data;
 
 /**
- * @author ：hwx
- * @date ：Created in 2022/2/23
+ * @author ：ali.lv
+ * @date ：Created in 2022/8/30
  * @description：还款结果查询（支持合并还款）
  * @modified By：
  * @version: 1.0
  */
 @Data
 public class QueryRepayResultRequest implements WoopayRequestContent<QueryRepayResultResponse> {
-    /**
-     * 平台订单号
-     */
-    private String orderId;
 
     /**
      * 外部订单号
      */
-    private String outOrderId;
+    private String repayOrderId;
 
     @Override
     public void validateParam() {

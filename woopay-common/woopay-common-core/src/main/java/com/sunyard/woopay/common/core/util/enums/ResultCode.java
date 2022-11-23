@@ -11,7 +11,25 @@ public enum ResultCode {
 	FAIL("FAIL", "返回失败"),
 	UNKNOWN_EXCEPTION("UNKNOWN_EXCEPTION", "未知异常"),
 	UNKNOWN_ERROR("UNKNOWN_ERROR", "系统异常"),
-	DATEBASE_ERROR("SYS_ERROR_DB","数据库异常");
+	DATEBASE_ERROR("SYS_ERROR_DB","数据库异常"),
+
+
+	/**
+	 * 缺少必选参数
+	 */
+	MISS_PARAM("MISS_PARAM", "参数校验失败"),
+
+	/**
+	 * 非法的参数
+	 */
+	ILLEGAL_PARAM("ILLEGAL_PARAM", "非法的参数"),
+	/**
+	 * 业务处理失败
+	 */
+	DEAL_BIZ_ERROR("DEAL_BIZ_ERROR", "业务处理失败"),
+	AUTH_NOT_ENOUGH("AUTH_NOT_ENOUGH", "权限不足");
+
+	;
 
 	private String code;
 	private String msg;

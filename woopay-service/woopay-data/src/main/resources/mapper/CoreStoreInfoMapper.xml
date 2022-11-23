@@ -102,4 +102,15 @@
 		</where>
 		order by a.id desc
 	</select>
+
+	<select id="getMaxStoreId" resultType="java.lang.Integer">
+		select max(store_id) from core_store_info
+		<where>
+		1=1
+			<if test="account!=null and account!=''">
+				and organ_id =#{account}
+			</if>
+			 and deleted_flag = '0' and <![CDATA[store_id REGEXP '[^0-9.]' = 0]]>
+		</where>
+	</select>
 </mapper>

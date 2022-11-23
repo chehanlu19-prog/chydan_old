@@ -1,6 +1,6 @@
 package com.sunyard.woopay.common.websocket.custom;
 
-import com.sunyard.woopay.common.security.service.WoopayUser;
+import com.kuye.chydan.common.core.dto.v2.WoopayUser;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
 import org.springframework.http.server.ServerHttpRequest;
 import org.springframework.http.server.ServerHttpResponse;

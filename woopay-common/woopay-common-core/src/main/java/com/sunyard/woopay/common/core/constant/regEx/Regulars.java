@@ -68,7 +68,7 @@ public final class Regulars {
     /**
      *
      */
-    public static String regEx15 = "";
+    public final static String regEx15 = "^[0-9a-zA-Z_-]{1,}$";
 
 
 }

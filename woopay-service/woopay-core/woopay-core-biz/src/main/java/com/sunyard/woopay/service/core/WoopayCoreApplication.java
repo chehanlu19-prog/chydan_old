@@ -9,7 +9,6 @@ import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;
 import org.springframework.cloud.client.SpringCloudApplication;
 import org.springframework.context.annotation.ComponentScan;
-import org.springframework.context.annotation.ComponentScans;
 import org.springframework.context.annotation.Import;
 
 /**
@@ -20,7 +19,7 @@ import org.springframework.context.annotation.Import;
 @EnableWoopaySwagger2
 @EnableWoopayXxlJob
 @SpringCloudApplication
-@EnableWoopayFeignClients
+@EnableWoopayFeignClients(basePackages ={"com.sunyard.woopay","com.kuye.chydan"} )
 @EnableWoopayResourceServer
 @Import(SpringContextHolder.class)
 @MapperScan(basePackages={"com.sunyard.woopay.data.mapper"})

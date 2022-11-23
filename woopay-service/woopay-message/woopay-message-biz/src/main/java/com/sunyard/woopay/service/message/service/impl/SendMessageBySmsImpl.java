@@ -1,10 +1,12 @@
 package com.sunyard.woopay.service.message.service.impl;
 
+import cn.hutool.json.JSONObject;
+import cn.hutool.json.JSONUtil;
+import com.kuye.chydan.service.message.dto.SmsReqDto;
 import com.sunyard.woopay.common.core.util.JsonUtil;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.service.message.dto.MessageNotify;
 import com.sunyard.woopay.service.message.dto.MessageNotifyResult;
-import com.sunyard.woopay.service.message.dto.SmsReqDto;
 import com.sunyard.woopay.service.message.service.DataRuleService;
 import com.sunyard.woopay.service.message.service.SendMessageByRouteService;
 import com.sunyard.woopay.service.message.service.SendMessageService;
@@ -53,7 +55,7 @@ public class SendMessageBySmsImpl implements SendMessageByRouteService {
 		//1.组装短信发送请求参数
 		SmsReqDto smsReqDto = pageSmsReqDto(messageNotify);
 		//2.请求参数校验
-		smsReqDto.validateParam();
+//		smsReqDto.validateParam();
 		//3.发送短信
 		String reqJson = JsonUtil.beanToJsonAsStr(smsReqDto);
 		//短信通知将发向短信平台的请求参数放置到事件内容中
@@ -63,6 +65,10 @@ public class SendMessageBySmsImpl implements SendMessageByRouteService {
 		log.info("=====》发送短信平台进行发短信通知给手机号为【{}】的请求信息：{}",messageNotify.getNotifyTask().getDestination(),reqJson);
 		result = dataRuleService.sendMessageByDataRule(messageNotify,reqJson);
 		String resultStr = result.getReturnMessage();
+		if(result.isResult()){//通知成功
+			JSONObject resultJsonObj = JSONUtil.parseObj(result.getReturnMessage());
+			messageNotify.setRespContent(String.valueOf(resultJsonObj.get("task_no")));
+		}
 		log.info("=====》收到短信平台的响应结果信息：{}",resultStr);
 		return sendMessageService.dealSendResult(result,messageNotify);
 	}

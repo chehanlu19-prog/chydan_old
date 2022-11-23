@@ -1,6 +1,7 @@
 package com.sunyard.woopay.service.message;
 
 import com.sunyard.woopay.common.feign.annotation.EnableWoopayFeignClients;
+import com.sunyard.woopay.common.job.annotation.EnableWoopayXxlJob;
 import com.sunyard.woopay.common.security.annotation.EnableWoopayResourceServer;
 import com.sunyard.woopay.common.swagger.annotation.EnableWoopaySwagger2;
 import com.sunyard.woopay.service.message.rabbitMq.servcie.impl.RabbitServiceImpl;
@@ -15,8 +16,9 @@ import org.springframework.context.annotation.Import;
  *         <p>
  *         项目启动类
  */
+@EnableWoopayXxlJob
 @EnableWoopaySwagger2
-@EnableWoopayFeignClients
+@EnableWoopayFeignClients(basePackages ={"com.sunyard.woopay","com.kuye.chydan"} )
 @EnableWoopayResourceServer
 @ServletComponentScan
 @MapperScan("com.sunyard.woopay.service.message.mapper")

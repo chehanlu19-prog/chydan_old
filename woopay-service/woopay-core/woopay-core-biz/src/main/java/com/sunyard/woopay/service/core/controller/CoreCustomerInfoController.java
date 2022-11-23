@@ -1,6 +1,8 @@
 package com.sunyard.woopay.service.core.controller;
 
 import cn.hutool.json.JSONUtil;
+import com.kuye.chydan.service.core.dto.req.CustomerLoginDto;
+import com.kuye.chydan.service.core.dto.req.CustomerPhoneUpdDto;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
@@ -10,8 +12,10 @@ import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.sign.annotation.ApiSign;
 import com.sunyard.woopay.data.entity.CoreCustomerInf;
 import com.sunyard.woopay.data.po.CustResultDto;
-import com.sunyard.woopay.service.core.dto.*;
-import com.sunyard.woopay.service.core.dto.req.CustomerLoginDto;
+import com.sunyard.woopay.service.core.dto.req.CustomerAuthDto;
+import com.sunyard.woopay.service.core.dto.req.CustomerFaceDto;
+import com.sunyard.woopay.service.core.dto.req.CustomerQueryDto;
+import com.sunyard.woopay.service.core.dto.req.CustomerSyncDto;
 import com.sunyard.woopay.service.core.manager.CustomerManager;
 import com.sunyard.woopay.service.core.service.CoreCustomerInfService;
 import com.sunyard.woopay.service.core.service.CustomerService;

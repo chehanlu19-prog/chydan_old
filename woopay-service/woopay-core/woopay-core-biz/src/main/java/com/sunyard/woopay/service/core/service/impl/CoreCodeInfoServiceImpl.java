@@ -17,13 +17,13 @@
 package com.sunyard.woopay.service.core.service.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.kuye.chydan.common.core.dto.v2.WoopayUser;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.constant.enums.StaticCodeFlagEnum;
 import com.sunyard.woopay.common.core.constant.enums.StaticCodeStatus;
 import com.sunyard.woopay.common.core.util.DateUtils;
 import com.sunyard.woopay.common.oss.OssProperties;
 import com.sunyard.woopay.common.oss.service.OssService;
-import com.sunyard.woopay.common.security.service.WoopayUser;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.CoreCodeBindInfo;
 import com.sunyard.woopay.data.entity.CoreCodeInfo;

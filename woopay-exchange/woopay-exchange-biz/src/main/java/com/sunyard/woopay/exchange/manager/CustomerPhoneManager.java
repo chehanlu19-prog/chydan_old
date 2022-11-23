@@ -1,15 +1,13 @@
 package com.sunyard.woopay.exchange.manager;
 
-import com.sunyard.woopay.common.core.dto.ApiReqDto;
-import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
+import com.kuye.chydan.common.core.constant.R;
+import com.kuye.chydan.common.core.dto.v2.ApiRespContentDto;
+import com.kuye.chydan.service.core.api.feign.ChydanCoreFeign;
+import com.kuye.chydan.service.core.dto.req.CustomerPhoneUpdDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
-import com.sunyard.woopay.common.core.util.R;
-import com.sunyard.woopay.exchange.dto.MkAdjustRespDto;
-import com.sunyard.woopay.exchange.dto.OrderAdjustReqDto;
-import com.sunyard.woopay.exchange.dto.staticdto.PrecreatePayOrderStaticReqDto;
-import com.sunyard.woopay.service.core.api.feign.CoreFeign;
-import com.sunyard.woopay.service.core.dto.CustomerPhoneUpdDto;
+import com.sunyard.woopay.common.core.util.BeanUtils;
+import com.sunyard.woopay.exchange.dto.core.customer.CustomerPhoneUpdReqDto;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -27,11 +25,13 @@ import org.springframework.stereotype.Service;
 public class CustomerPhoneManager {
 
     @Autowired
-    private CoreFeign coreFeign;
+    private ChydanCoreFeign coreFeign;
 
-    public ApiRespDto<String> phoneUpd(CustomerPhoneUpdDto reqContentDto) {
+    public ApiRespDto<String> phoneUpd(CustomerPhoneUpdReqDto reqContentDto) {
         log.info("修改手机号入参数{}",reqContentDto);
-        R<ApiRespContentDto> result=coreFeign.customerPhoneUpdate(reqContentDto);
+		CustomerPhoneUpdDto reqDto = new CustomerPhoneUpdDto();
+		BeanUtils.copyProperties(reqContentDto,reqDto);
+        R<ApiRespContentDto> result=coreFeign.customerPhoneUpdate(reqDto);
         log.info("修改手机号调核心出参数{}",result);
         return ApiRespDto.success(ResponseDto.successResp(result.getData()));
     }

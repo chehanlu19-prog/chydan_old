@@ -1,22 +1,24 @@
 package com.sunyard.woopay.exchange.manager;
 
 import cn.hutool.json.JSONUtil;
+import com.kuye.chydan.common.core.constant.R;
+import com.kuye.chydan.service.core.api.feign.ChydanCoreFeign;
+import com.kuye.chydan.service.core.dto.req.CustomerLoginDto;
+import com.kuye.chydan.service.core.dto.req.DevcInfo;
+import com.kuye.chydan.service.core.dto.req.LoginInfo;
+import com.kuye.chydan.service.order.dto.req.CustOperateLogReqDto;
+import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.InvokeTypeEnum;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
+import com.sunyard.woopay.common.core.dto.NewApiRespDto;
+import com.sunyard.woopay.common.core.dto.NewResponseDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.ParamValidateUtils;
-import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.enums.ApiRespCode;
-import com.sunyard.woopay.credit.api.feign.IntoFeign;
-import com.sunyard.woopay.credit.dto.req.CustOperateLogReqDto;
 import com.sunyard.woopay.exchange.dto.core.customer.CustomerLoginReqDto;
 import com.sunyard.woopay.exchange.dto.core.customer.CustomerLoginResDto;
-import com.sunyard.woopay.service.core.api.feign.CoreFeign;
-import com.sunyard.woopay.service.core.dto.req.CustomerLoginDto;
-import com.sunyard.woopay.service.core.dto.req.DevcInfo;
-import com.sunyard.woopay.service.core.dto.req.LoginInfo;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -32,10 +34,10 @@ import org.springframework.stereotype.Service;
 public class CustomerLoginManager {
 
 	@Autowired(required = false)
-	private CoreFeign coreFeign;
+	private ChydanCoreFeign coreFeign;
 
 	@Autowired(required = false)
-	private IntoFeign intoFeign;
+	private ChydanOrderFeign chydanOrderFeign;
 
 
 	/**
@@ -77,12 +79,12 @@ public class CustomerLoginManager {
 			log.error("用户登录异常：{}", e.getMessage());
 			customerLoginResDto.setResult("F");
 			customerLoginResDto.setResultMsg(e.getMessage());
-			apiRespDto = ApiRespDto.fail(ApiRespCode.MISS_PARAM.getCode(), ApiRespCode.MISS_PARAM.getMsg(), null, e.getMessage(), null);
+			apiRespDto = ApiRespDto.fail(ApiRespCode.MISS_PARAM.getCode(), ApiRespCode.MISS_PARAM.getMsg());
 		}
 
 		apiRespDto.build(customerLoginResDto);
 
-		saveLog(reqDto, apiRespDto);
+//		saveLog(reqDto, apiRespDto);
 
 		return apiRespDto;
 	}
@@ -93,7 +95,7 @@ public class CustomerLoginManager {
 	 * @param dto
 	 * @param result
 	 */
-	public void saveLog(CustomerLoginReqDto dto, ApiRespDto result) {
+	public void saveLog(CustomerLoginReqDto dto, NewApiRespDto result) {
 		CustOperateLogReqDto reqDto = new CustOperateLogReqDto();
 		reqDto.setCustomerId(dto.getCustomerId() == null ? "0" : dto.getCustomerId());
 		reqDto.setOrderId(dto.getOutOrderId());
@@ -103,7 +105,8 @@ public class CustomerLoginManager {
 		reqDto.setReqInfo(JSONUtil.toJsonStr(dto));
 		reqDto.setRespInfo(JSONUtil.toJsonStr(result));
 		log.info("用户登录》》》记录客户操作流水：{}", JSONUtil.toJsonStr(reqDto));
-		intoFeign.custOperate(reqDto);
+		// TODO 没有地方记
+//		chydanOrderFeign.custOperate(reqDto);
 	}
 
 }

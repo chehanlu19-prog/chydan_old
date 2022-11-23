@@ -1,6 +1,9 @@
 package com.sunyard.woopay.service.channel.cpcn.manager;
 
 import cn.hutool.json.JSONUtil;
+import com.kuye.chydan.service.channel.dto.notify.AuthTypeItem;
+import com.kuye.chydan.service.channel.dto.request.*;
+import com.kuye.chydan.service.channel.dto.response.*;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.NumberUtils;
 import com.sunyard.woopay.common.core.util.R;
@@ -9,8 +12,6 @@ import com.sunyard.woopay.service.channel.cpcn.config.WoopayConfig;
 import com.sunyard.woopay.service.channel.cpcn.dto.InteractionDto;
 import com.sunyard.woopay.service.channel.cpcn.service.TxnSendService;
 import com.sunyard.woopay.service.channel.cpcn.tools.CpcnResultTool;
-import com.sunyard.woopay.service.channel.dto.request.*;
-import com.sunyard.woopay.service.channel.dto.response.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -53,6 +54,8 @@ public class OrderManager {
 	 * @return com.sunyard.woopay.common.core.util.R<com.sunyard.woopay.service.channel.dto.response.PayApiResDto>
 	 */
     public R<PayApiResDto> payApi(PayApiDto payApiDto) throws Exception {
+		// 对标题处理一下
+		payApiDto.setGoodsName(StringUtils.splitSpecialChar(payApiDto.getGoodsName()));
         // 2.创建交易请求对象
         Tx5011Request tx5011Request = new Tx5011Request();
         BeanUtils.copyProperties(payApiDto,tx5011Request);

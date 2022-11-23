@@ -17,14 +17,19 @@
 
 package com.sunyard.woopay.service.message.controller;
 
+import com.alibaba.fastjson.JSON;
+import com.kuye.chydan.service.message.dto.MessageNotifyReqDto;
+import com.kuye.chydan.service.message.dto.MessageNotifyRequestDto;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
-import com.sunyard.woopay.service.message.dto.MessageNotifyRequestDto;
-import com.sunyard.woopay.service.message.dto.MessageNotifyResponseDto;
 import com.sunyard.woopay.service.message.manager.MessageNotifyManager;
+import com.sunyard.woopay.service.message.manager.MessageSendCountManager;
+import com.sunyard.woopay.service.message.manager.MessageStatusManager;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -39,11 +44,18 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @AllArgsConstructor
+@Slf4j
 @RequestMapping("/message")
 @Api(value = "message", tags = "消息事件通知任务管理")
 public class MessageNotifyController {
 
     private final MessageNotifyManager messageNotifyManager;
+
+	@Autowired
+	private MessageStatusManager messageStatusManager;
+
+	@Autowired
+	private MessageSendCountManager messageFailManager;
 
     /**
      * 发布消息
@@ -57,5 +69,19 @@ public class MessageNotifyController {
     public R sendNotify(@RequestBody MessageNotifyRequestDto messageNotifyRequest) {
         return R.ok(messageNotifyManager.postMessage(messageNotifyRequest));
     }
+
+	@ApiOperation(value = "短信平台通知拆蛋⽅短信通知结果", notes = "短信平台通知拆蛋⽅短信通知结果")
+	@PostMapping("/status/notify/inner")
+	@Inner(value = false)
+	public R getMessageStatus(@RequestBody MessageNotifyReqDto reqDto) {
+		log.info("短信平台通知,同步结果：{}", JSON.toJSONString(reqDto));
+		return messageStatusManager.messageNotifyStatus(reqDto);
+	}
+
+	@PostMapping("/test")
+	@Inner(value = false)
+	public void test() {
+		messageFailManager.msgSendCount();
+	}
 
 }

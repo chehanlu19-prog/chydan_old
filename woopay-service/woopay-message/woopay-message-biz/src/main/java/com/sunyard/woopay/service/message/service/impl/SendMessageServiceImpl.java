@@ -5,18 +5,19 @@ import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.core.util.DateUtils;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
-import com.sunyard.woopay.service.message.constant.enums.NotifyResultEnum;
-import com.sunyard.woopay.service.message.constant.enums.RetryTypeEnum;
-import com.sunyard.woopay.service.message.constant.enums.RouteTypeEnum;
-import com.sunyard.woopay.service.message.constant.enums.TaskDealResultEnum;
 import com.sunyard.woopay.service.message.dto.MessageNotify;
 import com.sunyard.woopay.service.message.dto.MessageNotifyResult;
 import com.sunyard.woopay.service.message.entity.NotifyLog;
 import com.sunyard.woopay.service.message.entity.NotifyTask;
+import com.sunyard.woopay.service.message.enums.NotifyResultEnum;
+import com.sunyard.woopay.service.message.enums.RetryTypeEnum;
+import com.sunyard.woopay.service.message.enums.RouteTypeEnum;
+import com.sunyard.woopay.service.message.enums.TaskDealResultEnum;
 import com.sunyard.woopay.service.message.exception.MessageNotifyException;
 import com.sunyard.woopay.service.message.factory.ServiceComFactory;
 import com.sunyard.woopay.service.message.service.*;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -63,6 +64,13 @@ public class SendMessageServiceImpl implements SendMessageService {
 		recordLog(messageNotify, result);
 		// 根据通知消息结果更新任务状态
 		updateTaskStatus(messageNotify, result);
+		log.info("http请求result:{}",result);
+		log.info("http请求messageNotify:{}",messageNotify);
+		//若返回的不是成功，则不进行验签
+		if(!result.isResult()){
+			result.setReturnMessage(result.getReturnMessage());
+			return result;
+		}
 		//验签
 		boolean signResult = signRuleService.validateSign(messageNotify.getMessageEvent().getSignRule(),result.getReturnMessage());
 		if (!signResult) {
@@ -83,8 +91,13 @@ public class SendMessageServiceImpl implements SendMessageService {
 		}
 		//更新消息任务发送结果
 		if(result.isResult()){
-			notifyTask.setResult(TaskDealResultEnum.NOTIFY_SUCCESS.getCode());
-			notifyTask.setMsg(TaskDealResultEnum.NOTIFY_SUCCESS.getMsg());
+			if("sms".equals(messageNotify.getMessageEvent().getEventDescription())){
+				notifyTask.setResult(TaskDealResultEnum.EXECUTETING.getCode());
+				notifyTask.setMsg(TaskDealResultEnum.EXECUTETING.getMsg());
+			}else{
+				notifyTask.setResult(TaskDealResultEnum.NOTIFY_SUCCESS.getCode());
+				notifyTask.setMsg(TaskDealResultEnum.NOTIFY_SUCCESS.getMsg());
+			}
 		}else{
 			notifyTask.setResult(TaskDealResultEnum.NOTIFY_FAIL.getCode());
 			notifyTask.setMsg(TaskDealResultEnum.NOTIFY_FAIL.getMsg());
@@ -147,10 +160,12 @@ public class SendMessageServiceImpl implements SendMessageService {
 
     @Override
     public boolean failTask(NotifyTask task) {
-        task.setResult(TaskDealResultEnum.NOTIFY_FAIL.getCode());
-        task.setMsg("超出通知次数");
-		task.setUpdatedTime(LocalDateTime.now());
-        return notifyTaskService.updateById(task);
+		NotifyTask notifyTask = new NotifyTask();
+		BeanUtils.copyProperties(task,notifyTask);
+		notifyTask.setResult(TaskDealResultEnum.NOTIFY_FAIL.getCode());
+		notifyTask.setMsg("超出通知次数");
+		notifyTask.setUpdatedTime(LocalDateTime.now());
+        return notifyTaskService.updateById(notifyTask);
     }
 
 	/**

@@ -1,5 +1,6 @@
 package com.sunyard.woopay.service.message.service;
 
+
 import com.sunyard.woopay.service.message.dto.MessageNotify;
 import com.sunyard.woopay.service.message.dto.MessageNotifyResult;
 

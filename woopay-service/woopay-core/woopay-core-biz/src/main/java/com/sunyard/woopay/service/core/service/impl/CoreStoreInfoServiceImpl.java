@@ -27,6 +27,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
+import com.kuye.chydan.common.core.dto.v2.WoopayUser;
 import com.sunyard.woopay.admin.api.dto.SysDeptDto;
 import com.sunyard.woopay.admin.api.entity.SysDept;
 import com.sunyard.woopay.admin.api.feign.RemoteDeptService;
@@ -45,7 +46,6 @@ import com.sunyard.woopay.common.excel.vo.ErrorMessage;
 import com.sunyard.woopay.common.oss.OssProperties;
 import com.sunyard.woopay.common.oss.service.OssService;
 import com.sunyard.woopay.common.oss.service.OssTemplate;
-import com.sunyard.woopay.common.security.service.WoopayUser;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.CoreBizFile;
@@ -102,13 +102,13 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 	@Qualifier("snowflakeSequence")
 	private Sequence sequence;
 
-	@Autowired
+	@Autowired(required = false)
 	private CoreCodeBindInfoMapper coreCodeBindInfoMapper;
 
-	@Autowired
+	@Autowired(required = false)
 	private  CoreCodeInfoMapper coreCodeInfoMapper;
 
-	@Autowired
+	@Autowired(required = false)
 	private  CoreOrganInfoMapper coreOrganInfoMapper;
 
 	@Autowired
@@ -124,7 +124,7 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 
 	public final OssTemplate minioTemplate;
 
-	@Autowired
+	@Autowired(required = false)
 	private RemoteDeptService remoteDeptService;
 
 	@Override

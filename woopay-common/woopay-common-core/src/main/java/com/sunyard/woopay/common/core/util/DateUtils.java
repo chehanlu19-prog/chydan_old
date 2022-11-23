@@ -11,6 +11,9 @@ import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeFormatterBuilder;
+import java.time.format.DateTimeParseException;
+import java.time.temporal.ChronoField;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.GregorianCalendar;
@@ -71,6 +74,8 @@ public final class DateUtils {
      * 日期格式 'yyyyMMddHHmmss'.
      */
     public static final String STYLE_YYYYMMDDHHMMSS_24 = "yyyyMMddHHmmss";
+
+    public static final String STYLE_TRANS_TIME_NO_SEP = "yyyyMMddHHmmssSSS";
 
     /**
      * 日期格式 'MM'.
@@ -737,6 +742,34 @@ public final class DateUtils {
         }
         return flag;
     }
+
+
+	/**
+	 * Str转localDateTime
+	 * @param str
+	 * @param patten
+	 * @return
+	 */
+	public static LocalDateTime toLocalDateStr(String str, String patten) {
+
+		try {
+			if( STYLE_TRANS_TIME_NO_SEP.equals(patten)){
+				DateTimeFormatter formatter = new DateTimeFormatterBuilder().appendPattern("yyyyMMddHHmmss")
+						.appendValue(ChronoField.MILLI_OF_SECOND, 3).toFormatter();
+				return LocalDateTime.parse( str ,formatter);
+			}else if( STYLE_TRANS_TIME.equals(patten) ){
+				DateTimeFormatter formatter = new DateTimeFormatterBuilder().appendPattern("yyyy-MM-dd HH:mm:ss")
+						.appendValue(ChronoField.MILLI_OF_SECOND, 3).toFormatter();
+				return LocalDateTime.parse( str ,formatter);
+			}else {
+				return LocalDateTime.parse(str, DateTimeFormatter.ofPattern(patten));
+			}
+		}catch (DateTimeParseException ex){
+			return null;
+		}catch (RuntimeException ex){
+			return null;
+		}
+	}
 
 
 

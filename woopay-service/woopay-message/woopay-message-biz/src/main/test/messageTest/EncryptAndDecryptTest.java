@@ -1,6 +1,6 @@
 package messageTest;
 
-import com.sunyard.woopay.service.message.constant.enums.EncryptTypeEnum;
+import com.sunyard.woopay.service.message.enums.EncryptTypeEnum;
 import com.sunyard.woopay.service.message.exception.MessageNotifyException;
 import com.sunyard.woopay.service.message.util.AesUtil;
 import com.sunyard.woopay.service.message.util.Base64Util;

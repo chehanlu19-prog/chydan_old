@@ -3,17 +3,17 @@ package com.sunyard.woopay.service.recon.manager;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.kuye.chydan.common.core.dto.v2.WoopayUser;
+import com.kuye.chydan.service.recon.dto.DownloadBillReqDto;
+import com.kuye.chydan.service.recon.dto.DownloadBillRespDto;
 import com.sunyard.woopay.common.core.constant.enums.OrganTypeEnum;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
-import com.sunyard.woopay.common.security.service.WoopayUser;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.data.dto.req.*;
 import com.sunyard.woopay.data.dto.resp.*;
 import com.sunyard.woopay.data.entity.*;
 import com.sunyard.woopay.data.mapper.*;
-import com.sunyard.woopay.service.recon.dto.DownloadBillReqDto;
-import com.sunyard.woopay.service.recon.dto.DownloadBillRespDto;
 import com.sunyard.woopay.service.recon.exception.BoaException;
 import com.sunyard.woopay.service.recon.service.*;
 import lombok.extern.slf4j.Slf4j;
@@ -316,7 +316,7 @@ public class FrontManagerReconManager {
 		}
 		String url = reconFileService.getFileUrl(fileBucket,reOrganBillFileLog.getBillFileName(),expireTime, Calendar.SECOND);
 		DownloadBillRespDto respDto = new DownloadBillRespDto();
-		respDto.setFileDownload(url);
+		respDto.setBillDownloadUrl(url);
 		return R.ok(respDto);
 	}
 

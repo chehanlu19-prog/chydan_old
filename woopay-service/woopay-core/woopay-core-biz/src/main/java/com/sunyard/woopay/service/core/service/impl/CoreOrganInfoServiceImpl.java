@@ -21,13 +21,14 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
+import com.kuye.chydan.common.core.dto.v2.WoopayUser;
 import com.sunyard.woopay.common.core.constant.enums.BlngSrcTpEnum;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.constant.enums.OrganTypeEnum;
+import com.sunyard.woopay.common.core.constant.enums.UserTypeEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.data.resolver.ParamResolver;
-import com.sunyard.woopay.common.security.service.WoopayUser;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
@@ -139,15 +140,8 @@ public class CoreOrganInfoServiceImpl extends ServiceImpl<CoreOrganInfoMapper, C
 			queryWrapper.eq("organ_id", SecurityUtils.getUser().getOrganId());
 		}
 		queryWrapper.eq("DELETED_FLAG", DeletedFlagEnum.DEFAULT.getCode());
-		if (!type.equals("")) {
-			queryWrapper.eq(type != null, "type", type);
-			return baseMapper.selectList(queryWrapper);
-
-		} else {
-			return baseMapper.selectList(null);
-		}
-
-
+		queryWrapper.eq(StringUtils.isNotEmpty(type),"type", type);
+		return baseMapper.selectList(queryWrapper);
 	}
 
 	@Override
@@ -165,7 +159,9 @@ public class CoreOrganInfoServiceImpl extends ServiceImpl<CoreOrganInfoMapper, C
 	@Override
 	public CoreOrganInfo queryOrgInfo(CoreOrganInfo coreOrganInfo) {
 		QueryWrapper<CoreOrganInfo> queryWrapper = new QueryWrapper<>();
-		queryWrapper.eq("ORGAN_ID", coreOrganInfo.getOrganId());
+		if(!"P".equals(coreOrganInfo.getType())){
+			queryWrapper.eq("ORGAN_ID", coreOrganInfo.getOrganId());
+		}
 		queryWrapper.eq("TYPE", coreOrganInfo.getType());
 		queryWrapper.eq("DELETED_FLAG", DeletedFlagEnum.DEFAULT.getCode());
 		return baseMapper.selectOne(queryWrapper);
