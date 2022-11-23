@@ -42,7 +42,7 @@ public class RefundOrderManager {
 	 * @param reqDto
 	 * @return
 	 */
-	public ApiRespDto<RefundOrderRespDto> refundOrder(NewApiReqDto<RefundOrderReqDto> reqDto){
+	public ApiRespDto<RefundOrderRespDto> refundOrder(ApiReqDto<RefundOrderReqDto> reqDto){
 		reqDto.validateParam();
 		RefundOrderReqDto refundApplyReqDto = reqDto.getContent();
 		InvokeRefundReqDto invokeRefundReqDto = new InvokeRefundReqDto();
