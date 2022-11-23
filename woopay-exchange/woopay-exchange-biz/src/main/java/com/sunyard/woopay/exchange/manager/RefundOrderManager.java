@@ -43,7 +43,7 @@ public class RefundOrderManager {
 	 * @return
 	 */
 	public ApiRespDto<RefundOrderRespDto> refundOrder(ApiReqDto<RefundOrderReqDto> reqDto){
-		reqDto.validateParam();
+		//reqDto.validateParam();
 		RefundOrderReqDto refundApplyReqDto = reqDto.getContent();
 		InvokeRefundReqDto invokeRefundReqDto = new InvokeRefundReqDto();
 		BeanUtil.copyProperties(refundApplyReqDto,invokeRefundReqDto);
