@@ -80,14 +80,17 @@ public class SendMessageByEmailImpl implements SendMessageByRouteService {
 					MailUtils.sendHtml(subject,emailContent,sendUsers);
 				}else if("EventId_00052".equals(messageNotify.getMessageEvent().getEventId())){
 					//发送商城订单到店员
+					//取订单文件
 					if( StringUtils.isEmpty(messageNotify.getNotifyTask().getMetaData())){
 						log.error("事件:{}发送订单,订单明细文件为空!",messageNotify.getMessageEvent().getEventId());
 						throw new MessageNotifyException(BizExceptionEnum.ATTACH_NOT_EXIST.getCode(),BizExceptionEnum.ATTACH_NOT_EXIST.getMsg());
 					}
 					//TODO 没有检查文件是否存在的方法
+					//从OSS上下载文件
 					File tmpFile = ossService.download(messageNotify.getNotifyTask().getMetaData(),attachFilePath) ;
 					Map<String ,File > attachFiles = new HashMap<>();
 					attachFiles.put(tmpFile.getName(),tmpFile);
+					//带附件发送
 					MailUtils.sendHtml(subject,emailContent,null,attachFiles,null,null,sendUsers);
 				}else{
 					MailUtils.sendText(subject,emailContent,sendUsers);
