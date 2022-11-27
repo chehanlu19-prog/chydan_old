@@ -12,6 +12,7 @@ import com.sunyard.woopay.common.core.util.enums.EnumAware;
 public enum BizExceptionEnum implements EnumAware {
 
 	MESSAGEEVENT_NO_ERROR("no_messageEvent","消息事件未配置"),
+	ATTACH_NOT_EXIST("ATTACH_NOT_EXIST","附件不存在"),
 
 	;
 

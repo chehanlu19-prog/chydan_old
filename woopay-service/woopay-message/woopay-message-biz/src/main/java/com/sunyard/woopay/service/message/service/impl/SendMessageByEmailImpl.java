@@ -1,16 +1,29 @@
 package com.sunyard.woopay.service.message.service.impl;
 
+import cn.hutool.core.io.FileUtil;
+import cn.hutool.core.map.MapUtil;
+import com.sunyard.woopay.common.core.exception.BizException;
 import com.sunyard.woopay.common.core.util.JsonUtil;
 import com.sunyard.woopay.common.core.util.StringUtils;
+import com.sunyard.woopay.common.oss.service.OssService;
 import com.sunyard.woopay.service.message.dto.EmailUserDto;
 import com.sunyard.woopay.service.message.dto.MessageNotify;
 import com.sunyard.woopay.service.message.dto.MessageNotifyResult;
+import com.sunyard.woopay.service.message.enums.BizExceptionEnum;
+import com.sunyard.woopay.service.message.exception.MessageNotifyException;
 import com.sunyard.woopay.service.message.service.SendMessageByRouteService;
 import com.sunyard.woopay.service.message.service.SendMessageService;
 import com.sunyard.woopay.service.message.util.MailUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+
+import javax.annotation.Resource;
+import java.io.File;
+import java.io.InputStream;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * @author wd
@@ -23,8 +36,13 @@ import org.springframework.stereotype.Service;
 @Service("SendMessageByRouteServiceEMAIL")
 public class SendMessageByEmailImpl implements SendMessageByRouteService {
 
-	@Autowired
+	@Resource
 	private SendMessageService sendMessageService;
+	@Resource
+	private OssService ossService;
+
+	@Value("${email.attachFilePath}")
+	private String attachFilePath;
 
 	@Override
 	public MessageNotifyResult sendMessageByRoute(MessageNotify messageNotify) {
@@ -60,6 +78,17 @@ public class SendMessageByEmailImpl implements SendMessageByRouteService {
 				messageNotify.getNotifyTask().setDestination(JsonUtil.beanToJsonAsStr(sendUsers));
 				if("EventId_00037".equals(messageNotify.getMessageEvent().getEventId())){
 					MailUtils.sendHtml(subject,emailContent,sendUsers);
+				}else if("EventId_00052".equals(messageNotify.getMessageEvent().getEventId())){
+					//发送商城订单到店员
+					if( StringUtils.isEmpty(messageNotify.getNotifyTask().getMetaData())){
+						log.error("事件:{}发送订单,订单明细文件为空!",messageNotify.getMessageEvent().getEventId());
+						throw new MessageNotifyException(BizExceptionEnum.ATTACH_NOT_EXIST.getCode(),BizExceptionEnum.ATTACH_NOT_EXIST.getMsg());
+					}
+					//TODO 没有检查文件是否存在的方法
+					File tmpFile = ossService.download(messageNotify.getNotifyTask().getMetaData(),attachFilePath) ;
+					Map<String ,File > attachFiles = new HashMap<>();
+					attachFiles.put(tmpFile.getName(),tmpFile);
+					MailUtils.sendHtml(subject,emailContent,null,attachFiles,null,null,sendUsers);
 				}else{
 					MailUtils.sendText(subject,emailContent,sendUsers);
 				}
