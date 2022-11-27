@@ -3,7 +3,11 @@ package com.sunyard.woopay.exchange.manager;
 import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
+import com.kuye.chydan.common.core.constant.R;
 import com.kuye.chydan.common.core.dto.v2.SingleResponse;
+import com.kuye.chydan.service.core.api.feign.ChydanCoreFeign;
+import com.kuye.chydan.service.core.dto.req.OrganInfoQueryDto;
+import com.kuye.chydan.service.core.dto.resp.CoreOrganInfoResDto;
 import com.kuye.chydan.service.order.dto.common.GoodInfoList;
 import com.kuye.chydan.service.order.dto.req.orderbizinfo.*;
 import com.kuye.chydan.service.order.dto.resp.orderbizinfo.OrderInfoRes;
@@ -43,6 +47,8 @@ import java.util.List;
 @Service
 public class CreateOrderManager {
 
+	@Autowired
+	ChydanCoreFeign coreFeign;
 	/**
 	 * 收银台地址
 	 */
@@ -270,6 +276,18 @@ public class CreateOrderManager {
 		merchantInfo.setReturnUrl(orderReqDto.getReturnUrl());
 		merchantInfo.setCancelUrl(orderReqDto.getQuitUrl());
 		merchantInfo.setNotifyUrl(orderReqDto.getNotifyUrl());
+
+		//2022.11.23 线上订单查询商户的appId
+		try {
+			R<CoreOrganInfoResDto> resDtoR = coreFeign.queryOrgInfoByCondition(OrganInfoQueryDto.build("M", orderReqDto.getOrderInfo().getMerchantId()));
+			if (resDtoR.isSuccess() && resDtoR.getData() != null) {
+				// level字段暂时存放appId
+				merchantInfo.setAppId(resDtoR.getData().getLevel());
+			}
+		} catch (Exception e) {
+			log.info("获取商户：{}的信息失败。:{}", orderReqDto.getOrderInfo().getMerchantId(), e.getMessage());
+		}
+
 
 		createOrderReq.setOrderInfo(orderInfo);
 		createOrderReq.setMerchantInfo(merchantInfo);

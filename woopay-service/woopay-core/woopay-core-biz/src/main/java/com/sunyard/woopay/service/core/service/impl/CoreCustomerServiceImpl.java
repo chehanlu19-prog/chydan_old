@@ -10,6 +10,7 @@ import com.kuye.chydan.service.core.dto.req.CustomerPhoneUpdDto;
 import com.kuye.chydan.service.core.dto.resp.CreditQuotaQueryRespDto;
 import com.kuye.chydan.service.order.dto.req.CustOperateLogReqDto;
 import com.kuye.chydan.service.order.dto.req.QuotaQueryReq;
+import com.kuye.chydan.service.order.dto.req.orderbizinfo.OrderLinkCustomerReq;
 import com.kuye.chydan.service.order.dto.resp.UserQuotaResp;
 import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
 import com.kuye.chydan.service.order.feign.ChydanQuotaFeign;
@@ -236,6 +237,7 @@ public class CoreCustomerServiceImpl implements CustomerService {
                 }
 //                chydanOrderFeign.changeToFullPay()
                 return ApiRespDto.success(ResponseDto.successResp(apiRespContentDto));
+
             }
         }else { //TODO 2022-08-22 customerInf更换为 coreCustomerInf
             if ("00".equals(coreCustomerInf.getRealNameStatus())) {
@@ -257,6 +259,11 @@ public class CoreCustomerServiceImpl implements CustomerService {
                         apiRespContentDto.setResult("S");
                         log.info("认证成功，三要素信息{}，客户信息{}",infoDto,coreCustomerInf);
 						customerOperateManager.custOperate(writeLog(coreCustomerInf,InvokeTypeEnum.REAL_NAME_AUTH.getCode(),"01",JSONObject.toJSONString(authDto),apiRespContentDto));
+						if(StringUtils.isNotEmpty(authDto.getOrderId())){
+							//存在订单号则 更新订单用户信息
+							SingleResponse r =chydanOrderFeign.customerOrder(new OrderLinkCustomerReq(authDto.getOrderId(),authDto.getCustomerId(),infoDto.getName(),infoDto.getPhoneNumber()),SecurityConstants.FROM_IN);
+							log.info("实名通过后，调用订单绑定用户接口返回结果:[{}]", JSONUtil.toJsonStr(r));
+						}
                         return ApiRespDto.success(ResponseDto.successResp(apiRespContentDto));
                     }else {
                         writeLog(coreCustomerInf,InvokeTypeEnum.REAL_NAME_AUTH.getCode(),"01",JSONObject.toJSONString(authDto),apiRespContentDto);
