@@ -374,11 +374,22 @@ public class CoreInnerInvokeManager {
 					serviceFeeWq.eq("type","01");
 					serviceFeeWq.eq("status", "00");
 					serviceFeeWq.eq("deleted_flag", DeletedFlagEnum.DEFAULT.getCode());
-					CalcCostRule calcCostRule = calcCostRuleMapper.selectOne(serviceFeeWq);
-					if(null == calcCostRule){
-						log.info("商户未配置服务费费率");
+					List<CalcCostRule> mchCalcCostRule = calcCostRuleMapper.selectList(serviceFeeWq);
+					if(!mchCalcCostRule.isEmpty()){
+						if(mchCalcCostRule.size()>1){
+							for(CalcCostRule calcCostRule:mchCalcCostRule){
+								if("01".equals(calcCostRule.getCategory())){
+									respDto.setServiceFee(calcCostRule.getFormula().substring(4));//服务费费率
+									respDto.setRakeBackFee("0");//返佣费率
+								}
+							}
+						}else{
+							respDto.setServiceFee(mchCalcCostRule.get(0).getFormula().substring(4));//服务费费率
+							respDto.setRakeBackFee("0");//返佣费率
+						}
 					}else{
-						respDto.setServiceFee(calcCostRule.getFormula().substring(4));//服务费费率
+						log.info("商户未配置服务费费率");
+						respDto.setServiceFee("0");//服务费费率
 						respDto.setRakeBackFee("0");//返佣费率
 					}
 				}
