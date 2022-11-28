@@ -44,7 +44,7 @@ public class CoreCustomerInfServiceImpl extends ServiceImpl<CoreCustomerInfMappe
 				.eq(coreCustomerInf.getCustomerStatus()!=null,"customer_status",coreCustomerInf.getCustomerStatus())
 				.eq(coreCustomerInf.getRealNameStatus()!=null,"real_name_status",coreCustomerInf.getRealNameStatus())
 				.eq(coreCustomerInf.getFaceRecognition()!=null,"face_recognition",coreCustomerInf.getFaceRecognition())
-				.orderByDesc("UPDATED_TIME","CREATED_TIME","customer_id");
+				.orderByDesc("CREATED_TIME","UPDATED_TIME","customer_id");
 		return baseMapper.selectPage(page,queryWrapper);
 	}
 
