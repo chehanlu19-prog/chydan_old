@@ -41,7 +41,7 @@ public interface AcctInfoMainService {
      */
     Boolean insert(AcctInfoMain acctInfoMain);
 
-	Page<AcctInfoMainDto> pageInfo(Page page, AcctInfoMainBookDto acctInfoMain);
+    com.kuye.chydan.common.core.constant.Page<AcctInfoMainDto> pageInfo(Page page, AcctInfoMainBookDto acctInfoMain);
 
 	Page<AcctInfoMainBookDto> pageInfoMorF(Page page, AcctInfoMainBookDto acctInfoMain) throws Exception;
 
