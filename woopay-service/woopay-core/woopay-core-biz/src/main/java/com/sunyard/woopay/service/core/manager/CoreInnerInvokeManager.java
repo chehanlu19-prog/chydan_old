@@ -342,24 +342,26 @@ public class CoreInnerInvokeManager {
 	public List<AppliedMchInfoRespDto> queryApplyMchInfo(AppliedMchInfoReqDto reqDto) {
 		List<AppliedMchInfoRespDto> respDtoList = new ArrayList<>();
 		QueryWrapper qw = new QueryWrapper();
-		qw.eq("apply_type","05");
-		qw.eq("apply_status","S");
-		qw.eq("deleted_flag",'0');
-		qw.eq("blng_src_tp",reqDto.getUserType());
-		qw.le("updated_time",reqDto.getQueryDate());
-		List<AcctLogApply> acctLogApplyList = acctLogApplyMapper.selectList(qw);
-		if(null == acctLogApplyList || acctLogApplyList.isEmpty()){
+		qw.eq("type",reqDto.getUserType());
+		qw.eq("status","00");
+		qw.eq("acct_status","06");
+		List<CoreOrganInfo> coreOrganInfoList = coreOrganInfoService.list(qw);
+		if(null == coreOrganInfoList || coreOrganInfoList.isEmpty()){
 			return null;
 		}
-		for(AcctLogApply list:acctLogApplyList){
+		for(CoreOrganInfo list:coreOrganInfoList){
+			if(list.getUpdatedTime().format(DateTimeFormatter.ofPattern("yyyyMMdd")).compareTo(reqDto.getQueryDate())<0
+			&& "01".equals(list.getStatus())){
+				continue;
+			}
 			AppliedMchInfoRespDto respDto = new AppliedMchInfoRespDto();
-			respDto.setUserId(list.getBlngSrcId());
-			respDto.setUserName(list.getBlngSrcName());
-			if("M".equals(list.getBlngSrcTp())){
+			respDto.setUserId(list.getOrganId());
+			respDto.setUserName(list.getName());
+			if("M".equals(list.getType())){
 				//查询商户主体名称
 				CoreOrganQueryDto coreOrganQueryDto =new CoreOrganQueryDto();
-				coreOrganQueryDto.setUserId(list.getBlngSrcId());
-				coreOrganQueryDto.setUserType(list.getBlngSrcTp());
+				coreOrganQueryDto.setUserId(list.getOrganId());
+				coreOrganQueryDto.setUserType(list.getType());
 				R organInfo = queryOrganInfo(coreOrganQueryDto);
 				if (organInfo.isFail() || null == organInfo.getData()) {
 					return null;
@@ -370,7 +372,7 @@ public class CoreInnerInvokeManager {
 					//查询费率
 					QueryWrapper serviceFeeWq = new QueryWrapper();
 					serviceFeeWq.eq("blng_src_type","M");
-					serviceFeeWq.eq("blng_src_id",list.getBlngSrcId());
+					serviceFeeWq.eq("blng_src_id",list.getOrganId());
 					serviceFeeWq.eq("type","01");
 					serviceFeeWq.eq("status", "00");
 					serviceFeeWq.eq("deleted_flag", DeletedFlagEnum.DEFAULT.getCode());
