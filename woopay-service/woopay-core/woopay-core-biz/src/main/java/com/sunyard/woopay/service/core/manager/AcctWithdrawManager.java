@@ -303,6 +303,7 @@ public class AcctWithdrawManager {
         condition.setBookType(orderLogFund.getBookType());
         condition.setTransType("0");//划转类型 可用转冻结
         condition.setTransAmt(orderLogFund.getActionAmt().toString());
+        condition.setTradeNo(orderLogFund.getOrderId());
         return condition;
     }
 }
