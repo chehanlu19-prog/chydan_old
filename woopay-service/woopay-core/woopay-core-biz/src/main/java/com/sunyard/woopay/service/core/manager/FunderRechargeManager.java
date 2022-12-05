@@ -23,6 +23,7 @@ import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.builder.OrderLogFundBuilder;
 import com.sunyard.woopay.data.entity.CapitalLogGallery;
 import com.sunyard.woopay.data.entity.OrderLogFund;
+import com.sunyard.woopay.service.core.config.CpcnConfig;
 import com.sunyard.woopay.service.core.dto.CapitallogCreateReqDtoBuilder;
 import com.sunyard.woopay.service.core.service.OrderLogFundService;
 import com.sunyard.woopay.service.core.service.impl.AsynWithdrawService;
@@ -62,7 +63,8 @@ public class FunderRechargeManager {
     private Sequence sequence;
 
     @Autowired
-    private AsynWithdrawService asynWithdrawService;
+    private CpcnConfig cpcnConfig;
+
 
     public SingleResponse<FunderRechargeRespContent> funderRechanrge(AcctFundRechargeDto reqDto){
         log.info("资方提现入参:{}",reqDto);
@@ -128,6 +130,7 @@ public class FunderRechargeManager {
             return Rresult.failed(OrderPayDealError.GALLERY_ORDER_RECORD_FAIL.getCode(), OrderPayDealError.GALLERY_ORDER_RECORD_FAIL.getMsg());        }
         // 组装通道报文
         RechargeDto rechargeDto = packRechargeDto(r2.getData(), orderLogGallery, reqContentDto);
+        rechargeDto.setNoticeURL(cpcnConfig.getNoticeUrl());
         com.kuye.chydan.common.core.constant.R<RechargeResDto> r3 = cpcnServiceFeign.recharge(rechargeDto,SecurityConstants.FROM_IN);
         if (r3.isFail() || r3.getData() == null || StringUtils.isEmpty(r3.getData().getEBankPayURL())) {
             String message="";

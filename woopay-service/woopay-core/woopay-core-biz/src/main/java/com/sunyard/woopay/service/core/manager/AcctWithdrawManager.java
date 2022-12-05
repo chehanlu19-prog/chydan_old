@@ -24,6 +24,7 @@ import com.sunyard.woopay.data.builder.OrderLogFundBuilder;
 import com.sunyard.woopay.data.entity.BankAcctBindInfo;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.data.entity.OrderLogFund;
+import com.sunyard.woopay.service.core.config.CpcnConfig;
 import com.sunyard.woopay.service.core.dto.req.WithdrawReqDto;
 import com.sunyard.woopay.service.core.service.BankAcctBindInfoService;
 import com.sunyard.woopay.service.core.service.OrderLogFundService;
@@ -61,6 +62,9 @@ public class AcctWithdrawManager {
 
     @Autowired
     private OrderLogFundService orderLogFundService;
+
+    @Autowired
+    private CpcnConfig cpcnConfig;
 
     @Autowired
     @Qualifier("snowflakeSequence")
@@ -303,6 +307,7 @@ public class AcctWithdrawManager {
         condition.setBookType(orderLogFund.getBookType());
         condition.setTransType("0");//划转类型 可用转冻结
         condition.setTransAmt(orderLogFund.getActionAmt().toString());
+        condition.setTradeNo(orderLogFund.getOrderId());
         return condition;
     }
 }

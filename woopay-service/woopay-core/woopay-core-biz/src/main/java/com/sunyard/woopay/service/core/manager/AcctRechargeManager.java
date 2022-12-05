@@ -26,6 +26,7 @@ import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.builder.OrderLogFundBuilder;
 import com.sunyard.woopay.data.entity.CapitalLogGallery;
 import com.sunyard.woopay.data.entity.OrderLogFund;
+import com.sunyard.woopay.service.core.config.CpcnConfig;
 import com.sunyard.woopay.service.core.dto.CapitallogCreateReqDtoBuilder;
 import com.sunyard.woopay.service.core.dto.req.AcctRechargeReqContent;
 import com.sunyard.woopay.service.core.dto.resp.OrderPayRechargeRespContent;
@@ -65,6 +66,9 @@ public class AcctRechargeManager {
 
     @Autowired
     private OrderLogFundService orderLogFundService;
+
+    @Autowired
+    private CpcnConfig cpcnConfig;
 
     /**
      * 处理充值业务
@@ -106,6 +110,7 @@ public class AcctRechargeManager {
         }
         // 组装通道报文
         RechargeDto rechargeDto = packRechargeDto(r2.getData(), orderLogGallery, reqDto);
+        rechargeDto.setNoticeURL(cpcnConfig.getNoticeUrl());
         com.kuye.chydan.common.core.constant.R<RechargeResDto> r3 = cpcnServiceFeign.recharge(rechargeDto,SecurityConstants.FROM_IN);
         if (r3.isFail() || r3.getData() == null || StringUtils.isEmpty(r3.getData().getEBankPayURL())) {
 //            throw new BusinessProcessFailException(OrderPayDealError.GALLERY_ORDER_FAIL.getCode(), r3.getMsg());

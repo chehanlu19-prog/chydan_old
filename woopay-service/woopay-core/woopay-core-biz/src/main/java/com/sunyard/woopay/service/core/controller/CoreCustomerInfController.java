@@ -20,6 +20,7 @@ package com.sunyard.woopay.service.core.controller;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
+import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.data.entity.CoreCustomerInf;
 import com.sunyard.woopay.service.core.service.CoreCustomerInfService;
 import io.swagger.annotations.Api;

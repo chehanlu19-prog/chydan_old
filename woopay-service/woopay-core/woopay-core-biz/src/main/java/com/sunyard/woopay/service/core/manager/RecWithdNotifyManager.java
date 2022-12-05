@@ -318,6 +318,7 @@ public class RecWithdNotifyManager {
         condition.setBookType(orderLogFundPo.getBookType());
         condition.setTransType("1");//划转类型 冻结转可用
         condition.setTransAmt(orderLogFundPo.getActionAmt().toString());
+		condition.setTradeNo(orderLogFundPo.getTradeNo());
         return condition;
     }
 }
