@@ -343,15 +343,16 @@ public class CoreInnerInvokeManager {
 		List<AppliedMchInfoRespDto> respDtoList = new ArrayList<>();
 		QueryWrapper qw = new QueryWrapper();
 		qw.eq("type",reqDto.getUserType());
-		qw.eq("status","00");
+//		qw.eq("status","00");
 		qw.eq("acct_status","06");
+		qw.le("DATE_FORMAT(created_time, '%Y%m%d')",reqDto.getQueryDate());
 		List<CoreOrganInfo> coreOrganInfoList = coreOrganInfoService.list(qw);
 		if(null == coreOrganInfoList || coreOrganInfoList.isEmpty()){
 			return null;
 		}
 		for(CoreOrganInfo list:coreOrganInfoList){
 			if(list.getUpdatedTime().format(DateTimeFormatter.ofPattern("yyyyMMdd")).compareTo(reqDto.getQueryDate())<0
-			&& "01".equals(list.getStatus())){
+			&& "02".equals(list.getStatus())){
 				continue;
 			}
 			AppliedMchInfoRespDto respDto = new AppliedMchInfoRespDto();
