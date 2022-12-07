@@ -7,10 +7,10 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum CalcTypeEnum {
 
-	PLAT_FEE("00", "平台服务费"),
-	REFUND_FEE("01", "退款备付金"),
-	GALLERY_FEE("02", "通道手续费"),
-	WITHDRAWAL_FEE("03", "提现手续费");
+	PLAT_FEE("01", "平台服务费"),
+	REFUND_FEE("02", "退款备付金"),
+	GALLERY_FEE("03", "通道手续费"),
+	WITHDRAWAL_FEE("04", "提现手续费");
 
 	private String code;
 
