@@ -183,4 +183,9 @@ public class OrderLogFundServiceImpl extends ServiceImpl<OrderLogFundMapper, Ord
     public R<Boolean> updateFundLog(OrderLogFund orderLogFund) {
         return R.ok(SqlHelper.retBool(baseMapper.updateById(orderLogFund)));
     }
+
+    @Override
+    public OrderLogFundPo queryByTradeNo(String tradeNo) {
+        return baseMapper.queryByTradeNo(tradeNo);
+    }
 }
