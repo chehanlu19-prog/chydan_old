@@ -7,13 +7,13 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.kuye.chydan.service.core.dto.req.*;
 import com.kuye.chydan.service.core.dto.resp.*;
+import com.sunyard.woopay.common.core.constant.enums.CalcStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.CalcTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
-import com.sunyard.woopay.common.core.dto.ApiRespDto;
-import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.*;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
-import com.sunyard.woopay.data.entity.*;
 import com.sunyard.woopay.data.entity.CorePayMethInfo;
+import com.sunyard.woopay.data.entity.*;
 import com.sunyard.woopay.data.mapper.*;
 import com.sunyard.woopay.data.po.CustNameResultDto;
 import com.sunyard.woopay.data.po.OrgNameResultDto;
@@ -23,14 +23,7 @@ import com.sunyard.woopay.service.core.entity.ConsigneePo;
 import com.sunyard.woopay.service.core.entity.RetailerBussPo;
 import com.sunyard.woopay.service.core.entity.RetailerCertPo;
 import com.sunyard.woopay.service.core.enums.CoreBizError;
-import com.sunyard.woopay.service.core.service.CoreAcqRouteService;
-import com.sunyard.woopay.service.core.service.CoreCodeBindInfoService;
-import com.sunyard.woopay.service.core.service.CoreCodeInfoService;
-import com.sunyard.woopay.service.core.service.CoreCustomerInfService;
-import com.sunyard.woopay.service.core.service.CoreOrganBizConfService;
-import com.sunyard.woopay.service.core.service.CoreOrganInfoService;
-import com.sunyard.woopay.service.core.service.CoreStoreInfoService;
-import com.sunyard.woopay.service.core.service.CustomerService;
+import com.sunyard.woopay.service.core.service.*;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -343,15 +336,15 @@ public class CoreInnerInvokeManager {
 		List<AppliedMchInfoRespDto> respDtoList = new ArrayList<>();
 		QueryWrapper qw = new QueryWrapper();
 		qw.eq("type",reqDto.getUserType());
-		qw.eq("status","00");
 		qw.eq("acct_status","06");
+		qw.le("DATE_FORMAT(created_time, '%Y%m%d')",reqDto.getQueryDate());
 		List<CoreOrganInfo> coreOrganInfoList = coreOrganInfoService.list(qw);
 		if(null == coreOrganInfoList || coreOrganInfoList.isEmpty()){
 			return null;
 		}
 		for(CoreOrganInfo list:coreOrganInfoList){
 			if(list.getUpdatedTime().format(DateTimeFormatter.ofPattern("yyyyMMdd")).compareTo(reqDto.getQueryDate())<0
-			&& "01".equals(list.getStatus())){
+			&& "02".equals(list.getStatus())){
 				continue;
 			}
 			AppliedMchInfoRespDto respDto = new AppliedMchInfoRespDto();
@@ -373,21 +366,20 @@ public class CoreInnerInvokeManager {
 					QueryWrapper serviceFeeWq = new QueryWrapper();
 					serviceFeeWq.eq("blng_src_type","M");
 					serviceFeeWq.eq("blng_src_id",list.getOrganId());
-					serviceFeeWq.eq("type","01");
+					serviceFeeWq.eq("type", CalcTypeEnum.PLAT_FEE.getCode());
 					serviceFeeWq.eq("status", "00");
 					serviceFeeWq.eq("deleted_flag", DeletedFlagEnum.DEFAULT.getCode());
 					List<CalcCostRule> mchCalcCostRule = calcCostRuleMapper.selectList(serviceFeeWq);
 					if(!mchCalcCostRule.isEmpty()){
+						respDto.setServiceFee(mchCalcCostRule.get(0).getFormula().substring(4));//服务费费率
+						respDto.setRakeBackFee("0");//返佣费率
 						if(mchCalcCostRule.size()>1){
 							for(CalcCostRule calcCostRule:mchCalcCostRule){
-								if("01".equals(calcCostRule.getCategory())){
+								if(CalcStatusEnum.STATIC_CODE.getCode().equals(calcCostRule.getCategory())){
 									respDto.setServiceFee(calcCostRule.getFormula().substring(4));//服务费费率
 									respDto.setRakeBackFee("0");//返佣费率
 								}
 							}
-						}else{
-							respDto.setServiceFee(mchCalcCostRule.get(0).getFormula().substring(4));//服务费费率
-							respDto.setRakeBackFee("0");//返佣费率
 						}
 					}else{
 						log.info("商户未配置服务费费率");
