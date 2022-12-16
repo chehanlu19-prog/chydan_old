@@ -156,7 +156,7 @@ public class PayingQueryManager {
 	 * @param dto
 	 * @return
 	 */
-	public NewApiRespDto<QueryByAppRespDto> queryOrderByMch(QueryPayOrderReqDto dto) {
+	public NewApiRespDto<QueryByMchRespDto> queryOrderByMch(QueryPayOrderReqDto dto) {
 		try {
 			//入参转化
 			QueryByAppReq queryByAppReq = BeanUtils.copyProperties(dto, QueryByAppReq.class);
@@ -186,6 +186,9 @@ public class PayingQueryManager {
 			return null;
 		}
 		QueryByMchRespDto reqDto = new QueryByMchRespDto();
+		reqDto.setOrderId(queryByAppRespDto.getOrderId());
+		reqDto.setOutOrderId(queryByAppRespDto.getOutOrderId());
+		reqDto.setOrderStatus(queryByAppRespDto.getOrderStatus());
 		//组装客户信息
 		CustomerNoticeDto customerNoticeDto = new CustomerNoticeDto();
 		customerNoticeDto.setCustomerId(queryByAppRespDto.getCustomerInfo().getCustomerId());
