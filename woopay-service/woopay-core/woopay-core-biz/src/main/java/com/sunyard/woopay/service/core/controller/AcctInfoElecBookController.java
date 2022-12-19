@@ -30,6 +30,7 @@ import com.sunyard.woopay.common.log.annotation.SysLog;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -134,17 +135,22 @@ public class AcctInfoElecBookController {
     }
 
 
-//	/**
-//	 * 电子账簿开通
-//	 * @param elecBookCreateReqDto
-//	 * @return
-//	 */
-//	@ApiOperation(value = "电子账簿开通", notes = "电子账簿开通")
-//	@PostMapping("/openBook")
-//	@PreAuthorize("@pms.hasPermission('account_acctinfoelecbook_open')")
-//	@SysLog("电子账簿开通")
-////	@Inner(value = false)
-//	public com.kuye.chydan.common.core.constant.R queryByBookNo(@RequestBody ElecBookCreateReqDto elecBookCreateReqDto) {
-//		return orderFeign.createElecBook(elecBookCreateReqDto);
-//	}
+	/**
+	 * 电子账簿开通
+	 * @param elecBookCreateReqDto
+	 * @return
+	 */
+	@ApiOperation(value = "电子账簿开通", notes = "电子账簿开通")
+	@PostMapping("/openBook")
+	@PreAuthorize("@pms.hasPermission('account_acctinfoelecbook_open')")
+	@SysLog("电子账簿开通")
+//	@Inner(value = false)
+	public Rresult queryByBookNo(@RequestBody ElecBookCreateReqDto elecBookCreateReqDto) {
+        SingleResponse result=chydanAcctFeign.createElecBook(elecBookCreateReqDto,SecurityConstants.FROM_IN);
+        if(result.isSuccess()){
+            return Rresult.ok(result.getData());
+        }else {
+            return Rresult.failed(result.getErrCode(),result.getErrMessage());
+        }
+	}
 }
