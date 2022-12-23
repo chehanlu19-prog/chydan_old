@@ -3,6 +3,7 @@ package com.sunyard.woopay.common.sign.aspect;
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
 import com.kuye.chydan.common.core.constant.R;
+import com.kuye.chydan.common.core.constant.SecurityConstants;
 import com.kuye.chydan.service.core.api.feign.ChydanCoreFeign;
 import com.sunyard.woopay.common.core.annotation.IgnoreScan;
 import com.sunyard.woopay.common.core.annotation.SignField;
@@ -234,7 +235,7 @@ public class NewApiSignAspect {
      */
     private String queryKeyConf(NewApiReqDto apiReqDto) {
         ChydanCoreFeign coreFeign = SpringContextHolder.getBean(ChydanCoreFeign.class);
-        R<String> r = coreFeign.findOneKeyConf(apiReqDto.getSourceType(), apiReqDto.getSourceId(), StringUtils.upperCase(apiReqDto.getSignType()));
+        R<String> r = coreFeign.findOneKeyConf(apiReqDto.getSourceType(), apiReqDto.getSourceId(), StringUtils.upperCase(apiReqDto.getSignType()), SecurityConstants.FROM_IN);
         if (r.isFail()) {
             throw new AuthValidateException("sign error", "密钥信息不存在");
         }
