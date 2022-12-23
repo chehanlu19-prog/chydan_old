@@ -30,6 +30,12 @@ public class JsonDealUtil {
 	@Value("${wechat.jumpPageUrl}")
 	private  String getJumpPageUrl;
 
+	@Value("${wechat.orderDetailUrl}")
+	private  String orderDetailUrl;
+
+	@Value("${wechat.miniprogramState}")
+	private  String miniprogramState;
+
 	public Map<String,String> packageSendJson(MessageNotify messageNotify) {
 		Map<String,String> packageMap = new HashMap<>();
 		if(messageNotify.getEventParam() == null){
@@ -71,7 +77,13 @@ public class JsonDealUtil {
 		reqObj.put("template_id",templateId);
 		Map<String,Object> data = messageNotify.getEventParam().getTemplateParam();
 		reqObj.put("data",data);
-		reqObj.put("page",getJumpPageUrl);
+		reqObj.put("miniprogram_state",miniprogramState);
+		if("EventId_00056".equals(messageNotify.getMessageEvent().getEventId())){
+			String orderId=messageNotify.getEventParam().getTemplateParam().get("orderId").toString();
+			reqObj.put("page",orderDetailUrl+orderId);
+		}else{
+			reqObj.put("page",getJumpPageUrl);
+		}
 		packageMap.put("sendMessageReqContent",JSONUtil.toJsonStr(reqObj));
 		return packageMap;
 	}
