@@ -267,7 +267,7 @@ public class ExchangeApiController {
 	@Inner(value = false)
 	@PostMapping(value = "/message/send/status")
 	public NewApiRespDto<String> mes(@RequestBody NewApiReqDto<MessageStatusReqDto> reqDto) {
-		log.info("短信平台通知拆蛋⽅短信通知结果请求:{}", JSON.toJSON(reqDto));
+		log.info("短信平台通知结果请求:{}", JSON.toJSON(reqDto));
 		return messageManager.messageStatusNotify(reqDto.getContent());
 	}
 
