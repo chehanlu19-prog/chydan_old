@@ -3,23 +3,26 @@ package com.sunyard.woopay.service.core.controller;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.kuye.chydan.common.core.constant.R;
+import com.kuye.chydan.service.core.dto.req.SignReqDto;
+import com.kuye.chydan.service.core.dto.req.ValidateSignReqDto;
+import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.data.entity.CoreOrganKeyConf;
+import com.sunyard.woopay.service.core.manager.CoreOrganSignManager;
 import com.sunyard.woopay.service.core.service.CoreOrganKeyConfService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * @author Nemo
  * @description TODO
  * @createTime 2021/12/4 9:49
  */
+@Slf4j
 @RestController
 @AllArgsConstructor
 @RequestMapping("/core/organ/key/conf")
@@ -28,6 +31,9 @@ public class OrganKeyConfController {
 
     @Autowired
     private CoreOrganKeyConfService confService;
+
+    @Autowired
+	private CoreOrganSignManager coreOrganSignManager;
 
     @Inner(value = false)
     @ApiOperation(value = "获取平台信息", notes = "获取平台信息")
@@ -43,4 +49,18 @@ public class OrganKeyConfController {
         }
         return R.ok(JSONUtil.toJsonStr(result));
     }
+
+	@Inner(value = false)
+	@PostMapping("/sign")
+    public Rresult<String> apiSign(@RequestBody SignReqDto signReqDto){
+		log.info("加签入参：{}",signReqDto);
+		return coreOrganSignManager.apiSign(signReqDto);
+	}
+
+	@Inner(value = false)
+	@PostMapping("/validate/sign")
+	public Rresult<String> apiValidateSign(@RequestBody ValidateSignReqDto validateSignReqDto){
+		log.info("验签入参：{}",validateSignReqDto);
+		return coreOrganSignManager.apiValidateSign(validateSignReqDto);
+	}
 }
