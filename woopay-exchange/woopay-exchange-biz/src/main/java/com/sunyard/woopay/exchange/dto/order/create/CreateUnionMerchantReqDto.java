@@ -64,7 +64,6 @@ public class CreateUnionMerchantReqDto implements ApiReqContentDto {
 	/**
 	 * 门店编号
 	 */
-    @NotNull
 	@MaxLength(64)
 	@ApiModelProperty(value = "门店编号")
 	private String storeId;
