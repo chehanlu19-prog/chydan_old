@@ -44,4 +44,6 @@ public interface OrderLogFundMapper extends WoopayBaseMapper<OrderLogFund> {
     Page<PlatFundOperateLogPo> platFundOperateLog(@Param("page") Page page,@Param("reqDto") PlatFundOperateLogReqDto platFundOperateLogReqDto);
 
     OrderLogFundPo queryByGalleryId(@Param("galleryOrderId") String galleryOrderId);
+
+    OrderLogFundPo queryByTradeNo(@Param("tradeNo") String tradeNo);
 }

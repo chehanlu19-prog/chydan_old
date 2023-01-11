@@ -115,16 +115,24 @@ public class CalculateFeeManage {
 		} else if (GALLERY_FEE_TYPE.equals(reqDto.getType())) {
 			//如果商户配置了通道手续费，优先用商户的通道手续费，没有再采用平台的
 			//先查商户配了通道手续费
-			queryWrapper.eq("BLNG_SRC_TYPE", SRC_TYPE_MERCHANT);
-			queryWrapper.eq("TYPE", GALLERY_FEE_TYPE);
-			queryWrapper.eq("STATUS", OPEN);
-			queryWrapper.eq("DELETED_FLAG", "0");
-			queryWrapper.eq("BLNG_GALLERY_NO", reqDto.getBlngGalleryNo());
-			queryWrapper.eq("PAY_METH_ID", reqDto.getPayMethId());
-			queryWrapper.eq("PAY_CHANNEL", reqDto.getPayChannel());
-			calcCostRule = calcCostRuleService.getOne(queryWrapper);
+
+			if (StringUtils.isNotEmpty(reqDto.getBlingSrcId())){
+				log.info("查询通道手续费,根据商户id:{}",reqDto.getBlingSrcId());
+				queryWrapper.eq("BLNG_SRC_TYPE", SRC_TYPE_MERCHANT);
+				queryWrapper.eq("TYPE", GALLERY_FEE_TYPE);
+				queryWrapper.eq("STATUS", OPEN);
+				queryWrapper.eq("DELETED_FLAG", "0");
+				queryWrapper.eq("BLNG_GALLERY_NO", reqDto.getBlngGalleryNo());
+				queryWrapper.eq("PAY_METH_ID", reqDto.getPayMethId());
+				queryWrapper.eq("PAY_CHANNEL", reqDto.getPayChannel());
+				queryWrapper.eq("BLNG_SRC_ID",reqDto.getBlingSrcId()); //商户id
+				queryWrapper.last(" limit 1 ");
+				calcCostRule = calcCostRuleService.getOne(queryWrapper);
+			}
+
 			if(calcCostRule == null|| isEmpty(calcCostRule.getFormula())){
 				//再查平台的通道手续费
+				log.info("商户未配置通道手续费,再根据平台规格查询通道手续费");
 				queryWrapper.clear();
 				queryWrapper.eq("BLNG_SRC_TYPE", SRC_TYPE_PLATFORM);
 				queryWrapper.eq("TYPE", GALLERY_FEE_TYPE);
@@ -133,6 +141,7 @@ public class CalculateFeeManage {
 				queryWrapper.eq("BLNG_GALLERY_NO", reqDto.getBlngGalleryNo());
 				queryWrapper.eq("PAY_METH_ID", reqDto.getPayMethId());
 				queryWrapper.eq("PAY_CHANNEL", reqDto.getPayChannel());
+				queryWrapper.last(" limit 1 ");
 				calcCostRule = calcCostRuleService.getOne(queryWrapper);
 			}
 

@@ -132,7 +132,7 @@ public class AcctInfoMainServiceImpl implements AcctInfoMainService {
 	}
 
 	@Override
-	public Page<AcctInfoMainDto> pageInfo(Page page, AcctInfoMainBookDto acctInfoMainBookDto) {
+	public com.kuye.chydan.common.core.constant.Page<AcctInfoMainDto> pageInfo(Page page, AcctInfoMainBookDto acctInfoMainBookDto) {
 		WoopayUser woopayUser = SecurityUtils.getUser();
 		if (!StringUtils.equals(woopayUser.getOrganType(), OrganTypeEnum.PLATFORM.getType())) {
 			acctInfoMainBookDto.setUserId(SecurityUtils.getUser().getOrganId());
@@ -144,17 +144,10 @@ public class AcctInfoMainServiceImpl implements AcctInfoMainService {
 		page1.setCurrent(page.getCurrent());
 		page1.setTotal(page.getTotal());
 		queryAcctInfoReq.setPage(page1);
-		SingleResponse<List<AcctInfoMainDto>> resultList = acctFeign.listAccts(queryAcctInfoReq,SecurityConstants.FROM_IN);
-		List<AcctInfoMainDto> pageList = resultList.getData();
-		Page<AcctInfoMainDto> resultPage = new Page<>(page.getCurrent(), page.getSize(), page.getTotal());
-//		List<AcctInfoMainBookDto> list = resultPage.getRecords();
-		for (int i = 0; i < pageList.size(); i++) {
-			queryAcctInfoReq.setAcctNo(pageList.get(i).getAcctNo());
-			SingleResponse<List<AcctInfoBookDto>>  result = acctFeign.listBooks(queryAcctInfoReq,SecurityConstants.FROM_IN);
-			List<AcctInfoBookDto> bookList = result.getData();
-			pageList.get(i).setBooks(bookList);
-		}
-		return resultPage.setRecords(pageList);
+		SingleResponse<com.kuye.chydan.common.core.constant.Page<AcctInfoMainDto>> resultList = acctFeign.pageAccts(queryAcctInfoReq,SecurityConstants.FROM_IN);
+		com.kuye.chydan.common.core.constant.Page<AcctInfoMainDto> pageList = resultList.getData();
+		return pageList;
+
 	}
 
 	@Override
@@ -186,10 +179,9 @@ public class AcctInfoMainServiceImpl implements AcctInfoMainService {
 			BigDecimal freezMain = list.get(i).getUsableAmt().subtract(freezAmount);
 			list.get(i).setUsableAmt(freezMain);
 			list.get(i).setFreezeAmt(freezAmount);
-
 			list.get(i).setChildren(bookList);
 		}
-		return resultPage.setRecords(list);
+		return page.setRecords(list);
 	}
 
 	@Override

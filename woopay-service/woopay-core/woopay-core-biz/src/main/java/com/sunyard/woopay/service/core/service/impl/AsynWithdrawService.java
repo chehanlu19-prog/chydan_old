@@ -21,6 +21,7 @@ import com.sunyard.woopay.common.core.util.enums.OrderPayDealError;
 import com.sunyard.woopay.common.core.util.enums.SystemError;
 import com.sunyard.woopay.data.entity.CapitalLogGallery;
 import com.sunyard.woopay.data.entity.OrderLogFund;
+import com.sunyard.woopay.service.core.config.CpcnConfig;
 import com.sunyard.woopay.service.core.dto.CapitallogCreateReqDtoBuilder;
 import com.sunyard.woopay.service.core.manager.CapitalLogManager;
 import com.sunyard.woopay.service.core.service.OrderLogFundService;
@@ -50,6 +51,9 @@ public class AsynWithdrawService {
 
     @Autowired
     private CapitalLogManager capitalLogManager;
+
+    @Autowired
+    private CpcnConfig cpcnConfig;
 
     /**
      * 异步执行提现操作
@@ -81,6 +85,7 @@ public class AsynWithdrawService {
         }
         // 组装通道报文
         WithDrawalDto withDrawalDto = packRechargeDto(r2.getData(), orderLogGallery, orderLogFund);
+        withDrawalDto.setNoticeURL(cpcnConfig.getNoticeUrl());
         com.kuye.chydan.common.core.constant.R<WithDrawalResDto> r3 = cpcnServiceFeign.withDrawal(withDrawalDto,SecurityConstants.FROM_IN);
         if (r3.isFail() || r3.getData() == null) {
             //TODO 下单失败 回退资金  冻结转可用
@@ -207,6 +212,7 @@ public class AsynWithdrawService {
         condition.setBookType(orderLogFund.getBookType());
         condition.setTransType("1");//划转类型 冻结转可用
         condition.setTransAmt(orderLogFund.getActionAmt().toString());
+        condition.setTradeNo(orderLogFund.getOrderId());
         return condition;
     }
 }

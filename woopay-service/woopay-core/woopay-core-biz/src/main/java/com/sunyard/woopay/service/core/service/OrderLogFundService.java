@@ -62,4 +62,5 @@ public interface OrderLogFundService extends IService<OrderLogFund> {
 
     R<Boolean> updateFundLog(OrderLogFund orderLogFund);
 
+    OrderLogFundPo queryByTradeNo(String tradeNo);
 }

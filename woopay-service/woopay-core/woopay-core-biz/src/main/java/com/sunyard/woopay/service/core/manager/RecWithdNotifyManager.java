@@ -17,6 +17,7 @@ import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.AcctTrxScenesEnum;
 import com.sunyard.woopay.common.core.dto.MessageDto;
 import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
+import com.sunyard.woopay.common.core.exception.NewBizException;
 import com.sunyard.woopay.common.core.util.DateUtils;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.SystemError;
@@ -30,6 +31,7 @@ import org.springframework.amqp.rabbit.annotation.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.klock.annotation.Klock;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.io.IOException;
 import java.time.Duration;
@@ -70,7 +72,12 @@ public class RecWithdNotifyManager {
         MessageDto messageDto = JSONUtil.toBean(new String(message.getBody()),MessageDto.class);
         RechargeOrWithdrawNotifyDto rechargeOrWithdrawNotifyDto =JSONUtil.toBean(messageDto.getMessageData(),RechargeOrWithdrawNotifyDto.class);
         try {
-            OrderLogFundPo orderLogFundPo=orderLogFundService.queryByGalleryId(rechargeOrWithdrawNotifyDto.getSourceTxSN());
+            OrderLogFundPo orderLogFundPo=orderLogFundService.queryByTradeNo(rechargeOrWithdrawNotifyDto.getSourceTxSN());
+			if(orderLogFundPo==null){
+				log.error("不存在的提现流水，tradeNo:{},SourceTxSN:{}",rechargeOrWithdrawNotifyDto.getSourceTxSN(),rechargeOrWithdrawNotifyDto.getSourceTxSN());
+				channel.basicReject(message.getMessageProperties().getDeliveryTag(), true);
+				return;
+			}
             if("4641".equals(rechargeOrWithdrawNotifyDto.getSourceTxCode())){
                 log.info("4641-充值结果通知");
                 rechargeNotifyResult(rechargeOrWithdrawNotifyDto,orderLogFundPo);
@@ -88,6 +95,7 @@ public class RecWithdNotifyManager {
     }
 
     @Klock(keys = {"#dto.sourceTxSN"})
+	@Transactional(rollbackFor = NewBizException.class)
     public void withdNotifyResult(RechargeOrWithdrawNotifyDto dto,OrderLogFundPo orderLogFundPo){
         SingleResponse<BookQueryRespDto> resp = accountServiceFeign.queryAcctBookById(new BookQueryReqDto(orderLogFundPo.getBlngSrcId(),orderLogFundPo.getBlngSrcTp(), orderLogFundPo.getBookType()), SecurityConstants.FROM_IN);
         if (!resp.isSuccess() || resp.getData() == null) {
@@ -132,7 +140,7 @@ public class RecWithdNotifyManager {
 			log.info("下单成功后先去账户中心扣除提现金额,记账，入参{}", amtTradeAcctReqDto);
 			SingleResponse<AmtTradeAcctRespDto> rr = accountServiceFeign.withRechargeAcctBooK(amtTradeAcctReqDto, SecurityConstants.FROM_IN);
 			if (!rr.isSuccess()) {
-				throw new BusinessProcessFailException(SystemError.UNKNOWN_ERROR.getCode(), rr.getErrMessage());
+				throw new NewBizException(SystemError.UNKNOWN_ERROR.getCode(), rr.getErrMessage());
 			}
 			// 记账成功更新提现状态
 			OrderLogFund orderLogFund = new OrderLogFund();
@@ -156,7 +164,11 @@ public class RecWithdNotifyManager {
 			log.info("提现结果为明确失败");
 			TransElecDto transElecDto = packBack(orderLogFundPo, bookQueryRespDto);
 			log.info("通道处理返回结果明确失败，资金回退(冻结转回余额)，入参{}", transElecDto);
-			accountServiceFeign.transAcctBooK(transElecDto, SecurityConstants.FROM_IN);
+			SingleResponse result=accountServiceFeign.transAcctBooK(transElecDto, SecurityConstants.FROM_IN);
+			if(!result.isSuccess()){
+				log.error("执行记账异常：{}",result.getErrMessage());
+				throw new NewBizException(result.getErrCode(),result.getErrMessage());
+			}
 		}
 		//TODO 通知资方结果
 		if ("F".equals(orderLogFundPo.getBlngSrcTp())) {
@@ -318,6 +330,7 @@ public class RecWithdNotifyManager {
         condition.setBookType(orderLogFundPo.getBookType());
         condition.setTransType("1");//划转类型 冻结转可用
         condition.setTransAmt(orderLogFundPo.getActionAmt().toString());
+		condition.setTradeNo(orderLogFundPo.getTradeNo());
         return condition;
     }
 }
