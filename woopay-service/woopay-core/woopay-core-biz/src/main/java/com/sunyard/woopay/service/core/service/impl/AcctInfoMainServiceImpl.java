@@ -16,6 +16,7 @@
  */
 package com.sunyard.woopay.service.core.service.impl;
 
+import cn.hutool.core.util.ObjectUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.kuye.chydan.common.core.constant.R;
@@ -194,9 +195,9 @@ public class AcctInfoMainServiceImpl implements AcctInfoMainService {
 		queryAcctInfoReq.setUserType(blngSrcTp);
 		queryAcctInfoReq.setGalleryId(galleryId);
 		queryAcctInfoReq.setGalleryUserId(outUserId);
-		SingleResponse<List<AcctInfoMainDto>> list=acctFeign.listAccts(queryAcctInfoReq,SecurityConstants.FROM_IN);
-		if(list.isSuccess() && CollectionUtils.isNotEmpty(list.getData())){
-			return R.ok(list.getData().get(0));
+		SingleResponse<AcctInfoMainDto> result=acctFeign.findOneAcct(queryAcctInfoReq,SecurityConstants.FROM_IN);
+		if(result.isSuccess() && ObjectUtil.isNotNull(result.getData())){
+			return R.ok(result.getData());
 		}else{
 			return R.failed();
 		}
