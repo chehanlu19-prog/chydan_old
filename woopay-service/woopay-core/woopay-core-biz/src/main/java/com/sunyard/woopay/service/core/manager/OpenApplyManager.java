@@ -259,7 +259,8 @@ public class OpenApplyManager {
         }
         acctLogApply.setGalleryBackData(JSONUtil.toJsonStr(result));
         acctLogApplyService.update(acctLogApply);
-        chydanAcctFeign.updateAcct(acctInfoMain);
+       // chydanAcctFeign.updateAcct(acctInfoMain);
+		acctInfoMainService.updateAcct(acctInfoMain);
         return R.ok(openAccountRespDto);
     }
 

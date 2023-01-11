@@ -11,6 +11,7 @@ import com.sunyard.woopay.common.core.constant.enums.AcctApplyStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.AcctOpenProcessEnum;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.dto.MessageDto;
+import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.data.entity.AcctLogApply;
 import com.sunyard.woopay.service.core.service.AcctInfoMainService;
@@ -86,7 +87,8 @@ public class MchInPartResultListener {
 			// 判断商户进件结果通知状态，更新进件流水
 			if (StringUtils.equals(mchInPartNotifyDto.getStatus(), "40") && StringUtils.equals(mchInPartNotifyDto.getAuthStatus(), "20")) {
 				acctInfoMain.setStatus("00");
-				chydanOrderFeign.updateAcct(acctInfoMain);
+				//chydanOrderFeign.updateAcct(acctInfoMain);
+				acctInfoMainService.updateAcct(acctInfoMain);
 				// 更新申请流水记录
 				acctLogApply.setGalleryBackOtherData(new String(message.getBody()));
 				acctLogApply.setApplyStatus(AcctApplyStatusEnum.SUCCESS.getCode());

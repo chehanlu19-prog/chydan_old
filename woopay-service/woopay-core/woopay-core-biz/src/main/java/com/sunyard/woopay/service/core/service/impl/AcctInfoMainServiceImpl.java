@@ -90,7 +90,7 @@ public class AcctInfoMainServiceImpl implements AcctInfoMainService {
 	@Autowired(required = false)
 	private ChydanOrderFeign chydanAcctFeign;
 
-	@Autowired
+	@Autowired(required = false)
 	private ChydanAcctFeign acctFeign;
 
 	@Autowired
@@ -124,7 +124,9 @@ public class AcctInfoMainServiceImpl implements AcctInfoMainService {
 		acctInfoMain.setNonWithdrawAmt(new BigDecimal(defaultAmt));
 		AcctInfoMainDto dto = new AcctInfoMainDto();
 		BeanUtils.copyProperties(acctInfoMain, dto);
-		com.kuye.chydan.common.core.constant.R<AcctInfoMainDto> r = chydanAcctFeign.saveAcct(dto);
+		//com.kuye.chydan.common.core.constant.R<AcctInfoMainDto> r = chydanAcctFeign.saveAcct(dto);
+
+		SingleResponse r = acctFeign.saveAcct(dto, SecurityConstants.FROM_IN);
 		if (r.isSuccess()) {
 			return true;
 		} else {

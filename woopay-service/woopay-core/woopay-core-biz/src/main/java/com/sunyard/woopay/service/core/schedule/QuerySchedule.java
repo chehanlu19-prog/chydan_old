@@ -234,7 +234,8 @@ public class QuerySchedule {
 					if (r.isSuccess()) {
 						AcctInfoMainDto acctInfoMain = r.getData();
 						acctInfoMain.setStatus("00");
-						chydanAcctFeign.updateAcct(acctInfoMain);
+						//chydanAcctFeign.updateAcct(acctInfoMain);
+						acctInfoMainService.updateAcct(acctInfoMain);
 						acctLogApply.setApplyStatus(AcctApplyStatusEnum.SUCCESS.getCode());
 					}
 				}
