@@ -68,6 +68,9 @@ public class OpenBindCardManager {
 			//AcctInfoMain acctInfoMain = chydanAcctFeign.findOneAcct(reqDto.getBlngSrcId(), reqDto.getBlngSrcTp(), reqDto.getGalleryId(),"").getData();
 			AcctInfoMainDto acctInfoMainDto = acctInfoMainService.findOne(reqDto.getBlngSrcId(), reqDto.getBlngSrcTp(), reqDto.getGalleryId(), "").getData();
 			AcctInfoMain acctInfoMain = BeanUtils.copyProperties(acctInfoMainDto, AcctInfoMain.class);
+			acctInfoMain.setBlngSrcId(acctInfoMainDto.getUserId());
+			acctInfoMain.setBlngSrcTp(acctInfoMainDto.getUserType());
+			acctInfoMain.setOutAcctNo(acctInfoMainDto.getGalleryUserId());
 			log.info("查询电子账户记录：{}", JSONUtil.toJsonStr(acctInfoMain));
 			if (null == acctInfoMain) {
 				// 创建电子账户信息
