@@ -15,12 +15,12 @@ public class QueryRefundOrderMchRespDto {
 	/**
      * 外部退款订单号
 	 */
-	private String outRfndOrdId;
+	private String outRefundOrderId;
 
 	/**
 	 *平台退款订单号
 	 */
-	private String rfndOrdId;
+	private String refundOrderId;
 
 	/**
 	 *退款源订单号
@@ -37,7 +37,7 @@ public class QueryRefundOrderMchRespDto {
 	/**
 	 *退款状态
 	 */
-	private String orderStatus;
+	private String refundStatus;
 	/**
 	 *退款申请时间
 	 */

@@ -21,6 +21,8 @@ import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.common.sign.dto.WoopayTokenInfo;
 import com.sunyard.woopay.common.sign.service.TokenService;
+import com.sunyard.woopay.exchange.dto.GoodInfo;
+import com.sunyard.woopay.exchange.dto.MbrInfo;
 import com.sunyard.woopay.exchange.dto.order.create.*;
 import com.sunyard.woopay.exchange.enums.*;
 import lombok.extern.slf4j.Slf4j;
@@ -175,6 +177,22 @@ public class CreateOrderManager {
 	public NewApiRespDto<String> createOrderUnifiedOrder(NewApiReqDto<CreateUnionPayOrderReqDto> reqDto) {
 
 		reqDto.validateParam();
+
+		if (CollectionUtils.isEmpty(reqDto.getContent().getGoodInfoList())) {
+			log.info("商品信息不能为空！！");
+			return NewApiRespDto.fail(NewResponseDto.failureResp("GOODS_INFO_NOT_NULL", "商品不能为空"));
+		}
+		for (GoodInfo item : reqDto.getContent().getGoodInfoList()) {
+			if (StringUtils.isEmpty(item.getGoodImage())) {
+				log.info("商品图片不能为空！");
+				return NewApiRespDto.fail(NewResponseDto.failureResp("GOODS_IMAGE_NOT_NULL", "商品图片不能为空"));
+			}
+			if (StringUtils.isEmpty(item.getGoodId())) {
+				log.info("商品id不能为空！");
+				return NewApiRespDto.fail(NewResponseDto.failureResp("GOODS_ID_NOT_NULL", "商品ID不能为空"));
+			}
+		}
+
 		// 组装参数
 		CreateOrderReq createOrderReq = unifiedOrderBuildParams(reqDto);
 		SingleResponse<OrderInfoRes> orderResult = null;
@@ -368,9 +386,20 @@ public class CreateOrderManager {
 			orderInfo.setExtendParams(JSONObject.parseObject(JSONObject.toJSONString(orderReqDto.getExtendParams())));
 		}
 		CustomerInfo customerInfo = new CustomerInfo();
-		customerInfo.setCustomerId(orderReqDto.getCustomerInfo().getCustomerId());
-		if (orderReqDto.getCustomerInfo().getCustomerRemark() != null) {
-			customerInfo.setUserRemark(JSONObject.parseObject(JSONObject.toJSONString(orderReqDto.getCustomerInfo().getCustomerRemark())));
+		CreateUnionMerchantRemarkDto customerRemark = orderReqDto.getCustomerInfo().getCustomerRemark();
+		if (StringUtils.isNotEmpty(orderReqDto.getCustomerInfo().getCustomerId())) {
+			if (customerRemark == null) {
+				customerRemark = new CreateUnionMerchantRemarkDto();
+			}
+			MbrInfo mbrInfo = customerRemark.getMbrInfo();
+			if (mbrInfo == null) {
+				mbrInfo = new MbrInfo();
+			}
+			mbrInfo.setMbrId(orderReqDto.getCustomerInfo().getCustomerId());
+			customerRemark.setMbrInfo(mbrInfo);
+		}
+		if (customerRemark != null) {
+			customerInfo.setUserRemark(JSONObject.parseObject(JSONObject.toJSONString(customerRemark)));
 		}
 
 		if (!CollectionUtils.isEmpty(orderReqDto.getGoodInfoList())) {

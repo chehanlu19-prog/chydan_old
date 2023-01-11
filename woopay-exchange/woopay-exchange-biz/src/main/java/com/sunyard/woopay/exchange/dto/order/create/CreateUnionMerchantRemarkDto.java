@@ -34,4 +34,6 @@ public class CreateUnionMerchantRemarkDto {
     @Validated
     @ApiModelProperty(value = "会员信息")
     private MbrInfo mbrInfo;
+
+    private String remark;
 }
