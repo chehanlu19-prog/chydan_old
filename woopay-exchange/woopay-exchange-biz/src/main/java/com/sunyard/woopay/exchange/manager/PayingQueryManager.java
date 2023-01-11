@@ -156,7 +156,7 @@ public class PayingQueryManager {
 	 * @param dto
 	 * @return
 	 */
-	public NewApiRespDto<QueryByAppRespDto> queryOrderByMch(QueryPayOrderReqDto dto) {
+	public NewApiRespDto<QueryByMchRespDto> queryOrderByMch(QueryPayOrderReqDto dto) {
 		try {
 			//入参转化
 			QueryByAppReq queryByAppReq = BeanUtils.copyProperties(dto, QueryByAppReq.class);
@@ -186,6 +186,9 @@ public class PayingQueryManager {
 			return null;
 		}
 		QueryByMchRespDto reqDto = new QueryByMchRespDto();
+		reqDto.setOrderId(queryByAppRespDto.getOrderId());
+		reqDto.setOutOrderId(queryByAppRespDto.getOutOrderId());
+		reqDto.setOrderStatus(transStatus(queryByAppRespDto.getOrderStatus()));
 		//组装客户信息
 		CustomerNoticeDto customerNoticeDto = new CustomerNoticeDto();
 		customerNoticeDto.setCustomerId(queryByAppRespDto.getCustomerInfo().getCustomerId());
@@ -210,6 +213,18 @@ public class PayingQueryManager {
 			reqDto.setPaidTime(dateTimeFormatter.format(queryByAppRespDto.getPayTime()));
 		}
 		return reqDto;
+	}
+
+	/**
+	 * 对外转义订单状态
+	 * @param orderStatus
+	 * @return
+	 */
+	public static String transStatus(String orderStatus) {
+		if ("WAIT_REPAY".equals(orderStatus) || "COMPLET".equals(orderStatus)) {
+			return "PAY_SUCCESS";
+		}
+		return orderStatus;
 	}
 }
 
