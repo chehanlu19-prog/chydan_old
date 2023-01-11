@@ -125,6 +125,9 @@ public class AcctInfoMainServiceImpl implements AcctInfoMainService {
 		acctInfoMain.setNonWithdrawAmt(new BigDecimal(defaultAmt));
 		AcctInfoMainDto dto = new AcctInfoMainDto();
 		BeanUtils.copyProperties(acctInfoMain, dto);
+		dto.setUserId(acctInfoMain.getBlngSrcId());
+		dto.setUserType(acctInfoMain.getBlngSrcTp());
+		dto.setGalleryUserId(acctInfoMain.getOutUserId());
 		//com.kuye.chydan.common.core.constant.R<AcctInfoMainDto> r = chydanAcctFeign.saveAcct(dto);
 
 		SingleResponse r = acctFeign.saveAcct(dto, SecurityConstants.FROM_IN);
