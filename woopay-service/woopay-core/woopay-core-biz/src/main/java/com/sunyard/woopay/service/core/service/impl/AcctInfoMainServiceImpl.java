@@ -42,6 +42,7 @@ import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.core.dto.NewResponseDto;
 import com.sunyard.woopay.common.core.exception.AccountException;
 import com.sunyard.woopay.common.core.util.BeanUtils;
+import com.sunyard.woopay.common.core.util.CollectionUtils;
 import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
@@ -192,10 +193,11 @@ public class AcctInfoMainServiceImpl implements AcctInfoMainService {
 		queryAcctInfoReq.setGalleryId(galleryId);
 		queryAcctInfoReq.setGalleryUserId(outUserId);
 		SingleResponse<List<AcctInfoMainDto>> list=acctFeign.listAccts(queryAcctInfoReq,SecurityConstants.FROM_IN);
-		if(!list.isSuccess()||list.getData().size()==0){
-			R.failed(NewResponseDto.successResp(new ArrayList<>()));
+		if(list.isSuccess() && CollectionUtils.isNotEmpty(list.getData())){
+			return R.ok(list.getData().get(0));
+		}else{
+			return R.failed();
 		}
-		return R.ok(list.getData().get(0));
 	}
 
 
