@@ -161,7 +161,7 @@ public class PayingQueryManager {
 			//入参转化
 			QueryByAppReq queryByAppReq = BeanUtils.copyProperties(dto, QueryByAppReq.class);
 			//请求order
-			SingleResponse<QueryByAppRespDto> response = orderFeign.payQueryByApp(queryByAppReq, SecurityConstants.FROM_IN);
+			SingleResponse<QueryByAppRespDto> response = orderFeign.payQueryByMch(queryByAppReq, SecurityConstants.FROM_IN);
 			if (response.isSuccess()) {
 				//成功
 				log.info("商户查询订单支付结果成功:{}", JSON.toJSONString(response.getData()));
@@ -205,13 +205,13 @@ public class PayingQueryManager {
 		orderNoticeDto.setSubject(queryByAppRespDto.getSubject());
 		orderNoticeDto.setOrderAmt(queryByAppRespDto.getOrderAmt());
 		PayInfoList payInfoList = queryByAppRespDto.getPayInfoList().stream().filter(i -> i.getSeqno() == 0).findFirst().orElse(null);
-		orderNoticeDto.setPaidAmt(payInfoList == null ? queryByAppRespDto.getPaidAmt().toString() : payInfoList.getPaidAmt());
+		if(payInfoList != null){
+			orderNoticeDto.setPaidAmt(payInfoList == null ? queryByAppRespDto.getPaidAmt().toString() : payInfoList.getPaidAmt());
+			reqDto.setPaidTime(payInfoList.getPaidTime());
+		}
 		reqDto.setOrderInfo(orderNoticeDto);
 		DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 		reqDto.setCreatedTime(dateTimeFormatter.format(queryByAppRespDto.getCreatedTime()));
-		if (queryByAppRespDto.getPayTime() != null) {
-			reqDto.setPaidTime(dateTimeFormatter.format(queryByAppRespDto.getPayTime()));
-		}
 		return reqDto;
 	}
 
