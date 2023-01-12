@@ -157,39 +157,6 @@ public class AcctInfoMainServiceImpl implements AcctInfoMainService {
 
 	}
 
-	@Override
-	public Page<AcctInfoMainBookDto> pageInfoMorF(Page page, AcctInfoMainBookDto acctInfoMainBookDto) throws Exception {
-		//获取登录的用户信息
-		WoopayUser woopayUser = SecurityUtils.getUser();
-		if (StringUtils.isEmpty(woopayUser.getOrganId())) {
-			throw new Exception("未配置权限，无权访问");
-		}
-		acctInfoMainBookDto.setUserId(woopayUser.getOrganId());
-		acctInfoMainBookDto.setUserType(woopayUser.getOrganType());
-		com.kuye.chydan.common.core.constant.R<com.kuye.chydan.common.core.constant.Page<AcctInfoMainBookDto>> resultList = chydanAcctFeign.pageAcctInfo(page.getSize(), page.getTotal(), page.getCurrent(), acctInfoMainBookDto);
-		com.kuye.chydan.common.core.constant.Page<AcctInfoMainBookDto> pageList = resultList.getData();
-		Page<AcctInfoMainBookDto> resultPage = new Page<>(pageList.getCurrent(), pageList.getSize(), pageList.getTotal());
-		resultPage.setRecords(pageList.getRecords());
-		List<AcctInfoMainBookDto> list = resultPage.getRecords();
-		for (int i = 0; i < list.size(); i++) {
-			com.kuye.chydan.common.core.constant.R<List<AcctInfoMainBookDto>> result = chydanAcctFeign.pageInfoBook(list.get(i).getAcctNo());
-			List<AcctInfoMainBookDto> bookList = result.getData();
-			//计算账户总的冻结余额
-			BigDecimal freezAmount = BigDecimal.ZERO;
-			for (AcctInfoMainBookDto dto : result.getData()) {
-				if (dto.getBookType().equals(AcctBookTypeEnum.FREE_BOOK.getCode())) {
-					freezAmount = freezAmount.add(dto.getUsableAmt());
-				} else {
-					freezAmount = freezAmount.add(dto.getFreezeAmt());
-				}
-			}
-			BigDecimal freezMain = list.get(i).getUsableAmt().subtract(freezAmount);
-			list.get(i).setUsableAmt(freezMain);
-			list.get(i).setFreezeAmt(freezAmount);
-			list.get(i).setChildren(bookList);
-		}
-		return page.setRecords(list);
-	}
 
 	@Override
 	public R<AcctInfoMainDto> findOne(String blngSrcId, String blngSrcTp, String galleryId, String outUserId) {
