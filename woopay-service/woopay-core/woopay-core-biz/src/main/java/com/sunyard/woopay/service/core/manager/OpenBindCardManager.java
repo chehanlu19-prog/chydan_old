@@ -66,18 +66,23 @@ public class OpenBindCardManager {
 			reqDto.validateParam();
 			// 查询电子账户
 			//AcctInfoMain acctInfoMain = chydanAcctFeign.findOneAcct(reqDto.getBlngSrcId(), reqDto.getBlngSrcTp(), reqDto.getGalleryId(),"").getData();
-			AcctInfoMainDto acctInfoMainDto = acctInfoMainService.findOne(reqDto.getBlngSrcId(), reqDto.getBlngSrcTp(), reqDto.getGalleryId(), "").getData();
-			AcctInfoMain acctInfoMain = BeanUtils.copyProperties(acctInfoMainDto, AcctInfoMain.class);
-			log.info("查询电子账户记录：{}", JSONUtil.toJsonStr(acctInfoMain));
-			if (null == acctInfoMain) {
+			R<AcctInfoMainDto> r = acctInfoMainService.findOne(reqDto.getBlngSrcId(), reqDto.getBlngSrcTp(), reqDto.getGalleryId(), "");
+			AcctInfoMain acctInfoMain;
+			if (r.isFail()) {
 				// 创建电子账户信息
 				acctInfoMain = saveAcctMain(reqDto);
 				log.info("创建电子账户记录：{}", JSONUtil.toJsonStr(acctInfoMain));
 			} else {
+				AcctInfoMainDto acctInfoMainDto = r.getData();
+				acctInfoMain = BeanUtils.copyProperties(acctInfoMainDto, AcctInfoMain.class);
+				acctInfoMain.setBlngSrcId(acctInfoMainDto.getUserId());
+				acctInfoMain.setBlngSrcTp(acctInfoMainDto.getUserType());
+				acctInfoMain.setOutAcctNo(acctInfoMainDto.getGalleryUserId());
 				if (StringUtils.equals(acctInfoMain.getStatus(), AcctApplyStatusEnum.SUCCESS.getCode())) {
 					return R.failed("电子账户已经完成开户申请！！！");
 				}
 			}
+			log.info("查询电子账户记录：{}", JSONUtil.toJsonStr(acctInfoMain));
 			// 查询绑卡进度
 			AcctLogApply acctLogApply = queryApplyLog(reqDto.getBlngSrcId(), reqDto.getBlngSrcTp(), reqDto.getGalleryId(), AcctOpenProcessEnum.BIND_CARD.getCode());
 			log.info("电子账户开户进度：{}", JSONUtil.toJsonStr(acctLogApply));
