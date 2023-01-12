@@ -43,7 +43,6 @@ public interface AcctInfoMainService {
 
     com.kuye.chydan.common.core.constant.Page<AcctInfoMainDto> pageInfo(Page page, AcctInfoMainBookDto acctInfoMain);
 
-	Page<AcctInfoMainBookDto> pageInfoMorF(Page page, AcctInfoMainBookDto acctInfoMain) throws Exception;
 
     R<AcctInfoMainDto> findOne(String blngSrcId, String blngSrcTp, String galleryId, String outUserId);
 

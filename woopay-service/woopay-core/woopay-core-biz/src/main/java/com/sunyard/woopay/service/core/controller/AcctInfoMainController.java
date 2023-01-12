@@ -113,12 +113,12 @@ public class AcctInfoMainController {
 	 * @param acctInfoMain 账户信息表-资方/商户
 	 * @return
 	 */
-	@ApiOperation(value = "分页查询-资方/商户", notes = "分页查询-资方/商户")
+/*	@ApiOperation(value = "分页查询-资方/商户", notes = "分页查询-资方/商户")
 	@GetMapping("/pageMorF")
 	@PreAuthorize("@pms.hasPermission('account_acctinfomain_view_mf')")
 	public R pageInfoMorF(Page page, AcctInfoMainBookDto acctInfoMain) throws Exception {
 		return R.ok(acctInfoMainService.pageInfoMorF(page, acctInfoMain));
-	}
+	}*/
 
 	/**
 	 * 通过外部用户号查询账户信息表
