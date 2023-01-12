@@ -16,6 +16,7 @@
  */
 package com.sunyard.woopay.service.core.service.impl;
 
+import cn.hutool.core.util.ObjectUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.kuye.chydan.common.core.constant.R;
@@ -42,6 +43,7 @@ import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.core.dto.NewResponseDto;
 import com.sunyard.woopay.common.core.exception.AccountException;
 import com.sunyard.woopay.common.core.util.BeanUtils;
+import com.sunyard.woopay.common.core.util.CollectionUtils;
 import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
@@ -89,7 +91,7 @@ public class AcctInfoMainServiceImpl implements AcctInfoMainService {
 	@Autowired(required = false)
 	private ChydanOrderFeign chydanAcctFeign;
 
-	@Autowired
+	@Autowired(required = false)
 	private ChydanAcctFeign acctFeign;
 
 	@Autowired
@@ -123,7 +125,12 @@ public class AcctInfoMainServiceImpl implements AcctInfoMainService {
 		acctInfoMain.setNonWithdrawAmt(new BigDecimal(defaultAmt));
 		AcctInfoMainDto dto = new AcctInfoMainDto();
 		BeanUtils.copyProperties(acctInfoMain, dto);
-		com.kuye.chydan.common.core.constant.R<AcctInfoMainDto> r = chydanAcctFeign.saveAcct(dto);
+		dto.setUserId(acctInfoMain.getBlngSrcId());
+		dto.setUserType(acctInfoMain.getBlngSrcTp());
+		dto.setGalleryUserId(acctInfoMain.getOutUserId());
+		//com.kuye.chydan.common.core.constant.R<AcctInfoMainDto> r = chydanAcctFeign.saveAcct(dto);
+
+		SingleResponse r = acctFeign.saveAcct(dto, SecurityConstants.FROM_IN);
 		if (r.isSuccess()) {
 			return true;
 		} else {
@@ -150,39 +157,6 @@ public class AcctInfoMainServiceImpl implements AcctInfoMainService {
 
 	}
 
-	@Override
-	public Page<AcctInfoMainBookDto> pageInfoMorF(Page page, AcctInfoMainBookDto acctInfoMainBookDto) throws Exception {
-		//获取登录的用户信息
-		WoopayUser woopayUser = SecurityUtils.getUser();
-		if (StringUtils.isEmpty(woopayUser.getOrganId())) {
-			throw new Exception("未配置权限，无权访问");
-		}
-		acctInfoMainBookDto.setUserId(woopayUser.getOrganId());
-		acctInfoMainBookDto.setUserType(woopayUser.getOrganType());
-		com.kuye.chydan.common.core.constant.R<com.kuye.chydan.common.core.constant.Page<AcctInfoMainBookDto>> resultList = chydanAcctFeign.pageAcctInfo(page.getSize(), page.getTotal(), page.getCurrent(), acctInfoMainBookDto);
-		com.kuye.chydan.common.core.constant.Page<AcctInfoMainBookDto> pageList = resultList.getData();
-		Page<AcctInfoMainBookDto> resultPage = new Page<>(pageList.getCurrent(), pageList.getSize(), pageList.getTotal());
-		resultPage.setRecords(pageList.getRecords());
-		List<AcctInfoMainBookDto> list = resultPage.getRecords();
-		for (int i = 0; i < list.size(); i++) {
-			com.kuye.chydan.common.core.constant.R<List<AcctInfoMainBookDto>> result = chydanAcctFeign.pageInfoBook(list.get(i).getAcctNo());
-			List<AcctInfoMainBookDto> bookList = result.getData();
-			//计算账户总的冻结余额
-			BigDecimal freezAmount = BigDecimal.ZERO;
-			for (AcctInfoMainBookDto dto : result.getData()) {
-				if (dto.getBookType().equals(AcctBookTypeEnum.FREE_BOOK.getCode())) {
-					freezAmount = freezAmount.add(dto.getUsableAmt());
-				} else {
-					freezAmount = freezAmount.add(dto.getFreezeAmt());
-				}
-			}
-			BigDecimal freezMain = list.get(i).getUsableAmt().subtract(freezAmount);
-			list.get(i).setUsableAmt(freezMain);
-			list.get(i).setFreezeAmt(freezAmount);
-			list.get(i).setChildren(bookList);
-		}
-		return page.setRecords(list);
-	}
 
 	@Override
 	public R<AcctInfoMainDto> findOne(String blngSrcId, String blngSrcTp, String galleryId, String outUserId) {
@@ -191,11 +165,12 @@ public class AcctInfoMainServiceImpl implements AcctInfoMainService {
 		queryAcctInfoReq.setUserType(blngSrcTp);
 		queryAcctInfoReq.setGalleryId(galleryId);
 		queryAcctInfoReq.setGalleryUserId(outUserId);
-		SingleResponse<List<AcctInfoMainDto>> list=acctFeign.listAccts(queryAcctInfoReq,SecurityConstants.FROM_IN);
-		if(!list.isSuccess()||list.getData().size()==0){
-			R.failed(NewResponseDto.successResp(new ArrayList<>()));
+		SingleResponse<AcctInfoMainDto> result=acctFeign.findOneAcct(queryAcctInfoReq,SecurityConstants.FROM_IN);
+		if(result.isSuccess() && ObjectUtil.isNotNull(result.getData())){
+			return R.ok(result.getData());
+		}else{
+			return R.failed();
 		}
-		return R.ok(list.getData().get(0));
 	}
 
 
