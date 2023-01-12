@@ -21,6 +21,7 @@ import com.sunyard.woopay.service.core.dto.req.UserSignApplyReqDto;
 import com.sunyard.woopay.service.core.dto.resp.UserSignApplyRespDto;
 import com.sunyard.woopay.service.core.enums.AcctBizError;
 import com.sunyard.woopay.service.core.exception.AccountException;
+import com.sunyard.woopay.service.core.service.AcctInfoMainService;
 import com.sunyard.woopay.service.core.service.AcctLogApplyService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -49,7 +50,8 @@ public class OpenSignApplyManager {
     @Autowired
     private AcctLogApplyService acctLogApplyService;
 
-
+	@Autowired
+	private AcctInfoMainService acctInfoMainService;
 
     /**
      * 签约申请
@@ -67,11 +69,16 @@ public class OpenSignApplyManager {
 //                            .eq(AcctInfoMain::getBlngSrcTp, userSignApplyReqDto.getBlngSrcTp())
 //                            .eq(AcctInfoMain::getBlngSrcId, userSignApplyReqDto.getBlngSrcId())
 //                            .eq(AcctInfoMain::getGalleryId, userSignApplyReqDto.getGalleryId()));
-            com.kuye.chydan.common.core.constant.R<AcctInfoMainDto> r1 = orderFeign.findOneAcct(userSignApplyReqDto.getBlngSrcId(), userSignApplyReqDto.getBlngSrcTp(), userSignApplyReqDto.getGalleryId(),"");
-            if(r1.isFail() || r1.getData() == null){
+//            com.kuye.chydan.common.core.constant.R<AcctInfoMainDto> r1 = orderFeign.findOneAcct(userSignApplyReqDto.getBlngSrcId(), userSignApplyReqDto.getBlngSrcTp(), userSignApplyReqDto.getGalleryId(),"");
+			R<AcctInfoMainDto> r = acctInfoMainService.findOne(userSignApplyReqDto.getBlngSrcId(), userSignApplyReqDto.getBlngSrcTp(), userSignApplyReqDto.getGalleryId(),"");
+			if(r.isFail()){
 				return R.failed("未查询到电子账户记录！");
 			}
-			AcctInfoMainDto acctInfoMain = r1.getData();
+			AcctInfoMainDto acctInfoMain = r.getData();
+			if(null==acctInfoMain ){
+				return R.failed("未查询到电子账户记录！");
+			}
+
             log.info("查询电子账户记录：{}", JSONUtil.toJsonStr(acctInfoMain));
             // 校验开户状态，开户完成才能进行签约
             AcctLogApply acctLogApply1 = acctLogApplyService.getOne(
