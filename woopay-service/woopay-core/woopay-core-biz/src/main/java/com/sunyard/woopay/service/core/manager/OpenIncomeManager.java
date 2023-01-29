@@ -169,7 +169,8 @@ public class OpenIncomeManager {
             MerchantIntoPieceDto intoPieceDto = new MerchantIntoPieceDto();
             intoPieceDto.setUserID(acctInfoMain.getGalleryUserId());
             intoPieceDto.setApplyNo(acctLogApply.getGalleryReqId());
-            intoPieceDto.setBindingTxSN(acctLogApply.getGalleryReqId());
+			//要么不传，要么需要传绑卡的那个号，不能是每次雪花生成。
+//          intoPieceDto.setBindingTxSN(acctLogApply.getGalleryReqId());
             intoPieceDto.setCategory(userIncomeApplyReqDto.getCategory());
             intoPieceDto.setPayWay(userIncomeApplyReqDto.getPayWay());
             intoPieceDto.setServicePhone(userIncomeApplyReqDto.getServicePhone());
