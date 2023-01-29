@@ -77,7 +77,7 @@ public class OpenBindCardManager {
 				acctInfoMain = BeanUtils.copyProperties(acctInfoMainDto, AcctInfoMain.class);
 				acctInfoMain.setBlngSrcId(acctInfoMainDto.getUserId());
 				acctInfoMain.setBlngSrcTp(acctInfoMainDto.getUserType());
-				acctInfoMain.setOutAcctNo(acctInfoMainDto.getGalleryUserId());
+				acctInfoMain.setOutUserId(acctInfoMainDto.getGalleryUserId());
 				if (StringUtils.equals(acctInfoMain.getStatus(), AcctApplyStatusEnum.SUCCESS.getCode())) {
 					return R.failed("电子账户已经完成开户申请！！！");
 				}
