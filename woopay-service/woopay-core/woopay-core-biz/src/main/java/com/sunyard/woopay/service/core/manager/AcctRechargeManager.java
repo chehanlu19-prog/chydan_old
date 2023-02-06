@@ -177,6 +177,7 @@ public class AcctRechargeManager {
                 .acctNo(content.getAcctNo())
                 .bookType(content.getBookType())
                 .bookNo(elecBookPo.getBookNo())
+                .remark(content.getRemark())
                 .actionAmt(new BigDecimal(content.getAmount()))
                 .operatorSource("1")
                 .operatorId(content.getOperatorId())

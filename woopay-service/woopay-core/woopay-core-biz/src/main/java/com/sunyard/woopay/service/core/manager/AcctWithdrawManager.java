@@ -253,6 +253,7 @@ public class AcctWithdrawManager {
                 .blngSrcId(reqContentDto.getOrganId())
                 .acctNo(bookQueryRespDto.getAcctNo())
                 .bookType(bookQueryRespDto.getBookType())
+                .remark(reqContentDto.getRemark())
                 .bookNo(bookQueryRespDto.getBookNo())
                 .actionAmt(new BigDecimal(reqContentDto.getAmount()).setScale(2))
                 .payerId(bookQueryRespDto.getBookNo())
