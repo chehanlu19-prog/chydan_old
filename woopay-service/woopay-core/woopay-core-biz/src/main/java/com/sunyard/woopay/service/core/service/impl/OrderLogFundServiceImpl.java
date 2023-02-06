@@ -209,6 +209,8 @@ public class OrderLogFundServiceImpl extends ServiceImpl<OrderLogFundMapper, Ord
         if(ObjectUtil.isEmpty(user)){
             throw new AuthValidateException(OrderPayDealError.USER_NOT_LOGIN);
         }
+        req.setBlngSrcTp(user.getOrganType());
+        req.setBlngSrcId(user.getOrganId());
         try {
             httpServletResponse.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
             httpServletResponse.setCharacterEncoding("utf-8");
