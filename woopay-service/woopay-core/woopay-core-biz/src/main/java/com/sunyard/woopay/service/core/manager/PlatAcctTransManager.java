@@ -201,6 +201,7 @@ public class PlatAcctTransManager {
 				.acctNo(reqContentDto.getAcctNo())
 				.bookType(payerElecBook.getBookType())
 				.bookNo(reqContentDto.getBookNo())
+				.remark(reqContentDto.getRemark())
 				.payerId(reqContentDto.getBookNo())
 				.payerName(payerElecBook.getBookName())
 				.cashierId(reqContentDto.getTransBookNo())
