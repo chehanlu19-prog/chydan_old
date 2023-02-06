@@ -30,7 +30,7 @@ public class FundLogExportResp {
 	 * 操作时间
 	 */
 	@ApiModelProperty(value="操作时间")
-	@ExcelProperty(value = "创建时间",index = 0)
+	@ExcelProperty(value = "操作时间",index = 0)
 	private String operateTime;
 
 
