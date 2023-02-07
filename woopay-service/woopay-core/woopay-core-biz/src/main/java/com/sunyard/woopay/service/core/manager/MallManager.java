@@ -121,7 +121,7 @@ public class MallManager {
 				RetailerBussPo retailerBussPo = JSONUtil.toBean(JSONUtil.toJsonStr(retailResp.getParamValue()), RetailerBussPo.class);
 				enterpriseInfoResp.setEntName(retailerBussPo.getRetailerName());
 				enterpriseInfoResp.setUscc(uscc);
-				enterpriseInfoResp.setUnitType("01");
+				enterpriseInfoResp.setUnitType("02");
 				enterpriseInfoResp.setOpFrom(retailerBussPo.getRetailerLicenseIssDate());
 				enterpriseInfoResp.setOpTo(retailerBussPo.getRetailerLicenseExpiryDate());
 				enterpriseInfoResp.setOpLoc(retailerBussPo.getRetailerAddress());
