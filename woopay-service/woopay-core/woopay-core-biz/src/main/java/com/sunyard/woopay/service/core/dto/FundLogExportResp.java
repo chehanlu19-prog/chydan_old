@@ -48,40 +48,40 @@ public class FundLogExportResp {
 	@ExcelProperty(value = "操作类型",index = 2,converter = ActionConverter.class)
 	private String actionType;
 
-	/**
-	 * 付款方
-	 */
-	@ApiModelProperty(value="付款方")
-	@ExcelProperty(value = "付款方",index = 3)
-	private String payerName;
-
-
-	/**
-	 * 收款方
-	 */
-	@ApiModelProperty(value="收款方")
-	@ExcelProperty(value = "收款方",index = 4)
-	private String cashierName;
+//	/**
+//	 * 付款方
+//	 */
+//	@ApiModelProperty(value="付款方")
+//	@ExcelProperty(value = "付款方",index = 3)
+//	private String payerName;
+//
+//
+//	/**
+//	 * 收款方
+//	 */
+//	@ApiModelProperty(value="收款方")
+//	@ExcelProperty(value = "收款方",index = 4)
+//	private String cashierName;
 
 	/**
 	 * 操作金额
 	 */
 	@ApiModelProperty(value="操作金额")
-	@ExcelProperty(value = "操作金额",index = 5)
+	@ExcelProperty(value = "操作金额",index = 3)
 	private String actionAmt;
 
 	/**
 	 * 操作金额
 	 */
 	@ApiModelProperty(value="手续费")
-	@ExcelProperty(value = "手续费",index = 6)
+	@ExcelProperty(value = "手续费",index = 4)
 	private String feeAmt;
 
 	/**
 	 * 订单状态
 	 */
 	@ApiModelProperty(value="订单状态")
-	@ExcelProperty(value = "订单状态",index = 7,converter = FundStatusConverter.class)
+	@ExcelProperty(value = "订单状态",index = 5,converter = FundStatusConverter.class)
 	private String orderStatus;
 
 
