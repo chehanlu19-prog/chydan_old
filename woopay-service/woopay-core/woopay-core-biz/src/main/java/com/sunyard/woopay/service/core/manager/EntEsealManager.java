@@ -3,13 +3,13 @@ package com.sunyard.woopay.service.core.manager;
 import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.kuye.chydan.service.core.dto.req.CoreOrganQueryDto;
 import com.kuye.chydan.service.core.dto.req.EntEsealQueryReqDto;
 import com.kuye.chydan.service.core.dto.resp.CoreOrganResultDto;
 import com.kuye.chydan.service.core.dto.resp.EntEsealQueryRespDto;
 import com.kuye.chydan.service.order.dto.req.CertInfoReqDto;
 import com.kuye.chydan.service.order.dto.req.EntEsealRegDto;
+import com.kuye.chydan.service.order.dto.req.account.AcctInfoMainDto;
 import com.kuye.chydan.service.order.dto.req.orderbizinfo.BestSignReqDto;
 import com.sunyard.woopay.common.core.constant.enums.AcctOpenProcessEnum;
 import com.sunyard.woopay.common.core.constant.enums.CertApplyStatusEnum;
@@ -20,11 +20,10 @@ import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.oss.service.OssService;
 import com.sunyard.woopay.common.rpc.service.BestSignService;
 import com.sunyard.woopay.data.entity.AcctEsealEntInfo;
-import com.sunyard.woopay.data.entity.AcctInfoMain;
 import com.sunyard.woopay.data.entity.AcctLogApply;
-import com.sunyard.woopay.data.mapper.AcctInfoMainMapper;
 import com.sunyard.woopay.service.core.dto.req.UserIncomeApplyReqDto;
 import com.sunyard.woopay.service.core.service.AcctEsealEntInfoService;
+import com.sunyard.woopay.service.core.service.AcctInfoMainService;
 import com.sunyard.woopay.service.core.service.AcctLogApplyService;
 import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.extern.slf4j.Slf4j;
@@ -61,7 +60,7 @@ public class EntEsealManager {
 	private CoreInnerInvokeManager coreInnerInvokeManager;
 
 	@Autowired
-	private AcctInfoMainMapper acctInfoMainMapper;
+	private AcctInfoMainService acctInfoMainService;
 
 	@Autowired
 	private OssService ossService;
@@ -107,17 +106,13 @@ public class EntEsealManager {
 			entEsealQueryRespDto.setAccount(coreOrganResultDto.getUnifiedSocialCreditCode());
 
 			// 查询电子账号信息
-			AcctInfoMain acctInfoMain = acctInfoMainMapper.selectOne(
-					Wrappers.<AcctInfoMain>query().lambda()
-							.eq(AcctInfoMain::getBlngSrcTp, reqDto.getUserType())
-							.eq(AcctInfoMain::getBlngSrcId, reqDto.getUserId())
-							.eq(AcctInfoMain::getGalleryId, reqDto.getGalleryId()));
-			log.info("查询电子账户，回执：{}", JSONUtil.toJsonStr(acctInfoMain));
-			if (null == acctInfoMain) {
+			com.kuye.chydan.common.core.constant.R<AcctInfoMainDto> r = acctInfoMainService.findOne(reqDto.getUserId(),  reqDto.getUserType(), reqDto.getGalleryId(), "");
+			if (r.isFail()) {
 				return R.failed("未查询到电子账户记录！");
 			}
+			AcctInfoMainDto acctInfoMainDto = r.getData();
 			//收款用户 ID
-			entEsealQueryRespDto.setAcctNo(acctInfoMain.getOutUserId());
+			entEsealQueryRespDto.setAcctNo(acctInfoMainDto.getGalleryUserId());
 			entEsealQueryRespDto.setAcctName(coreOrganResultDto.getUserName());
 
 			//查询客服电话
