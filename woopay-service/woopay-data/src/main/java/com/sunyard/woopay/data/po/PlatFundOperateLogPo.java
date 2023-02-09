@@ -76,5 +76,10 @@ public class PlatFundOperateLogPo {
 	@ApiModelProperty(value="操作时间")
 	private String operateTime;
 
+	/**
+	 * 操作金额
+	 */
+	@ApiModelProperty(value="手续费")
+	private String feeAmt;
 
 }

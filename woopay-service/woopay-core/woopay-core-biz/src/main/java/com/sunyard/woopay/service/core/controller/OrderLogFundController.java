@@ -17,6 +17,7 @@
 
 package com.sunyard.woopay.service.core.controller;
 
+import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.kuye.chydan.common.core.dto.v2.WoopayUser;
@@ -39,6 +40,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import javax.servlet.http.HttpServletResponse;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -193,5 +195,16 @@ public class OrderLogFundController {
         reqDto.setBlngSrcTp(organType);
         reqDto.setBlngSrcId(organId);
         return NewApiRespDto.success(NewResponseDto.successResp(orderLogFundService.platFundOperateLog(reqDto)));
+    }
+
+    /**
+     * 资金操作记录导出
+     */
+//	@Inner(value = false)
+    @ApiOperation(value = "资金操作记录导出", notes = "资金操作记录导出")
+    @PostMapping(value = "/export")
+    @PreAuthorize("@pms.hasPermission('fund_log_export')" )
+    public void mchOrderExport(@RequestBody PlatFundOperateLogReqDto req, HttpServletResponse httpServletResponse) {
+        orderLogFundService.fundLogExport(req,httpServletResponse);
     }
 }
