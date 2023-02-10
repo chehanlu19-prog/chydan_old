@@ -116,7 +116,7 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 	@Qualifier("snowflakeSequence")
 	private Sequence sequence;
 
-	@Value("${dashboard.merchantId}")
+	@Value("${dashboard.whiteList}")
 	private String riskPassMchId;
 	@Value("${riskPass.amount}")
 	private String riskPassAmount;
