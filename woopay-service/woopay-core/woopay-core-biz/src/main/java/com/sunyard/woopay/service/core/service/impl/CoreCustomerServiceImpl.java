@@ -211,6 +211,7 @@ public class CoreCustomerServiceImpl implements CustomerService {
                 //不存在或者失败次数少于3
                 coreCustomerInf.setErrAuthNum(coreCustomerInf.getErrAuthNum());
                 apiRespContentDto = invokingAuthFace(infoDto,null, coreCustomerInf);
+                log.info("调用风控返回的处理后的结果：{}",apiRespContentDto);
                 if("success".equals(apiRespContentDto.getResult())){
                     updateCustomerSucc(coreCustomerInf,infoDto,null);
                     apiRespContentDto.setResult("S");
@@ -254,6 +255,7 @@ public class CoreCustomerServiceImpl implements CustomerService {
                     //不存在或者失败次数少于3
                     coreCustomerInf.setErrAuthNum(coreCustomerInf.getErrAuthNum());
                     apiRespContentDto = invokingAuthFace(infoDto,null, coreCustomerInf);
+                    log.info("调用风控返回的处理后的结果：{}",apiRespContentDto);
                     if(apiRespContentDto.getResult().equals("success")){
                         updateCustomerSucc(coreCustomerInf,infoDto,null);
                         apiRespContentDto.setResult("S");
@@ -364,6 +366,7 @@ public class CoreCustomerServiceImpl implements CustomerService {
         }
 
         apiRespContentDto=invokingAuthFace(null,customerFaceDto,coreCustomerInf);
+        log.info("调用风控返回的处理后的结果：{}",apiRespContentDto);
         if(apiRespContentDto.getResult().equals("success")){
             log.info("调风控人脸认证通过--根据身份证号查询授信信息");
 
@@ -408,6 +411,12 @@ public class CoreCustomerServiceImpl implements CustomerService {
         }else {
             log.info("人脸认证失败，失败结果{}",apiRespContentDto);
 			customerOperateManager.custOperate(writeLog(coreCustomerInf,InvokeTypeEnum.FACE_RECOGN.getCode(),"01",JSONObject.toJSONString(customerFaceDto),apiRespContentDto));
+            //TODO 2022-10-25 失败次数大于3之后 调用订单转全额付接口
+            if(StringUtils.isNotEmpty(customerFaceDto.getOrderId())){
+                log.info("人脸认证失败之后 调用订单转全额付接口");
+                SingleResponse result=chydanOrderFeign.changeToFullPay(customerFaceDto.getOrderId(),BizDealError.CR_FACE_NUM_EXCE.getMsg(),SecurityConstants.FROM_IN);
+                log.info("调用订单转全额付接口返回结果:[{}]", JSONUtil.toJsonStr(result));
+            }
             return ApiRespDto.success(ResponseDto.successResp(apiRespContentDto));
         }
     }
