@@ -397,6 +397,12 @@ public class CoreCustomerServiceImpl implements CustomerService {
                     //TODO 默认设置为授信通过
                     coreCustomerInf.setCreditStatus(CreditStatusEnum.CREDITED.getCode());
                     updateCustomerSucc(coreCustomerInf,null,customerFaceDto);
+                    //TODO 2023-02-14 失败次数大于3之后 调用订单转全额付接口
+                    if(StringUtils.isNotEmpty(customerFaceDto.getOrderId())){
+                        log.info("已存在其他账号，请使用该账号四次付权益:调用订单转全额付接口");
+                        SingleResponse result=chydanOrderFeign.changeToFullPay(customerFaceDto.getOrderId(),BizDealError.CR_AUTH_IS_EXIST.getMsg(),SecurityConstants.FROM_IN);
+                        log.info("调用订单转全额付接口返回结果:[{}]", JSONUtil.toJsonStr(result));
+                    }
                     return ApiRespDto.success(ResponseDto.successResp(apiRespContentDto));
                 }
 //                else{
@@ -411,10 +417,11 @@ public class CoreCustomerServiceImpl implements CustomerService {
         }else {
             log.info("人脸认证失败，失败结果{}",apiRespContentDto);
 			customerOperateManager.custOperate(writeLog(coreCustomerInf,InvokeTypeEnum.FACE_RECOGN.getCode(),"01",JSONObject.toJSONString(customerFaceDto),apiRespContentDto));
-            //TODO 2022-10-25 失败次数大于3之后 调用订单转全额付接口
-            if(StringUtils.isNotEmpty(customerFaceDto.getOrderId())){
+
+            if(StringUtils.isNotEmpty(customerFaceDto.getOrderId())&&StringUtils.equals(BizDealError.CR_FACE_CONFIRM_FAILD.getCode(),apiRespContentDto.getResult())){
+                //TODO 2023-02-14 认证失败，请联系客服人员或使用全额支付,调用订单转全额付接口
                 log.info("人脸认证失败之后 调用订单转全额付接口");
-                SingleResponse result=chydanOrderFeign.changeToFullPay(customerFaceDto.getOrderId(),BizDealError.CR_FACE_NUM_EXCE.getMsg(),SecurityConstants.FROM_IN);
+                SingleResponse result=chydanOrderFeign.changeToFullPay(customerFaceDto.getOrderId(),BizDealError.CR_FACE_CONFIRM_FAILD.getMsg(),SecurityConstants.FROM_IN);
                 log.info("调用订单转全额付接口返回结果:[{}]", JSONUtil.toJsonStr(result));
             }
             return ApiRespDto.success(ResponseDto.successResp(apiRespContentDto));
