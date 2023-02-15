@@ -39,7 +39,6 @@ public class PaymentWXMananger {
 		if( response.isSuccess() ){
 			return rspConvert(response);
 		}else {
-			// 如果是需要转换的错误码，就转换一下msg。否则就直接返回msg。
 			return NewApiRespDto.fail(response.getErrCode(), response.getErrMessage());
 		}
 
