@@ -82,10 +82,9 @@ public class JsonDealUtil {
 			String orderId=messageNotify.getEventParam().getTemplateParam().get("orderId").toString();
 			reqObj.put("page",orderDetailUrl+orderId);
 		}if("EventId_00001".equals(messageNotify.getMessageEvent().getEventId()) ||
-				"EventId_00034".equals(messageNotify.getMessageEvent().getEventId())||
 				"EventId_00035".equals(messageNotify.getMessageEvent().getEventId())){
 			String acctBookId=messageNotify.getEventParam().getTemplateParam().get("accountBookId").toString();
-			reqObj.put("page",getJumpPageUrl+acctBookId);
+			reqObj.put("page",getJumpPageUrl+"?accountBookId="+acctBookId);
 		}else{
 			reqObj.put("page",getJumpPageUrl);
 		}
