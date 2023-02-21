@@ -18,6 +18,8 @@
 package com.sunyard.woopay.service.core.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.kuye.chydan.common.core.dto.v2.SingleResponse;
+import com.kuye.chydan.service.core.dto.resp.ProvinceResp;
 import com.sunyard.woopay.data.entity.CoreProvinceInfo;
 
 /**
@@ -27,5 +29,7 @@ import com.sunyard.woopay.data.entity.CoreProvinceInfo;
  * @date 2022-08-15 10:43:40
  */
 public interface CoreProvinceInfoService extends IService<CoreProvinceInfo> {
+
+	SingleResponse<ProvinceResp> getArea(String customerId);
 
 }
