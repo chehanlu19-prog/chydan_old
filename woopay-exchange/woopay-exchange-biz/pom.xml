@@ -34,6 +34,11 @@
 		</dependency>
 		<dependency>
 			<groupId>com.kuye</groupId>
+			<artifactId>chydan-market-api</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>com.kuye</groupId>
 			<artifactId>chydan-api-common</artifactId>
 		</dependency>
         <!--日志处理-->

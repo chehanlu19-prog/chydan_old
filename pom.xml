@@ -237,6 +237,11 @@
 				<artifactId>chydan-message-api</artifactId>
 				<version>${chydan-api.version}</version>
 			</dependency>
+			<dependency>
+				<groupId>com.kuye</groupId>
+				<artifactId>chydan-market-api</artifactId>
+				<version>${chydan-api.version}</version>
+			</dependency>
             <dependency>
                 <artifactId>
                     mybatis-generator-core
@@ -481,7 +486,7 @@
         <velocity.version>1.7</velocity.version>
         <xxl.job.version>2.3.0</xxl.job.version>
 
-		<chydan-api.version>1.0.3-SNAPSHOT</chydan-api.version>
+		<chydan-api.version>1.0.5-SNAPSHOT</chydan-api.version>
     </properties>
     <repositories>
         <!--阿里云代理-->
