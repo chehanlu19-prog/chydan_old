@@ -2,10 +2,11 @@ package com.sunyard.woopay.exchange.controller.outer;
 
 import com.alibaba.fastjson.JSON;
 import com.kuye.chydan.service.market.dto.resp.customer.QueryRedPacketRespDto;
-import com.sunyard.woopay.common.core.dto.ApiReqDto;
-import com.sunyard.woopay.common.core.dto.ApiRespDto;
+import com.sunyard.woopay.common.core.dto.NewApiReqDto;
+import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.security.annotation.Inner;
-import com.sunyard.woopay.common.sign.annotation.ApiSign;
+import com.sunyard.woopay.common.sign.annotation.NewApiSign;
+import com.sunyard.woopay.exchange.dto.market.DiscountReqParam;
 import com.sunyard.woopay.exchange.dto.market.OrderRedPacketParam;
 import com.sunyard.woopay.exchange.manager.market.RedPacketManager;
 import lombok.extern.slf4j.Slf4j;
@@ -30,19 +31,35 @@ public class MarketApiController {
 	@Resource
 	RedPacketManager packetManager;
 
+	@NewApiSign
+	@Inner(value = false)
+	@PostMapping(value = "market/receiveRedPacket")
+	public NewApiRespDto<QueryRedPacketRespDto> receiveRedPacket(@RequestBody NewApiReqDto<OrderRedPacketParam> reqDto) {
+		log.info("领取用户红包入参:{}", JSON.toJSON(reqDto));
+		return packetManager.queryRedPacket(reqDto.getContent());
+	}
 
-	@ApiSign
+	@NewApiSign
 	@Inner(value = false)
 	@PostMapping(value = "market/getRedPacket")
-	public ApiRespDto<QueryRedPacketRespDto> getRedPacket(@RequestBody ApiReqDto<OrderRedPacketParam> reqDto) {
+	public NewApiRespDto<QueryRedPacketRespDto> getRedPacket(@RequestBody NewApiReqDto<OrderRedPacketParam> reqDto) {
 		log.info("获取用户红包入参:{}", JSON.toJSON(reqDto));
 		return packetManager.queryRedPacket(reqDto.getContent());
 	}
 
-	@ApiSign
+
+	@NewApiSign
+	@Inner(value = false)
+	@PostMapping(value = "/market/usedAdjust")
+	public NewApiRespDto usedRedPacket(@RequestBody NewApiReqDto<DiscountReqParam> reqDto) {
+		log.info("获取用户红包入参:{}", JSON.toJSON(reqDto));
+		return packetManager.usedRedPacket(reqDto.getContent());
+	}
+
+	@NewApiSign
 	@Inner(value = false)
 	@PostMapping(value = "market/findRedPacket")
-	public ApiRespDto<QueryRedPacketRespDto> findRedPacket(@RequestBody ApiReqDto<OrderRedPacketParam> reqDto) {
+	public NewApiRespDto<QueryRedPacketRespDto> findRedPacket(@RequestBody NewApiReqDto<OrderRedPacketParam> reqDto) {
 		log.info("我的券包查询红包入参:{}", JSON.toJSON(reqDto));
 		return packetManager.findRedPacket(reqDto.getContent());
 	}

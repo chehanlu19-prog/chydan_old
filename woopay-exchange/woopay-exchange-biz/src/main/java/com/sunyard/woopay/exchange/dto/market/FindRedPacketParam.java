@@ -14,7 +14,6 @@ import lombok.Data;
  * @Date 2023/02/22 11:21:32
  */
 @Data
-@ApiModel("查询用户")
 public class FindRedPacketParam implements ApiReqContentDto {
 	@NotNull
 	@ApiModelProperty("用户ID")
