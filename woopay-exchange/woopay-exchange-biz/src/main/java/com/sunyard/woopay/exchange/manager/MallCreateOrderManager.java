@@ -78,7 +78,7 @@ public class MallCreateOrderManager {
 				return rspConvert(response);
 			} else {
 				// 如果是需要转换的错误码，就转换一下msg。否则就直接返回msg。
-				return NewApiRespDto.fail(response.getErrCode(), TransMessageEnum.transMsg(response.getErrCode(), response.getErrMessage()));
+				return NewApiRespDto.fail(response.getErrCode(), response.getErrMessage());
 			}
 		} catch (Exception e) {
 			log.info("商城下单入参失败：{}", e.getMessage());
