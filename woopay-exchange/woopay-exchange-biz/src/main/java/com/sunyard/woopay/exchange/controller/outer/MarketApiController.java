@@ -2,12 +2,14 @@ package com.sunyard.woopay.exchange.controller.outer;
 
 import com.alibaba.fastjson.JSON;
 import com.kuye.chydan.service.market.dto.resp.customer.QueryRedPacketRespDto;
+import com.kuye.chydan.service.market.dto.resp.customer.ReceiveRedPacketResDto;
 import com.sunyard.woopay.common.core.dto.NewApiReqDto;
 import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.sign.annotation.NewApiSign;
 import com.sunyard.woopay.exchange.dto.market.DiscountReqParam;
 import com.sunyard.woopay.exchange.dto.market.OrderRedPacketParam;
+import com.sunyard.woopay.exchange.dto.market.ReceiveRedPacketParam;
 import com.sunyard.woopay.exchange.manager.market.RedPacketManager;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -34,16 +36,16 @@ public class MarketApiController {
 	@NewApiSign
 	@Inner(value = false)
 	@PostMapping(value = "market/receiveRedPacket")
-	public NewApiRespDto<QueryRedPacketRespDto> receiveRedPacket(@RequestBody NewApiReqDto<OrderRedPacketParam> reqDto) {
+	public NewApiRespDto<ReceiveRedPacketResDto> receiveRedPacket(@RequestBody NewApiReqDto<ReceiveRedPacketParam> reqDto) {
 		log.info("领取用户红包入参:{}", JSON.toJSON(reqDto));
-		return packetManager.queryRedPacket(reqDto.getContent());
+		return packetManager.receiveRedPacket(reqDto.getContent());
 	}
 
 	@NewApiSign
 	@Inner(value = false)
 	@PostMapping(value = "market/getRedPacket")
 	public NewApiRespDto<QueryRedPacketRespDto> getRedPacket(@RequestBody NewApiReqDto<OrderRedPacketParam> reqDto) {
-		log.info("获取用户红包入参:{}", JSON.toJSON(reqDto));
+		log.info("使用用户红包入参:{}", JSON.toJSON(reqDto));
 		return packetManager.queryRedPacket(reqDto.getContent());
 	}
 
@@ -52,7 +54,7 @@ public class MarketApiController {
 	@Inner(value = false)
 	@PostMapping(value = "/market/usedAdjust")
 	public NewApiRespDto usedRedPacket(@RequestBody NewApiReqDto<DiscountReqParam> reqDto) {
-		log.info("获取用户红包入参:{}", JSON.toJSON(reqDto));
+		log.info("用户使用红包结果入参:{}", JSON.toJSON(reqDto));
 		return packetManager.usedRedPacket(reqDto.getContent());
 	}
 
