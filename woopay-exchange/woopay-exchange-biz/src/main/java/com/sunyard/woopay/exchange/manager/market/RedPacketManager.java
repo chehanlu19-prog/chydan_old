@@ -14,6 +14,7 @@ import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.core.dto.NewResponseDto;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.exchange.dto.market.AdjustResultReqParam;
+import com.sunyard.woopay.exchange.dto.market.FindRedPacketParam;
 import com.sunyard.woopay.exchange.dto.market.OrderRedPacketParam;
 import com.sunyard.woopay.exchange.dto.market.ReceiveRedPacketParam;
 import lombok.extern.slf4j.Slf4j;
@@ -55,10 +56,9 @@ public class RedPacketManager {
 	 * @param reqDto
 	 * @return
 	 */
-	public NewApiRespDto<FindRedPacketRespDto> findRedPacket(OrderRedPacketParam reqDto) {
+	public NewApiRespDto<FindRedPacketRespDto> findRedPacket(FindRedPacketParam reqDto) {
 
-		FindRedPacketReqDto packetReqDto = new FindRedPacketReqDto();
-		packetReqDto.setCustomerId(reqDto.getCustomerId());
+		FindRedPacketReqDto packetReqDto = BeanUtils.copyProperties(reqDto, FindRedPacketReqDto.class);
 		log.info("开始向营销中心查询（我的券包）用户红包入参：{}", reqDto);
 		SingleResponse<FindRedPacketRespDto> response = chydanMarketFeign.findRedPacket(packetReqDto, SecurityConstants.FROM_IN);
 		log.info("开始向营销中心查询（我的券包）用户红包出参：{}", response);
