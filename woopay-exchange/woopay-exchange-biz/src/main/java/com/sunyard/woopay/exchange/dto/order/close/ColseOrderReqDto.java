@@ -7,11 +7,15 @@ import com.sunyard.woopay.common.core.util.ParamValidateUtils;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.exchange.enums.ParamValidateError;
 import io.swagger.annotations.ApiModelProperty;
+import lombok.AllArgsConstructor;
+import lombok.Data;
 
 /**
  * @author hanlu.che
  * @date 2023/2/23 10:29
  */
+@Data
+@AllArgsConstructor
 public class ColseOrderReqDto implements ApiReqContentDto {
 	/**
 	 * 内部订单号
