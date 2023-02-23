@@ -1,18 +1,19 @@
 package com.sunyard.woopay.exchange.manager.market;
 
 import com.kuye.chydan.common.core.dto.v2.SingleResponse;
-import com.kuye.chydan.service.market.dto.req.customer.DiscountReqDto;
-import com.kuye.chydan.service.market.dto.req.customer.QueryRedPacketReqDto;
+import com.kuye.chydan.service.market.dto.req.customer.AdjustResultReqDto;
+import com.kuye.chydan.service.market.dto.req.customer.FindRedPacketReqDto;
+import com.kuye.chydan.service.market.dto.req.customer.GetBestRedPacketReqDto;
 import com.kuye.chydan.service.market.dto.req.customer.ReceiveRedPacketReqDto;
-import com.kuye.chydan.service.market.dto.resp.customer.QueryRedPacketRespDto;
+import com.kuye.chydan.service.market.dto.resp.customer.FindRedPacketRespDto;
+import com.kuye.chydan.service.market.dto.resp.customer.GetBestRedPacketRespDto;
 import com.kuye.chydan.service.market.dto.resp.customer.ReceiveRedPacketResDto;
-import com.kuye.chydan.service.market.dto.resp.customer.RedPacketRespDto;
 import com.kuye.chydan.service.market.feign.ChydanMarketFeign;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.core.dto.NewResponseDto;
 import com.sunyard.woopay.common.core.util.BeanUtils;
-import com.sunyard.woopay.exchange.dto.market.DiscountReqParam;
+import com.sunyard.woopay.exchange.dto.market.AdjustResultReqParam;
 import com.sunyard.woopay.exchange.dto.market.OrderRedPacketParam;
 import com.sunyard.woopay.exchange.dto.market.ReceiveRedPacketParam;
 import lombok.extern.slf4j.Slf4j;
@@ -32,7 +33,6 @@ public class RedPacketManager {
 
 	@Autowired(required = false)
 	private ChydanMarketFeign chydanMarketFeign;
-
 
 
 	/**
@@ -55,12 +55,12 @@ public class RedPacketManager {
 	 * @param reqDto
 	 * @return
 	 */
-	public NewApiRespDto<QueryRedPacketRespDto> findRedPacket(OrderRedPacketParam reqDto) {
+	public NewApiRespDto<FindRedPacketRespDto> findRedPacket(OrderRedPacketParam reqDto) {
 
-		QueryRedPacketReqDto packetReqDto = new QueryRedPacketReqDto();
+		FindRedPacketReqDto packetReqDto = new FindRedPacketReqDto();
 		packetReqDto.setCustomerId(reqDto.getCustomerId());
 		log.info("开始向营销中心查询（我的券包）用户红包入参：{}", reqDto);
-		SingleResponse<RedPacketRespDto> response = chydanMarketFeign.findRedPacket(packetReqDto, SecurityConstants.FROM_IN);
+		SingleResponse<FindRedPacketRespDto> response = chydanMarketFeign.findRedPacket(packetReqDto, SecurityConstants.FROM_IN);
 		log.info("开始向营销中心查询（我的券包）用户红包出参：{}", response);
 		if (response.isSuccess()) {
 			return NewApiRespDto.success(NewResponseDto.successResp(response.getData()));
@@ -72,15 +72,12 @@ public class RedPacketManager {
 	 * @param reqDto
 	 * @return
 	 */
-	public NewApiRespDto<QueryRedPacketRespDto> usedRedPacket(DiscountReqParam reqDto) {
+	public NewApiRespDto adjustResult(AdjustResultReqParam reqDto) {
 
-		DiscountReqDto packetReqDto = BeanUtils.copyProperties(reqDto, DiscountReqDto.class);
+		AdjustResultReqDto packetReqDto = BeanUtils.copyProperties(reqDto, AdjustResultReqDto.class);
 		log.info("开始向营销中心登记用户红包入参：{}", reqDto);
-		SingleResponse<QueryRedPacketRespDto> response = chydanMarketFeign.usedAdjust(packetReqDto, SecurityConstants.FROM_IN);
+		SingleResponse response = chydanMarketFeign.adjustResult(packetReqDto, SecurityConstants.FROM_IN);
 		log.info("开始向营销中心登记用户红包出参：{}", response);
-		if (response.isSuccess()) {
-			return NewApiRespDto.success(NewResponseDto.successResp(response.getData()));
-		}
 		return NewApiRespDto.success();
 	}
 
@@ -88,11 +85,11 @@ public class RedPacketManager {
 	 * @param reqDto
 	 * @return
 	 */
-	public NewApiRespDto<QueryRedPacketRespDto> queryRedPacket(OrderRedPacketParam reqDto) {
+	public NewApiRespDto<GetBestRedPacketRespDto> getBestRedPacket(OrderRedPacketParam reqDto) {
 
-		QueryRedPacketReqDto packetReqDto = BeanUtils.copyProperties(reqDto, QueryRedPacketReqDto.class);
+		GetBestRedPacketReqDto packetReqDto = BeanUtils.copyProperties(reqDto, GetBestRedPacketReqDto.class);
 		log.info("开始向营销中心获取用户红包入参：{}", reqDto);
-		SingleResponse<QueryRedPacketRespDto> response = chydanMarketFeign.queryRedPacket(packetReqDto, SecurityConstants.FROM_IN);
+		SingleResponse<GetBestRedPacketRespDto> response = chydanMarketFeign.getBestRedPacket(packetReqDto, SecurityConstants.FROM_IN);
 		log.info("开始向营销中心获取用户红包出参：{}", response);
 		if (response.isSuccess()) {
 			return NewApiRespDto.success(NewResponseDto.successResp(response.getData()));

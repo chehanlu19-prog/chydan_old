@@ -1,13 +1,14 @@
 package com.sunyard.woopay.exchange.controller.outer;
 
 import com.alibaba.fastjson.JSON;
-import com.kuye.chydan.service.market.dto.resp.customer.QueryRedPacketRespDto;
+import com.kuye.chydan.service.market.dto.resp.customer.FindRedPacketRespDto;
+import com.kuye.chydan.service.market.dto.resp.customer.GetBestRedPacketRespDto;
 import com.kuye.chydan.service.market.dto.resp.customer.ReceiveRedPacketResDto;
 import com.sunyard.woopay.common.core.dto.NewApiReqDto;
 import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.sign.annotation.NewApiSign;
-import com.sunyard.woopay.exchange.dto.market.DiscountReqParam;
+import com.sunyard.woopay.exchange.dto.market.AdjustResultReqParam;
 import com.sunyard.woopay.exchange.dto.market.OrderRedPacketParam;
 import com.sunyard.woopay.exchange.dto.market.ReceiveRedPacketParam;
 import com.sunyard.woopay.exchange.manager.market.RedPacketManager;
@@ -35,34 +36,38 @@ public class MarketApiController {
 
 	@NewApiSign
 	@Inner(value = false)
-	@PostMapping(value = "market/receiveRedPacket")
+	@PostMapping(value = "market/redpacket/receive")
 	public NewApiRespDto<ReceiveRedPacketResDto> receiveRedPacket(@RequestBody NewApiReqDto<ReceiveRedPacketParam> reqDto) {
 		log.info("领取用户红包入参:{}", JSON.toJSON(reqDto));
+		reqDto.validateParam();
 		return packetManager.receiveRedPacket(reqDto.getContent());
 	}
 
 	@NewApiSign
 	@Inner(value = false)
-	@PostMapping(value = "market/getRedPacket")
-	public NewApiRespDto<QueryRedPacketRespDto> getRedPacket(@RequestBody NewApiReqDto<OrderRedPacketParam> reqDto) {
+	@PostMapping(value = "market/redpacket/getbest")
+	public NewApiRespDto<GetBestRedPacketRespDto> getbest(@RequestBody NewApiReqDto<OrderRedPacketParam> reqDto) {
 		log.info("使用用户红包入参:{}", JSON.toJSON(reqDto));
-		return packetManager.queryRedPacket(reqDto.getContent());
+		reqDto.validateParam();
+		return packetManager.getBestRedPacket(reqDto.getContent());
 	}
 
 
 	@NewApiSign
 	@Inner(value = false)
-	@PostMapping(value = "/market/usedAdjust")
-	public NewApiRespDto usedRedPacket(@RequestBody NewApiReqDto<DiscountReqParam> reqDto) {
+	@PostMapping(value = "/market/redpacket/adjust/result")
+	public NewApiRespDto adjustResult(@RequestBody NewApiReqDto<AdjustResultReqParam> reqDto) {
 		log.info("用户使用红包结果入参:{}", JSON.toJSON(reqDto));
-		return packetManager.usedRedPacket(reqDto.getContent());
+		reqDto.validateParam();
+		return packetManager.adjustResult(reqDto.getContent());
 	}
 
 	@NewApiSign
 	@Inner(value = false)
-	@PostMapping(value = "market/findRedPacket")
-	public NewApiRespDto<QueryRedPacketRespDto> findRedPacket(@RequestBody NewApiReqDto<OrderRedPacketParam> reqDto) {
+	@PostMapping(value = "market/redpacket/find")
+	public NewApiRespDto<FindRedPacketRespDto> findRedPacket(@RequestBody NewApiReqDto<OrderRedPacketParam> reqDto) {
 		log.info("我的券包查询红包入参:{}", JSON.toJSON(reqDto));
+		reqDto.validateParam();
 		return packetManager.findRedPacket(reqDto.getContent());
 	}
 

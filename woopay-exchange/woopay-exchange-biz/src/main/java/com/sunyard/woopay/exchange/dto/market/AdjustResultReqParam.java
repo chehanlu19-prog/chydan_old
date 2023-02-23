@@ -13,7 +13,7 @@ import lombok.Data;
  * @Date 2023/02/21 17:44:36
  */
 @Data
-public class DiscountReqParam implements ApiReqContentDto {
+public class AdjustResultReqParam implements ApiReqContentDto {
 	/**
 	 * 调整流水编号
 	 */
@@ -24,12 +24,16 @@ public class DiscountReqParam implements ApiReqContentDto {
 	/**
 	 * 状态
 	 */
+	@NotNull
 	@ApiModelProperty(value = "状态")
 	private String status;
 
+
+	private String discountAmt;
 	/**
 	 * 实际调整金额
 	 */
+	@NotNull
 	@ApiModelProperty(value = "实际调整金额")
 	private String actualDiscountAmt;
 

@@ -7,6 +7,8 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
+import java.util.List;
+
 /**
  * @version 1.0
  * @Description
@@ -16,15 +18,20 @@ import lombok.Data;
 @Data
 @ApiModel("查询用户")
 public class OrderRedPacketParam implements ApiReqContentDto {
+	@NotNull
+	private String customerId;
+	@NotNull
 	@ApiModelProperty("订单ID")
 	private String orderId;
+	@NotNull
 	@ApiModelProperty("订单金额")
 	private String orderAmt;
 	@NotNull
-	@ApiModelProperty("用户ID")
-	private String customerId;
 	@ApiModelProperty("商户ID")
 	private String merchantId;
+	private String storeId;
+	private List<String> goodsIds;
+	private String phoneNumber;
 
 	@Override
 	public void validateParam() {
