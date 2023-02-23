@@ -24,6 +24,7 @@ import com.sunyard.woopay.exchange.dto.core.customer.CustomerLoginResDto;
 import com.sunyard.woopay.exchange.dto.discount.DiscountReqDto;
 import com.sunyard.woopay.exchange.dto.discount.PayDiscountResDto;
 import com.sunyard.woopay.exchange.dto.discount.RepayDiscountReq;
+import com.sunyard.woopay.exchange.dto.order.close.ColseOrderReqDto;
 import com.sunyard.woopay.exchange.dto.order.create.CreateMallPayOrderReqDto;
 import com.sunyard.woopay.exchange.dto.order.create.CreatePayOrderReqDto;
 import com.sunyard.woopay.exchange.dto.order.create.CreateStaticPayOrderReqDto;
@@ -104,6 +105,9 @@ public class OrderApiController {
 
 	@Autowired
 	private MallCreateOrderManager mallCreateOrderManager;
+
+	@Autowired
+	private CloseOrderManager closeOrderManager;
 
 	/**
 	 * 首款支付结果查询
@@ -475,5 +479,10 @@ public class OrderApiController {
 	public NewApiRespDto<JSONObject> payMallFullPay(@RequestBody NewApiReqDto<CreateMallPayOrderReqDto> reqDto) {
 		log.info("商城下单请求参数:{}", JSON.toJSON(reqDto));
 		return mallCreateOrderManager.createMallOrder(reqDto);
+	}
+
+	public NewApiRespDto merchantOrderClose(@RequestBody NewApiReqDto<ColseOrderReqDto> reqDto){
+		log.info("商家订单关闭请求参数：{}",JSON.toJSON(reqDto));
+		return closeOrderManager.merchantOrderClose(reqDto);
 	}
 }
