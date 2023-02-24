@@ -80,11 +80,19 @@ public class MarketApiController {
 	}
 
 	@Inner(value = false)
-	@PostMapping(value = "market/settle/pay/result")
-	public String settlePayResult(HttpServletRequest request, @RequestBody JSONObject data) {
+	@PostMapping(value = "market/settle/pay/notify")
+	public String settlePayNotify(HttpServletRequest request, @RequestBody JSONObject data) {
 		log.info("request:{}", request);
 		log.info("结算支付结果通知入参:{}", data);
-		return settleManager.settlePayResult(data);
+		return settleManager.settlePayNotify(data);
+	}
+
+	@Inner(value = false)
+	@PostMapping(value = "market/settle/refund/notify")
+	public String settleRefundNotify(HttpServletRequest request, @RequestBody JSONObject data) {
+		log.info("request:{}", request);
+		log.info("结算支付结果通知入参:{}", data);
+		return settleManager.settleRefundNotify(data);
 	}
 
 }

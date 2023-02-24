@@ -26,7 +26,30 @@ public class SettleManager {
 	@Autowired
 	private ChydanMarketFeign chydanMarketFeign;
 
-	public String settlePayResult(JSONObject data){
+	public String settlePayNotify(JSONObject data){
+		try {
+			//获取数据
+			String context = (String)data.get("data");
+			//验签
+			String decData = SecretSample.decrypt(freePayConfig.getAppSecret(),freePayConfig.getAesIV(),context);
+			log.info("解密后参数：{}",decData);
+			SettlePayResultReqDto reqDto = JSON.parseObject(decData, SettlePayResultReqDto.class);
+			//调营销的结算结果处理
+			log.info("调营销中心结算结果处理入参：{}",reqDto);
+			Rresult rresult = chydanMarketFeign.settlePayResult(reqDto, SecurityConstants.FROM_IN);
+			log.info("调营销中心结算结果处理入参：{}",rresult);
+			if(rresult.isSuccess()){
+				return "success";
+			}else {
+				return "fail";
+			}
+		}catch (Exception e){
+			log.error("结算支付结果通知处理失败！",e);
+			return "fail";
+		}
+	}
+
+	public String settleRefundNotify(JSONObject data){
 		try {
 			//获取数据
 			String context = (String)data.get("data");
