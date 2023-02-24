@@ -44,11 +44,16 @@ public class RedPacketManager {
 
 		ReceiveRedPacketReqDto packetReqDto = BeanUtils.copyProperties(reqDto, ReceiveRedPacketReqDto.class);
 		log.info("开始向营销中心领取红包入参：{}", reqDto);
-		Rresult<ReceiveRedPacketResDto> response = chydanMarketFeign.receiveRedPacket(packetReqDto, SecurityConstants.FROM_IN);
-		log.info("开始向营销中心领取红包出参：{}", response);
-		if (response.isSuccess()) {
-			return NewApiRespDto.success(NewResponseDto.successResp(response.getData()));
+		try {
+			Rresult<ReceiveRedPacketResDto> response = chydanMarketFeign.receiveRedPacket(packetReqDto, SecurityConstants.FROM_IN);
+			log.info("开始向营销中心领取红包出参：{}", response);
+			if (response.isSuccess()) {
+				return NewApiRespDto.success(NewResponseDto.successResp(response.getData()));
+			}
+		} catch (Exception e) {
+			log.error("营销中心领取红包 error:{}", e.getMessage());
 		}
+
 		return NewApiRespDto.success();
 	}
 
@@ -58,12 +63,16 @@ public class RedPacketManager {
 	 */
 	public NewApiRespDto<FindRedPacketRespDto> findRedPacket(FindRedPacketParam reqDto) {
 
-		FindRedPacketReqDto packetReqDto = BeanUtils.copyProperties(reqDto, FindRedPacketReqDto.class);
-		log.info("开始向营销中心查询（我的券包）用户红包入参：{}", reqDto);
-		Rresult<FindRedPacketRespDto> response = chydanMarketFeign.findRedPacket(packetReqDto, SecurityConstants.FROM_IN);
-		log.info("开始向营销中心查询（我的券包）用户红包出参：{}", response);
-		if (response.isSuccess()) {
-			return NewApiRespDto.success(NewResponseDto.successResp(response.getData()));
+		try {
+			FindRedPacketReqDto packetReqDto = BeanUtils.copyProperties(reqDto, FindRedPacketReqDto.class);
+			log.info("开始向营销中心查询（我的券包）用户红包入参：{}", reqDto);
+			Rresult<FindRedPacketRespDto> response = chydanMarketFeign.findRedPacket(packetReqDto, SecurityConstants.FROM_IN);
+			log.info("开始向营销中心查询（我的券包）用户红包出参：{}", response);
+			if (response.isSuccess()) {
+				return NewApiRespDto.success(NewResponseDto.successResp(response.getData()));
+			}
+		} catch (Exception e) {
+			log.error("查询（我的券包）用户红包 error:{}", e.getMessage());
 		}
 		return NewApiRespDto.success();
 	}
@@ -76,8 +85,13 @@ public class RedPacketManager {
 
 		AdjustResultReqDto packetReqDto = BeanUtils.copyProperties(reqDto, AdjustResultReqDto.class);
 		log.info("开始向营销中心登记用户红包入参：{}", reqDto);
-		Rresult response = chydanMarketFeign.adjustResult(packetReqDto, SecurityConstants.FROM_IN);
-		log.info("开始向营销中心登记用户红包出参：{}", response);
+		try {
+			Rresult response = chydanMarketFeign.adjustResult(packetReqDto, SecurityConstants.FROM_IN);
+			log.info("开始向营销中心登记用户红包出参：{}", response);
+		} catch (Exception e) {
+			log.error("营销中心登记用户红包 error:{}", e.getMessage());
+		}
+
 		return NewApiRespDto.success();
 	}
 
@@ -87,13 +101,19 @@ public class RedPacketManager {
 	 */
 	public NewApiRespDto<GetBestRedPacketRespDto> getBestRedPacket(OrderRedPacketParam reqDto) {
 
+
 		GetBestRedPacketReqDto packetReqDto = BeanUtils.copyProperties(reqDto, GetBestRedPacketReqDto.class);
 		log.info("开始向营销中心获取用户红包入参：{}", reqDto);
-		Rresult<GetBestRedPacketRespDto> response = chydanMarketFeign.getBestRedPacket(packetReqDto, SecurityConstants.FROM_IN);
-		log.info("开始向营销中心获取用户红包出参：{}", response);
-		if (response.isSuccess()) {
-			return NewApiRespDto.success(NewResponseDto.successResp(response.getData()));
+		try {
+			Rresult<GetBestRedPacketRespDto> response = chydanMarketFeign.getBestRedPacket(packetReqDto, SecurityConstants.FROM_IN);
+			log.info("开始向营销中心获取用户红包出参：{}", response);
+			if (response.isSuccess()) {
+				return NewApiRespDto.success(NewResponseDto.successResp(response.getData()));
+			}
+		} catch (Exception e) {
+			log.error("营销中心获取用户红包 error:{}", e.getMessage());
 		}
+
 		return NewApiRespDto.success();
 	}
 
