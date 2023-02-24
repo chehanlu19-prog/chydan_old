@@ -1,5 +1,6 @@
 package com.sunyard.woopay.exchange.controller.outer;
 
+import cn.hutool.json.JSONObject;
 import com.alibaba.fastjson.JSON;
 import com.kuye.chydan.service.market.dto.resp.customer.FindRedPacketRespDto;
 import com.kuye.chydan.service.market.dto.resp.customer.GetBestRedPacketRespDto;
@@ -13,13 +14,16 @@ import com.sunyard.woopay.exchange.dto.market.FindRedPacketParam;
 import com.sunyard.woopay.exchange.dto.market.OrderRedPacketParam;
 import com.sunyard.woopay.exchange.dto.market.ReceiveRedPacketParam;
 import com.sunyard.woopay.exchange.manager.market.RedPacketManager;
+import com.sunyard.woopay.exchange.manager.market.SettleManager;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletRequest;
 
 /**
  * @version 1.0
@@ -34,6 +38,9 @@ public class MarketApiController {
 
 	@Resource
 	RedPacketManager packetManager;
+
+	@Autowired
+	private SettleManager settleManager;
 
 	@NewApiSign
 	@Inner(value = false)
@@ -72,5 +79,12 @@ public class MarketApiController {
 		return packetManager.findRedPacket(reqDto.getContent());
 	}
 
+	@Inner(value = false)
+	@PostMapping(value = "market/settle/pay/result")
+	public String settlePayResult(HttpServletRequest request, @RequestBody JSONObject data) {
+		log.info("request:{}", request);
+		log.info("结算支付结果通知入参:{}", data);
+		return settleManager.settlePayResult(data);
+	}
 
 }
