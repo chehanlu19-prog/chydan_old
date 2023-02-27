@@ -8,6 +8,7 @@ import com.sunyard.woopay.common.core.constant.errorCodeEnums.BizDealError;
 import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.core.dto.NewResponseDto;
 import com.sunyard.woopay.exchange.dto.order.query.*;
+import com.sunyard.woopay.exchange.enums.PayStatus;
 import com.sunyard.woopay.exchange.util.CopyUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
@@ -48,7 +49,11 @@ public class FirstPayResultQueryManager {
 		FirstPayResultQueryRes firstPayResultQueryRes = resDto.getData();
 		log.info("首款支付结果查询出参{}",firstPayResultQueryRes);
 		BeanUtils.copyProperties(firstPayResultQueryRes,firstPayResultQueryResDto);
-
+		if(PayStatus.PROCESSING.getCode().equals(firstPayResultQueryRes.getOrderStatus())){
+			newResponseDto.setCode("ORDER_PROCESSING");
+			newResponseDto.setMsg("支付处理中，请稍候...");
+			return NewApiRespDto.fail(newResponseDto);
+		}
 		if(null !=firstPayResultQueryRes.getDiscountInfoList() && !firstPayResultQueryRes.getDiscountInfoList().isEmpty()){
 			List<DiscountInfoList> discountInfoList = CopyUtil.copyList(firstPayResultQueryRes.getDiscountInfoList(),DiscountInfoList::new);
 			firstPayResultQueryResDto.setDiscountInfoList(discountInfoList);
