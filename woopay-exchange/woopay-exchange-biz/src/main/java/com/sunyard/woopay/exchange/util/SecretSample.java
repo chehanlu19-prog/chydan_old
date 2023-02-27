@@ -2,6 +2,7 @@
 package com.sunyard.woopay.exchange.util;
 
 import org.apache.commons.codec.binary.Base64;
+import org.bouncycastle.jce.provider.BouncyCastleProvider;
 
 import javax.crypto.Cipher;
 import javax.crypto.Mac;
@@ -52,6 +53,9 @@ public class SecretSample {
 		return Base64.encodeBase64String(cipher.doFinal(content));
 	}
 
+	static {
+		Security.addProvider(new BouncyCastleProvider());
+	}
 	/**
 	 * 请求报文解密：有向量16位
 	 *

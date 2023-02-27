@@ -35,7 +35,7 @@ public class SettleManager {
 			log.info("解密后参数：{}",decData);
 			SettlePayResultReqDto resultReqDto = JSON.parseObject(decData, SettlePayResultReqDto.class);
 			//调营销的结算结果处理
-			log.info("调营销中心结算结果处理入参：{}",reqDto);
+			log.info("调营销中心结算结果处理入参：{}",resultReqDto);
 			Rresult rresult = chydanMarketFeign.settlePayResult(resultReqDto, SecurityConstants.FROM_IN);
 			log.info("调营销中心结算结果处理入参：{}",rresult);
 			if(rresult.isSuccess()){
@@ -58,7 +58,7 @@ public class SettleManager {
 			log.info("解密后参数：{}",decData);
 			SettlePayResultReqDto resultReqDto = JSON.parseObject(decData, SettlePayResultReqDto.class);
 			//调营销的结算结果处理
-			log.info("调营销中心结算结果处理入参：{}",reqDto);
+			log.info("调营销中心结算结果处理入参：{}",resultReqDto);
 			Rresult rresult = chydanMarketFeign.settleRefundResult(resultReqDto, SecurityConstants.FROM_IN);
 			log.info("调营销中心结算结果处理入参：{}",rresult);
 			if(rresult.isSuccess()){
