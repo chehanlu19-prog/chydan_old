@@ -90,7 +90,7 @@ public class CreateMallPayOrderReqDto implements ApiReqContentDto {
 	@Override
 	public void validateParam() {
 		ParamValidateUtils.validate(this);
-		if (this.orderAmt == null || new BigDecimal(this.orderAmt).compareTo(new BigDecimal("0.04")) < 0) {
+		if (this.orderAmt == null || new BigDecimal(this.orderAmt).compareTo(new BigDecimal("0.01")) < 0) {
 			throw new ParamValidateMissException(ParamValidateError.AMT_ILL_ERROR);
 		}
 	}
