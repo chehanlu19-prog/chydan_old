@@ -1,7 +1,8 @@
 package com.sunyard.woopay.exchange.manager.market;
 
-import com.alibaba.fastjson.JSON;
+import cn.hutool.json.JSONUtil;
 import com.kuye.chydan.common.core.constant.Rresult;
+import com.kuye.chydan.service.market.dto.req.settle.BalancesBackDto;
 import com.kuye.chydan.service.market.dto.req.settle.SettlePayResultReqDto;
 import com.kuye.chydan.service.market.dto.resp.settle.FreePayCommRespDto;
 import com.kuye.chydan.service.market.feign.ChydanMarketFeign;
@@ -11,6 +12,8 @@ import com.sunyard.woopay.exchange.util.SecretSample;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 /**
  * Description:结算支付结果通知
@@ -33,10 +36,13 @@ public class SettleManager {
 			//验签
 			String decData = SecretSample.decrypt(freePayConfig.getAppSecret(),freePayConfig.getAesIV(),context);
 			log.info("解密后参数：{}",decData);
-			SettlePayResultReqDto resultReqDto = JSON.parseObject(decData, SettlePayResultReqDto.class);
+			//SettlePayResultReqDto resultReqDto = JSON.parseObject(decData, SettlePayResultReqDto.class);
+			List<BalancesBackDto>  resultReqDto = JSONUtil.toList(JSONUtil.toJsonStr(decData), BalancesBackDto.class);
+			SettlePayResultReqDto martReqDto = new SettlePayResultReqDto();
+			martReqDto.setBalances(resultReqDto);
 			//调营销的结算结果处理
 			log.info("调营销中心结算结果处理入参：{}",resultReqDto);
-			Rresult rresult = chydanMarketFeign.settlePayResult(resultReqDto, SecurityConstants.FROM_IN);
+			Rresult rresult = chydanMarketFeign.settlePayResult(martReqDto, SecurityConstants.FROM_IN);
 			log.info("调营销中心结算结果处理入参：{}",rresult);
 			if(rresult.isSuccess()){
 				return "success";
@@ -56,10 +62,13 @@ public class SettleManager {
 			//验签
 			String decData = SecretSample.decrypt(freePayConfig.getAppSecret(),freePayConfig.getAesIV(),context);
 			log.info("解密后参数：{}",decData);
-			SettlePayResultReqDto resultReqDto = JSON.parseObject(decData, SettlePayResultReqDto.class);
+			//SettlePayResultReqDto resultReqDto = JSON.parseObject(decData, SettlePayResultReqDto.class);
+			List<BalancesBackDto>  resultReqDto = JSONUtil.toList(JSONUtil.toJsonStr(decData), BalancesBackDto.class);
+			SettlePayResultReqDto martReqDto = new SettlePayResultReqDto();
+			martReqDto.setBalances(resultReqDto);
 			//调营销的结算结果处理
 			log.info("调营销中心结算结果处理入参：{}",resultReqDto);
-			Rresult rresult = chydanMarketFeign.settleRefundResult(resultReqDto, SecurityConstants.FROM_IN);
+			Rresult rresult = chydanMarketFeign.settleRefundResult(martReqDto, SecurityConstants.FROM_IN);
 			log.info("调营销中心结算结果处理入参：{}",rresult);
 			if(rresult.isSuccess()){
 				return "success";
