@@ -5,6 +5,7 @@ import com.alibaba.fastjson.JSON;
 import com.kuye.chydan.service.market.dto.resp.customer.FindRedPacketRespDto;
 import com.kuye.chydan.service.market.dto.resp.customer.GetBestRedPacketRespDto;
 import com.kuye.chydan.service.market.dto.resp.customer.ReceiveRedPacketResDto;
+import com.kuye.chydan.service.market.dto.resp.settle.FreePayCommRespDto;
 import com.sunyard.woopay.common.core.dto.NewApiReqDto;
 import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.security.annotation.Inner;
@@ -81,16 +82,16 @@ public class MarketApiController {
 
 	@Inner(value = false)
 	@PostMapping(value = "market/settle/pay/notify")
-	public String settlePayNotify(HttpServletRequest request, @RequestBody JSONObject data) {
-		log.info("结算支付结果通知入参:{}", data);
-		return settleManager.settlePayNotify(data);
+	public String settlePayNotify(HttpServletRequest request, @RequestBody FreePayCommRespDto reqDto) {
+		log.info("结算支付结果通知入参:{}", reqDto);
+		return settleManager.settlePayNotify(reqDto);
 	}
 
 	@Inner(value = false)
 	@PostMapping(value = "market/settle/refund/notify")
-	public String settleRefundNotify(HttpServletRequest request, @RequestBody JSONObject data) {
-		log.info("结算支付结果通知入参:{}", data);
-		return settleManager.settleRefundNotify(data);
+	public String settleRefundNotify(HttpServletRequest request, @RequestBody FreePayCommRespDto reqDto) {
+		log.info("结算退款结果通知入参:{}", reqDto);
+		return settleManager.settleRefundNotify(reqDto);
 	}
 
 }
