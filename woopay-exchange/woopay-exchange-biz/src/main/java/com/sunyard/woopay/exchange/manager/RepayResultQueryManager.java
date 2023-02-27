@@ -14,7 +14,7 @@ import com.sunyard.woopay.exchange.dto.order.query.MerchantInfo;
 import com.sunyard.woopay.exchange.dto.order.query.PayInfoList;
 import com.sunyard.woopay.exchange.dto.order.repay.QueryRepayResultReqDto;
 import com.sunyard.woopay.exchange.dto.order.repay.QueryRepayResultResDto;
-import com.sunyard.woopay.exchange.enums.PayStatus;
+import com.sunyard.woopay.exchange.enums.RepayStatus;
 import com.sunyard.woopay.exchange.util.CopyUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
@@ -55,7 +55,7 @@ public class RepayResultQueryManager {
 		}
 		QueryRepayResultRes queryRepayResultRes = resDto.getData();
 		BeanUtils.copyProperties(queryRepayResultRes,queryRepayResultResDto);
-		if(PayStatus.PROCESSING.getCode().equals(queryRepayResultRes.getRepayStatus())){
+		if(RepayStatus.REPAY_ING.getCode().equals(queryRepayResultRes.getRepayStatus())){
 			newResponseDto.setCode("PAY_PROCESSING");
 			newResponseDto.setMsg("支付处理中，请稍后");
 			return NewApiRespDto.fail(newResponseDto);
