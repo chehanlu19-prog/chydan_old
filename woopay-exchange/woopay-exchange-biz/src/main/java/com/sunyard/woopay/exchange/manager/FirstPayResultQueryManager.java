@@ -9,6 +9,8 @@ import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.core.dto.NewResponseDto;
 import com.sunyard.woopay.exchange.dto.order.query.*;
 import com.sunyard.woopay.exchange.enums.OrderStatus;
+import com.sunyard.woopay.exchange.enums.PayStatus;
+import com.sunyard.woopay.exchange.enums.OrderStatus;
 import com.sunyard.woopay.exchange.util.CopyUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
@@ -48,13 +50,12 @@ public class FirstPayResultQueryManager {
 		}
 		FirstPayResultQueryRes firstPayResultQueryRes = resDto.getData();
 		log.info("首款支付结果查询出参{}",firstPayResultQueryRes);
+		BeanUtils.copyProperties(firstPayResultQueryRes,firstPayResultQueryResDto);
 		if(OrderStatus.PAY_ING.getCode().equals(firstPayResultQueryRes.getOrderStatus())){
-			newResponseDto.setCode("PAY_PROCESSING");
-			newResponseDto.setMsg("支付处理中，请稍后");
+			newResponseDto.setCode("ORDER_PROCESSING");
+			newResponseDto.setMsg("支付处理中，请稍候...");
 			return NewApiRespDto.fail(newResponseDto);
 		}
-		BeanUtils.copyProperties(firstPayResultQueryRes,firstPayResultQueryResDto);
-
 		if(null !=firstPayResultQueryRes.getDiscountInfoList() && !firstPayResultQueryRes.getDiscountInfoList().isEmpty()){
 			List<DiscountInfoList> discountInfoList = CopyUtil.copyList(firstPayResultQueryRes.getDiscountInfoList(),DiscountInfoList::new);
 			firstPayResultQueryResDto.setDiscountInfoList(discountInfoList);

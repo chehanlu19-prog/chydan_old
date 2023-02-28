@@ -21,6 +21,8 @@ import com.sunyard.woopay.exchange.dto.order.query.FullPayResQueryReqDto;
 import com.sunyard.woopay.exchange.dto.order.query.PayingQueryOrderReqDto;
 import com.sunyard.woopay.exchange.dto.order.query.QueryByAppReqDto;
 import com.sunyard.woopay.exchange.enums.OrderStatus;
+import com.sunyard.woopay.exchange.enums.PayStatus;
+import com.sunyard.woopay.exchange.enums.OrderStatus;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -119,11 +121,10 @@ public class PayingQueryManager {
 			if (orderResponse.isSuccess()) {
 				//成功
 				log.info("全额支付结果查询,响应结果:{}", JSON.toJSONString(orderResponse.getData()));
-				FullPayQueryRespDto fullPayQueryRespDto = orderResponse.getData();
-				if(OrderStatus.PAY_ING.getCode().equals(fullPayQueryRespDto.getOrderStatus())){
+				if(OrderStatus.PAY_ING.getCode().equals(orderResponse.getData().getOrderStatus())){
 					NewResponseDto newResponseDto = new NewResponseDto();
-					newResponseDto.setCode("PAY_PROCESSING");
-					newResponseDto.setMsg("支付处理中，请稍后");
+					newResponseDto.setCode("ORDER_PROCESSING");
+					newResponseDto.setMsg("支付处理中，请稍候...");
 					return NewApiRespDto.fail(newResponseDto);
 				}
 				return NewApiRespDto.success(NewResponseDto.successResp(orderResponse.getData()));

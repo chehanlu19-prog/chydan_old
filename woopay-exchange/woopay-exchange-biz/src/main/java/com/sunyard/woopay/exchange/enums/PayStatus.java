@@ -44,9 +44,8 @@ public enum PayStatus implements EnumAware {
 		return code;
 	}
 
-	@Override
 	public String getMsg() {
-		return null;
+		return msg;
 	}
 
 	public static String getMsg(String code) {
