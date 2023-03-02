@@ -1,11 +1,19 @@
 package com.sunyard.woopay.exchange.controller.outer;
 
-import cn.hutool.json.JSONObject;
 import com.alibaba.fastjson.JSON;
+import com.kuye.chydan.common.core.constant.Rresult;
+import com.kuye.chydan.service.market.dto.req.user.PageReq;
+import com.kuye.chydan.service.market.dto.req.user.UserAuthReq;
+import com.kuye.chydan.service.market.dto.req.user.UserBindRedReq;
+import com.kuye.chydan.service.market.dto.req.user.UserIncomeReq;
+import com.kuye.chydan.service.market.dto.req.user.UserPhoneReq;
+import com.kuye.chydan.service.market.dto.req.user.UserScanReq;
+import com.kuye.chydan.service.market.dto.req.user.WechatUserLoginReq;
 import com.kuye.chydan.service.market.dto.resp.customer.FindRedPacketRespDto;
 import com.kuye.chydan.service.market.dto.resp.customer.GetBestRedPacketRespDto;
 import com.kuye.chydan.service.market.dto.resp.customer.ReceiveRedPacketResDto;
 import com.kuye.chydan.service.market.dto.resp.settle.FreePayCommRespDto;
+import com.kuye.chydan.service.market.dto.resp.user.UserLoginResp;
 import com.sunyard.woopay.common.core.dto.NewApiReqDto;
 import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.security.annotation.Inner;
@@ -16,6 +24,8 @@ import com.sunyard.woopay.exchange.dto.market.OrderRedPacketParam;
 import com.sunyard.woopay.exchange.dto.market.ReceiveRedPacketParam;
 import com.sunyard.woopay.exchange.manager.market.RedPacketManager;
 import com.sunyard.woopay.exchange.manager.market.SettleManager;
+import com.sunyard.woopay.exchange.manager.market.WechatServerManager;
+import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -42,6 +52,9 @@ public class MarketApiController {
 
 	@Autowired
 	private SettleManager settleManager;
+
+	@Autowired
+	private WechatServerManager wechatServerManager;
 
 	@NewApiSign
 	@Inner(value = false)
@@ -92,6 +105,94 @@ public class MarketApiController {
 	public String settleRefundNotify(HttpServletRequest request, @RequestBody FreePayCommRespDto reqDto) {
 		log.info("结算退款结果通知入参:{}", reqDto);
 		return settleManager.settleRefundNotify(reqDto);
+	}
+
+	@PostMapping("market/wxservercode/login")
+	@ApiOperation("推广员静默")
+	@Inner(value = false)
+	public Rresult<UserLoginResp> userLogin(@RequestBody WechatUserLoginReq wxLoginReq) {
+		log.info("推广员静默登录入参:{}", JSON.toJSON(wxLoginReq));
+		return wechatServerManager.userLogin(wxLoginReq);
+
+	}
+
+	@PostMapping("market/wxservercode/query")
+	@ApiOperation("查询推广员信息")
+	@Inner(value = false)
+	public Rresult userQuery() {
+		log.info("查询推广员信息");
+		return wechatServerManager.getOne();
+
+	}
+
+	@PostMapping("market/wxservercode/getVerifyCode")
+	@ApiOperation("获取手机验证码")
+	@Inner(value = false)
+	public Rresult getVerifyCode(@RequestBody UserPhoneReq req) {
+		log.info("获取手机验证码:{}", JSON.toJSON(req));
+		return wechatServerManager.sendSms(req);
+
+	}
+
+	@PostMapping("market/wxservercode/agreement")
+	@ApiOperation("协议查询")
+	@Inner(value = false)
+	public Rresult agreement() {
+		return wechatServerManager.getUserAgree();
+
+	}
+
+	@PostMapping("market/wxservercode/auth")
+	@ApiOperation("灵活用工认证")
+	@Inner(value = false)
+	public Rresult auth(@RequestBody UserAuthReq req) {
+		log.info("推广员灵活用工认证入参:{}", JSON.toJSON(req));
+		return wechatServerManager.auth(req);
+
+	}
+
+
+	@PostMapping("market/wxservercode/bind")
+	@ApiOperation("绑定空白红包码")
+	@Inner(value = false)
+	public Rresult bind(@RequestBody UserBindRedReq req) {
+		log.info("推广员绑定空白红包码入参:{}", JSON.toJSON(req));
+		return wechatServerManager.bindRedCode(req);
+	}
+
+
+	@PostMapping("market/wxservercode/get")
+	@ApiOperation("领取红包码")
+	@Inner(value = false)
+	public Rresult get() {
+		log.info("推广员领取生成码");
+		return wechatServerManager.getRedCode();
+	}
+
+
+	@PostMapping("market/wxservercode/query/income")
+	@ApiOperation("查看收益")
+	@Inner(value = false)
+	public Rresult queryIncome(@RequestBody UserIncomeReq req) {
+		log.info("推广员查看收益入参:{}", JSON.toJSON(req));
+		return wechatServerManager.getIncome(req);
+	}
+
+	@PostMapping("market/wxservercode/settle/list")
+	@ApiOperation("结算明细查询")
+	@Inner(value = false)
+	public Rresult settleList(@RequestBody PageReq req) {
+		log.info("结算明细查询入参:{}",JSON.toJSON(req));
+		return wechatServerManager.settleList(req);
+	}
+
+
+	@PostMapping("market/wxservercode/wxconfig")
+	@ApiOperation("微信配置信息获取")
+	@Inner(value = false)
+	public Rresult wxconfig(@RequestBody UserScanReq req) {
+		log.info("微信配置信息获取入参:{}", JSON.toJSON(req));
+		return wechatServerManager.wxconfig(req);
 	}
 
 }

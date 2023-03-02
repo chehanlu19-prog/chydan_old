@@ -115,7 +115,6 @@ public class RedPacketManager {
 		} catch (Exception e) {
 			log.error("营销中心获取用户红包 error:{}", e.getMessage());
 		}
-
 		return NewApiRespDto.success();
 	}
 
