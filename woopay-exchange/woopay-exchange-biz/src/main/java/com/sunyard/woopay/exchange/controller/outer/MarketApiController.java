@@ -5,6 +5,7 @@ import com.kuye.chydan.common.core.constant.Rresult;
 import com.kuye.chydan.service.market.dto.req.user.PageReq;
 import com.kuye.chydan.service.market.dto.req.user.UserAuthReq;
 import com.kuye.chydan.service.market.dto.req.user.UserBindRedReq;
+import com.kuye.chydan.service.market.dto.req.user.UserIncomeDetailReq;
 import com.kuye.chydan.service.market.dto.req.user.UserIncomeReq;
 import com.kuye.chydan.service.market.dto.req.user.UserPhoneReq;
 import com.kuye.chydan.service.market.dto.req.user.UserScanReq;
@@ -119,8 +120,8 @@ public class MarketApiController {
 	@PostMapping("market/wxservercode/query")
 	@ApiOperation("查询推广员信息")
 	@Inner(value = false)
-	public Rresult userQuery() {
-		log.info("查询推广员信息");
+	public Rresult userQuery(HttpServletRequest request) {
+		log.info("查询推广员信息请求头信息:{}",JSON.toJSON(request.getHeader("chydanToken")));
 		return wechatServerManager.getOne();
 
 	}
@@ -194,5 +195,14 @@ public class MarketApiController {
 		log.info("微信配置信息获取入参:{}", JSON.toJSON(req));
 		return wechatServerManager.wxconfig(req);
 	}
+
+	@PostMapping("market/wxservercode/query/income/detail")
+	@ApiOperation("查看每天具体收益")
+	@Inner(value = false)
+	public Rresult incomeDetail(@RequestBody UserIncomeDetailReq req) {
+		log.info("查看每天具体收益入参:{}", JSON.toJSON(req));
+		return wechatServerManager.incomeDetail(req);
+	}
+
 
 }
