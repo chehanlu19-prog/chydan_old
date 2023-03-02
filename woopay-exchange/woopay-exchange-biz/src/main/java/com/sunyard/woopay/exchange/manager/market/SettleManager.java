@@ -11,6 +11,7 @@ import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.exchange.config.FreePayConfig;
 import com.sunyard.woopay.exchange.util.SecretSample;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -40,7 +41,7 @@ public class SettleManager {
 			//SettlePayResultReqDto resultReqDto = JSON.parseObject(decData, SettlePayResultReqDto.class);
 			List<BalancesBackDto>  resultReqDto = JSONUtil.toList(JSONUtil.toJsonStr(decData), BalancesBackDto.class);
 			SettlePayResultReqDto martReqDto = new SettlePayResultReqDto();
-			BeanUtil.copyProperties(reqDto,martReqDto);
+			BeanUtils.copyProperties(reqDto,martReqDto);
 			martReqDto.setBalances(resultReqDto);
 			//调营销的结算结果处理
 			log.info("调营销中心结算结果处理入参：{}",resultReqDto);
@@ -67,7 +68,7 @@ public class SettleManager {
 			//SettlePayResultReqDto resultReqDto = JSON.parseObject(decData, SettlePayResultReqDto.class);
 			List<BalancesBackDto>  resultReqDto = JSONUtil.toList(JSONUtil.toJsonStr(decData), BalancesBackDto.class);
 			SettlePayResultReqDto martReqDto = new SettlePayResultReqDto();
-			BeanUtil.copyProperties(reqDto,martReqDto);
+			BeanUtils.copyProperties(reqDto,martReqDto);
 			martReqDto.setBalances(resultReqDto);
 			//调营销的结算结果处理
 			log.info("调营销中心结算结果处理入参：{}",resultReqDto);
