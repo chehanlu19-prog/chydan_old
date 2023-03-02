@@ -5,6 +5,7 @@ import com.kuye.chydan.common.core.constant.Rresult;
 import com.kuye.chydan.service.market.dto.req.user.PageReq;
 import com.kuye.chydan.service.market.dto.req.user.UserAuthReq;
 import com.kuye.chydan.service.market.dto.req.user.UserBindRedReq;
+import com.kuye.chydan.service.market.dto.req.user.UserIncomeDetailReq;
 import com.kuye.chydan.service.market.dto.req.user.UserIncomeReq;
 import com.kuye.chydan.service.market.dto.req.user.UserPhoneReq;
 import com.kuye.chydan.service.market.dto.req.user.UserScanReq;
@@ -20,6 +21,7 @@ import com.sunyard.woopay.common.core.constant.errorCodeEnums.BizDealError;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.RequestBody;
 
 /**
  * @author taoye
@@ -220,6 +222,23 @@ public class WechatServerManager {
 			return res;
 		}
 
+	}
+
+	public Rresult incomeDetail( UserIncomeDetailReq req) {
+		Rresult res = null;
+		try {
+			res = chydanMarketFeign.incomeDetail(req, SecurityConstants.FROM_IN);
+
+			log.info("查看每天具体收益调用的结果:{}", JSON.toJSON(res));
+		} catch (Exception e) {
+			log.error("查看每天具体收益调用异常:{}", e.getMessage());
+			return Rresult.failed(BizDealError.ALL_SYS_ERROR.getCode(), BizDealError.ALL_SYS_ERROR.getMsg());
+		}
+		if (res == null) {
+			return Rresult.failed(BizDealError.ALL_SYS_ERROR.getCode(), BizDealError.ALL_SYS_ERROR.getMsg());
+		} else {
+			return res;
+		}
 	}
 
 }
