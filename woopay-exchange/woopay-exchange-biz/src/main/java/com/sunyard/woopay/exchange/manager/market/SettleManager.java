@@ -1,5 +1,6 @@
 package com.sunyard.woopay.exchange.manager.market;
 
+import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.json.JSONUtil;
 import com.kuye.chydan.common.core.constant.Rresult;
 import com.kuye.chydan.service.market.dto.req.settle.BalancesBackDto;
@@ -39,6 +40,7 @@ public class SettleManager {
 			//SettlePayResultReqDto resultReqDto = JSON.parseObject(decData, SettlePayResultReqDto.class);
 			List<BalancesBackDto>  resultReqDto = JSONUtil.toList(JSONUtil.toJsonStr(decData), BalancesBackDto.class);
 			SettlePayResultReqDto martReqDto = new SettlePayResultReqDto();
+			BeanUtil.copyProperties(reqDto,martReqDto);
 			martReqDto.setBalances(resultReqDto);
 			//调营销的结算结果处理
 			log.info("调营销中心结算结果处理入参：{}",resultReqDto);
@@ -65,6 +67,7 @@ public class SettleManager {
 			//SettlePayResultReqDto resultReqDto = JSON.parseObject(decData, SettlePayResultReqDto.class);
 			List<BalancesBackDto>  resultReqDto = JSONUtil.toList(JSONUtil.toJsonStr(decData), BalancesBackDto.class);
 			SettlePayResultReqDto martReqDto = new SettlePayResultReqDto();
+			BeanUtil.copyProperties(reqDto,martReqDto);
 			martReqDto.setBalances(resultReqDto);
 			//调营销的结算结果处理
 			log.info("调营销中心结算结果处理入参：{}",resultReqDto);
