@@ -36,6 +36,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 
 /**
  * @version 1.0
@@ -96,16 +97,9 @@ public class MarketApiController {
 
 	@Inner(value = false)
 	@PostMapping(value = "market/settle/pay/notify")
-	public String settlePayNotify(HttpServletRequest request, @RequestBody FreePayCommRespDto reqDto) {
-		log.info("结算支付结果通知入参:{}", reqDto);
-		return settleManager.settlePayNotify(reqDto);
-	}
-
-	@Inner(value = false)
-	@PostMapping(value = "market/settle/refund/notify")
-	public String settleRefundNotify(HttpServletRequest request, @RequestBody FreePayCommRespDto reqDto) {
-		log.info("结算退款结果通知入参:{}", reqDto);
-		return settleManager.settleRefundNotify(reqDto);
+	public void settlePayNotify(HttpServletResponse response, @RequestBody FreePayCommRespDto reqDto) {
+		log.info("结算结果通知入参:{}", reqDto);
+		 settleManager.settlePayNotify(response,reqDto);
 	}
 
 	@PostMapping("market/wxservercode/login")
