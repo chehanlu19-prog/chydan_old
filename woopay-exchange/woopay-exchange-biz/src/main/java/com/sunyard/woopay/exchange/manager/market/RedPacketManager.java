@@ -13,7 +13,7 @@ import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.core.dto.NewResponseDto;
 import com.sunyard.woopay.common.core.util.BeanUtils;
-import com.sunyard.woopay.common.core.util.enums.ApiRespCode;
+import com.sunyard.woopay.common.core.util.enums.ResultCode;
 import com.sunyard.woopay.exchange.dto.market.AdjustResultReqParam;
 import com.sunyard.woopay.exchange.dto.market.FindRedPacketParam;
 import com.sunyard.woopay.exchange.dto.market.OrderRedPacketParam;
@@ -51,11 +51,11 @@ public class RedPacketManager {
 			if (response.isSuccess()) {
 				return NewApiRespDto.success(NewResponseDto.successResp(response.getData()));
 			} else {
-				return NewApiRespDto.fail(ApiRespCode.DEAL_BIZ_ERROR.getCode(), response.getMsg());
+				return NewApiRespDto.fail(response.getCode(), response.getMsg());
 			}
 		} catch (Exception e) {
 			log.error("营销中心领取红包 error:{}", e.getMessage());
-			return NewApiRespDto.fail(ApiRespCode.DEAL_BIZ_ERROR.getCode(), e.getMessage());
+			return NewApiRespDto.fail(ResultCode.FAIL.getCode(), e.getMessage());
 		}
 	}
 
