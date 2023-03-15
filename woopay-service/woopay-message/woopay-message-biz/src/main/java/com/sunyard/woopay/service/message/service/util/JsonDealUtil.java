@@ -61,6 +61,7 @@ public class JsonDealUtil {
 		//营销中心的先调营销接口获取token
 		if("EventId_00062".equals(messageNotify.getMessageEvent().getEventId())){
 			Rresult<AccessTokenResp> rresult = chydanMarketFeign.getToken(SecurityConstants.FROM_IN);
+			log.info("获取微信服务号的token返回结果:{}",rresult);
 			if(!rresult.isSuccess()){
 				throw new MessageNotifyException("GET_ACCESS_TOKEN_ERROR","调营销中心获取accessToken失败，失败原因：{}"+rresult.getMsg());
 			}
