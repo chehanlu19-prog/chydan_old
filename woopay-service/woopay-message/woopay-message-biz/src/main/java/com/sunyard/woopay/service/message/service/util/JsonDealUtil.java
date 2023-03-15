@@ -87,7 +87,7 @@ public class JsonDealUtil {
 			String acctBookId=messageNotify.getEventParam().getTemplateParam().get("accountBookId").toString();
 			reqObj.put("page",getJumpPageUrl+"?accountBookId="+acctBookId);
 		}else if("EventId_00062".equals(messageNotify.getMessageEvent().getEventId())){
-			reqObj.put("page",queryIncomeUrl);
+			reqObj.put("url",queryIncomeUrl);
 		}else {
 			reqObj.put("page",getJumpPageUrl);
 		}
