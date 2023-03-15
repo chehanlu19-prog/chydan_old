@@ -16,7 +16,6 @@
         <dependency>
             <groupId>com.kuye</groupId>
             <artifactId>chydan-message-api</artifactId>
-            <version>1.0.3-SNAPSHOT</version>
         </dependency>
         <!--日志处理-->
         <dependency>
