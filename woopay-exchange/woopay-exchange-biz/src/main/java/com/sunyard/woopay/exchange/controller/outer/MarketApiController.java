@@ -95,6 +95,14 @@ public class MarketApiController {
 		return packetManager.findRedPacket(reqDto.getContent());
 	}
 
+	@NewApiSign
+	@PostMapping("order/query/isChydanNewCust")
+	@Inner(value = false)
+	public NewApiRespDto isChydanNewCust(@RequestBody NewApiReqDto<FindRedPacketParam> req) {
+		log.info("查询用户下单次数入参:{}", JSON.toJSON(req));
+		return packetManager.isChydanNewCust(req.getContent());
+	}
+
 	@Inner(value = false)
 	@PostMapping(value = "market/settle/pay/notify")
 	public void settlePayNotify(HttpServletResponse response, @RequestBody FreePayCommRespDto reqDto) {
