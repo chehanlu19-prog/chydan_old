@@ -2,12 +2,14 @@ package com.sunyard.woopay.service.core.manager;
 
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.kuye.chydan.common.core.dto.v2.SingleResponse;
 import com.kuye.chydan.service.core.dto.req.CustEsealQueryReqDto;
 import com.kuye.chydan.service.core.dto.resp.CustEsealQueryRespDto;
 import com.kuye.chydan.service.message.api.feign.ChydanMessageNotifyFeign;
 import com.kuye.chydan.service.message.dto.EventParam;
 import com.kuye.chydan.service.message.dto.MessageNotifyRequestDto;
 import com.kuye.chydan.service.order.dto.req.CertInfoReqDto;
+import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.CertApplyStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.CertDownloadStatusEnum;
@@ -76,7 +78,7 @@ public class EsealManager {
 
 
 	@Autowired
-	private WechatManager wechatManager;
+	private ChydanOrderFeign chydanOrderFeign;
 
 	/**
 	 * 注册个人用户并申请证书
@@ -186,7 +188,11 @@ public class EsealManager {
 			Map<String, Object> paramMap = new HashMap<>(2);
 			//两个参数
 
-			String linkUrlStr = wechatManager.getUrlLink();
+			SingleResponse<String> linkUrlStrResp = chydanOrderFeign.getUrlLink("","",SecurityConstants.FROM_IN);
+			if(!linkUrlStrResp.isSuccess()){
+				log.error("生成短信链接失败");
+			}
+			String linkUrlStr = linkUrlStrResp.getData();
 			if (StringUtils.isNotEmpty(linkUrlStr)) {
 				paramMap.put("homeAddr", linkUrlStr);
 				//商户名称

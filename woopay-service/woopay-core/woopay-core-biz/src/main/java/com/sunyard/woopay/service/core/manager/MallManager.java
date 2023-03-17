@@ -36,6 +36,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * @description:商城关联
@@ -120,7 +121,7 @@ public class MallManager {
 				RetailerBussPo retailerBussPo = JSONUtil.toBean(JSONUtil.toJsonStr(retailResp.getParamValue()), RetailerBussPo.class);
 				enterpriseInfoResp.setEntName(retailerBussPo.getRetailerName());
 				enterpriseInfoResp.setUscc(uscc);
-				enterpriseInfoResp.setUnitType("01");
+				enterpriseInfoResp.setUnitType("02");
 				enterpriseInfoResp.setOpFrom(retailerBussPo.getRetailerLicenseIssDate());
 				enterpriseInfoResp.setOpTo(retailerBussPo.getRetailerLicenseExpiryDate());
 				enterpriseInfoResp.setOpLoc(retailerBussPo.getRetailerAddress());
@@ -261,7 +262,6 @@ public class MallManager {
 			}else{
 				dept = String.valueOf(result.getDeptId());
 			}
-
 			String storeId = null;
 			QueryWrapper<CoreStoreInfo> qW=new QueryWrapper<>();
 			qW.eq(StringUtils.isNotEmpty(coreStoreInfoReqDto.getOrganId()),"organ_id",coreStoreInfoReqDto.getOrganId());
@@ -271,7 +271,9 @@ public class MallManager {
 				storeId = "0001";
 			}else{
 				Integer id = coreStoreInfoMapper.getMaxStoreId(coreStoreInfoReqDto.getOrganId());
-				storeId = String.valueOf(id + 1);
+				AtomicInteger atomicInteger = new AtomicInteger(id);
+				int lb = atomicInteger.incrementAndGet();
+				storeId = String.format("%04d",lb);
 			}
 			//去重复，一个商户下门店编号不允许重复
 			if (coreStoreInfoService.countStore(storeId,coreStoreInfoReqDto.getOrganId(),null,null)){

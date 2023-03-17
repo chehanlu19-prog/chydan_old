@@ -10,6 +10,7 @@ import com.sunyard.woopay.common.core.dto.NewResponseDto;
 import com.sunyard.woopay.exchange.dto.order.query.*;
 import com.sunyard.woopay.exchange.enums.OrderStatus;
 import com.sunyard.woopay.exchange.enums.PayStatus;
+import com.sunyard.woopay.exchange.enums.OrderStatus;
 import com.sunyard.woopay.exchange.util.CopyUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;

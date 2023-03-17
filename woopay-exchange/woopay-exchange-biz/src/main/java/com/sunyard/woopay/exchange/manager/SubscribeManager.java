@@ -6,6 +6,7 @@ import com.kuye.chydan.service.core.dto.req.CustNameQueryDto;
 import com.kuye.chydan.service.core.dto.resp.CustNameResultDto;
 import com.kuye.chydan.service.order.dto.req.SubscribeNotiyReqDto;
 import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
+import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.core.dto.NewResponseDto;
 import com.sunyard.woopay.common.core.exception.OrderPayDealException;
@@ -52,7 +53,7 @@ public class SubscribeManager {
 				throw new OrderPayDealException(OrderPayDealError.SUBSCRIBE_FAILD_PARAM_ERROR.getCode(),OrderPayDealError.SUBSCRIBE_FAILD_PARAM_ERROR.getMsg());
 			}
 			//判断用户是否存在
-			com.kuye.chydan.common.core.constant.R<CustNameResultDto> r1 = coreFeign.queryCustNameById(CustNameQueryDto.build(subscribe.getCustomerId()));
+			com.kuye.chydan.common.core.constant.R<CustNameResultDto> r1 = coreFeign.queryCustNameById(CustNameQueryDto.build(subscribe.getCustomerId()), SecurityConstants.FROM_IN);
 			if(null == r1.getData()){
 				throw new OrderPayDealException(OrderPayDealError.CUSTOMER_INFO_NOT_FUNDER.getCode(),OrderPayDealError.CUSTOMER_INFO_NOT_FUNDER.getMsg());
 			}
