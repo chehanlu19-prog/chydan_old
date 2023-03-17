@@ -1,5 +1,6 @@
 package com.sunyard.woopay.exchange.enums;
 
+
 import com.sunyard.woopay.common.core.util.MapUtils;
 import com.sunyard.woopay.common.core.util.enums.EnumAware;
 

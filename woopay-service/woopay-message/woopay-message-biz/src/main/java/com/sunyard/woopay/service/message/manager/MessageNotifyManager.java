@@ -21,6 +21,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -121,9 +122,15 @@ public class MessageNotifyManager {
         if(RouteTypeEnum.EMAIL.getCode().equals(messageEvent.getRouteRule().getRouteComponent())){
             //1. 将邮件接收人信息暂存到address中
 			EmailUserDto emailUserDto = new EmailUserDto();
-			List<UserInfo> senUserInfoList = userInfoService.selectUserListByTemplateId(messageEvent.getEmailTemplate().getEmailTemplateId(),UserTypeEnum.SENDER.getCode());
 			List<UserInfo> ccUserInfoList = userInfoService.selectUserListByTemplateId(messageEvent.getEmailTemplate().getEmailTemplateId(),UserTypeEnum.CC.getCode());
-
+			List<UserInfo> senUserInfoList = new ArrayList<>();
+			if("EventId_00052".equals(messageEvent.getEventId())){
+				UserInfo userInfo = new UserInfo();
+				userInfo.setEmail(messageNotifyRequest.getEventParam().getAddress());
+				senUserInfoList.add(userInfo);
+			}else{
+				senUserInfoList = userInfoService.selectUserListByTemplateId(messageEvent.getEmailTemplate().getEmailTemplateId(),UserTypeEnum.SENDER.getCode());
+			}
 			emailUserDto.setSenderList(senUserInfoList);
 			emailUserDto.setCcList(ccUserInfoList);
 			String userStr = JSONUtil.toJsonStr(emailUserDto);

@@ -10,6 +10,7 @@ public enum OrderSourceEnums implements EnumAware {
 	ORDER_MER_MINI_APP("ORDER_MER_MINI_APP","01","商户小程序"),
 	ORDER_WECHAT_APP("ORDER_WECHAT_APP","03","微信小程序"),
 	ORDER_MER_SYSTEM("ORDER_MER_SYSTEM","02","商户收银系统"),
+	CHYDAN_MALL("CHYDAN_MALL","","chydan商城"),
 	;
 
 	private String code;

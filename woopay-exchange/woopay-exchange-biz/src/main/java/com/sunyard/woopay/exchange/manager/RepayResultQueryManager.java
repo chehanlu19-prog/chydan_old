@@ -16,6 +16,7 @@ import com.sunyard.woopay.exchange.dto.order.repay.QueryRepayResultReqDto;
 import com.sunyard.woopay.exchange.dto.order.repay.QueryRepayResultResDto;
 import com.sunyard.woopay.exchange.enums.PayStatus;
 import com.sunyard.woopay.exchange.enums.RepayStatus;
+import com.sunyard.woopay.exchange.enums.RepayStatus;
 import com.sunyard.woopay.exchange.util.CopyUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;

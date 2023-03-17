@@ -1,16 +1,10 @@
 package com.sunyard.woopay.exchange.dto.order.create;
 
-import com.sunyard.woopay.common.core.annotation.MatchPatternList;
-import com.sunyard.woopay.common.core.annotation.MaxLength;
-import com.sunyard.woopay.common.core.annotation.NotNull;
-import com.sunyard.woopay.common.core.annotation.Validated;
-import com.sunyard.woopay.common.core.constant.regEx.RegularUtil;
+import com.sunyard.woopay.common.core.annotation.*;
 import com.sunyard.woopay.common.core.constant.regEx.Regulars;
 import com.sunyard.woopay.common.core.dto.ApiReqContentDto;
 import com.sunyard.woopay.common.core.exception.ParamValidateMissException;
 import com.sunyard.woopay.common.core.util.ParamValidateUtils;
-import com.sunyard.woopay.exchange.dto.MerchantRemarkDto;
-import com.sunyard.woopay.exchange.dto.ScenesInfoDto;
 import com.sunyard.woopay.exchange.enums.ParamValidateError;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
@@ -38,6 +32,10 @@ public class CreateUnionMerchantReqDto implements ApiReqContentDto {
 	/**
 	 * app
 	 */
+	@NotNull
+	@MaxLength(32)
+	@MinLength(1)
+	@Pattern(regexp = Regulars.regEx15)
 	@ApiModelProperty(value = "appId")
 	private String  appId;
 
