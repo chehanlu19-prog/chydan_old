@@ -2,6 +2,7 @@ package com.sunyard.woopay.service.core.manager;
 
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.kuye.chydan.common.core.constant.R;
 import com.kuye.chydan.service.channel.dto.request.AttachInfo;
 import com.kuye.chydan.service.channel.dto.request.MerchantIntoPieceDto;
 import com.kuye.chydan.service.channel.dto.response.MerchantIntoPieceResDto;
@@ -13,13 +14,13 @@ import com.sunyard.woopay.common.core.constant.enums.AcctOpenProcessEnum;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
-import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.AcctLogApply;
 import com.sunyard.woopay.service.core.dto.req.UserIncomeApplyReqDto;
 import com.sunyard.woopay.service.core.dto.resp.UserIncomeApplyRespDto;
+import com.sunyard.woopay.service.core.service.AcctInfoMainService;
 import com.sunyard.woopay.service.core.service.AcctLogApplyService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -50,6 +51,8 @@ public class OpenIncomeManager {
     @Autowired
     private AcctLogApplyService acctLogApplyService;
 
+	@Autowired
+	private AcctInfoMainService acctInfoMainService;
     /**
      * 进件申请
      * @param userIncomeApplyReqDto
@@ -66,8 +69,17 @@ public class OpenIncomeManager {
 //                            .eq(AcctInfoMain::getBlngSrcTp, userIncomeApplyReqDto.getBlngSrcTp())
 //                            .eq(AcctInfoMain::getBlngSrcId, userIncomeApplyReqDto.getBlngSrcId())
 //                            .eq(AcctInfoMain::getGalleryId, userIncomeApplyReqDto.getGalleryId()));
-            AcctInfoMainDto acctInfoMain = chydanOrderFeign.findOneAcct(userIncomeApplyReqDto.getBlngSrcId(), userIncomeApplyReqDto.getBlngSrcTp(), userIncomeApplyReqDto.getGalleryId(),"").getData();
-            log.info("查询电子账户记录：{}", JSONUtil.toJsonStr(acctInfoMain));
+//            AcctInfoMainDto acctInfoMain = chydanOrderFeign.findOneAcct(userIncomeApplyReqDto.getBlngSrcId(), userIncomeApplyReqDto.getBlngSrcTp(), userIncomeApplyReqDto.getGalleryId(),"").getData();
+			com.kuye.chydan.common.core.constant.R<AcctInfoMainDto> r = acctInfoMainService.findOne(userIncomeApplyReqDto.getBlngSrcId(), userIncomeApplyReqDto.getBlngSrcTp(), userIncomeApplyReqDto.getGalleryId(),"");
+			if(r.isFail()){
+				return R.failed("未查询到电子账户记录！");
+			}
+			AcctInfoMainDto acctInfoMain = r.getData();
+			if(null==acctInfoMain){
+				return R.failed("未查询到电子账户记录！");
+			}
+
+			log.info("查询电子账户记录：{}", JSONUtil.toJsonStr(acctInfoMain));
             if(null == acctInfoMain){
                 return com.kuye.chydan.common.core.constant.R.failed("未查询到电子账户记录！");
             }
@@ -157,7 +169,8 @@ public class OpenIncomeManager {
             MerchantIntoPieceDto intoPieceDto = new MerchantIntoPieceDto();
             intoPieceDto.setUserID(acctInfoMain.getGalleryUserId());
             intoPieceDto.setApplyNo(acctLogApply.getGalleryReqId());
-            intoPieceDto.setBindingTxSN(acctLogApply.getGalleryReqId());
+			//要么不传，要么需要传绑卡的那个号，不能是每次雪花生成。
+//          intoPieceDto.setBindingTxSN(acctLogApply.getGalleryReqId());
             intoPieceDto.setCategory(userIncomeApplyReqDto.getCategory());
             intoPieceDto.setPayWay(userIncomeApplyReqDto.getPayWay());
             intoPieceDto.setServicePhone(userIncomeApplyReqDto.getServicePhone());

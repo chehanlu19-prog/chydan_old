@@ -179,14 +179,21 @@ public class SysDeptController {
 	@PostMapping(value = "/add")
 	public R<SysDept> addDept(@Valid @RequestBody SysDeptDto sysDeptDto) {
 		log.info("新增部门信息入参，{}",sysDeptDto);
-		SysDept sysDept = new SysDept();
-		BeanUtils.copyProperties(sysDeptDto,sysDept);
-		sysDeptService.saveDept(sysDept);
 		SysDept querySysDept = sysDeptService.getOne(Wrappers.<SysDept>lambdaQuery()
 				.eq(SysDept::getOrganId, sysDeptDto.getOrganId())
-				.eq(SysDept::getDeptType,"01"));
-		log.info("新增关联信息");
-		relationService.insertDeptRelation(querySysDept);
+				.eq(SysDept::getDeptType,"01")
+				.eq(SysDept::getParentId,"0"));
+		if(null != querySysDept){
+			log.info("新增关联信息");
+			relationService.insertDeptRelation(querySysDept);
+		}else{
+			SysDept sysDept = new SysDept();
+			BeanUtils.copyProperties(sysDeptDto,sysDept);
+			sysDeptService.saveDept(sysDept);
+			querySysDept = sysDeptService.getOne(Wrappers.<SysDept>lambdaQuery()
+					.eq(SysDept::getOrganId, sysDeptDto.getOrganId())
+					.eq(SysDept::getDeptType,"01"));
+		}
 		return R.ok(querySysDept);
 	}
 

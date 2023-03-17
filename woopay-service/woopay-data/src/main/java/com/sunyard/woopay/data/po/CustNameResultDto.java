@@ -23,4 +23,6 @@ public class CustNameResultDto {
 	private String phoneNumber;
 
 	private String idName;
+
+	private String unionId;
 }

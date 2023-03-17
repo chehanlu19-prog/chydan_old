@@ -178,7 +178,12 @@ public class OpenRetryImageFileManager {
 //                            .eq(AcctInfoMain::getBlngSrcTp, reqDto.getBlngSrcTp())
 //                            .eq(AcctInfoMain::getBlngSrcId, reqDto.getBlngSrcId())
 //                            .eq(AcctInfoMain::getGalleryId, reqDto.getGalleryId()));
-            AcctInfoMainDto acctInfoMain = orderFeign.findOneAcct(reqDto.getBlngSrcId(), reqDto.getBlngSrcTp(), reqDto.getGalleryId(),"").getData();
+//            AcctInfoMainDto acctInfoMain = orderFeign.findOneAcct(reqDto.getBlngSrcId(), reqDto.getBlngSrcTp(), reqDto.getGalleryId(),"").getData();
+			R<AcctInfoMainDto> r = acctInfoMainService.findOne(reqDto.getBlngSrcId(), reqDto.getBlngSrcTp(), reqDto.getGalleryId(),"");
+			if(r.isFail()){
+				throw new RuntimeException("电子账户查询异常失败");
+			}
+			AcctInfoMainDto acctInfoMain = r.getData();
             if(null==acctInfoMain || StringUtils.isEmpty(acctInfoMain.getGalleryUserId())){
                 throw new RuntimeException("电子账户查询异常失败");
             }

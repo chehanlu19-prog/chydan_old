@@ -110,6 +110,11 @@ public class RecWithdNotifyManager {
             log.info("判定结果为处理中,下次继续");
             return;
         }
+		OrderLogFundPo orderLogFundpo=orderLogFundService.queryByTradeNo(dto.getSourceTxSN());
+		if(orderLogFundpo.getOrderStatus().equals("4")||orderLogFundpo.getOrderStatus().equals("5")||orderLogFundpo.getOrderStatus().equals("6")){
+			log.info("提现处理完成,不做处理：{}",orderLogFundPo.getRespMsg());
+			return;
+		}
 		// 设置完成时间
 		try {
 			if (dto.getResponseTime() != null) {
@@ -206,6 +211,11 @@ public class RecWithdNotifyManager {
 
 	@Klock(keys = {"#dto.sourceTxSN"})
 	public void rechargeNotifyResult(RechargeOrWithdrawNotifyDto dto, OrderLogFundPo orderLogFundPo) {
+		OrderLogFundPo orderLogFundpo=orderLogFundService.queryByTradeNo(dto.getSourceTxSN());
+		if(orderLogFundpo.getOrderStatus().equals("4")||orderLogFundpo.getOrderStatus().equals("5")||orderLogFundpo.getOrderStatus().equals("6")){
+			log.info("充值处理完成,不做处理",orderLogFundPo.getRespMsg());
+			return;
+		}
 		//0-已下单 1-通道处理中 2-通道处理完成 3-账户处理中 4-已完成 5-已关闭 6-已失败
 		if (StringUtils.equals("10", dto.getStatus()) || StringUtils.equals("20", dto.getStatus())) {
 			log.info("充值-通道状态为处理中，时间未超过24小时，不做处理。");

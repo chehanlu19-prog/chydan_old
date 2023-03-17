@@ -24,6 +24,8 @@ import com.sunyard.woopay.exchange.dto.core.customer.CustomerLoginResDto;
 import com.sunyard.woopay.exchange.dto.discount.DiscountReqDto;
 import com.sunyard.woopay.exchange.dto.discount.PayDiscountResDto;
 import com.sunyard.woopay.exchange.dto.discount.RepayDiscountReq;
+import com.sunyard.woopay.exchange.dto.order.close.ColseOrderReqDto;
+import com.sunyard.woopay.exchange.dto.order.create.CreateMallPayOrderReqDto;
 import com.sunyard.woopay.exchange.dto.order.create.CreatePayOrderReqDto;
 import com.sunyard.woopay.exchange.dto.order.create.CreateStaticPayOrderReqDto;
 import com.sunyard.woopay.exchange.dto.order.create.CreateUnionPayOrderReqDto;
@@ -38,8 +40,6 @@ import com.sunyard.woopay.exchange.dto.refund.QueryRefundOrderMchReqDto;
 import com.sunyard.woopay.exchange.dto.refund.QueryRefundOrderMchRespDto;
 import com.sunyard.woopay.exchange.dto.refund.RefundApplyReqDto;
 import com.sunyard.woopay.exchange.dto.refund.RefundApplyRespDto;
-import com.sunyard.woopay.exchange.dto.refund.old.QueryRefundOrderReqDto;
-import com.sunyard.woopay.exchange.dto.refund.old.QueryRefundOrderRespDto;
 import com.sunyard.woopay.exchange.dto.refund.old.RefundOrderReqDto;
 import com.sunyard.woopay.exchange.dto.refund.old.RefundOrderRespDto;
 import com.sunyard.woopay.exchange.manager.*;
@@ -102,6 +102,12 @@ public class OrderApiController {
 
 	@Autowired
 	private SubscribeManager subscribeManager;
+
+	@Autowired
+	private MallCreateOrderManager mallCreateOrderManager;
+
+	@Autowired
+	private CloseOrderManager closeOrderManager;
 
 	/**
 	 * 首款支付结果查询
@@ -459,5 +465,27 @@ public class OrderApiController {
 	public NewApiRespDto<QueryByMchRespDto> queryOrderByMch(@RequestBody NewApiReqDto<QueryPayOrderReqDto> reqDto){
 		log.info("商户查询订单支付结果：{}", JSON.toJSON(reqDto));
 		return payingQueryManager.queryOrderByMch(reqDto.getContent());
+	}
+
+	/**
+	 * 商场下单
+	 *
+	 * @param reqDto
+	 * @return
+	 */
+	@NewApiSign
+	@Inner(value = false)
+	@PostMapping(value = "order/pay/mallFullPay")
+	public NewApiRespDto<JSONObject> payMallFullPay(@RequestBody NewApiReqDto<CreateMallPayOrderReqDto> reqDto) {
+		log.info("商城下单请求参数:{}", JSON.toJSON(reqDto));
+		return mallCreateOrderManager.createMallOrder(reqDto);
+	}
+
+	@NewApiSign
+	@Inner(value = false)
+	@PostMapping(value = "order/merchant/close")
+	public NewApiRespDto merchantOrderClose(@RequestBody NewApiReqDto<ColseOrderReqDto> reqDto){
+		log.info("商家订单关闭请求参数：{}",JSON.toJSON(reqDto));
+		return closeOrderManager.merchantOrderClose(reqDto);
 	}
 }

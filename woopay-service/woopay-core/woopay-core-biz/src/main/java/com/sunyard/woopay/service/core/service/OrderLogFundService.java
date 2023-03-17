@@ -26,6 +26,7 @@ import com.sunyard.woopay.data.po.OrderLogFundPo;
 import com.sunyard.woopay.data.po.PlatFundOperateLogReqDto;
 import com.sunyard.woopay.service.core.dto.resp.PlatFundOperateLogRespDto;
 
+import javax.servlet.http.HttpServletResponse;
 import java.util.List;
 
 /**
@@ -63,4 +64,6 @@ public interface OrderLogFundService extends IService<OrderLogFund> {
     R<Boolean> updateFundLog(OrderLogFund orderLogFund);
 
     OrderLogFundPo queryByTradeNo(String tradeNo);
+
+    void fundLogExport(PlatFundOperateLogReqDto req, HttpServletResponse httpServletResponse);
 }

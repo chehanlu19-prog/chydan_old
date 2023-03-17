@@ -24,6 +24,7 @@ import com.sunyard.woopay.service.core.dto.req.OpenAccountReqDto;
 import com.sunyard.woopay.service.core.dto.resp.OpenAccountRespDto;
 import com.sunyard.woopay.service.core.enums.AcctBizError;
 import com.sunyard.woopay.service.core.exception.AccountException;
+import com.sunyard.woopay.service.core.service.AcctInfoMainService;
 import com.sunyard.woopay.service.core.service.AcctLogApplyService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -55,6 +56,9 @@ public class OpenApplyManager {
     @Autowired(required = false)
     private ChydanOrderFeign chydanAcctFeign;
 
+	@Autowired
+	private AcctInfoMainService acctInfoMainService;
+
     /**
      * 开户申请
      *
@@ -72,8 +76,13 @@ public class OpenApplyManager {
 //                            .eq(AcctInfoMain::getBlngSrcTp, openAccountReqDto.getBlngSrcTp())
 //                            .eq(AcctInfoMain::getBlngSrcId, openAccountReqDto.getBlngSrcId())
 //                            .eq(AcctInfoMain::getGalleryId, openAccountReqDto.getGalleryId()));
-            AcctInfoMainDto acctInfoMain = chydanAcctFeign.findOneAcct(openAccountReqDto.getBlngSrcId(), openAccountReqDto.getBlngSrcTp(), openAccountReqDto.getGalleryId(),"").getData();
+//            AcctInfoMainDto acctInfoMain = chydanAcctFeign.findOneAcct(openAccountReqDto.getBlngSrcId(), openAccountReqDto.getBlngSrcTp(), openAccountReqDto.getGalleryId(),"").getData();
 //            BeanUtils.copyProperties()
+			R<AcctInfoMainDto> r = acctInfoMainService.findOne(openAccountReqDto.getBlngSrcId(), openAccountReqDto.getBlngSrcTp(), openAccountReqDto.getGalleryId(),"");
+			if(r.isFail()){
+				return R.failed("未查询到电子账户记录！");
+			}
+			AcctInfoMainDto acctInfoMain = r.getData();
             if (null == acctInfoMain) {
                 return R.failed("开户前，须先完成影印件采集和账户绑卡！");
             }
@@ -250,7 +259,8 @@ public class OpenApplyManager {
         }
         acctLogApply.setGalleryBackData(JSONUtil.toJsonStr(result));
         acctLogApplyService.update(acctLogApply);
-        chydanAcctFeign.updateAcct(acctInfoMain);
+       // chydanAcctFeign.updateAcct(acctInfoMain);
+		acctInfoMainService.updateAcct(acctInfoMain);
         return R.ok(openAccountRespDto);
     }
 
