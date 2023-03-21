@@ -1,7 +1,7 @@
 package com.sunyard.woopay.exchange.dto;
 
+import com.kuye.chydan.api.common.util.ParamValidateUtils;
 import com.kuye.chydan.common.core.annotation.*;
-import com.kuye.chydan.common.core.util.ParamValidateUtils;
 import com.sunyard.woopay.common.core.dto.ApiReqContentDto;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
