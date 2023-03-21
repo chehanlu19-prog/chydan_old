@@ -20,17 +20,14 @@
         <dependency>
             <groupId>com.kuye</groupId>
             <artifactId>chydan-recon-api</artifactId>
-            <version>1.0.3-SNAPSHOT</version>
         </dependency>
 		<dependency>
 			<groupId>com.kuye</groupId>
 			<artifactId>chydan-message-api</artifactId>
-			<version>1.0.3-SNAPSHOT</version>
 		</dependency>
         <dependency>
             <groupId>com.kuye</groupId>
             <artifactId>chydan-order-api</artifactId>
-            <version>1.0.3-SNAPSHOT</version>
         </dependency>
         <!--公共DATA数据-->
         <dependency>
@@ -162,14 +159,10 @@
         <dependency>
             <groupId>com.kuye</groupId>
             <artifactId>chydan-channel-api</artifactId>
-			<version>1.0.3-SNAPSHOT</version>
-            <scope>compile</scope>
         </dependency>
 		<dependency>
 			<groupId>com.kuye</groupId>
 			<artifactId>chydan-message-api</artifactId>
-			<version>1.0.3-SNAPSHOT</version>
-			<scope>compile</scope>
 		</dependency>
         <dependency>
             <groupId>cn.keking</groupId>
