@@ -34,6 +34,11 @@
 		</dependency>
 		<dependency>
 			<groupId>com.kuye</groupId>
+			<artifactId>chydan-market-api</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>com.kuye</groupId>
 			<artifactId>chydan-api-common</artifactId>
 		</dependency>
         <!--日志处理-->
@@ -212,8 +217,11 @@
 		<dependency>
 			<groupId>com.kuye</groupId>
 			<artifactId>chydan-recon-api</artifactId>
-			<version>1.0.3-SNAPSHOT</version>
-			<scope>compile</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.bouncycastle</groupId>
+			<artifactId>bcprov-jdk15on</artifactId>
+			<version>1.57</version>
 		</dependency>
 	</dependencies>
     <build>

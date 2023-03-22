@@ -16,7 +16,6 @@
         <dependency>
             <groupId>com.kuye</groupId>
             <artifactId>chydan-message-api</artifactId>
-            <version>1.0.3-SNAPSHOT</version>
         </dependency>
         <!--日志处理-->
         <dependency>
@@ -164,7 +163,11 @@
             <groupId>com.kuye</groupId>
             <artifactId>chydan-order-api</artifactId>
         </dependency>
-    </dependencies>
+		<dependency>
+			<groupId>com.kuye</groupId>
+			<artifactId>chydan-market-api</artifactId>
+		</dependency>
+	</dependencies>
     <build>
         <plugins>
             <plugin>

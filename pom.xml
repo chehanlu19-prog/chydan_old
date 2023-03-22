@@ -234,7 +234,17 @@
 			</dependency>
 			<dependency>
 				<groupId>com.kuye</groupId>
+				<artifactId>chydan-recon-api</artifactId>
+				<version>${chydan-api.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.kuye</groupId>
 				<artifactId>chydan-message-api</artifactId>
+				<version>${chydan-api.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.kuye</groupId>
+				<artifactId>chydan-market-api</artifactId>
 				<version>${chydan-api.version}</version>
 			</dependency>
             <dependency>
