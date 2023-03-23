@@ -214,6 +214,7 @@ public class EsealManager {
 				paramMap.put("merchantName", reqDto.getMerchantName());
 				eventReqParam.setReceiver(customerInf.getPhoneNumber()); //接受方
 				eventReqParam.setTemplateParam(paramMap); //模板参数
+				messageSendNotifyRequestDto.setEventParam(eventReqParam);
 				log.info("客户新用户短信通知发送,参数信息:{}", paramMap);
 				try {
 					 messageNotifyFeign.sendMessage(messageSendNotifyRequestDto, SecurityConstants.FROM_IN);
