@@ -3,7 +3,6 @@ package com.sunyard.woopay.exchange.dto;
 import com.kuye.chydan.api.common.util.ParamValidateUtils;
 import com.kuye.chydan.common.core.annotation.*;
 import com.sunyard.woopay.common.core.dto.ApiReqContentDto;
-import com.sunyard.woopay.common.core.util.ParamValidateUtils;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
