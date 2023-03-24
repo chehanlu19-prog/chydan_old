@@ -19,6 +19,7 @@ package com.sunyard.woopay.service.core.service.impl;
 import cn.hutool.core.util.ObjectUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.kuye.chydan.api.common.constant.enums.ChannelTypeEnum;
 import com.kuye.chydan.api.common.constant.enums.MessageTransType;
 import com.kuye.chydan.common.core.constant.R;
 import com.kuye.chydan.common.core.dto.v2.SingleResponse;
@@ -312,7 +313,7 @@ public class AcctInfoMainServiceImpl implements AcctInfoMainService {
 		requestJson.put("operatorName", actionName);
 		eventReqParam.setTemplateParam(requestJson);
 
-		messageNotifyRequestDto.setRouteMeth("FEI_SHU_BOROT");
+		messageNotifyRequestDto.setRouteMeth(ChannelTypeEnum.FEI_SHU_ROBOT.getCode());
 		messageNotifyRequestDto.setTransType(MessageTransType.WITHDRAW_LIMIT_AMT_CHANGE.getCode());
 		messageNotifyRequestDto.setReceiveType(OrganTypeEnum.PLATFORM.getType());
 //		messageNotifyRequestDto.setEventContent(String.valueOf(requestJson));

@@ -1,6 +1,7 @@
 package com.sunyard.woopay.service.core.manager;
 
 import cn.hutool.json.JSONUtil;
+import com.kuye.chydan.api.common.constant.enums.ChannelTypeEnum;
 import com.kuye.chydan.api.common.constant.enums.MessageTransType;
 import com.kuye.chydan.common.core.constant.R;
 import com.kuye.chydan.common.core.dto.v2.SingleResponse;
@@ -93,7 +94,7 @@ public class SmsCodeManager {
         log.info("发送手机短信验证码，手机号:{},验证码:{}",phoneNumber,code);
 
 		MessageSendNotifyRequestDto sendMessageNotifyReqDto = new MessageSendNotifyRequestDto();
-		sendMessageNotifyReqDto.setRouteMeth("SMS");
+		sendMessageNotifyReqDto.setRouteMeth(ChannelTypeEnum.SMS.getCode());
 		sendMessageNotifyReqDto.setTransType(MessageTransType.WITHDRAW_TRANS_SMS_CODE.getCode());
 		sendMessageNotifyReqDto.setReceiveType(OrganTypeEnum.PLATFORM.getType());
         EventReqParam eventParam = new EventReqParam();
