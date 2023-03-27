@@ -1,7 +1,6 @@
 package com.sunyard.woopay.exchange.manager;
 
 import com.alibaba.fastjson.JSON;
-import com.alibaba.fastjson.JSONObject;
 import com.kuye.chydan.api.common.constant.enums.ChannelTypeEnum;
 import com.kuye.chydan.api.common.constant.enums.MessageTransType;
 import com.kuye.chydan.api.common.constant.enums.ReceiverType;
@@ -9,9 +8,7 @@ import com.kuye.chydan.common.core.constant.SecurityConstants;
 import com.kuye.chydan.common.core.dto.v2.SingleResponse;
 import com.kuye.chydan.common.core.util.BeanUtils;
 import com.kuye.chydan.service.message.api.feign.ChydanMessageNotifyFeign;
-import com.kuye.chydan.service.message.dto.EventParam;
 import com.kuye.chydan.service.message.dto.EventReqParam;
-import com.kuye.chydan.service.message.dto.MessageNotifyRequestDto;
 import com.kuye.chydan.service.message.dto.MessageSendNotifyRequestDto;
 import com.kuye.chydan.service.order.dto.common.EmailInfoDto;
 import com.kuye.chydan.service.order.dto.common.ResultRespDto;

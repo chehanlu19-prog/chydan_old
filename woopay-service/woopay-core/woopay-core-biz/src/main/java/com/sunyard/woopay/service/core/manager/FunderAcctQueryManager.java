@@ -3,18 +3,28 @@ package com.sunyard.woopay.service.core.manager;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
+import com.kuye.chydan.api.common.constant.enums.ChannelTypeEnum;
+import com.kuye.chydan.api.common.constant.enums.MessageTransType;
+import com.kuye.chydan.api.common.constant.enums.ReceiverType;
 import com.kuye.chydan.common.core.constant.R;
 import com.kuye.chydan.common.core.dto.v2.SingleResponse;
 import com.kuye.chydan.service.channel.dto.request.AcctInfoRespDto;
 import com.kuye.chydan.service.channel.dto.request.UserInfoQueryDto;
 import com.kuye.chydan.service.channel.dto.response.UserInfoQuerResDto;
 import com.kuye.chydan.service.channel.feign.ChydanCpcnServiceFeign;
-import com.kuye.chydan.service.core.dto.account.*;
+import com.kuye.chydan.service.core.dto.account.BankAcctFunderReqDto;
+import com.kuye.chydan.service.core.dto.account.BankAcctFunderRespDto;
+import com.kuye.chydan.service.core.dto.account.BankAcctListRespDto;
+import com.kuye.chydan.service.core.dto.account.BankAcctReqDto;
+import com.kuye.chydan.service.core.dto.account.BankAcctRespDto;
 import com.kuye.chydan.service.core.dto.req.QueryFunderReqDto;
 import com.kuye.chydan.service.message.api.feign.ChydanMessageNotifyFeign;
-import com.kuye.chydan.service.message.dto.EventParam;
-import com.kuye.chydan.service.message.dto.MessageNotifyRequestDto;
-import com.kuye.chydan.service.order.dto.account.*;
+import com.kuye.chydan.service.message.dto.EventReqParam;
+import com.kuye.chydan.service.message.dto.MessageSendNotifyRequestDto;
+import com.kuye.chydan.service.order.dto.account.AcctInfoCpcnRespDto;
+import com.kuye.chydan.service.order.dto.account.AcctInfoDto;
+import com.kuye.chydan.service.order.dto.account.QueryAcctInfoReq;
+import com.kuye.chydan.service.order.dto.account.QueryAcctInfoRespInfo;
 import com.kuye.chydan.service.order.dto.common.EmailInfoDto;
 import com.kuye.chydan.service.order.dto.req.CustOperateLogReqDto;
 import com.kuye.chydan.service.order.feign.ChydanAcctFeign;
@@ -22,14 +32,11 @@ import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.BlngSrcTpEnum;
 import com.sunyard.woopay.common.core.constant.enums.InvokeTypeEnum;
 import com.sunyard.woopay.common.core.constant.errorCodeEnums.BizDealError;
-import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.BaseRespContentDto;
-import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.CollectionUtils;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
-import com.sunyard.woopay.common.core.util.enums.ResultCode;
 import com.sunyard.woopay.common.core.util.enums.TradeStatus;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -37,9 +44,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * @Description:
@@ -54,10 +64,10 @@ public class FunderAcctQueryManager {
 	@Autowired(required = false)
 	private ChydanAcctFeign chydanAcctFeign;
 
-	@Autowired
+	@Autowired(required = false)
 	private ChydanCpcnServiceFeign cpcnServiceFeign;
 
-	@Autowired
+	@Autowired(required = false)
 	private ChydanMessageNotifyFeign messageNotifyFeign;
 
 	@Autowired
@@ -215,22 +225,27 @@ public class FunderAcctQueryManager {
 	private void sendEmail(EmailInfoDto dto) {
 
 		//封装消息参数
-		MessageNotifyRequestDto messageNotifyRequestDto = new MessageNotifyRequestDto();
-		JSONObject requestJson = new JSONObject();
-		EventParam eventParam = new EventParam();
-		eventParam.setTemplateParam(requestJson);
-		//参数
-		requestJson.put("env", env.getProperty("envir"));
-		requestJson.put("inteface", dto.getInteface());
-		requestJson.put("fileInfo",dto.getFileInfo());
-		requestJson.put("param",dto.getParam());
-		requestJson.put("res",dto.getRes());
-		requestJson.put("name",dto.getName());
-		log.info("异常邮件预警参数:{}", requestJson);
-		messageNotifyRequestDto.setEventId("EventId_00028");
-		messageNotifyRequestDto.setEventContent(String.valueOf(requestJson));
-		messageNotifyRequestDto.setEventParam(eventParam);
-		messageNotifyFeign.sendNotify(messageNotifyRequestDto, SecurityConstants.FROM_IN);
+
+		MessageSendNotifyRequestDto messageSendNotifyRequestDto = new MessageSendNotifyRequestDto();
+		messageSendNotifyRequestDto.setRouteMeth(ChannelTypeEnum.FEI_SHU_ROBOT.getCode()); //路由方式-飞书机器人
+		messageSendNotifyRequestDto.setTransType(MessageTransType.BIZ_SYS_ERROR.getCode()); //系统处理异常
+		messageSendNotifyRequestDto.setReceiveType(ReceiverType.P.getCode()); //平台接收
+		EventReqParam eventReqParam = new EventReqParam();
+
+		Map<String, Object> map = new HashMap();
+		//日期
+		String nowDate = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd"));
+		map.put("year", nowDate.substring(0, 4));
+		map.put("month", nowDate.substring(4, 6));
+		map.put("day", nowDate.substring(6, 8));
+		map.put("errorFun", dto.getInteface());
+		map.put("errorMsg", dto.getRes());
+		map.put("name", "taoye");
+		eventReqParam.setTemplateParam(map);
+		messageSendNotifyRequestDto.setEventParam(eventReqParam);
+		log.info("发送异常邮件入参:【{}】",JSON.toJSON(messageSendNotifyRequestDto));
+		messageNotifyFeign.sendMessage(messageSendNotifyRequestDto,com.sunyard.woopay.common.core.constant.SecurityConstants.FROM_IN);
+
 	}
 
 	/**
