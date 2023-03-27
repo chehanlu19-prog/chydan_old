@@ -2,12 +2,17 @@ package com.sunyard.woopay.exchange.manager;
 
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
+import com.kuye.chydan.api.common.constant.enums.ChannelTypeEnum;
+import com.kuye.chydan.api.common.constant.enums.MessageTransType;
+import com.kuye.chydan.api.common.constant.enums.ReceiverType;
 import com.kuye.chydan.common.core.constant.SecurityConstants;
 import com.kuye.chydan.common.core.dto.v2.SingleResponse;
 import com.kuye.chydan.common.core.util.BeanUtils;
 import com.kuye.chydan.service.message.api.feign.ChydanMessageNotifyFeign;
 import com.kuye.chydan.service.message.dto.EventParam;
+import com.kuye.chydan.service.message.dto.EventReqParam;
 import com.kuye.chydan.service.message.dto.MessageNotifyRequestDto;
+import com.kuye.chydan.service.message.dto.MessageSendNotifyRequestDto;
 import com.kuye.chydan.service.order.dto.common.EmailInfoDto;
 import com.kuye.chydan.service.order.dto.common.ResultRespDto;
 import com.kuye.chydan.service.order.dto.req.deposit.CancelNotifyReqDto;
@@ -27,7 +32,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * @author taoye
@@ -96,6 +105,7 @@ public class DepositManager {
 					ResultRespDto respDto = new ResultRespDto();
 					respDto.setResult(response.getErrCode());
 					respDto.setResultMsg(response.getErrMessage());
+					errMsgParam("资方保证金通知",JSON.toJSONString(reqDto),JSON.toJSONString(respDto));
 					return ApiRespDto.success().build(respDto);
 				}
 			} else {
@@ -206,21 +216,25 @@ public class DepositManager {
 		 *           - 正文：报错地址:$fileInfo$，请求参数:$param$，响应结果;$res$，负责人;$name$,请核对
 		 */
 		//封装消息参数
-		MessageNotifyRequestDto messageNotifyRequestDto = new MessageNotifyRequestDto();
-		JSONObject requestJson = new JSONObject();
-		EventParam eventParam = new EventParam();
-		eventParam.setTemplateParam(requestJson);
-		//参数
-		requestJson.put("env", env.getProperty("envir"));
-		requestJson.put("inteface", dto.getInteface());
-		requestJson.put("fileInfo",dto.getFileInfo());
-		requestJson.put("param",dto.getParam());
-		requestJson.put("res",dto.getRes());
-		requestJson.put("name",dto.getName());
-		log.info("异常邮件预警参数:{}", requestJson);
-		messageNotifyRequestDto.setEventId("EventId_00028");
-		messageNotifyRequestDto.setEventContent(String.valueOf(requestJson));
-		messageNotifyRequestDto.setEventParam(eventParam);
-		messageNotifyFeign.sendNotify(messageNotifyRequestDto, com.sunyard.woopay.common.core.constant.SecurityConstants.FROM_IN);
+
+		MessageSendNotifyRequestDto messageSendNotifyRequestDto = new MessageSendNotifyRequestDto();
+		messageSendNotifyRequestDto.setRouteMeth(ChannelTypeEnum.FEI_SHU_ROBOT.getCode()); //路由方式-飞书机器人
+		messageSendNotifyRequestDto.setTransType(MessageTransType.BIZ_SYS_ERROR.getCode()); //系统处理异常
+		messageSendNotifyRequestDto.setReceiveType(ReceiverType.P.getCode()); //平台接收
+		EventReqParam eventReqParam = new EventReqParam();
+
+		Map<String, Object> map = new HashMap();
+		//日期
+		String nowDate = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd"));
+		map.put("year", nowDate.substring(0, 4));
+		map.put("month", nowDate.substring(4, 6));
+		map.put("day", nowDate.substring(6, 8));
+		map.put("errorFun", "资方通知保证金变动");
+		map.put("errorMsg", dto.getRes());
+		map.put("name", "taoye");
+		eventReqParam.setTemplateParam(map);
+		messageSendNotifyRequestDto.setEventParam(eventReqParam);
+		log.info("发送异常邮件入参:【{}】",JSON.toJSON(messageSendNotifyRequestDto));
+		messageNotifyFeign.sendMessage(messageSendNotifyRequestDto,com.sunyard.woopay.common.core.constant.SecurityConstants.FROM_IN);
 	}
 }
