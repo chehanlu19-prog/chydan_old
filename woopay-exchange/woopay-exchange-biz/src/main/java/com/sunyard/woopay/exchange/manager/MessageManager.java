@@ -48,10 +48,10 @@ public class MessageManager {
 		}
 
 		if (res == null) {
-			log.info("短信平台通知结果,task_no:{},消息中心异常", reqDto.getTaskNo());
+			log.warn("短信平台通知结果,task_no:{},消息中心异常", reqDto.getTaskNo());
 			return NewApiRespDto.fail(NewResponseDto.failureResp(BizDealError.ALL_SYS_ERROR.getCode(), BizDealError.ALL_SYS_ERROR.getMsg()));
 		} else if (res.isFail()) {
-			log.info("短信平台通知结果,task_no:{},消息中心返回失败", reqDto.getTaskNo());
+			log.warn("短信平台通知结果,task_no:{},消息中心返回失败", reqDto.getTaskNo());
 			return NewApiRespDto.fail(NewResponseDto.failureResp(BizDealError.BIZSYSID_STATUS_ERROR.getCode(), BizDealError.BIZSYSID_STATUS_ERROR.getMsg()));
 		} else {
 			log.info("短信平台通知结果,task_no:{},消息中心返回成功", reqDto.getTaskNo());
