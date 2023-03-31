@@ -57,7 +57,7 @@ public class CoreUserEventLogServiceImpl extends ServiceImpl<CoreUserEventLogMap
 			BeanUtils.copyProperties(reqDto,insertEvent);
 			insertEvent.setTiggerTime(LocalDateTime.now());
 			super.save(insertEvent);
-			return SingleResponse.buildFailure("EVENT_NOT_EXIST","未触发过还款提醒点击事件");
+			return SingleResponse.buildSuccess(null);
 		}else{
 			if(coreUserEventLog.getTiggerTime().toLocalDate().plusDays(repayRemindDate).isAfter(LocalDateTime.now().toLocalDate())){
 				log.info("该用户{}{}天内已触发还款提醒点击事件",reqDto.getCustomerId(),repayRemindDate);

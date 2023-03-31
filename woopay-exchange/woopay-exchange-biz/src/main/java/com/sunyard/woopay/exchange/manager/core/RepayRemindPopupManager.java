@@ -7,6 +7,7 @@ import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.core.dto.NewResponseDto;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.exchange.dto.core.customer.CustomerRepayRemindPopupReqDto;
+import com.sunyard.woopay.exchange.dto.core.customer.CustomerRepayRemindPopupResDto;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -26,15 +27,16 @@ public class RepayRemindPopupManager {
 
 	public NewApiRespDto repayRemindPopup(CustomerRepayRemindPopupReqDto req){
 
+		CustomerRepayRemindPopupResDto remindPopupResDto = new CustomerRepayRemindPopupResDto();
+		remindPopupResDto.setResult("S");
+		remindPopupResDto.setResultMsg("操作成功");
 		RepayRemindPopupDto repayRemindPopupDto = BeanUtils.copyProperties(req,RepayRemindPopupDto.class);
 		SingleResponse response = chydanCoreFeign.repayRemindPopup(repayRemindPopupDto);
 		if(!response.isSuccess()){
-			NewResponseDto newResponseDto = new NewResponseDto();
-			newResponseDto.setCode(response.getErrCode());
-			newResponseDto.setMsg(response.getErrMessage());
-			return NewApiRespDto.fail(newResponseDto);
+			remindPopupResDto.setResult("F");
+			remindPopupResDto.setResultMsg(response.getErrMessage());
 		}
-		return NewApiRespDto.success();
+		return NewApiRespDto.success(NewResponseDto.successResp(remindPopupResDto));
 	}
 
 }
