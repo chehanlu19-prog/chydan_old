@@ -263,7 +263,7 @@ public class AcctInfoMainServiceImpl implements AcctInfoMainService {
 			if (actionAmt.compareTo(actionAmtOld) == -1) {
 				//调低的时候/调整到某一风险值，配置保存后，邮件预警，通知到相关责任人。
 				log.info("调低的时候/调整到某一风险值，配置保存后，邮件预警，通知到相关责任人。");
-				sendWarnNonWithd(acctInfoMainDto.getWithdrawLimitAmt(), coreOrganInfo, acctInfoMain.getWithdrawLimitAmt(), woopayUser.getUsername());
+				sendWarnNonWithd(actionAmtOld, coreOrganInfo, actionAmt, woopayUser.getUsername());
 			}
 			return Rresult.ok();
 		} else {
