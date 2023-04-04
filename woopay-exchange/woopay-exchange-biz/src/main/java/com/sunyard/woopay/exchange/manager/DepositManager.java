@@ -98,11 +98,11 @@ public class DepositManager {
 				} else {
 					//失败
 					log.error("资方保证金通知,响应失败:{}", JSON.toJSONString(response));
-					errMsgParam("资方保证金通知",JSON.toJSONString(reqDto),JSON.toJSONString(response));
+					errMsgParam("资方保证金通知",JSON.toJSONString(reqDto), response.getErrMessage());
 					ResultRespDto respDto = new ResultRespDto();
 					respDto.setResult(response.getErrCode());
 					respDto.setResultMsg(response.getErrMessage());
-					errMsgParam("资方保证金通知",JSON.toJSONString(reqDto),JSON.toJSONString(respDto));
+					errMsgParam("资方保证金通知",JSON.toJSONString(reqDto),respDto.getResultMsg());
 					return ApiRespDto.success().build(respDto);
 				}
 			} else {
@@ -113,7 +113,7 @@ public class DepositManager {
 				objectApiRespDto.setMsg(RespCode.UNKNOWN_ERROR.getMsg());
 				objectApiRespDto.setSubCode(ResultCode.UNKNOWN_ERROR.getCode());
 				objectApiRespDto.setSubMsg(ResultCode.UNKNOWN_ERROR.getMsg());
-				errMsgParam("资方保证金通知",JSON.toJSONString(reqDto),JSON.toJSONString(objectApiRespDto));
+				errMsgParam("资方保证金通知",JSON.toJSONString(reqDto),objectApiRespDto.getSubMsg());
 				return objectApiRespDto;
 			}
 		} catch (Exception e) {
@@ -123,7 +123,7 @@ public class DepositManager {
 			objectApiRespDto.setMsg(RespCode.UNKNOWN_EXCEPTION.getMsg());
 			objectApiRespDto.setSubCode(ResultCode.UNKNOWN_ERROR.getCode());
 			objectApiRespDto.setSubMsg(ResultCode.UNKNOWN_ERROR.getMsg());
-			errMsgParam("资方保证金通知",JSON.toJSONString(reqDto),JSON.toJSONString(e.getMessage()));
+			errMsgParam("资方保证金通知",JSON.toJSONString(reqDto),e.getMessage());
 			return objectApiRespDto;
 		}
 
