@@ -7,8 +7,11 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.kuye.chydan.common.core.constant.ResultCode;
 import com.kuye.chydan.service.core.dto.req.SignReqDto;
 import com.kuye.chydan.service.core.dto.req.ValidateSignReqDto;
+import com.sunyard.woopay.common.core.annotation.SignField;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
+import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.exception.BizException;
+import com.sunyard.woopay.common.core.util.AnnotationUtils;
 import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.core.util.SpringContextHolder;
 import com.sunyard.woopay.common.core.util.StringUtils;
@@ -169,11 +172,9 @@ public class CoreOrganSignManager {
 		SignKeys signKeys = readKeys(keyConf);
 		//将响应结果转化为json对象
 		JSONObject resultObj = JSONUtil.parseObj(content);
-		//json字符串转化为map
-		Map<String,String> resultMap = JSON.parseObject(content,Map.class);
-		resultMap.remove("sign");
+		ApiRespDto response = JSONUtil.toBean(resultObj, ApiRespDto.class);
 		// 验签结果
-		return signService.validateSign(resultMap,resultObj.get("sign").toString(), signKeys);
+		return signService.validateSign(AnnotationUtils.read(response, SignField.class),resultObj.get("sign").toString(), signKeys);
 	}
 
 
