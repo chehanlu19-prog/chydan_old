@@ -14,8 +14,6 @@
     <packaging>pom</packaging>
 
     <modules>
-        <module>woopay-message</module>
-        <module>woopay-recon</module>
         <module>woopay-channel</module>
         <module>woopay-report</module>
 		<module>woopay-data</module>

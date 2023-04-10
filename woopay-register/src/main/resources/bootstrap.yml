@@ -5,10 +5,10 @@ server:
 
 db:
   num: 1
-  user: ${MYSQL_USER:root}
-  password: ${MYSQL_PWD:aF1@bF4!aE5(}
+  user: ${MYSQL_USER:chydan}
+  password: ${MYSQL_PWD:Chydan@2021}
   url:
-    0: jdbc:mysql://${MYSQL_HOST:woopay-mysql}:${MYSQL_PORT:3306}/${MYSQL_DB:woopayx_config}?characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=false&useJDBCCompliantTimezoneShift=true&useLegacyDatetimeCode=false&serverTimezone=GMT%2B8&nullCatalogMeansCurrent=true&allowPublicKeyRetrieval=true
+    0: jdbc:mysql://${MYSQL_HOST:woopay-mysql}:${MYSQL_PORT:8989}/${MYSQL_DB:dev_woopayx_config}?characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=false&useJDBCCompliantTimezoneShift=true&useLegacyDatetimeCode=false&serverTimezone=GMT%2B8&nullCatalogMeansCurrent=true&allowPublicKeyRetrieval=true
 
 
 nacos:

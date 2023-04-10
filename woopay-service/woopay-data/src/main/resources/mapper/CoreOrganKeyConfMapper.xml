@@ -31,6 +31,7 @@
                         <result property="signType" column="SIGN_TYPE"/>
                         <result property="organKey" column="ORGAN_KEY"/>
                         <result property="sysKey" column="SYS_KEY"/>
+                        <result property="signRule" column="sign_rule"/>
                         <result property="extParam" column="EXT_PARAM"/>
                         <result property="description" column="DESCRIPTION"/>
                         <result property="createdUserId" column="CREATED_USER_ID"/>

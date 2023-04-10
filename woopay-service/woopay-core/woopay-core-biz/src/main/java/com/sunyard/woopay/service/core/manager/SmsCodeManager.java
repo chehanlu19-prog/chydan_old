@@ -1,13 +1,15 @@
 package com.sunyard.woopay.service.core.manager;
 
 import cn.hutool.json.JSONUtil;
+import com.kuye.chydan.api.common.constant.enums.ChannelTypeEnum;
+import com.kuye.chydan.api.common.constant.enums.MessageTransType;
 import com.kuye.chydan.common.core.constant.R;
+import com.kuye.chydan.common.core.dto.v2.SingleResponse;
 import com.kuye.chydan.common.core.dto.v2.WoopayUser;
 import com.kuye.chydan.service.message.api.feign.ChydanMessageNotifyFeign;
-import com.kuye.chydan.service.message.dto.EventParam;
-import com.kuye.chydan.service.message.dto.MessageNotifyRequestDto;
-import com.kuye.chydan.service.message.dto.MessageNotifyResponseDto;
+import com.kuye.chydan.service.message.dto.*;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
+import com.sunyard.woopay.common.core.constant.enums.OrganTypeEnum;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
@@ -91,11 +93,12 @@ public class SmsCodeManager {
         String code=createRandom(true,6);
         log.info("发送手机短信验证码，手机号:{},验证码:{}",phoneNumber,code);
 
-        MessageNotifyRequestDto sendMessageNotifyReqDto = new MessageNotifyRequestDto();
-        sendMessageNotifyReqDto.setEventId("EventId_00025");
-        EventParam eventParam = new EventParam();
-
-        eventParam.setAddress(phoneNumber);
+		MessageSendNotifyRequestDto sendMessageNotifyReqDto = new MessageSendNotifyRequestDto();
+		sendMessageNotifyReqDto.setRouteMeth(ChannelTypeEnum.SMS.getCode());
+		sendMessageNotifyReqDto.setTransType(MessageTransType.WITHDRAW_TRANS_SMS_CODE.getCode());
+		sendMessageNotifyReqDto.setReceiveType(OrganTypeEnum.PLATFORM.getType());
+        EventReqParam eventParam = new EventReqParam();
+        eventParam.setReceiver(phoneNumber);
         Map map = new HashMap();
         map.put("smsCode",code);
         map.put("type",type);
@@ -104,11 +107,11 @@ public class SmsCodeManager {
         sendMessageNotifyReqDto.setEventParam(eventParam);
         log.info("调消息中心入参,{}",sendMessageNotifyReqDto);
         try {
-            R result = messageNotifyFeign.sendNotify(sendMessageNotifyReqDto, SecurityConstants.FROM_IN);
-            MessageNotifyResponseDto dto= ConvertUtils.convertData(result.getData(),MessageNotifyResponseDto.class);
+			SingleResponse result = messageNotifyFeign.sendMessage(sendMessageNotifyReqDto, SecurityConstants.FROM_IN);
+//            MessageNotifyResponseDto dto= ConvertUtils.convertData(result.getData(),MessageNotifyResponseDto.class);
 
-            if (dto.getResult().equals("F")){
-                log.info("短信发送事件至消息中心失败",JSONUtil.toJsonStr(dto));
+            if (!result.isSuccess()){
+                log.info("短信发送事件至消息中心失败",JSONUtil.toJsonStr(result));
                 return NewApiRespDto.fail("FAIL","验证码发送失败！稍后再试");
 
             }

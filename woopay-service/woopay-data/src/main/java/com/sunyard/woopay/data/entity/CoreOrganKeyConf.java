@@ -77,6 +77,11 @@ private static final long serialVersionUID = 1L;
      */
     @ApiModelProperty(value="系统密钥")
     private Object sysKey;
+	/**
+	 * 签名规则
+	 */
+	@ApiModelProperty(value="签名规则")
+	private String signRule;
     /**
      * 扩展参数
      */
