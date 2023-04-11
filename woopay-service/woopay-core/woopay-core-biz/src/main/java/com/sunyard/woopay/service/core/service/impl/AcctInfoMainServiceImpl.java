@@ -19,6 +19,8 @@ package com.sunyard.woopay.service.core.service.impl;
 import cn.hutool.core.util.ObjectUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.kuye.chydan.api.common.constant.enums.ChannelTypeEnum;
+import com.kuye.chydan.api.common.constant.enums.MessageTransType;
 import com.kuye.chydan.common.core.constant.R;
 import com.kuye.chydan.common.core.dto.v2.SingleResponse;
 import com.kuye.chydan.common.core.dto.v2.WoopayUser;
@@ -28,7 +30,9 @@ import com.kuye.chydan.service.channel.feign.ChydanCpcnServiceFeign;
 import com.kuye.chydan.service.core.dto.req.OrganInfoQueryDto;
 import com.kuye.chydan.service.message.api.feign.ChydanMessageNotifyFeign;
 import com.kuye.chydan.service.message.dto.EventParam;
+import com.kuye.chydan.service.message.dto.EventReqParam;
 import com.kuye.chydan.service.message.dto.MessageNotifyRequestDto;
+import com.kuye.chydan.service.message.dto.MessageSendNotifyRequestDto;
 import com.kuye.chydan.service.order.dto.account.QueryAcctInfoReq;
 import com.kuye.chydan.service.order.dto.req.account.AcctInfoBookDto;
 import com.kuye.chydan.service.order.dto.req.account.AcctInfoMainBookDto;
@@ -259,7 +263,7 @@ public class AcctInfoMainServiceImpl implements AcctInfoMainService {
 			if (actionAmt.compareTo(actionAmtOld) == -1) {
 				//调低的时候/调整到某一风险值，配置保存后，邮件预警，通知到相关责任人。
 				log.info("调低的时候/调整到某一风险值，配置保存后，邮件预警，通知到相关责任人。");
-				sendWarnNonWithd(acctInfoMainDto.getWithdrawLimitAmt(), coreOrganInfo, acctInfoMain.getWithdrawLimitAmt(), woopayUser.getUsername());
+				sendWarnNonWithd(actionAmtOld, coreOrganInfo, actionAmt, woopayUser.getUsername());
 			}
 			return Rresult.ok();
 		} else {
@@ -299,21 +303,23 @@ public class AcctInfoMainServiceImpl implements AcctInfoMainService {
 		//封装参数,准备发送邮件
 
 		//封装消息参数
-		MessageNotifyRequestDto messageNotifyRequestDto = new MessageNotifyRequestDto();
+		MessageSendNotifyRequestDto messageNotifyRequestDto = new MessageSendNotifyRequestDto();
 		JSONObject requestJson = new JSONObject();
-		EventParam eventParam = new EventParam();
+		EventReqParam eventReqParam = new EventReqParam();
 
 		requestJson.put("oriAmt", oriNonWithdrawAmt);
 		requestJson.put("newAmt", String.valueOf(actionAmt));
 		requestJson.put("merchantName", coreOrganInfo.getName());
 		requestJson.put("operatorName", actionName);
+		eventReqParam.setTemplateParam(requestJson);
 
-		messageNotifyRequestDto.setEventId("EventId_00026");
-		eventParam.setTemplateParam(requestJson);
-		messageNotifyRequestDto.setEventContent(String.valueOf(requestJson));
-		messageNotifyRequestDto.setEventParam(eventParam);
+		messageNotifyRequestDto.setRouteMeth(ChannelTypeEnum.FEI_SHU_ROBOT.getCode());
+		messageNotifyRequestDto.setTransType(MessageTransType.WITHDRAW_LIMIT_AMT_CHANGE.getCode());
+		messageNotifyRequestDto.setReceiveType(OrganTypeEnum.PLATFORM.getType());
+//		messageNotifyRequestDto.setEventContent(String.valueOf(requestJson));
+		messageNotifyRequestDto.setEventParam(eventReqParam);
 		//发送消息
-		messageNotifyFeign.sendNotify(messageNotifyRequestDto, SecurityConstants.FROM_IN);
+		messageNotifyFeign.sendMessage(messageNotifyRequestDto, SecurityConstants.FROM_IN);
 
 		return Rresult.ok();
 	}

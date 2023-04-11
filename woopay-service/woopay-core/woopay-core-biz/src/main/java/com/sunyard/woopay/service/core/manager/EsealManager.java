@@ -2,12 +2,16 @@ package com.sunyard.woopay.service.core.manager;
 
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.kuye.chydan.api.common.constant.enums.ChannelTypeEnum;
+import com.kuye.chydan.api.common.constant.enums.MessageTransType;
+import com.kuye.chydan.api.common.constant.enums.ReceiverType;
+import com.kuye.chydan.common.core.constant.R;
 import com.kuye.chydan.common.core.dto.v2.SingleResponse;
 import com.kuye.chydan.service.core.dto.req.CustEsealQueryReqDto;
 import com.kuye.chydan.service.core.dto.resp.CustEsealQueryRespDto;
 import com.kuye.chydan.service.message.api.feign.ChydanMessageNotifyFeign;
-import com.kuye.chydan.service.message.dto.EventParam;
-import com.kuye.chydan.service.message.dto.MessageNotifyRequestDto;
+import com.kuye.chydan.service.message.dto.EventReqParam;
+import com.kuye.chydan.service.message.dto.MessageSendNotifyRequestDto;
 import com.kuye.chydan.service.order.dto.req.CertInfoReqDto;
 import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
@@ -15,7 +19,6 @@ import com.sunyard.woopay.common.core.constant.enums.CertApplyStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.CertDownloadStatusEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.DateUtils;
-import com.kuye.chydan.common.core.constant.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.oss.service.OssService;
 import com.sunyard.woopay.common.rpc.service.BestSignService;
@@ -33,9 +36,18 @@ import org.springframework.boot.autoconfigure.klock.annotation.Klock;
 import org.springframework.stereotype.Service;
 
 import javax.servlet.http.HttpServletResponse;
-import java.io.*;
+import java.io.BufferedInputStream;
+import java.io.BufferedOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.URLEncoder;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * @description:电子签章管理类
@@ -58,7 +70,7 @@ public class EsealManager {
 	@Autowired
 	private OssService ossService;
 
-	@Autowired
+	@Autowired(required = false)
 	private ChydanMessageNotifyFeign messageNotifyFeign;
 
 	@Value("${bestSign.userRegUrl}")
@@ -77,7 +89,7 @@ public class EsealManager {
 	private String tempDir;
 
 
-	@Autowired
+	@Autowired(required = false)
 	private ChydanOrderFeign chydanOrderFeign;
 
 	/**
@@ -182,9 +194,12 @@ public class EsealManager {
 		try {
 			//客户新用户通知
 			log.info("客户新用户短信通知");
-			MessageNotifyRequestDto sendMessageNotifyReqDto = new MessageNotifyRequestDto();
-			sendMessageNotifyReqDto.setEventId("EventId_00014");
-			EventParam eventParam = new EventParam();
+			MessageSendNotifyRequestDto messageSendNotifyRequestDto = new MessageSendNotifyRequestDto();
+			messageSendNotifyRequestDto.setRouteMeth(ChannelTypeEnum.SMS.getCode()); //短信
+			messageSendNotifyRequestDto.setTransType(MessageTransType.NEW_CUST_NOTIFY.getCode()); //新用户通知
+			messageSendNotifyRequestDto.setReceiveType(ReceiverType.C.getCode()); //用户
+			EventReqParam eventReqParam = new EventReqParam();
+
 			Map<String, Object> paramMap = new HashMap<>(2);
 			//两个参数
 
@@ -197,11 +212,16 @@ public class EsealManager {
 				paramMap.put("homeAddr", linkUrlStr);
 				//商户名称
 				paramMap.put("merchantName", reqDto.getMerchantName());
+				eventReqParam.setReceiver(customerInf.getPhoneNumber()); //接受方
+				eventReqParam.setTemplateParam(paramMap); //模板参数
+				messageSendNotifyRequestDto.setEventParam(eventReqParam);
 				log.info("客户新用户短信通知发送,参数信息:{}", paramMap);
-				eventParam.setTemplateParam(paramMap);
-				eventParam.setAddress(customerInf.getPhoneNumber());
-				sendMessageNotifyReqDto.setEventParam(eventParam);
-				messageNotifyFeign.sendNotify(sendMessageNotifyReqDto, SecurityConstants.FROM_IN);
+				try {
+					 messageNotifyFeign.sendMessage(messageSendNotifyRequestDto, SecurityConstants.FROM_IN);
+				}catch (Exception e){
+					log.error("客户新用户短信通知发送异常,{}",e.getMessage());
+				}
+
 
 				//更新用户表
 				String nowDate = DateUtils.format(new Date(), "yyyyMMddHHmmss");
