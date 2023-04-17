@@ -82,6 +82,11 @@ public class ValidateCodeGatewayFilter extends AbstractGatewayFilterFactory {
 			if (!isCheckCaptchaClient(request)) {
 				return chain.filter(exchange);
 			}
+			// 如果是h5登录的，直接跳过检验
+			String loginScope = request.getQueryParams().getFirst("login_scope");
+			if (StrUtil.isNotEmpty(loginScope) && StrUtil.equals("h5", loginScope)) {
+				return chain.filter(exchange);
+			}
 
 			try {
 				// 校验验证码
