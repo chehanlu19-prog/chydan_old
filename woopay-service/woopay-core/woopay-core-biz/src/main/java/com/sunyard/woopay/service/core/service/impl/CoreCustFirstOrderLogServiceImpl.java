@@ -64,7 +64,7 @@ public class CoreCustFirstOrderLogServiceImpl extends ServiceImpl<CoreCustFirstO
               custFirstOrderResp.setCustomerId(orderLog.getCustomerId());
               custFirstOrderResp.setCustPlatType("OLD_CUST");
               break;
-          }else if(orderLog.getOrderType().equals("CHYDAN_PAY")){
+          }else if(orderLog.getOrderType().equals("FULL_PAY")){
              custFirstOrderResp.setCustPlatType("NEW_CUST_FOUR");
           }
         }
