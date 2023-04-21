@@ -23,6 +23,7 @@ public class SignServiceMD5Impl implements SignService {
     public boolean validateSign(Map<String, String> parameters, String sign, SignKeys keys) {
         // 根据上送参数+md5密钥值计算签名
         String ourSign = this.sign(parameters, keys);
+		log.info("接口请求的sign:{}，平台计算的sign:{}", sign,ourSign);
         // 比较签名
         return StringUtils.equals(ourSign, sign);
     }
