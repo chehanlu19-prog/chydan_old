@@ -46,7 +46,6 @@ public class MD5Utils {
 			MessageDigest messagedigest = MessageDigest.getInstance("MD5");
 			byte[] btInput = data.getBytes();
 			messagedigest.update(btInput);
-			Thread.sleep(3000, 100*1000);
 			byte[] md = messagedigest.digest();
 			int j = md.length;
 			char str[] = new char[j * 2];
