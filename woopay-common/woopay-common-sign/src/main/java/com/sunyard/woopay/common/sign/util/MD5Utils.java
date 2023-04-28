@@ -10,17 +10,18 @@ import java.security.NoSuchAlgorithmException;
 public class MD5Utils {
 	protected static char hexDigits[] = { '0', '1', '2', '3', '4', '5', '6',
 			'7', '8', '9', 'a', 'b', 'c', 'd', 'e', 'f' };
-	protected static MessageDigest messagedigest = null;
+	/*protected static MessageDigest messagedigest = null;
 	static {
 		try {
 			messagedigest = MessageDigest.getInstance("MD5");
 		} catch (NoSuchAlgorithmException e) {
 			e.printStackTrace();
 		}
-	}
+	}*/
 
 	public static String md5Hex(String data) {
 		try {
+			MessageDigest messagedigest = MessageDigest.getInstance("MD5");
 			StringBuffer sb = new StringBuffer();
 			messagedigest.update(data.getBytes());
 			byte b[] = messagedigest.digest();
@@ -42,6 +43,7 @@ public class MD5Utils {
 
 	public static String MD5(String data) {
 		try {
+			MessageDigest messagedigest = MessageDigest.getInstance("MD5");
 			byte[] btInput = data.getBytes();
 			messagedigest.update(btInput);
 			byte[] md = messagedigest.digest();

@@ -35,5 +35,4 @@ public class CoreApiController {
 		reqDto.validateParam();
 		return repayRemindPopupManager.repayRemindPopup(reqDto.getContent());
 	}
-
 }
