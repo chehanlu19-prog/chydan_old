@@ -38,6 +38,9 @@
                         <result property="createdTime" column="created_time"/>
                         <result property="updatedTime" column="updated_time"/>
 	  					<result property="staticCodeFlag" column="static_code_flag"/>
+	  					<result property="cardId" column="CARD_ID"/>
+	  					<result property="contentLibraryId" column="CONTENT_LIBRARY_ID"/>
+	  					<result property="staticCodeUrl" column="STATIC_CODE_URL"/>
             </resultMap>
 	<resultMap id="coreStorePoMap" type="com.sunyard.woopay.data.po.CoreStoreInfoPo">
 		<id property="id" column="id"/>
