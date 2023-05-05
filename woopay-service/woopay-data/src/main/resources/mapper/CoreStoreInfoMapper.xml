@@ -58,6 +58,9 @@
 		<result property="createdTime" column="created_time"/>
 		<result property="updatedTime" column="updated_time"/>
 		<result property="staticCodeFlag" column="static_code_flag"/>
+		<result property="cardId" column="CARD_ID"/>
+		<result property="contentLibraryId" column="CONTENT_LIBRARY_ID"/>
+		<result property="staticCodeUrl" column="STATIC_CODE_URL"/>
 	</resultMap>
 	<insert id="insertBatch" parameterType="List">
 		insert into core_store_info (id, organ_id, dept_id, store_id, store_name, store_addr, store_phone, contact_person,
