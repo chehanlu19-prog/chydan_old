@@ -31,6 +31,7 @@ import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.data.entity.CoreStoreInfo;
 import com.sunyard.woopay.data.po.StoreExcelVo;
 import com.sunyard.woopay.service.core.dto.req.QueryStoreCardDto;
+import com.sunyard.woopay.service.core.dto.req.StoreCardDelReqDto;
 import com.sunyard.woopay.service.core.dto.req.StoreCardDto;
 import com.sunyard.woopay.service.core.entity.StoreExcelPo;
 import com.sunyard.woopay.service.core.manager.CoreStoreManager;
@@ -219,8 +220,6 @@ public class CoreStoreInfoController {
 		return r;
 	}
 
-
-
 	private StoreExcelPo buildExcelData(){
 		StoreExcelPo storeExcelVo=new StoreExcelPo();
 		storeExcelVo.setStoreId("123456");
@@ -240,7 +239,7 @@ public class CoreStoreInfoController {
 	 */
 	@ApiOperation(value = "新增/修改门店卡片信息", notes = "新增/修改门店卡片信息")
 	@SysLog("新增/修改门店卡片信息" )
-	@PostMapping(value = "/update/store/card")
+	@PostMapping(value = "/update/card")
 	@PreAuthorize("@pms.hasPermission('store_card_update')" )
 	public Rresult addStoreCard(@RequestBody StoreCardDto storeCardDto) {
 		log.info("新增/修改门店卡片信息入参：{}",storeCardDto);
@@ -251,16 +250,16 @@ public class CoreStoreInfoController {
 
 	/**
 	 * 通过id删除门店卡片信息
-	 * @param id id
+	 * @param storeCardDelReqDto
 	 * @return Rresult
 	 */
 	@ApiOperation(value = "通过id删除门店卡片信息", notes = "通过id删除门店卡片信息")
 	@SysLog("通过id删除门店卡片信息" )
-	@PostMapping(value = "/delete/store/card")
+	@PostMapping(value = "/delete/card")
 	@PreAuthorize("@pms.hasPermission('store_card_delete')" )
-	public Rresult removeStoreCard(@RequestBody String id) {
-		log.info("删除门店卡片信息入参：{}",id);
-		Rresult rresult =  coreStoreManager.removeStoreCard(id);
+	public Rresult removeStoreCard(@RequestBody StoreCardDelReqDto storeCardDelReqDto) {
+		log.info("删除门店卡片信息入参：{}",storeCardDelReqDto);
+		Rresult rresult =  coreStoreManager.removeStoreCard(storeCardDelReqDto);
 		log.info("删除门店卡片信息出参：{}",rresult);
 		return rresult;
 	}
@@ -272,7 +271,7 @@ public class CoreStoreInfoController {
 	 */
 	@ApiOperation(value = "查询门店卡片信息", notes = "查询门店卡片信息")
 	@SysLog("查询门店卡片信息" )
-	@PostMapping(value = "/get/store/card")
+	@PostMapping(value = "/get/card")
 	@PreAuthorize("@pms.hasPermission('store_card_get')" )
 	public Rresult<Page<CoreStoreInfo>> getStoreCard(@RequestBody QueryStoreCardDto queryStoreCardDto) {
 		log.info("查询门店卡片信息入参：{}",queryStoreCardDto);

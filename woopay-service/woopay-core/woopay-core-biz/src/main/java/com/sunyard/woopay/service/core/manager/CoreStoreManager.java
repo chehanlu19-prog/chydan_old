@@ -7,6 +7,7 @@ import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.data.entity.CoreStoreInfo;
 import com.sunyard.woopay.service.core.dto.req.QueryStoreCardDto;
+import com.sunyard.woopay.service.core.dto.req.StoreCardDelReqDto;
 import com.sunyard.woopay.service.core.dto.req.StoreCardDto;
 import com.sunyard.woopay.service.core.service.CoreOrganInfoService;
 import com.sunyard.woopay.service.core.service.CoreStoreInfoService;
@@ -52,9 +53,9 @@ public class CoreStoreManager {
 		}
 		//新增门店卡片信息
 		boolean flag = coreStoreInfoService.update(Wrappers.lambdaUpdate(CoreStoreInfo.class)
-				.set(storeCardDto.getCardId() != null,CoreStoreInfo::getCardId,storeCardDto.getStoreId())
-				.set(storeCardDto.getContentLibraryId() != null,CoreStoreInfo::getContentLibraryId,storeCardDto.getContentLibraryId())
-				.set(StringUtils.isNotEmpty(storeCardDto.getStaticCodeUrl()),CoreStoreInfo::getStaticCodeUrl,storeCardDto.getStaticCodeUrl())
+				.set(CoreStoreInfo::getCardId,storeCardDto.getStoreId())
+				.set(CoreStoreInfo::getContentLibraryId,storeCardDto.getContentLibraryId())
+				.set(CoreStoreInfo::getStaticCodeUrl,storeCardDto.getStaticCodeUrl())
 				.eq(CoreStoreInfo::getOrganId,storeCardDto.getMerchantId())
 				.eq(CoreStoreInfo::getStoreId,storeCardDto.getStoreId()));
 		if (!flag){
@@ -66,17 +67,15 @@ public class CoreStoreManager {
 
 	/**
 	 * 删除门店卡片信息
-	 * @param id
+	 * @param reqDto
 	 * @return
 	 */
-	public Rresult removeStoreCard(String id){
+	public Rresult removeStoreCard(StoreCardDelReqDto reqDto){
 		//参数检验
-		if(StringUtils.isEmpty(id)){
-			return Rresult.failed("ID_IS_NULL","门店id不能为空！");
-		}
+		reqDto.validateParam();
 		//检查门店是否存在
 		CoreStoreInfo coreStoreInfo = coreStoreInfoService.getOne(Wrappers.lambdaQuery(CoreStoreInfo.class)
-				.eq(CoreStoreInfo::getId,id));
+				.eq(CoreStoreInfo::getId,reqDto.getId()));
 		if(coreStoreInfo == null){
 			return Rresult.failed("STORE_NOT_FIND","门店信息不存在!");
 		}
@@ -85,7 +84,7 @@ public class CoreStoreManager {
 				.set(CoreStoreInfo::getCardId,null)
 				.set(CoreStoreInfo::getContentLibraryId,null)
 				.set(CoreStoreInfo::getStaticCodeUrl,null)
-				.eq(CoreStoreInfo::getId,id));
+				.eq(CoreStoreInfo::getId,reqDto.getId()));
 		if (!flag){
 			return Rresult.failed("DELETE_STORE_CARD_FAIL","删除门店卡片信息失败!");
 		}
@@ -100,8 +99,10 @@ public class CoreStoreManager {
 	 */
 	public Rresult<Page<CoreStoreInfo>> getStoreCard(QueryStoreCardDto reqDto){
 		Page page = new Page<>();
-		page.setCurrent(reqDto.getCurrent())
-				.setSize(reqDto.getSize() != 0 ? reqDto.getSize() : 20);
+		if(reqDto.getCurrent() !=null){
+			page.setCurrent(reqDto.getCurrent());
+		}
+		page.setSize(reqDto.getSize() != null ? reqDto.getSize() : 20);
 		//分页查询
 		Page<CoreStoreInfo> list = coreStoreInfoService.page(page,Wrappers.lambdaQuery(CoreStoreInfo.class)
 				.eq(StringUtils.isNotEmpty(reqDto.getMerchantId()),CoreStoreInfo::getOrganId,reqDto.getMerchantId())
