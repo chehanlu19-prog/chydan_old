@@ -18,12 +18,17 @@
 package com.sunyard.woopay.service.core.controller;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.kuye.chydan.service.core.dto.card.OrganCardBatchQueryReqDto;
+import com.kuye.chydan.service.core.dto.card.OrganCardQueryReqDto;
+import com.kuye.chydan.service.core.dto.card.OrganCardQueryRespDto;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.core.util.enums.ResultCode;
 import com.sunyard.woopay.common.log.annotation.SysLog;
+import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.data.po.OrgExpandResultDto;
+import com.sunyard.woopay.service.core.manager.CoreOrganManager;
 import com.sunyard.woopay.service.core.manager.OrganAndExpandManager;
 import com.sunyard.woopay.service.core.service.CoreOrganInfoService;
 import io.swagger.annotations.Api;
@@ -57,6 +62,9 @@ import org.springframework.web.bind.annotation.RestController;
 public class CoreOrganInfoController {
 
 	private final CoreOrganInfoService coreOrganInfoService;
+
+	@Autowired
+	private CoreOrganManager coreOrganManager;
 
 	@Autowired
 	private OrganAndExpandManager organAndExpandManager;
@@ -275,6 +283,24 @@ public class CoreOrganInfoController {
 
 		log.info("通过id删除机构信息表+资方计费规则,organId:{}",organId);
 		return  organAndExpandManager.deleteFunderInfoAndExpand(organId);
+	}
+
+	@ApiOperation(value = "查询机构卡片信息（批量）", notes = "查询机构卡片信息（批量）")
+	@PostMapping("/get/card/batch")
+	//@PreAuthorize("@pms.hasPermission('core_card_batch')")
+	@Inner(value = false)
+	public Rresult<OrganCardQueryRespDto> getOrganCardBatch(@RequestBody OrganCardBatchQueryReqDto reqDto) {
+		log.info("查询机构卡片信息（批量）:{}",reqDto);
+		return coreOrganManager.getOrganCardBatch(reqDto);
+	}
+
+	@ApiOperation(value = "查询机构门店卡片信息", notes = "查询机构门店卡片信息")
+	@PostMapping("/get/card/info")
+	//@PreAuthorize("@pms.hasPermission('core_card_batch')")
+	@Inner(value = false)
+	public Rresult<OrganCardQueryRespDto> getOrganCard(@RequestBody OrganCardQueryReqDto reqDto) {
+		log.info("查询机构门店卡片信息:{}",reqDto);
+		return  coreOrganManager.getOrganCard(reqDto);
 	}
 
 }

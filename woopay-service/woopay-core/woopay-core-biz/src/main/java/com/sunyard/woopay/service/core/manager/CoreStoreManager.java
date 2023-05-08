@@ -2,6 +2,7 @@ package com.sunyard.woopay.service.core.manager;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
@@ -108,6 +109,7 @@ public class CoreStoreManager {
 				.eq(StringUtils.isNotEmpty(reqDto.getMerchantId()),CoreStoreInfo::getOrganId,reqDto.getMerchantId())
 				.eq(StringUtils.isNotEmpty(reqDto.getStoreId()),CoreStoreInfo::getStoreId,reqDto.getStoreId())
 				.eq(StringUtils.isNotEmpty(reqDto.getStoreName()),CoreStoreInfo::getStoreName,reqDto.getStoreName())
+				.eq(CoreStoreInfo::getDeletedFlag, DeletedFlagEnum.DEFAULT.getCode())
 				.and(queryWrapper -> {
 					queryWrapper.isNotNull(CoreStoreInfo::getCardId)
 							.or()
