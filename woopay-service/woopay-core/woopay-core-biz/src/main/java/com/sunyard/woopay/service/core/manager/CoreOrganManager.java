@@ -40,7 +40,8 @@ public class CoreOrganManager {
 	 * @return
 	 */
 	public Rresult getOrganCardBatch(OrganCardBatchQueryReqDto reqDto){
-		//参数验证
+		//参数校验
+		reqDto.validateParam();
 		for(OrganCardBatchDto cardDto : reqDto.getList()){
 			cardDto.validateParam();
 		}
