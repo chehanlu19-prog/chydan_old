@@ -101,7 +101,7 @@ public class CoreOrganManager {
 		//若门店编号不为空
 		if(StringUtils.isNotEmpty(reqDto.getStoreId())
 				|| reqDto.getCardId() != null
-				|| StringUtils.isNotEmpty(reqDto.getContentLibraryId())){
+				|| reqDto.getContentLibraryId() !=null){
 			//查询门店卡片信息
 			List<CoreStoreInfo> storeCardList = coreStoreInfoService.list(Wrappers.lambdaQuery(CoreStoreInfo.class)
 					.eq(StringUtils.isNotEmpty(reqDto.getOrganId()),CoreStoreInfo::getOrganId,reqDto.getOrganId())
