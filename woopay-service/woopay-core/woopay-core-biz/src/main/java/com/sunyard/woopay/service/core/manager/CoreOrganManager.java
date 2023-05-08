@@ -42,12 +42,12 @@ public class CoreOrganManager {
 	public Rresult getOrganCardBatch(OrganCardBatchQueryReqDto reqDto){
 		//参数校验
 		reqDto.validateParam();
-		for(OrganCardBatchDto cardDto : reqDto.getList()){
+		for(OrganCardBatchDto cardDto : reqDto.getOrganList()){
 			cardDto.validateParam();
 		}
 		OrganCardQueryRespDto respDto = new OrganCardQueryRespDto();
 		//根据门店编号查询卡片信息
-		List<OrganCardBatchDto> storeList = reqDto.getList().stream().filter(cardDto -> StringUtils.isNotEmpty(cardDto.getStoreId())).collect(Collectors.toList());
+		List<OrganCardBatchDto> storeList = reqDto.getOrganList().stream().filter(cardDto -> StringUtils.isNotEmpty(cardDto.getStoreId())).collect(Collectors.toList());
 		if(storeList !=null){
 			List<StoreCardDto> storeCardList = new ArrayList<>();
 			for(OrganCardBatchDto cardDto : storeList){
@@ -67,7 +67,7 @@ public class CoreOrganManager {
 			}
 			respDto.setStoreCardList(storeCardList);
 		}
-		List<String> organIdList = reqDto.getList().stream().map(OrganCardBatchDto::getOrganId).collect(Collectors.toList());
+		List<String> organIdList = reqDto.getOrganList().stream().map(OrganCardBatchDto::getOrganId).collect(Collectors.toList());
 		//根据机构卡片id或者内容库id查询
 		List<CoreOrganInfo> organCardList = coreOrganInfoService.list(Wrappers.lambdaQuery(CoreOrganInfo.class)
 						.in(CoreOrganInfo::getOrganId,organIdList)
