@@ -4,6 +4,7 @@ import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.kuye.chydan.service.core.dto.card.*;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
+import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
@@ -76,7 +77,13 @@ public class CoreOrganManager {
 							.isNotNull(CoreOrganInfo::getContentLibraryId);
 				})*/
 		);
-		List<OrganCardDto> organLists = JSONUtil.toList(JSONUtil.toJsonStr(organCardList), OrganCardDto.class);
+		List<OrganCardDto> organLists = new ArrayList<>();
+		for (CoreOrganInfo coreOrganInfo : organCardList) {
+			OrganCardDto organCardDto = new OrganCardDto();
+			BeanUtils.copyProperties(coreOrganInfo,organCardDto);
+			organCardDto.setOrganName(coreOrganInfo.getName());
+			organLists.add(organCardDto);
+		}
 		respDto.setOrganCardList(organLists);
 		return Rresult.ok(respDto);
 	}
@@ -112,7 +119,13 @@ public class CoreOrganManager {
 				.eq(StringUtils.isNotEmpty(reqDto.getContentLibraryId()),CoreOrganInfo::getContentLibraryId,reqDto.getContentLibraryId())
 				.eq(CoreOrganInfo::getDeletedFlag, DeletedFlagEnum.DEFAULT.getCode())
 		);
-		List<OrganCardDto> organLists = JSONUtil.toList(JSONUtil.toJsonStr(organCardList), OrganCardDto.class);
+		List<OrganCardDto> organLists = new ArrayList<>();
+		for (CoreOrganInfo coreOrganInfo : organCardList) {
+			OrganCardDto organCardDto = new OrganCardDto();
+			BeanUtils.copyProperties(coreOrganInfo,organCardDto);
+			organCardDto.setOrganName(coreOrganInfo.getName());
+			organLists.add(organCardDto);
+		}
 		respDto.setOrganCardList(organLists);
 		return Rresult.ok(respDto);
 	}

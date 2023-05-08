@@ -287,7 +287,6 @@ public class CoreOrganInfoController {
 
 	@ApiOperation(value = "查询机构卡片信息（批量）", notes = "查询机构卡片信息（批量）")
 	@PostMapping("/get/card/batch")
-	//@PreAuthorize("@pms.hasPermission('core_card_batch')")
 	@Inner(value = false)
 	public Rresult<OrganCardQueryRespDto> getOrganCardBatch(@RequestBody OrganCardBatchQueryReqDto reqDto) {
 		log.info("查询机构卡片信息（批量）:{}",reqDto);
@@ -296,7 +295,6 @@ public class CoreOrganInfoController {
 
 	@ApiOperation(value = "查询机构门店卡片信息", notes = "查询机构门店卡片信息")
 	@PostMapping("/get/card/info")
-	//@PreAuthorize("@pms.hasPermission('core_card_batch')")
 	@Inner(value = false)
 	public Rresult<OrganCardQueryRespDto> getOrganCard(@RequestBody OrganCardQueryReqDto reqDto) {
 		log.info("查询机构门店卡片信息:{}",reqDto);
