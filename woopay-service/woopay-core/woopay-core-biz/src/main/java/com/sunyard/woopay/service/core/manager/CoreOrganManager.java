@@ -100,14 +100,14 @@ public class CoreOrganManager {
 		OrganCardQueryRespDto respDto = new OrganCardQueryRespDto();
 		//若门店编号不为空
 		if(StringUtils.isNotEmpty(reqDto.getStoreId())
-				|| StringUtils.isNotEmpty(reqDto.getCardId())
+				|| reqDto.getCardId() != null
 				|| StringUtils.isNotEmpty(reqDto.getContentLibraryId())){
 			//查询门店卡片信息
 			List<CoreStoreInfo> storeCardList = coreStoreInfoService.list(Wrappers.lambdaQuery(CoreStoreInfo.class)
 					.eq(StringUtils.isNotEmpty(reqDto.getOrganId()),CoreStoreInfo::getOrganId,reqDto.getOrganId())
 					.eq(StringUtils.isNotEmpty(reqDto.getStoreId()),CoreStoreInfo::getStoreId,reqDto.getStoreId())
-					.eq(StringUtils.isNotEmpty(reqDto.getCardId()),CoreStoreInfo::getCardId,reqDto.getCardId())
-					.eq(StringUtils.isNotEmpty(reqDto.getContentLibraryId()),CoreStoreInfo::getContentLibraryId,reqDto.getContentLibraryId())
+					.eq(reqDto.getCardId() !=null,CoreStoreInfo::getCardId,reqDto.getCardId())
+					.eq(reqDto.getContentLibraryId() !=null,CoreStoreInfo::getContentLibraryId,reqDto.getContentLibraryId())
 					.eq(CoreStoreInfo::getDeletedFlag, DeletedFlagEnum.DEFAULT.getCode())
 			);
 			List<StoreCardDto> storeLists = JSONUtil.toList(JSONUtil.toJsonStr(storeCardList), StoreCardDto.class);
@@ -116,8 +116,8 @@ public class CoreOrganManager {
 		//根据机构卡片id或者内容库id查询
 		List<CoreOrganInfo> organCardList = coreOrganInfoService.list(Wrappers.lambdaQuery(CoreOrganInfo.class)
 				.eq(StringUtils.isNotEmpty(reqDto.getOrganId()),CoreOrganInfo::getOrganId,reqDto.getOrganId())
-				.eq(StringUtils.isNotEmpty(reqDto.getCardId()),CoreOrganInfo::getCardId,reqDto.getCardId())
-				.eq(StringUtils.isNotEmpty(reqDto.getContentLibraryId()),CoreOrganInfo::getContentLibraryId,reqDto.getContentLibraryId())
+				.eq(reqDto.getCardId() !=null,CoreOrganInfo::getCardId,reqDto.getCardId())
+				.eq(reqDto.getContentLibraryId() !=null,CoreOrganInfo::getContentLibraryId,reqDto.getContentLibraryId())
 				.eq(CoreOrganInfo::getDeletedFlag, DeletedFlagEnum.DEFAULT.getCode())
 		);
 		List<OrganCardDto> organLists = new ArrayList<>();
