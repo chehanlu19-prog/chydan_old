@@ -18,6 +18,7 @@ package com.sunyard.woopay.service.core.service.impl;
 
 import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
@@ -197,6 +198,14 @@ public class CoreOrganInfoServiceImpl extends ServiceImpl<CoreOrganInfoMapper, C
 		orgExpandResultDto.setDepositPrerevRatio((String) map.get("depositPrerevRatio"));
 		orgExpandResultDto.setDepositAdequateRatio((String) map.get("depositAdequateRatio"));
 		return orgExpandResultDto;
+
+	}
+
+	@Override
+	public CoreOrganInfo getOrganInfo(String organId) {
+		return this.getOne(Wrappers.lambdaQuery(CoreOrganInfo.class)
+				.eq(CoreOrganInfo::getOrganId,organId)
+				.eq(CoreOrganInfo::getDeletedFlag, DeletedFlagEnum.DEFAULT.getCode()));
 
 	}
 

@@ -2,6 +2,7 @@ package com.sunyard.woopay.service.core.controller;
 
 import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSON;
+import com.kuye.chydan.common.core.constant.Rresult;
 import com.kuye.chydan.common.core.dto.v2.SingleResponse;
 import com.kuye.chydan.service.core.dto.req.*;
 import com.kuye.chydan.service.core.dto.resp.*;
@@ -148,9 +149,9 @@ public class CoreInnerInvokeController {
 	@ApiOperation(value = "内部接口-二维码查询门店信息")
 	@PostMapping(value = "/queryStoreByCode")
 	@Inner(value = false)
-	R<CoreStoreResultDto> queryStoreByCode(@RequestBody CodeStoreDto reqDto) {
+	Rresult<CoreStoreResultDto> queryStoreByCode(@RequestBody CodeStoreDto reqDto) {
 		log.info("二维码查询门店信息请求参数 {}", JSONUtil.toJsonStr(reqDto));
-		R<CoreStoreResultDto> result = coreInnerInvokeManager.queryStoreByCode(reqDto);
+		Rresult<CoreStoreResultDto> result = coreInnerInvokeManager.queryStoreByCode(reqDto);
 		log.info("二维码查询门店信息返回参数 {}", JSONUtil.toJsonStr(result));
 		return result;
 	}

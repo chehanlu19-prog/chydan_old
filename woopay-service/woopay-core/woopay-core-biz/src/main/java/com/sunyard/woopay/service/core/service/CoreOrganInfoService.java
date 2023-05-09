@@ -63,4 +63,6 @@ public interface CoreOrganInfoService extends IService<CoreOrganInfo> {
 	List<CoreOrganInfo> queryAllFunderInfo();
 
 	OrgExpandResultDto queryOrganAndExpandInfo(String organId);
+
+	CoreOrganInfo getOrganInfo(String organId);
 }

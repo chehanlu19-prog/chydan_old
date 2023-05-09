@@ -52,18 +52,10 @@ public class CoreOrganManager {
 			List<StoreCardDto> storeCardList = new ArrayList<>();
 			for(OrganCardBatchDto cardDto : storeList){
 				//查询门店卡片信息
-				List<CoreStoreInfo> coreStoreInfos = coreStoreInfoService.list(Wrappers.lambdaQuery(CoreStoreInfo.class)
-						.eq(CoreStoreInfo::getOrganId,cardDto.getOrganId())
-						.eq(CoreStoreInfo::getStoreId,cardDto.getStoreId())
-						.eq(CoreStoreInfo::getDeletedFlag, DeletedFlagEnum.DEFAULT.getCode())
-						/*.and(queryWrapper -> {
-							queryWrapper.isNotNull(CoreStoreInfo::getCardId)
-									.or()
-									.isNotNull(CoreStoreInfo::getContentLibraryId);
-						})*/
-				);
-				List<StoreCardDto> storeLists = JSONUtil.toList(JSONUtil.toJsonStr(coreStoreInfos), StoreCardDto.class);
-				storeCardList.addAll(storeLists);
+				CoreStoreInfo coreStoreInfo =coreStoreInfoService.getCoreStore(cardDto.getStoreId(),cardDto.getOrganId(),null);
+				StoreCardDto storeCardDto = new StoreCardDto();
+				BeanUtils.copyProperties(coreStoreInfo,storeCardDto);
+				storeCardList.add(storeCardDto);
 			}
 			respDto.setStoreCardList(storeCardList);
 		}
@@ -72,11 +64,6 @@ public class CoreOrganManager {
 		List<CoreOrganInfo> organCardList = coreOrganInfoService.list(Wrappers.lambdaQuery(CoreOrganInfo.class)
 						.in(CoreOrganInfo::getOrganId,organIdList)
 						.eq(CoreOrganInfo::getDeletedFlag, DeletedFlagEnum.DEFAULT.getCode())
-			/*	.and(queryWrapper -> {
-					queryWrapper.isNotNull(CoreOrganInfo::getCardId)
-							.or()
-							.isNotNull(CoreOrganInfo::getContentLibraryId);
-				})*/
 		);
 		List<OrganCardDto> organLists = new ArrayList<>();
 		for (CoreOrganInfo coreOrganInfo : organCardList) {
