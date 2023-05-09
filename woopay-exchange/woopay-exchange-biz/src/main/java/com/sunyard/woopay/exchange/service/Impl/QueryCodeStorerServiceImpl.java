@@ -38,7 +38,7 @@ public class QueryCodeStorerServiceImpl extends AbstractCommonReqService<QueryCo
 	public ApiRespDto doBiz(ApiReqDto request, QueryCodeStoreDto reqContentDto, Map<String, Object> context) {
 		log.info("开始进行二维码信息查询，二维码编号：{}", reqContentDto.getCodeId());
 		QueryCodeStoreRespDto queryCodeStoreRespDto=new QueryCodeStoreRespDto();
-		log.info("查询该二维码的门店信息信息");
+	/*	log.info("查询该二维码的门店信息信息");
 		CodeStoreDto codeStoreDto=new CodeStoreDto();
 		codeStoreDto.setCodeId(reqContentDto.getCodeId());
 		log.info("向核心服务发起二维码信息查询请求：【{}】", codeStoreDto);
@@ -56,7 +56,7 @@ public class QueryCodeStorerServiceImpl extends AbstractCommonReqService<QueryCo
 		queryCodeStoreRespDto.setResultMsg("查询成功");
 		queryCodeStoreRespDto.setStoreId(codeStoreInfo.getStoreId());
 		queryCodeStoreRespDto.setStoreName(codeStoreInfo.getStoreName());
-		queryCodeStoreRespDto.setOrganId(codeStoreInfo.getOrganId());
+		queryCodeStoreRespDto.setOrganId(codeStoreInfo.getOrganId());*/
 		return ApiRespDto.success(ResponseDto.successResp(queryCodeStoreRespDto));
 	}
 }
