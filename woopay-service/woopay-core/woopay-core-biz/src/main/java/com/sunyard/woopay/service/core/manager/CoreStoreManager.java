@@ -2,7 +2,9 @@ package com.sunyard.woopay.service.core.manager;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.kuye.chydan.service.core.dto.card.StoreIdDto;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
+import com.sunyard.woopay.common.core.util.CollectionUtils;
 import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
@@ -121,6 +123,20 @@ public class CoreStoreManager {
 		);
 		return Rresult.ok(list);
 
+	}
+
+	public Rresult removeContentLibrary(StoreIdDto dto){
+		if(CollectionUtils.isEmpty(dto.getIds())){
+			log.error("门店列表为空");
+			return Rresult.failed("ID_LIST_NULL","门店列表为空");
+		}
+		boolean flag = coreStoreInfoService.update(Wrappers.lambdaUpdate(CoreStoreInfo.class)
+				.set(CoreStoreInfo::getContentLibraryId,null)
+				.in(CoreStoreInfo::getId,dto.getIds()));
+		if (!flag){
+			return Rresult.failed("DELETE_STORE_CARD_FAIL","删除门店与内容库关联信息失败!");
+		}
+		return Rresult.ok();
 	}
 
 

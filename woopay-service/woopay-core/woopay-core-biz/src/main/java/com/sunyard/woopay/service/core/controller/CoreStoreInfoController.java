@@ -22,11 +22,13 @@ import com.alibaba.excel.EasyExcel;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.kuye.chydan.common.core.dto.v2.WoopayUser;
+import com.kuye.chydan.service.core.dto.card.StoreIdDto;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.excel.annotation.RequestExcel;
 import com.sunyard.woopay.common.excel.annotation.ResponseExcel;
 import com.sunyard.woopay.common.log.annotation.SysLog;
+import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.data.entity.CoreStoreInfo;
 import com.sunyard.woopay.data.po.StoreExcelVo;
@@ -279,5 +281,20 @@ public class CoreStoreInfoController {
 		log.info("查询门店卡片信息出参：{}",rresult);
 		return rresult;
 	}
+
+	/**
+	 * 批量解除门店与商品库关联
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "批量解除门店与商品库关联", notes = "批量解除门店与商品库关联")
+	@PostMapping(value = "/remove/store/contentLibrary")
+	public Rresult removeContentLibrary(@RequestBody StoreIdDto dto) {
+		log.info("批量解除门店与商品库关联入参：{}",dto);
+		Rresult rresult =  coreStoreManager.removeContentLibrary(dto);
+		log.info("批量解除门店与商品库关联出参：{}",rresult);
+		return rresult;
+	}
+
+
 
 }
