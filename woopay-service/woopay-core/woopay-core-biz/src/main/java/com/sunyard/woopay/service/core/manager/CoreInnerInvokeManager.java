@@ -218,18 +218,22 @@ public class CoreInnerInvokeManager {
 		}else {
 			//查询机构卡片信息
 			CoreOrganInfo coreOrganInfo = coreOrganInfoService.getOrganInfo(resultStore.getOrganId());
-			cardId = coreOrganInfo.getCardId();
-			contentLibraryId = coreOrganInfo.getContentLibraryId();
+			if(coreOrganInfo !=null){
+				cardId = coreOrganInfo.getCardId();
+				contentLibraryId = coreOrganInfo.getContentLibraryId();
+			}
 		}
-		//调新核心接口，根据卡片id查询卡片信息
-		Rresult<CardQueryRespDto> result = chydanNewCoreFeign.getCardInfo(cardId, SecurityConstants.FROM_IN);
-		if(!result.isSuccess()){
-			return Rresult.failed(result.getCode(),result.getMsg());
+		if(cardId != null){
+			//调新核心接口，根据卡片id查询卡片信息
+			Rresult<CardQueryRespDto> result = chydanNewCoreFeign.getCardInfo(cardId, SecurityConstants.FROM_IN);
+			if(!result.isSuccess()){
+				return Rresult.failed(result.getCode(),result.getMsg());
+			}
+			CardQueryRespDto cardQueryRespDto = result.getData();
+			CardDto cardDto = new CardDto();
+			BeanUtils.copyProperties(cardQueryRespDto,cardDto);
+			coreStoreResultDto.setCardDto(cardDto);
 		}
-		CardQueryRespDto cardQueryRespDto = result.getData();
-		CardDto cardDto = new CardDto();
-		BeanUtils.copyProperties(cardQueryRespDto,cardDto);
-		coreStoreResultDto.setCardDto(cardDto);
 		coreStoreResultDto.setContentLibraryId(contentLibraryId);
 		return Rresult.ok(coreStoreResultDto);
 	}

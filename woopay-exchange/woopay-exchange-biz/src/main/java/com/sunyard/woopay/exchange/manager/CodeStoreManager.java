@@ -30,7 +30,7 @@ public class CodeStoreManager {
 		log.info("向核心服务发起二维码信息查询请求：【{}】", codeStoreDto);
 		Rresult<CoreStoreResultDto> result = coreFeign.queryStoreByCode(codeStoreDto);
 		if(result.isFail()){
-			return NewApiRespDto.fail(NewResponseDto.failureResp(OrderPayDealError.SYSTEM_ERROR.getCode(), OrderPayDealError.SYSTEM_ERROR.getMsg()));
+			return NewApiRespDto.fail(NewResponseDto.failureResp(result.getCode(), result.getMsg()));
 		}
 		log.info("收到核心服务返回的二维码门店信息：【{}】", result);
 		CoreStoreResultDto resultDto = result.getData();
