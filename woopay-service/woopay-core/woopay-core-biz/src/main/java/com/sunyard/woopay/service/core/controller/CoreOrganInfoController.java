@@ -80,7 +80,7 @@ public class CoreOrganInfoController {
 	@GetMapping("/page")
 	@PreAuthorize("@pms.hasPermission('core_coreorganinfo_view')")
 	public R getCoreOrganInfoPage(Page page, CoreOrganInfo coreOrganInfo) {
-		return R.ok(coreOrganInfoService.pageList(page, coreOrganInfo));
+		return coreOrganInfoService.pageList(page, coreOrganInfo);
 	}
 
 
