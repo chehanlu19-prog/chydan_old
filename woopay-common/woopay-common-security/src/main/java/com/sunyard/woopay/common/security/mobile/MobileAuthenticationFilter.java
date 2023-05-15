@@ -72,7 +72,7 @@ public class MobileAuthenticationFilter extends AbstractAuthenticationProcessing
 
 		mobile = mobile.trim();
 
-		MobileAuthenticationToken mobileAuthenticationToken = new MobileAuthenticationToken(mobile);
+		MobileAuthenticationToken mobileAuthenticationToken = new MobileAuthenticationToken(mobile,mobile);
 
 		setDetails(request, mobileAuthenticationToken);
 

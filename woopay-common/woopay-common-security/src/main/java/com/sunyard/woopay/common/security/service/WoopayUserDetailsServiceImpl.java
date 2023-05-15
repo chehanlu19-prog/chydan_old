@@ -19,7 +19,13 @@ package com.sunyard.woopay.common.security.service;
 
 import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.StrUtil;
+import com.kuye.chydan.common.core.constant.Rresult;
+import com.kuye.chydan.common.core.dto.v2.ChydanPayCustomer;
 import com.kuye.chydan.common.core.dto.v2.WoopayUser;
+import com.kuye.chydan.service.core.api.feign.ChydanNewCoreFeign;
+import com.kuye.chydan.service.core.dto.wechat.ChydanUserResp;
+import com.kuye.chydan.service.core.dto.wechat.WechatLoginDto;
+import com.kuye.chydan.service.core.dto.wechat.WechatRegisterDto;
 import com.sunyard.woopay.admin.api.dto.UserInfo;
 import com.sunyard.woopay.admin.api.entity.SysUser;
 import com.sunyard.woopay.admin.api.feign.RemoteUserService;
@@ -30,6 +36,7 @@ import com.sunyard.woopay.common.core.util.R;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.Cache;
 import org.springframework.cache.CacheManager;
 import org.springframework.context.annotation.Primary;
@@ -38,6 +45,7 @@ import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
+import javax.servlet.http.HttpServletRequest;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashSet;
@@ -56,6 +64,9 @@ public class WoopayUserDetailsServiceImpl implements WoopayUserDetailsService {
 	private final RemoteUserService remoteUserService;
 
 	private final CacheManager cacheManager;
+
+
+	private final ChydanNewCoreFeign chydanNewCoreFeign;
 
 	/**
 	 * 用户密码登录
@@ -88,6 +99,55 @@ public class WoopayUserDetailsServiceImpl implements WoopayUserDetailsService {
 	public UserDetails loadUserBySocial(String inStr) {
 		return getUserDetails(remoteUserService.social(inStr, SecurityConstants.FROM_IN));
 	}
+
+	@Override
+	public UserDetails loadUserBySocialNew(String code) throws UsernameNotFoundException {
+		Cache cache = cacheManager.getCache(CacheConstants.CHYDAN_PAY_CUST_DETAILS);
+		Set<String> dbAuthsSet = new HashSet<>();
+		dbAuthsSet.add("MINI");
+		Collection<? extends GrantedAuthority> authorities = AuthorityUtils
+				.createAuthorityList(dbAuthsSet.toArray(new String[0]));
+		//TODO 调用新核心微信用户登录
+		WechatLoginDto wechatLoginDto=new WechatLoginDto();
+		wechatLoginDto.setCode(code);
+		Rresult<ChydanUserResp> rresult=chydanNewCoreFeign.wxLogin(wechatLoginDto,SecurityConstants.FROM_IN);
+		log.info("调用新核心微信用户登录响应结果:{}",rresult);
+		if(rresult.isFail()){
+			throw new UsernameNotFoundException(rresult.getMsg());
+		}
+		ChydanUserResp chydanUserResp=rresult.getData();
+		UserDetails userDetails=new ChydanPayCustomer(chydanUserResp.getCustomerId(), chydanUserResp.getCustomerName(), chydanUserResp.getMobile(), chydanUserResp.getSocialOpenId(),
+					chydanUserResp.getSocialAppId(), chydanUserResp.getStatus(), true, true, true,
+					!com.kuye.chydan.common.core.constant.CommonConstants.STATUS_LOCK.equals("1"), authorities,chydanUserResp.getPassword(),chydanUserResp.getNickname(),
+				chydanUserResp.getAvatar(),chydanUserResp.getSocialType());
+		cache.put(chydanUserResp.getCustomerId(),userDetails);
+		return  userDetails;
+	}
+
+//	@Override
+//	public UserDetails registerUserBySocialNew(String code, String openid) throws UsernameNotFoundException {
+//		Cache cache = cacheManager.getCache(CacheConstants.CHYDAN_PAY_CUST_DETAILS);
+//
+//		Set<String> dbAuthsSet = new HashSet<>();
+//		dbAuthsSet.add("MINI");
+//		Collection<? extends GrantedAuthority> authorities = AuthorityUtils
+//				.createAuthorityList(dbAuthsSet.toArray(new String[0]));
+//		//TODO 调用新核心微信用户注册
+//		WechatRegisterDto wechatRegisterDto=new WechatRegisterDto();
+//		wechatRegisterDto.setCode(code);
+//		Rresult<ChydanUserResp> rresult=chydanNewCoreFeign.wxRegister(wechatRegisterDto);
+//		log.info("");
+//		if(rresult.isFail()){
+//			throw new UsernameNotFoundException("用户不存在");
+//		}
+//		ChydanUserResp chydanUserResp=rresult.getData();
+//		UserDetails userDetails=new ChydanPayCustomer(chydanUserResp.getCustomerId(), chydanUserResp.getCustomerName(), chydanUserResp.getMobile(), chydanUserResp.getSocialOpenId(),
+//				chydanUserResp.getSocialAppId(), chydanUserResp.getStatus(), true, true, true,
+//				!com.kuye.chydan.common.core.constant.CommonConstants.STATUS_LOCK.equals("1"), authorities,chydanUserResp.getPassword(),chydanUserResp.getNickname(),
+//				chydanUserResp.getAvatar());
+//		cache.put(chydanUserResp.getCustomerId(),userDetails);
+//		return  userDetails;
+//	}
 
 	/**
 	 * 构建userdetails

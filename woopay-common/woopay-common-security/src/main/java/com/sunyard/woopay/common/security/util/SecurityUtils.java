@@ -18,6 +18,7 @@
 package com.sunyard.woopay.common.security.util;
 
 import cn.hutool.core.util.StrUtil;
+import com.kuye.chydan.common.core.dto.v2.ChydanPayCustomer;
 import com.kuye.chydan.common.core.dto.v2.WoopayUser;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import lombok.experimental.UtilityClass;
@@ -81,6 +82,28 @@ public class SecurityUtils {
 					roleIds.add(Integer.parseInt(id));
 				});
 		return roleIds;
+	}
+
+	/**
+	 * 获取用户
+	 * @param authentication
+	 * @return WoopayUser
+	 * <p>
+	 */
+	public ChydanPayCustomer getChydanCustomer(Authentication authentication) {
+		Object principal = authentication.getPrincipal();
+		if (principal instanceof ChydanPayCustomer) {
+			return (ChydanPayCustomer) principal;
+		}
+		return null;
+	}
+
+	/**
+	 * 获取用户
+	 */
+	public ChydanPayCustomer getChydanCustomer() {
+		Authentication authentication = getAuthentication();
+		return getChydanCustomer(authentication);
 	}
 
 }

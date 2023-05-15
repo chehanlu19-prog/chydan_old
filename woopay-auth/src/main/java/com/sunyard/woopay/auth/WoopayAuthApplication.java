@@ -28,7 +28,7 @@ import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
  * @author woopay
  * @date 2020-02-08 认证授权中心
  */
-@EnableWoopayFeignClients
+@EnableWoopayFeignClients(basePackages ={"com.sunyard.woopay","com.kuye.chydan"} )
 @EnableDiscoveryClient
 @SpringBootApplication
 public class WoopayAuthApplication {

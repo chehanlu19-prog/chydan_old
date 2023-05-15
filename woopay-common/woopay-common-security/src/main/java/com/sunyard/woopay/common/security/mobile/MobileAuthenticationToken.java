@@ -24,6 +24,7 @@ import org.springframework.security.authentication.AbstractAuthenticationToken;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.SpringSecurityCoreVersion;
 
+import javax.servlet.http.HttpServletRequest;
 import java.util.Collection;
 
 /**
@@ -36,9 +37,12 @@ public class MobileAuthenticationToken extends AbstractAuthenticationToken {
 
 	private final Object principal;
 
-	public MobileAuthenticationToken(String mobile) {
+	private String type;
+
+	public MobileAuthenticationToken(String mobile,String type) {
 		super(null);
 		this.principal = mobile;
+		this.type=type;
 		setAuthenticated(false);
 	}
 
@@ -75,5 +79,11 @@ public class MobileAuthenticationToken extends AbstractAuthenticationToken {
 	public void eraseCredentials() {
 		super.eraseCredentials();
 	}
+
+
+	public String  getType() {
+		return this.type;
+	}
+
 
 }

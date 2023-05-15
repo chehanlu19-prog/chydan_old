@@ -90,4 +90,6 @@ public interface CacheConstants {
 	 */
 	String CLIENT_FLAG = "client_config_flag";
 
+	String CHYDAN_PAY_CUST_DETAILS = "chydan_paycust_details";
+
 }

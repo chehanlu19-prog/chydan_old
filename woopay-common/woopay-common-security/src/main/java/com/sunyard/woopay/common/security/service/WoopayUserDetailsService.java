@@ -20,6 +20,8 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
+import javax.servlet.http.HttpServletRequest;
+
 /**
  * @author woopay
  * @date 2018/8/15
@@ -33,5 +35,24 @@ public interface WoopayUserDetailsService extends UserDetailsService {
 	 * @throws UsernameNotFoundException
 	 */
 	UserDetails loadUserBySocial(String code) throws UsernameNotFoundException;
+
+
+	/**
+	 * 根据社交登录code 登录
+	 * @param code TYPE@CODE
+	 * @return UserDetails
+	 * @throws UsernameNotFoundException
+	 */
+	UserDetails loadUserBySocialNew(String code) throws UsernameNotFoundException;
+
+
+	/**
+	 * 根据code openid 注册用户信息
+	 * @param code
+	 * @param openid
+	 * @return
+	 * @throws UsernameNotFoundException
+	 */
+//	UserDetails registerUserBySocialNew(String code,String openid) throws UsernameNotFoundException;
 
 }
