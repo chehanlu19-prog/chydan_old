@@ -33,6 +33,7 @@ import com.sunyard.woopay.common.core.constant.CacheConstants;
 import com.sunyard.woopay.common.core.constant.CommonConstants;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.security.exception.ChydanLoginException;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
@@ -113,12 +114,12 @@ public class WoopayUserDetailsServiceImpl implements WoopayUserDetailsService {
 		Rresult<ChydanUserResp> rresult=chydanNewCoreFeign.wxLogin(wechatLoginDto,SecurityConstants.FROM_IN);
 		log.info("调用新核心微信用户登录响应结果:{}",rresult);
 		if(rresult.isFail()){
-			throw new UsernameNotFoundException(rresult.getMsg());
+			throw new ChydanLoginException(rresult.getMsg());
 		}
 		ChydanUserResp chydanUserResp=rresult.getData();
 		UserDetails userDetails=new ChydanPayCustomer(chydanUserResp.getCustomerId(), chydanUserResp.getCustomerName(), chydanUserResp.getMobile(), chydanUserResp.getSocialOpenId(),
 					chydanUserResp.getSocialAppId(), chydanUserResp.getStatus(), true, true, true,
-					!com.kuye.chydan.common.core.constant.CommonConstants.STATUS_LOCK.equals("1"), authorities,chydanUserResp.getPassword(),chydanUserResp.getNickname(),
+					!CommonConstants.STATUS_LOCK.equals("1"), authorities,chydanUserResp.getPassword(),chydanUserResp.getNickname(),
 				chydanUserResp.getAvatar(),chydanUserResp.getSocialType());
 		cache.put(chydanUserResp.getCustomerId(),userDetails);
 		return  userDetails;

@@ -19,6 +19,7 @@ package com.sunyard.woopay.common.security.wechat;
 
 import com.kuye.chydan.api.common.security.WechatAuthenticationToken;
 import com.sunyard.woopay.common.security.component.WoopayPreAuthenticationChecks;
+import com.sunyard.woopay.common.security.exception.ChydanLoginException;
 import com.sunyard.woopay.common.security.service.WoopayUserDetailsService;
 import com.sunyard.woopay.common.security.util.WoopaySecurityMessageSourceUtil;
 import lombok.Getter;
@@ -69,8 +70,7 @@ public class WechatAuthenticationProvider implements AuthenticationProvider {
 		if (userDetails == null) {
 			log.debug("Authentication failed: no credentials provided");
 
-			throw new BadCredentialsException(messages
-					.getMessage("AbstractUserDetailsAuthenticationProvider.noopBindAccount", "Noop Bind Account"));
+			throw new ChydanLoginException("用户登录异常，请稍后再试！");
 		}
 
 		// 检查账号状态

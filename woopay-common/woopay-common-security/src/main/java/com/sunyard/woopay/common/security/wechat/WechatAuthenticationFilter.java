@@ -18,6 +18,7 @@
 package com.sunyard.woopay.common.security.wechat;
 
 import com.kuye.chydan.api.common.security.WechatAuthenticationToken;
+import com.sunyard.woopay.common.security.exception.ChydanLoginException;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.SneakyThrows;
@@ -102,7 +103,7 @@ public class WechatAuthenticationFilter extends AbstractAuthenticationProcessing
 
 			try {
 				authenticationEntryPoint.commence(request, response,
-						new UsernameNotFoundException(failed.getMessage(), failed));
+						new ChydanLoginException(failed.getMessage(), failed));
 			} catch (Exception e) {
 				logger.error("authenticationEntryPoint handle error:{}", failed);
 			}
