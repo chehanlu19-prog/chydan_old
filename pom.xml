@@ -491,7 +491,7 @@
         <velocity.version>1.7</velocity.version>
         <xxl.job.version>2.3.0</xxl.job.version>
 
-		<chydan-api.version>1.0.7-SNAPSHOT</chydan-api.version>
+		<chydan-api.version>1.0.10-SNAPSHOT</chydan-api.version>
     </properties>
     <repositories>
         <!--阿里云代理-->
