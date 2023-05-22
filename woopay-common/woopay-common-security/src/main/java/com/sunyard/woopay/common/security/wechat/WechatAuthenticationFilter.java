@@ -17,6 +17,7 @@
 
 package com.sunyard.woopay.common.security.wechat;
 
+import com.alibaba.fastjson.JSONObject;
 import com.kuye.chydan.api.common.security.WechatAuthenticationToken;
 import com.sunyard.woopay.common.security.exception.ChydanLoginException;
 import lombok.Getter;
@@ -34,6 +35,9 @@ import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
 
 /**
  * @author woopay
@@ -72,6 +76,8 @@ public class WechatAuthenticationFilter extends AbstractAuthenticationProcessing
 		}
 
 		String wechat = obtainMobile(request);
+//		JSONObject requestBody=getRequestBody(request);
+//		wechat=requestBody.get("code").toString();
 		wechat = wechat.trim();
 		if (wechat == null) {
 			wechat = "";
@@ -118,6 +124,17 @@ public class WechatAuthenticationFilter extends AbstractAuthenticationProcessing
 
 	private void setDetails(HttpServletRequest request, WechatAuthenticationToken authRequest) {
 		authRequest.setDetails(authenticationDetailsSource.buildDetails(request));
+	}
+
+	private JSONObject getRequestBody(HttpServletRequest request) throws IOException {
+		BufferedReader streamReader = new BufferedReader(new InputStreamReader(request.getInputStream(), "UTF-8"));
+		StringBuilder responseStrBuilder = new StringBuilder();
+		String inputStr;
+		while ((inputStr = streamReader.readLine()) != null)
+			responseStrBuilder.append(inputStr);
+		JSONObject jsonObject = JSONObject.parseObject(responseStrBuilder.toString());
+		log.info("requestBody:{}",jsonObject.toJSONString());
+		return jsonObject;
 	}
 
 }

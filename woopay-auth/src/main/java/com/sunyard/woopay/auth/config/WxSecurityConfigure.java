@@ -35,7 +35,7 @@ import org.springframework.security.web.authentication.AuthenticationSuccessHand
  * @date 2023/04/19 微信登录认证相关配置
  */
 @Primary
-@Order(90)
+@Order(88)
 @Configuration
 public class WxSecurityConfigure extends WebSecurityConfigurerAdapter {
 
