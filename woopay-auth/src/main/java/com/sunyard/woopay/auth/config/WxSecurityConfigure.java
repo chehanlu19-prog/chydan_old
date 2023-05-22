@@ -19,15 +19,19 @@
 
 package com.sunyard.woopay.auth.config;
 
+import com.sunyard.woopay.common.security.handler.FormAuthenticationFailureHandler;
+import com.sunyard.woopay.common.security.handler.WechatAuthenticationFailureHandler;
 import com.sunyard.woopay.common.security.handler.WechatLoginSuccessHandler;
 import com.sunyard.woopay.common.security.wechat.WechatSecurityConfigurer;
 import lombok.SneakyThrows;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
 import org.springframework.core.annotation.Order;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+import org.springframework.security.web.authentication.AuthenticationFailureHandler;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 
 /**
@@ -39,16 +43,18 @@ import org.springframework.security.web.authentication.AuthenticationSuccessHand
 @Configuration
 public class WxSecurityConfigure extends WebSecurityConfigurerAdapter {
 
+//	@Autowired
+//	private WechatAuthenticationFailureHandler wechatAuthenticationFailureHandler;
+
 	@Override
 	@SneakyThrows
 	protected void configure(HttpSecurity http) {
-		http.formLogin()
-//				.loginPage("/token/login").loginProcessingUrl("/token/form")
-//				.successHandler(tenantSavedRequestAwareAuthenticationSuccessHandler())
-//				.failureHandler(authenticationFailureHandler()).and().logout()
-//				.logoutSuccessHandler(logoutSuccessHandler()).deleteCookies("JSESSIONID").invalidateHttpSession(true)
-				.and().authorizeRequests().antMatchers("/app/wechat/login").permitAll()
-				.anyRequest().authenticated().and().csrf().disable().apply(wechatSecurityConfigurer());
+		http
+				.antMatcher("/app/wechat/**").authorizeRequests()
+				.antMatchers("/app/wechat/login").anonymous()
+				.anyRequest().authenticated()
+				.and().csrf().disable().exceptionHandling().authenticationEntryPoint(wechatAuthenticationFailureHandler()).and().apply(wechatSecurityConfigurer());
+
 	}
 
 
@@ -66,5 +72,10 @@ public class WxSecurityConfigure extends WebSecurityConfigurerAdapter {
 	@Bean
 	public AuthenticationSuccessHandler wechatLoginSuccessHandler () {
 		return new WechatLoginSuccessHandler();
+	}
+
+	@Bean
+	public WechatAuthenticationFailureHandler wechatAuthenticationFailureHandler() {
+		return new WechatAuthenticationFailureHandler();
 	}
 }
