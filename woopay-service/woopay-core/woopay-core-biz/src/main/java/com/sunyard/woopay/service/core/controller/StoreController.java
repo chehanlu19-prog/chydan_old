@@ -75,8 +75,8 @@ public class StoreController {
 	 */
 	@ApiOperation(value = "查询门店卡片信息", notes = "查询门店卡片信息")
 	@PostMapping(value = "/get/card")
-	//@PreAuthorize("@pms.hasPermission('store_card_get')" )
-	@Inner(value = false)
+	@PreAuthorize("@pms.hasPermission('store_card_get')" )
+	//@Inner(value = false)
 	public Rresult<Page<CoreStoreInfoRespDto>> getStoreCard(@RequestBody QueryStoreCardDto queryStoreCardDto) {
 		log.info("查询门店卡片信息入参：{}",queryStoreCardDto);
 		Rresult<Page<CoreStoreInfoRespDto>> rresult =  coreStoreManager.getStoreCard(queryStoreCardDto);
