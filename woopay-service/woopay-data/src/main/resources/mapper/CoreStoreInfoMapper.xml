@@ -109,6 +109,24 @@
 		order by a.id desc
 	</select>
 
+	<select id="selectListCardPage" parameterType="com.sunyard.woopay.data.entity.CoreStoreInfo" resultType="com.sunyard.woopay.data.po.CoreStoreCardPo">
+		select
+		a.id, a.organ_id as merchant_id,b.name as merchant_name, a.store_id, a.store_name, a.store_phone, a.card_id,
+		a.content_library_id, a.status, a.deleted_flag, a.static_code_url
+		from core_store_info a left join core_organ_info b on a.organ_id=b.organ_id
+		<where>
+			a.deleted_flag ='0'
+			<if test="info.organId!=null and info.organId!=''">
+				and a.organ_id=#{info.organId}
+			</if>
+			<if test="info.storeId!=null and info.storeId!=''">
+				and a.store_id = #{info.storeId}
+			</if>
+			and (a.card_id is not null or a.content_library_id is not null or a.static_code_url)
+		</where>
+		order by a.id desc
+	</select>
+
 	<select id="getMaxStoreId" resultType="java.lang.Integer">
 		select max(store_id) from core_store_info
 		<where>

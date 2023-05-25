@@ -21,13 +21,12 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.kuye.chydan.common.core.dto.v2.WoopayUser;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.data.po.CoreStoreCardPo;
 import com.sunyard.woopay.data.entity.CoreStoreInfo;
 import com.sunyard.woopay.data.po.StoreExcelVo;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.multipart.MultipartFile;
 
-import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.List;
 
@@ -58,4 +57,6 @@ public interface CoreStoreInfoService extends IService<CoreStoreInfo> {
 	Boolean countStore(String storeId,String organId,String storeName,String id);
 
 	R importStorePoi(MultipartFile file) ;
+
+	Page<CoreStoreCardPo> getCardInfoPage(Page page, CoreStoreInfo coreStoreInfo);
 }

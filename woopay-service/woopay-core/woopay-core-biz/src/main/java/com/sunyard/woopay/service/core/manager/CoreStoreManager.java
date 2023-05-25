@@ -4,17 +4,17 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.kuye.chydan.service.core.api.feign.ChydanNewCoreFeign;
 import com.kuye.chydan.service.core.dto.card.*;
-import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.CollectionUtils;
 import com.kuye.chydan.common.core.constant.Rresult;
-import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
+import com.sunyard.woopay.data.po.CoreStoreCardPo;
 import com.sunyard.woopay.data.entity.CoreStoreInfo;
 import com.sunyard.woopay.service.core.dto.req.QueryStoreCardDto;
 import com.sunyard.woopay.service.core.dto.req.StoreCardDelReqDto;
 import com.sunyard.woopay.service.core.dto.req.StoreCardDto;
 import com.sunyard.woopay.service.core.dto.resp.CoreStoreInfoRespDto;
+import com.sunyard.woopay.service.core.dto.resp.StoreCardQueryRespDto;
 import com.sunyard.woopay.service.core.service.CoreOrganInfoService;
 import com.sunyard.woopay.service.core.service.CoreStoreInfoService;
 import lombok.extern.slf4j.Slf4j;
@@ -117,28 +117,18 @@ public class CoreStoreManager {
 		}
 		page.setSize(reqDto.getSize() != null ? reqDto.getSize() : 20);
 		//分页查询
-		Page<CoreStoreInfo> pageList = coreStoreInfoService.page(page,Wrappers.lambdaQuery(CoreStoreInfo.class)
-				.eq(StringUtils.isNotEmpty(reqDto.getMerchantId()),CoreStoreInfo::getOrganId,reqDto.getMerchantId())
-				.eq(StringUtils.isNotEmpty(reqDto.getStoreId()),CoreStoreInfo::getStoreId,reqDto.getStoreId())
-				.eq(StringUtils.isNotEmpty(reqDto.getStoreName()),CoreStoreInfo::getStoreName,reqDto.getStoreName())
-				.eq(CoreStoreInfo::getDeletedFlag, DeletedFlagEnum.DEFAULT.getCode())
-				.and(queryWrapper -> {
-					queryWrapper.isNotNull(CoreStoreInfo::getCardId)
-							.or()
-							.isNotNull(CoreStoreInfo::getContentLibraryId)
-							.or()
-							.isNotNull(CoreStoreInfo::getStaticCodeUrl);
-				})
-				.orderByDesc(CoreStoreInfo::getCreatedTime)
-		);
+		CoreStoreInfo coreStoreInfoReq = new CoreStoreInfo();
+		coreStoreInfoReq.setOrganId(reqDto.getMerchantId());
+		coreStoreInfoReq.setStoreId(reqDto.getStoreId());
+		Page<CoreStoreCardPo> pageList = coreStoreInfoService.getCardInfoPage(page,coreStoreInfoReq);
 		if (pageList.getTotal()<=0){
 			Rresult.ok(pageList);
 		}
 		//根据卡片id和商户库id列表查询其名称
-		List<CoreStoreInfo> storeList = pageList.getRecords();
+		List<CoreStoreCardPo> storeList = pageList.getRecords();
 		List<Long> cardIds = new ArrayList<>();
 		List<Long> libraryIds = new ArrayList<>();
-		for (CoreStoreInfo coreStoreInfo: storeList){
+		for (CoreStoreCardPo coreStoreInfo: storeList){
 			if (coreStoreInfo.getCardId()!=null){
 				cardIds.add(coreStoreInfo.getCardId());
 			}
@@ -158,9 +148,9 @@ public class CoreStoreManager {
 			}
 			respDto = result.getData();
 		}
-		List<CoreStoreInfoRespDto> respDtos = new ArrayList<>();
-		for (CoreStoreInfo coreStoreInfo:storeList) {
-			CoreStoreInfoRespDto coreStoreRespDto = new CoreStoreInfoRespDto();
+		List<StoreCardQueryRespDto> respDtos = new ArrayList<>();
+		for (CoreStoreCardPo coreStoreInfo:storeList) {
+			StoreCardQueryRespDto coreStoreRespDto = new StoreCardQueryRespDto();
 			BeanUtils.copyProperties(coreStoreInfo,coreStoreRespDto);
 			if (coreStoreInfo.getCardId()!=null){
 				CardQueryRespDto cardDto = respDto.getCardList().stream().filter(s -> Objects.equals(s.getCardId(), coreStoreInfo.getCardId())).findFirst().orElse(null);

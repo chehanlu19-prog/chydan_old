@@ -28,12 +28,6 @@ public class QueryStoreCardDto extends PageReq implements ApiReqContentDto  {
 	@ApiModelProperty(value="门店编号")
 	private String storeId;
 
-	/**
-	 * 门店名称
-	 */
-	@ApiModelProperty(value="卡片编号")
-	private String storeName;
-
 	@Override
 	public void validateParam() {
 		ParamValidateUtils.validate(this);
