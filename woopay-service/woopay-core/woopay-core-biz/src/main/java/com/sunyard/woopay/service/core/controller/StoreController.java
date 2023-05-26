@@ -8,7 +8,7 @@ import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.service.core.dto.req.QueryStoreCardDto;
 import com.sunyard.woopay.service.core.dto.req.StoreCardDelReqDto;
 import com.sunyard.woopay.service.core.dto.req.StoreCardDto;
-import com.sunyard.woopay.service.core.dto.resp.CoreStoreInfoRespDto;
+import com.sunyard.woopay.service.core.dto.resp.StoreCardQueryRespDto;
 import com.sunyard.woopay.service.core.manager.CoreStoreManager;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -77,9 +77,9 @@ public class StoreController {
 	@PostMapping(value = "/get/card")
 	@PreAuthorize("@pms.hasPermission('store_card_get')" )
 	//@Inner(value = false)
-	public Rresult<Page<CoreStoreInfoRespDto>> getStoreCard(@RequestBody QueryStoreCardDto queryStoreCardDto) {
+	public Rresult<Page<StoreCardQueryRespDto>> getStoreCard(@RequestBody QueryStoreCardDto queryStoreCardDto) {
 		log.info("查询门店卡片信息入参：{}",queryStoreCardDto);
-		Rresult<Page<CoreStoreInfoRespDto>> rresult =  coreStoreManager.getStoreCard(queryStoreCardDto);
+		Rresult<Page<StoreCardQueryRespDto>> rresult =  coreStoreManager.getStoreCard(queryStoreCardDto);
 		log.info("查询门店卡片信息出参：{}",rresult);
 		return rresult;
 	}

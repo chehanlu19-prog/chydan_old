@@ -110,7 +110,7 @@ public class CoreStoreManager {
 	 * @param reqDto
 	 * @return
 	 */
-	public Rresult<Page<CoreStoreInfoRespDto>> getStoreCard(QueryStoreCardDto reqDto){
+	public Rresult<Page<StoreCardQueryRespDto>> getStoreCard(QueryStoreCardDto reqDto){
 		Page page = new Page<>();
 		if(reqDto.getCurrent() !=null){
 			page.setCurrent(reqDto.getCurrent());
