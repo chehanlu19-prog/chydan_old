@@ -120,6 +120,8 @@ public class CoreStoreManager {
 		CoreStoreInfo coreStoreInfoReq = new CoreStoreInfo();
 		coreStoreInfoReq.setOrganId(reqDto.getMerchantId());
 		coreStoreInfoReq.setStoreId(reqDto.getStoreId());
+		coreStoreInfoReq.setStoreName(reqDto.getStoreName());
+		coreStoreInfoReq.setCardId(reqDto.getCardId());
 		Page<CoreStoreCardPo> pageList = coreStoreInfoService.getCardInfoPage(page,coreStoreInfoReq);
 		if (pageList.getTotal()<=0){
 			Rresult.ok(pageList);

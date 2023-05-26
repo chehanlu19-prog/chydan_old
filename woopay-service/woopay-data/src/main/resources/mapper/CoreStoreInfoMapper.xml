@@ -122,6 +122,12 @@
 			<if test="info.storeId!=null and info.storeId!=''">
 				and a.store_id = #{info.storeId}
 			</if>
+			<if test="info.storeName!=null and info.storeName!=''">
+				and a.store_name = #{info.storeName}
+			</if>
+			<if test="info.cardId!=null and info.cardId!=''">
+				and a.card_id = #{info.cardId}
+			</if>
 			and (a.card_id is not null or a.content_library_id is not null or a.static_code_url)
 		</where>
 		order by a.id desc
