@@ -66,7 +66,7 @@ public class CoreStoreManager {
 		}
 		//新增门店卡片信息
 		boolean flag = coreStoreInfoService.update(Wrappers.lambdaUpdate(CoreStoreInfo.class)
-				.set(CoreStoreInfo::getCardId,storeCardDto.getCardId())
+				.set(CoreStoreInfo::getCardId,storeCardDto.getStoreId())
 				.set(CoreStoreInfo::getContentLibraryId,storeCardDto.getContentLibraryId())
 				.set(CoreStoreInfo::getStaticCodeUrl,storeCardDto.getStaticCodeUrl())
 				.eq(CoreStoreInfo::getOrganId,storeCardDto.getMerchantId())
