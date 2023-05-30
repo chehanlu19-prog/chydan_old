@@ -16,7 +16,9 @@
  */
 package com.sunyard.woopay.service.core.service.impl;
 
+import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -29,15 +31,18 @@ import com.kuye.chydan.service.core.dto.card.CardLibraryBatchReqDto;
 import com.kuye.chydan.service.core.dto.card.CardLibraryBatchRespDto;
 import com.kuye.chydan.service.core.dto.card.CardQueryRespDto;
 import com.kuye.chydan.service.core.dto.card.ContentLibraryDto;
+import com.kuye.chydan.service.core.dto.funder.FunderAllDto;
 import com.sunyard.woopay.common.core.constant.enums.BlngSrcTpEnum;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.constant.enums.OrganTypeEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
+import com.sunyard.woopay.common.core.util.CollectionUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.data.resolver.ParamResolver;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
+import com.sunyard.woopay.data.dto.resp.FunderAllInfoDto;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.data.mapper.CoreOrganInfoMapper;
 import com.sunyard.woopay.data.po.OrgAndExpandQueryDto;
@@ -51,10 +56,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 
 import static com.sunyard.woopay.common.core.util.StringUtils.isNotEmpty;
 
@@ -74,6 +76,8 @@ public class CoreOrganInfoServiceImpl extends ServiceImpl<CoreOrganInfoMapper, C
 
 	@Autowired
 	private ChydanNewCoreFeign chydanNewCoreFeign;
+
+
 
 	@Override
 	public CoreOrganInfo getPTDetail() {
@@ -270,6 +274,43 @@ public class CoreOrganInfoServiceImpl extends ServiceImpl<CoreOrganInfoMapper, C
 				.eq(CoreOrganInfo::getOrganId,organId)
 				.eq(CoreOrganInfo::getDeletedFlag, DeletedFlagEnum.DEFAULT.getCode()));
 
+	}
+
+	/**
+	 * 查询资方列表
+	 *
+	 * @return
+	 */
+	@Override
+	public List<FunderAllDto> queryFunderList() {
+
+		List<FunderAllInfoDto>  funderAllInfoDtos = baseMapper.queryFunderList();
+
+		if( funderAllInfoDtos.isEmpty()){
+			return Collections.EMPTY_LIST;
+		}
+
+		List<FunderAllDto> funderAllDtos = new ArrayList<>(funderAllInfoDtos.size());
+
+		for (FunderAllInfoDto funderAllInfoDto : funderAllInfoDtos ){
+			funderAllDtos.add(convertToFunderDto(funderAllInfoDto));
+		}
+
+		return funderAllDtos;
+	}
+
+	private FunderAllDto convertToFunderDto(FunderAllInfoDto funderAllInfoDto){
+		FunderAllDto funderAllDto = new FunderAllDto();
+		BeanUtils.copyProperties(funderAllInfoDto,funderAllDto);
+		funderAllDto.setFunderId(funderAllInfoDto.getOrganId());
+		funderAllDto.setLabel(funderAllInfoDto.getDescription());
+		funderAllDto.setFunderName(funderAllInfoDto.getName());
+
+		if( null != funderAllInfoDto.getOrganKey() ){
+			funderAllDto.setKey(JSONUtil.parseObj(funderAllInfoDto.getOrganKey()).get("key").toString());
+		}
+
+		return funderAllDto;
 	}
 
 

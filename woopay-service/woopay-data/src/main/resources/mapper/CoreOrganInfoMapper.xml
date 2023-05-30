@@ -23,45 +23,49 @@
 
 <mapper namespace="com.sunyard.woopay.data.mapper.CoreOrganInfoMapper">
 
-  <resultMap id="coreOrganInfoMap" type="com.sunyard.woopay.data.entity.CoreOrganInfo">
-                  <id property="organId" column="ORGAN_ID"/>
-                        <result property="type" column="TYPE"/>
-                        <result property="name" column="NAME"/>
-                        <result property="level" column="LEVEL"/>
-                        <result property="starLevel" column="STAR_LEVEL"/>
-                        <result property="uniqueId" column="UNIQUE_ID"/>
-                        <result property="contactPerson" column="CONTACT_PERSON"/>
-                        <result property="contactPersonPhone" column="CONTACT_PERSON_PHONE"/>
-                        <result property="status" column="STATUS"/>
-                        <result property="acctStatus" column="ACCT_STATUS"/>
-                        <result property="deletedFlag" column="DELETED_FLAG"/>
-                        <result property="createdTime" column="CREATED_TIME"/>
-                        <result property="updatedTime" column="UPDATED_TIME"/>
-	  					<result property="userType" column="USER_TYPE"/>
-	  					<result property="cardId" column="CARD_ID"/>
-	  					<result property="contentLibraryId" column="CONTENT_LIBRARY_ID"/>
-	  					<result property="staticCodeUrl" column="STATIC_CODE_URL"/>
-            </resultMap>
-    <select id="pageList"  parameterType="com.sunyard.woopay.data.entity.CoreOrganInfo" resultMap="coreOrganInfoMap">
-        select ORGAN_ID,NAME,TYPE,LEVEL,STAR_LEVEL,UNIQUE_ID,CONTACT_PERSON,CONTACT_PERSON,CONTACT_PERSON_PHONE,STATUS,ACCT_STATUS,DELETED_FLAG,CREATED_TIME,UPDATED_TIME,USER_TYPE
-        from core_organ_info
-        <where>
-            TYPE &lt;&gt; 'P' and DELETED_FLAG &lt;&gt; 'N'
-            <if test="coreOrganInfo.name!=null and coreOrganInfo.name!=''">
-                and NAME LIKE CONCAT(#{coreOrganInfo.name},'%')
-            </if>
-            <if test="coreOrganInfo.status!=null and coreOrganInfo.status!=''">
-                and status = #{coreOrganInfo.status}
-            </if>
-            <if test="coreOrganInfo.type!=null and coreOrganInfo.type!=''">
-                and TYPE = #{coreOrganInfo.type}
-            </if>
-        </where>
+	<resultMap id="coreOrganInfoMap" type="com.sunyard.woopay.data.entity.CoreOrganInfo">
+		<id property="organId" column="ORGAN_ID"/>
+		<result property="type" column="TYPE"/>
+		<result property="name" column="NAME"/>
+		<result property="level" column="LEVEL"/>
+		<result property="starLevel" column="STAR_LEVEL"/>
+		<result property="uniqueId" column="UNIQUE_ID"/>
+		<result property="contactPerson" column="CONTACT_PERSON"/>
+		<result property="contactPersonPhone" column="CONTACT_PERSON_PHONE"/>
+		<result property="status" column="STATUS"/>
+		<result property="acctStatus" column="ACCT_STATUS"/>
+		<result property="deletedFlag" column="DELETED_FLAG"/>
+		<result property="createdTime" column="CREATED_TIME"/>
+		<result property="updatedTime" column="UPDATED_TIME"/>
+		<result property="userType" column="USER_TYPE"/>
+		<result property="cardId" column="CARD_ID"/>
+		<result property="contentLibraryId" column="CONTENT_LIBRARY_ID"/>
+		<result property="staticCodeUrl" column="STATIC_CODE_URL"/>
+	</resultMap>
+	<select id="pageList" parameterType="com.sunyard.woopay.data.entity.CoreOrganInfo" resultMap="coreOrganInfoMap">
+		select
+		ORGAN_ID,NAME,TYPE,LEVEL,STAR_LEVEL,UNIQUE_ID,CONTACT_PERSON,CONTACT_PERSON,CONTACT_PERSON_PHONE,STATUS,ACCT_STATUS,DELETED_FLAG,CREATED_TIME,UPDATED_TIME,USER_TYPE
+		from core_organ_info
+		<where>
+			TYPE &lt;&gt; 'P' and DELETED_FLAG &lt;&gt; 'N'
+			<if test="coreOrganInfo.name!=null and coreOrganInfo.name!=''">
+				and NAME LIKE CONCAT(#{coreOrganInfo.name},'%')
+			</if>
+			<if test="coreOrganInfo.status!=null and coreOrganInfo.status!=''">
+				and status = #{coreOrganInfo.status}
+			</if>
+			<if test="coreOrganInfo.type!=null and coreOrganInfo.type!=''">
+				and TYPE = #{coreOrganInfo.type}
+			</if>
+		</where>
 		order by ORGAN_ID desc
-    </select>
+	</select>
 
-	<select id="queryOrgNameById" parameterType="java.lang.String" resultType="com.sunyard.woopay.data.po.OrgNameResultDto">
-		select NAME,ORGAN_ID from core_organ_info where ORGAN_ID = #{organId}
+	<select id="queryOrgNameById" parameterType="java.lang.String"
+			resultType="com.sunyard.woopay.data.po.OrgNameResultDto">
+		select NAME, ORGAN_ID
+		from core_organ_info
+		where ORGAN_ID = #{organId}
 	</select>
 
 	<select id="queryStatisticalOrderId" resultMap="coreOrganInfoMap">
@@ -73,27 +77,27 @@
 			</if>
 		</where>
 	</select>
-    <select id="queryOrganAndExpandInfo" resultType="com.sunyard.woopay.data.po.OrgAndExpandQueryDto">
+	<select id="queryOrganAndExpandInfo" resultType="com.sunyard.woopay.data.po.OrgAndExpandQueryDto">
 		SELECT
-			c.ORGAN_ID,
-			c.TYPE,
-			c.NAME,
-			c.LEVEL,
-			c.STAR_LEVEL,
-			c.UNIQUE_ID,
-			c.CONTACT_PERSON,
-			c.CONTACT_PERSON_PHONE,
-			c.STATUS,
-			c.ACCT_STATUS,
-			c.DELETED_FLAG,
-			c.CREATED_TIME,
-			c.UPDATED_TIME,
-			c.USER_TYPE ,
-			e.PARAM_NAME,
-			e.PARAM_VALUE
+		c.ORGAN_ID,
+		c.TYPE,
+		c.NAME,
+		c.LEVEL,
+		c.STAR_LEVEL,
+		c.UNIQUE_ID,
+		c.CONTACT_PERSON,
+		c.CONTACT_PERSON_PHONE,
+		c.STATUS,
+		c.ACCT_STATUS,
+		c.DELETED_FLAG,
+		c.CREATED_TIME,
+		c.UPDATED_TIME,
+		c.USER_TYPE ,
+		e.PARAM_NAME,
+		e.PARAM_VALUE
 		FROM
-			core_organ_info c,
-			core_organ_expand_info e
+		core_organ_info c,
+		core_organ_expand_info e
 
 		<where>
 			c.DELETED_FLAG ='0'
@@ -105,5 +109,16 @@
 			</if>
 		</where>
 
+	</select>
+	<select id="queryFunderList" resultType="com.sunyard.woopay.data.dto.resp.FunderAllInfoDto">
+		SELECT
+		o.ORGAN_ID, o.TYPE,o.NAME, o.LEVEL, o.STAR_LEVEL, o.UNIQUE_ID,
+		o.CONTACT_PERSON,o.CONTACT_PERSON_PHONE,o.CONTACT_PERSON_PHONE,o.STATUS,o.ACCT_STATUS,
+		o.CREATED_TIME,o.UPDATED_TIME,o.USER_TYPE,
+		k.CONF_ID,k.ENCRYPT_TYPE,k.SIGN_TYPE,k.ORGAN_KEY,k.SYS_KEY,k.EXT_PARAM,k.DESCRIPTION,k.version_type,k.sign_rule
+		FROM core_organ_info o left join core_organ_key_conf k on o.ORGAN_ID = k.ORGAN_ID
+		<where>
+			o.TYPE ='F' AND o.STATUS ='00' AND o.DELETED_FLAG ='0'
+		</where>
 	</select>
 </mapper>

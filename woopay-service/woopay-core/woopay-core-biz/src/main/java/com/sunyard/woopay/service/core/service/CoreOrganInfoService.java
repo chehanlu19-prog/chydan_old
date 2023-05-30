@@ -19,6 +19,7 @@ package com.sunyard.woopay.service.core.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.kuye.chydan.service.core.dto.funder.FunderAllDto;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.data.po.OrgExpandResultDto;
@@ -66,4 +67,10 @@ public interface CoreOrganInfoService extends IService<CoreOrganInfo> {
 	OrgExpandResultDto queryOrganAndExpandInfo(String organId);
 
 	CoreOrganInfo getOrganInfo(String organId);
+
+	/**
+	 * 查询资方列表
+	 * @return
+	 */
+	List<FunderAllDto> queryFunderList();
 }
