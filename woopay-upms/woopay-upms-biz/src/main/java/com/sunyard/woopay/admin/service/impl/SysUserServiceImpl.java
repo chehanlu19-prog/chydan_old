@@ -152,6 +152,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 		if(pageResult.getTotal()<=0){
 			return pageResult;
 		}
+		//查询多门店的门店名称，并拼接成一个字符串
 		List<UserVO> userList =  pageResult.getRecords();
 		List<UserVO> resList = new ArrayList<>();
 		for (UserVO userVO:userList){

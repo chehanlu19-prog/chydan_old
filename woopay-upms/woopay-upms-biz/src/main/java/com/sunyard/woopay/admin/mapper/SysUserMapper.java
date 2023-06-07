@@ -80,6 +80,11 @@ public interface SysUserMapper extends WoopayBaseMapper<SysUser> {
 	 */
 	int updateSysUserById(SysUser sysUser);
 
+	/**
+	 * 获取多门店的门店名称，并拼接成一个字符串
+	 * @param ids
+	 * @return
+	 */
 	String getManyStroeName(@Param("ids") List<String> ids);
 
 }
