@@ -238,6 +238,7 @@ public class CreateOrderManager {
 
 		if (ProductCodeEnum.DYNAMIC_CODE.getCode().equals(createOrderReq.getOrderInfo().getProductCode())) {
 			String content = orderUrl + orderResultData.getOrderId() + "&outOrderId=" + orderResultData.getOutOrderId() + "&merchantId=" + orderResultData.getMerchantId() + "&orderAmt=" + orderResultData.getOrderAmt();
+			log.info("内容：{}生成二维码。", content);
 			BufferedImage qrCode = QrcodeGeneUtils.generateQrCode(content, 616, 608, 0);
 			// 将绘制好的图片写入当前路径中
 			ByteArrayOutputStream os = new ByteArrayOutputStream();
