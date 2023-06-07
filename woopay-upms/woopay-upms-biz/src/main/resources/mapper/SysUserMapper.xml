@@ -199,6 +199,13 @@
 		ORDER BY u.create_time DESC
 	</select>
 
+	<select id="getManyStroeName" resultType="string" >
+		select GROUP_CONCAT(store_name) as store_name from core_store_info where id in
+		<foreach collection="ids" item="item" open="(" separator="," close=")" index="index">
+			'${item}'
+		</foreach>
+	</select>
+
 	<select id="selectVoListByScope" resultMap="baseResultMap">
 		SELECT
 		u.user_id,

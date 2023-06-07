@@ -80,4 +80,6 @@ public interface SysUserMapper extends WoopayBaseMapper<SysUser> {
 	 */
 	int updateSysUserById(SysUser sysUser);
 
+	String getManyStroeName(@Param("ids") List<String> ids);
+
 }
