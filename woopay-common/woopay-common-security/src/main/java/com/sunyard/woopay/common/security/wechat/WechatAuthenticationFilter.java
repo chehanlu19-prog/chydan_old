@@ -75,23 +75,24 @@ public class WechatAuthenticationFilter extends AbstractAuthenticationProcessing
 			throw new AuthenticationServiceException("Authentication method not supported: " + request.getMethod());
 		}
 
-		String wechat = obtainMobile(request);
-//		JSONObject requestBody=getRequestBody(request);
-//		wechat=requestBody.get("code").toString();
-		wechat = wechat.trim();
-		if (wechat == null) {
-			wechat = "";
-		}
+
 
 		String path=request.getRequestURI();
 		WechatAuthenticationToken mobileAuthenticationToken = null;
 		if (path.contains(LOGIN_PATH_LOGIN)) {
-			log.info("小程序用户登录，code:{}",wechat);
-			mobileAuthenticationToken = new WechatAuthenticationToken(wechat,LOGIN_PATH_LOGIN);
+			String code = obtainMobile(request);
+			code = code.trim();
+			if (code == null) {
+				code = "";
+			}
+			log.info("小程序用户登录，code:{}",code);
+			mobileAuthenticationToken = new WechatAuthenticationToken(code,LOGIN_PATH_LOGIN,null);
 		}else if(path.contains(LOGIN_PATH_REGISTER)) {
-			log.info("小程序用户注册，code:{}",wechat);
-			String openid = request.getParameter("openid");
-//			mobileAuthenticationToken = new WechatAuthenticationToken(wechat,LOGIN_PATH_REGISTER);
+			JSONObject requestBody=getRequestBody(request);
+			String code=requestBody.get("code").toString();
+			log.info("小程序用户注册，code:{}",code);
+			String unionid = requestBody.get("unionid").toString();
+			mobileAuthenticationToken = new WechatAuthenticationToken(code,LOGIN_PATH_REGISTER,unionid);
 		}
 
 		setDetails(request, mobileAuthenticationToken);

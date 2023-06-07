@@ -125,30 +125,31 @@ public class WoopayUserDetailsServiceImpl implements WoopayUserDetailsService {
 		return  userDetails;
 	}
 
-//	@Override
-//	public UserDetails registerUserBySocialNew(String code, String openid) throws UsernameNotFoundException {
-//		Cache cache = cacheManager.getCache(CacheConstants.CHYDAN_PAY_CUST_DETAILS);
-//
-//		Set<String> dbAuthsSet = new HashSet<>();
-//		dbAuthsSet.add("MINI");
-//		Collection<? extends GrantedAuthority> authorities = AuthorityUtils
-//				.createAuthorityList(dbAuthsSet.toArray(new String[0]));
-//		//TODO 调用新核心微信用户注册
-//		WechatRegisterDto wechatRegisterDto=new WechatRegisterDto();
-//		wechatRegisterDto.setCode(code);
-//		Rresult<ChydanUserResp> rresult=chydanNewCoreFeign.wxRegister(wechatRegisterDto);
-//		log.info("");
-//		if(rresult.isFail()){
-//			throw new UsernameNotFoundException("用户不存在");
-//		}
-//		ChydanUserResp chydanUserResp=rresult.getData();
-//		UserDetails userDetails=new ChydanPayCustomer(chydanUserResp.getCustomerId(), chydanUserResp.getCustomerName(), chydanUserResp.getMobile(), chydanUserResp.getSocialOpenId(),
-//				chydanUserResp.getSocialAppId(), chydanUserResp.getStatus(), true, true, true,
-//				!com.kuye.chydan.common.core.constant.CommonConstants.STATUS_LOCK.equals("1"), authorities,chydanUserResp.getPassword(),chydanUserResp.getNickname(),
-//				chydanUserResp.getAvatar());
-//		cache.put(chydanUserResp.getCustomerId(),userDetails);
-//		return  userDetails;
-//	}
+	@Override
+	public UserDetails registerUserBySocialNew(String code, String socialAppId) throws UsernameNotFoundException {
+		Cache cache = cacheManager.getCache(CacheConstants.CHYDAN_PAY_CUST_DETAILS);
+
+		Set<String> dbAuthsSet = new HashSet<>();
+		dbAuthsSet.add("MINI");
+		Collection<? extends GrantedAuthority> authorities = AuthorityUtils
+				.createAuthorityList(dbAuthsSet.toArray(new String[0]));
+		//TODO 调用新核心微信用户注册
+		WechatRegisterDto wechatRegisterDto=new WechatRegisterDto();
+		wechatRegisterDto.setCode(code);
+		wechatRegisterDto.setSocialAppId(socialAppId);
+		Rresult<ChydanUserResp> rresult=chydanNewCoreFeign.wxRegister(wechatRegisterDto);
+		log.info("调用新核心微信用户注册响应结果:{}",rresult);
+		if(rresult.isFail()){
+			throw new UsernameNotFoundException("用户不存在");
+		}
+		ChydanUserResp chydanUserResp=rresult.getData();
+		UserDetails userDetails=new ChydanPayCustomer(chydanUserResp.getCustomerId(), chydanUserResp.getCustomerName(), chydanUserResp.getMobile(), chydanUserResp.getSocialOpenId(),
+				chydanUserResp.getSocialAppId(), chydanUserResp.getStatus(), true, true, true,
+				!CommonConstants.STATUS_LOCK.equals("1"), authorities,chydanUserResp.getPassword(),chydanUserResp.getNickname(),
+				chydanUserResp.getAvatar(),chydanUserResp.getSocialType());
+		cache.put(chydanUserResp.getCustomerId(),userDetails);
+		return  userDetails;
+	}
 
 	/**
 	 * 构建userdetails

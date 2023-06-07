@@ -49,10 +49,10 @@ public interface WoopayUserDetailsService extends UserDetailsService {
 	/**
 	 * 根据code openid 注册用户信息
 	 * @param code
-	 * @param openid
+	 * @param socialAppId
 	 * @return
 	 * @throws UsernameNotFoundException
 	 */
-//	UserDetails registerUserBySocialNew(String code,String openid) throws UsernameNotFoundException;
+	UserDetails registerUserBySocialNew(String code,String socialAppId) throws UsernameNotFoundException;
 
 }

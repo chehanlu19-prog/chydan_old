@@ -64,7 +64,7 @@ public class WechatAuthenticationProvider implements AuthenticationProvider {
 			userDetails = userDetailsService.loadUserBySocialNew(principal);
 		}else if(wechatAuthenticationToken.getType().equals("register")) {
 			//注册
-//			userDetails = userDetailsService.registerUserBySocialNew(principal,wechatAuthenticationToken.getType());
+			userDetails = userDetailsService.registerUserBySocialNew(principal,wechatAuthenticationToken.getSocialAppId());
 		}
 
 		if (userDetails == null) {

@@ -52,6 +52,7 @@ public class WxSecurityConfigure extends WebSecurityConfigurerAdapter {
 		http
 				.antMatcher("/app/wechat/**").authorizeRequests()
 				.antMatchers("/app/wechat/login").anonymous()
+				.antMatchers("/app/wechat/register").anonymous()
 				.anyRequest().authenticated()
 				.and().csrf().disable().exceptionHandling().authenticationEntryPoint(wechatAuthenticationFailureHandler()).and().apply(wechatSecurityConfigurer());
 
