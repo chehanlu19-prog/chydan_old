@@ -25,6 +25,7 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.kuye.chydan.common.core.dto.v2.WoopayUser;
 import com.sunyard.woopay.admin.api.dto.UserDTO;
+import com.sunyard.woopay.admin.api.dto.UserInfo;
 import com.sunyard.woopay.admin.api.entity.SysUser;
 import com.sunyard.woopay.admin.api.vo.UserExcelVO;
 import com.sunyard.woopay.admin.mapper.SysUserMapper;
@@ -43,6 +44,7 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
@@ -56,6 +58,7 @@ import java.util.List;
  */
 @RestController
 @AllArgsConstructor
+@Slf4j
 @RequestMapping("/user")
 @Api(value = "user", tags = "用户管理模块")
 public class SysUserController {
@@ -75,7 +78,10 @@ public class SysUserController {
 		if (user == null) {
 			return R.failed(null, String.format("用户信息为空 %s", username));
 		}
-		return R.ok(userService.findUserInfo(user));
+		log.info("user:==={}",user);
+		UserInfo userInfo = userService.findUserInfo(user);
+		log.info("userInfo:==={}",userInfo);
+		return R.ok();
 	}
 
 	/**
