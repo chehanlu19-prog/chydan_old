@@ -211,6 +211,14 @@ public class CreateOrderManager {
 
 		// 组装参数
 		CreateOrderReq createOrderReq = unifiedOrderBuildParams(reqDto);
+
+		// 2023.06.07 增加动态码校验门店
+		if (ProductCodeEnum.DYNAMIC_CODE.getCode().equals(createOrderReq.getOrderInfo().getProductCode())) {
+			if (createOrderReq.getMerchantInfo().getStoreInfo() == null || StringUtils.isEmpty(createOrderReq.getMerchantInfo().getStoreInfo().getStoreId())) {
+				log.info("产品码为：{} 时门店id不能为空！", createOrderReq.getOrderInfo().getProductCode());
+				return NewApiRespDto.fail(NewResponseDto.failureResp("STORE_ID_NOT_NULL", "门店ID不能为空"));
+			}
+		}
 		SingleResponse<OrderInfoRes> orderResult = null;
 		try {
 			log.info("统一创建订单入参：[{}]", JSONUtil.toJsonStr(createOrderReq));
