@@ -140,7 +140,7 @@ public class WoopayUserDetailsServiceImpl implements WoopayUserDetailsService {
 		Rresult<ChydanUserResp> rresult=chydanNewCoreFeign.wxRegister(wechatRegisterDto);
 		log.info("调用新核心微信用户注册响应结果:{}",rresult);
 		if(rresult.isFail()){
-			throw new UsernameNotFoundException("用户不存在");
+			throw new ChydanLoginException("注册授权失败，请稍候再试！");
 		}
 		ChydanUserResp chydanUserResp=rresult.getData();
 		UserDetails userDetails=new ChydanPayCustomer(chydanUserResp.getCustomerId(), chydanUserResp.getCustomerName(), chydanUserResp.getMobile(), chydanUserResp.getSocialOpenId(),
