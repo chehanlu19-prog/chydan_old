@@ -235,10 +235,21 @@ public class CreateOrderManager {
 		//返回成功信息
 		CreatePayOrderRespDto respDto = new CreatePayOrderRespDto();
 		respDto.setAppId(appId);
+		// 生成token：兼容老的
+		WoopayTokenInfo woopayTokenInfo = createTokenUserInfo(reqDto.getSourceType(), reqDto.getSourceId(), "", orderResultData.getOrderId());
+		String token = tokenService.sign(woopayTokenInfo);
+		if (StringUtils.isEmpty(token)) {
+			log.error("token生成异常！");
+			return NewApiRespDto.fail(NewResponseDto.failureResp(BizDealError.CREATE_ORDER_ERROR.getCode(), BizDealError.CREATE_ORDER_ERROR.getMsg()));
+		}
+		//创建data信息
+		String data = createOrderData(orderResult.getData(), token);
+		String url = cashierUrl + "?data=" + data;
+		respDto.setUrl(url);
 
 		if (ProductCodeEnum.DYNAMIC_CODE.getCode().equals(createOrderReq.getOrderInfo().getProductCode())) {
 			String content = orderUrl + orderResultData.getOrderId() + "&outOrderId=" + orderResultData.getOutOrderId() + "&merchantId=" + orderResultData.getMerchantId() + "&orderAmt=" + orderResultData.getOrderAmt();
-			log.info("内容：{}生成二维码。", content);
+			log.info("内容： [{}] 生成二维码。", content);
 			BufferedImage qrCode = QrcodeGeneUtils.generateQrCode(content, 616, 608, 0);
 			// 将绘制好的图片写入当前路径中
 			ByteArrayOutputStream os = new ByteArrayOutputStream();
@@ -251,21 +262,7 @@ public class CreateOrderManager {
 			} catch (Exception e) {
 				return NewApiRespDto.fail(NewResponseDto.failureResp(BizDealError.CREATE_ORDER_ERROR.getCode(), BizDealError.CREATE_ORDER_ERROR.getMsg()));
 			}
-		} else if (ProductCodeEnum.ONLINE.getCode().equals(createOrderReq.getOrderInfo().getProductCode())) {
-			// 生成token：兼容老的
-			WoopayTokenInfo woopayTokenInfo = createTokenUserInfo(reqDto.getSourceType(), reqDto.getSourceId(), "", orderResultData.getOrderId());
-			String token = tokenService.sign(woopayTokenInfo);
-			if (StringUtils.isEmpty(token)) {
-				log.error("token生成异常！");
-				return NewApiRespDto.fail(NewResponseDto.failureResp(BizDealError.CREATE_ORDER_ERROR.getCode(), BizDealError.CREATE_ORDER_ERROR.getMsg()));
-			}
-			//创建data信息
-			String data = createOrderData(orderResult.getData(), token);
-			String url = cashierUrl + "?data=" + data;
-
-			respDto.setUrl(url);
 		}
-
 
 		return NewApiRespDto.success(NewResponseDto.successResp(respDto));
 	}
