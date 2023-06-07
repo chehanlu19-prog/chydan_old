@@ -81,7 +81,7 @@ public class SysUserController {
 		log.info("user:==={}",user);
 		UserInfo userInfo = userService.findUserInfo(user);
 		log.info("userInfo:==={}",userInfo);
-		return R.ok();
+		return R.ok(userInfo);
 	}
 
 	/**
