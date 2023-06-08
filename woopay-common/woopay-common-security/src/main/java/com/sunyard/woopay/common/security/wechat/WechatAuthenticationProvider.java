@@ -59,18 +59,21 @@ public class WechatAuthenticationProvider implements AuthenticationProvider {
 //					.getMessage("AbstractUserDetailsAuthenticationProvider.noopBindAccount", "Noop Bind Account"));
 //		}
 		UserDetails userDetails=null;
+		String errMsg="";
 		if(wechatAuthenticationToken.getType().equals("login")){
 			//登录
 			userDetails = userDetailsService.loadUserBySocialNew(principal);
+			errMsg="用户登录异常，请稍后再试！";
 		}else if(wechatAuthenticationToken.getType().equals("register")) {
 			//注册
 			userDetails = userDetailsService.registerUserBySocialNew(principal,wechatAuthenticationToken.getSocialAppId());
+			errMsg="用户授权注册异常，请稍后再试！";
 		}
 
 		if (userDetails == null) {
 			log.debug("Authentication failed: no credentials provided");
 
-			throw new ChydanLoginException("用户登录异常，请稍后再试！");
+			throw new ChydanLoginException(errMsg);
 		}
 
 		// 检查账号状态
