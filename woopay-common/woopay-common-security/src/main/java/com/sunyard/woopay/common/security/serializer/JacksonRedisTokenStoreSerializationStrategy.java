@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.jsontype.impl.LaissezFaireSubTypeValidator;
-import com.sunyard.woopay.common.security.mobile.MobileAuthenticationToken;
+import com.sunyard.woopay.common.security.mobile.CustomAppAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.jackson2.CoreJackson2Module;
 import org.springframework.security.jackson2.SimpleGrantedAuthorityMixin;
@@ -33,7 +33,7 @@ public class JacksonRedisTokenStoreSerializationStrategy extends BaseRedisTokenS
 		this.mapper.addMixIn(OAuth2AccessToken.class, AccessTokenMixIn.class);
 		this.mapper.addMixIn(OAuth2Authentication.class, OAuth2AuthenticationMixin.class);
 		this.mapper.addMixIn(PreAuthenticatedAuthenticationToken.class, PreAuthenticatedAuthenticationTokenMixin.class);
-		this.mapper.addMixIn(MobileAuthenticationToken.class, MobileAuthenticationTokenMixin.class);
+		this.mapper.addMixIn(CustomAppAuthenticationToken.class, MobileAuthenticationTokenMixin.class);
 		this.mapper.addMixIn(SimpleGrantedAuthority.class, SimpleGrantedAuthorityMixin.class);
 		this.mapper.registerModule(new CoreJackson2Module());
 		this.mapper.addMixIn(DefaultExpiringOAuth2RefreshToken.class, OAuth2RefreshTokenMixin.class);

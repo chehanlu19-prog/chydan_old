@@ -5,7 +5,7 @@ import com.fasterxml.jackson.databind.DeserializationContext;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.deser.std.StdDeserializer;
-import com.sunyard.woopay.common.security.mobile.MobileAuthenticationToken;
+import com.sunyard.woopay.common.security.mobile.CustomAppAuthenticationToken;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.User;
@@ -21,14 +21,14 @@ import java.util.Set;
  * <p>
  * MobileAuthenticationToken 反序列化处理
  */
-public class MobileAuthenticationTokenDeserializer extends StdDeserializer<MobileAuthenticationToken> {
+public class MobileAuthenticationTokenDeserializer extends StdDeserializer<CustomAppAuthenticationToken> {
 
 	protected MobileAuthenticationTokenDeserializer() {
-		super(MobileAuthenticationToken.class);
+		super(CustomAppAuthenticationToken.class);
 	}
 
 	@Override
-	public MobileAuthenticationToken deserialize(JsonParser jp, DeserializationContext ctxt) throws IOException {
+	public CustomAppAuthenticationToken deserialize(JsonParser jp, DeserializationContext ctxt) throws IOException {
 
 		ObjectMapper mapper = (ObjectMapper) jp.getCodec();
 		JsonNode jsonNode = mapper.readTree(jp);
@@ -37,7 +37,7 @@ public class MobileAuthenticationTokenDeserializer extends StdDeserializer<Mobil
 
 		User principal = mapper.convertValue(jsonNode.get("principal"), User.class);
 
-		return new MobileAuthenticationToken(principal, authorities);
+		return new CustomAppAuthenticationToken(principal);
 	}
 
 	private Set<GrantedAuthority> getAuthorities(ObjectMapper mapper, JsonNode parentNode) {

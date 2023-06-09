@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
+import org.springframework.security.core.userdetails.UserDetailsChecker;
 import org.springframework.security.oauth2.provider.OAuth2Authentication;
 import org.springframework.security.oauth2.provider.token.DefaultAuthenticationKeyGenerator;
 import org.springframework.security.oauth2.provider.token.TokenStore;
@@ -37,6 +38,14 @@ public class WoopayTokenStoreAutoConfiguration {
 			}
 		});
 		return tokenStore;
+	}
+	/**
+	 * 认证状态检查
+	 * @return UserDetailsChecker
+	 */
+	@Bean
+	public UserDetailsChecker preAuthenticationChecks() {
+		return new WoopayPreAuthenticationChecks();
 	}
 
 }

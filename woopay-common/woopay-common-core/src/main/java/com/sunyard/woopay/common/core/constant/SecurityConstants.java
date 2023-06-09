@@ -250,4 +250,7 @@ public interface SecurityConstants {
 	 */
 	boolean JSON_FORMAT = false;
 
+	String MERCHANT_CLIENT = "merClient";
+
+	String PLAT_CLIENT = "pig";
 }

@@ -22,6 +22,7 @@ package com.sunyard.woopay.auth.config;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sunyard.woopay.common.security.component.WoopayCommenceAuthExceptionEntryPoint;
 import com.sunyard.woopay.common.security.component.WoopayWebResponseExceptionTranslator;
+import com.sunyard.woopay.common.security.mobile.ResourceOwnerCustomAppTokenGranter;
 import com.sunyard.woopay.common.security.service.WoopayCustomTokenServices;
 import lombok.AllArgsConstructor;
 import lombok.SneakyThrows;
@@ -29,21 +30,20 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.ProviderManager;
-import org.springframework.security.core.userdetails.UserDetailsByNameServiceWrapper;
-import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.oauth2.config.annotation.configurers.ClientDetailsServiceConfigurer;
 import org.springframework.security.oauth2.config.annotation.web.configuration.AuthorizationServerConfigurerAdapter;
 import org.springframework.security.oauth2.config.annotation.web.configuration.EnableAuthorizationServer;
 import org.springframework.security.oauth2.config.annotation.web.configurers.AuthorizationServerEndpointsConfigurer;
 import org.springframework.security.oauth2.config.annotation.web.configurers.AuthorizationServerSecurityConfigurer;
 import org.springframework.security.oauth2.provider.ClientDetailsService;
+import org.springframework.security.oauth2.provider.CompositeTokenGranter;
+import org.springframework.security.oauth2.provider.TokenGranter;
 import org.springframework.security.oauth2.provider.code.AuthorizationCodeServices;
 import org.springframework.security.oauth2.provider.token.TokenEnhancer;
 import org.springframework.security.oauth2.provider.token.TokenStore;
-import org.springframework.security.web.authentication.preauth.PreAuthenticatedAuthenticationProvider;
 
-import java.util.Collections;
+import java.util.ArrayList;
+import java.util.Arrays;
 
 /**
  * @author woopay
@@ -58,9 +58,9 @@ public class AuthorizationServerConfig extends AuthorizationServerConfigurerAdap
 
 	private final AuthenticationManager authenticationManagerBean;
 
-	private final UserDetailsService woopayUserDetailsService;
-
 	private final AuthorizationCodeServices authorizationCodeServices;
+
+	private final AuthenticationManager authenticationManager;
 
 	private final TokenStore redisTokenStore;
 
@@ -84,10 +84,30 @@ public class AuthorizationServerConfig extends AuthorizationServerConfigurerAdap
 	@Override
 	public void configure(AuthorizationServerEndpointsConfigurer endpoints) {
 		endpoints.allowedTokenEndpointRequestMethods(HttpMethod.GET, HttpMethod.POST).tokenServices(tokenServices())
-				.tokenStore(redisTokenStore).tokenEnhancer(tokenEnhancer).userDetailsService(woopayUserDetailsService)
+				.tokenStore(redisTokenStore).tokenEnhancer(tokenEnhancer)
 				.authorizationCodeServices(authorizationCodeServices).authenticationManager(authenticationManagerBean)
 				.reuseRefreshTokens(false).pathMapping("/oauth/confirm_access", "/token/confirm_access")
 				.exceptionTranslator(new WoopayWebResponseExceptionTranslator());
+
+		// 注入自定义认证类型
+		setTokenGranter(endpoints);
+	}
+
+	/**
+	 * 自定义 APP 认证类型
+	 *
+	 * @param endpoints AuthorizationServerEndpointsConfigurer
+	 */
+	private void setTokenGranter(AuthorizationServerEndpointsConfigurer endpoints) {
+		// 获取默认授权类型
+		TokenGranter tokenGranter = endpoints.getTokenGranter();
+		ArrayList<TokenGranter> tokenGranters = new ArrayList<>(Arrays.asList(tokenGranter));
+		ResourceOwnerCustomAppTokenGranter resourceOwnerCustomeAppTokenGranter = new ResourceOwnerCustomAppTokenGranter(
+				authenticationManager, endpoints.getTokenServices(), endpoints.getClientDetailsService(),
+				endpoints.getOAuth2RequestFactory());
+		tokenGranters.add(resourceOwnerCustomeAppTokenGranter);
+		CompositeTokenGranter compositeTokenGranter = new CompositeTokenGranter(tokenGranters);
+		endpoints.tokenGranter(compositeTokenGranter);
 	}
 
 	@Bean
@@ -98,16 +118,7 @@ public class AuthorizationServerConfig extends AuthorizationServerConfigurerAdap
 		tokenServices.setReuseRefreshToken(false);
 		tokenServices.setClientDetailsService(woopayClientDetailsServiceImpl);
 		tokenServices.setTokenEnhancer(tokenEnhancer);
-		addUserDetailsService(tokenServices, woopayUserDetailsService);
 		return tokenServices;
-	}
-
-	private void addUserDetailsService(WoopayCustomTokenServices tokenServices, UserDetailsService userDetailsService) {
-		if (userDetailsService != null) {
-			PreAuthenticatedAuthenticationProvider provider = new PreAuthenticatedAuthenticationProvider();
-			provider.setPreAuthenticatedUserDetailsService(new UserDetailsByNameServiceWrapper<>(userDetailsService));
-			tokenServices.setAuthenticationManager(new ProviderManager(Collections.singletonList(provider)));
-		}
 	}
 
 }

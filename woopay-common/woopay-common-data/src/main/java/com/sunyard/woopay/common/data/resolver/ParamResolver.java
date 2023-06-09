@@ -22,6 +22,16 @@ public class ParamResolver {
 	 * @param defaultVal 默认值
 	 * @return value
 	 */
+	public Long getLong(String key, Long... defaultVal) {
+		return checkAndGet(key, Long.class, defaultVal);
+	}
+
+	/**
+	 * 根据key 查询value 配置
+	 * @param key key
+	 * @param defaultVal 默认值
+	 * @return value
+	 */
 	public Integer getInt(String key, Integer... defaultVal) {
 		return checkAndGet(key, Integer.class, defaultVal);
 	}
