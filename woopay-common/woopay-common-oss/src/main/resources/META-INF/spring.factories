@@ -1,2 +1,3 @@
 org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
-  com.sunyard.woopay.common.oss.OssAutoConfiguration
+  com.sunyard.woopay.common.oss.OssAutoConfiguration,\
+  com.sunyard.woopay.common.oss.CommOssAutoConfiguration
