@@ -78,9 +78,8 @@ public class SysUserController {
 		if (user == null) {
 			return R.failed(null, String.format("用户信息为空 %s", username));
 		}
-		log.info("user:==={}",user);
 		UserInfo userInfo = userService.findUserInfo(user);
-		log.info("userInfo:==={}",userInfo);
+		log.info("获取指定用户全部信息出参:{}",userInfo);
 		return R.ok(userInfo);
 	}
 
