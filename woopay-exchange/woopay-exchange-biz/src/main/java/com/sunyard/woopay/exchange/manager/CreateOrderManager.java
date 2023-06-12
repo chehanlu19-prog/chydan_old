@@ -18,6 +18,7 @@ import com.sunyard.woopay.common.core.dto.*;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.DateUtils;
 import com.sunyard.woopay.common.core.util.StringUtils;
+import com.sunyard.woopay.common.oss.service.CommOssService;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.common.sign.dto.WoopayTokenInfo;
 import com.sunyard.woopay.common.sign.service.TokenService;
@@ -25,13 +26,21 @@ import com.sunyard.woopay.exchange.dto.GoodInfo;
 import com.sunyard.woopay.exchange.dto.MbrInfo;
 import com.sunyard.woopay.exchange.dto.order.create.*;
 import com.sunyard.woopay.exchange.enums.*;
+import com.sunyard.woopay.exchange.util.QrcodeGeneUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cloud.context.config.annotation.RefreshScope;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
+import javax.annotation.Resource;
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -47,6 +56,7 @@ import java.util.List;
  */
 @Slf4j
 @Service
+@RefreshScope
 public class CreateOrderManager {
 
 	@Autowired
@@ -72,6 +82,12 @@ public class CreateOrderManager {
 	@Autowired
 	@Qualifier("snowflakeSequence")
 	private Sequence sequence;
+
+	@Value("${dynamic.url}")
+	private String orderUrl;
+
+	@Resource
+	private CommOssService commOssService;
 
 
 	/**
@@ -108,7 +124,7 @@ public class CreateOrderManager {
 
 		OrderInfoRes orderResultData = orderResult.getData();
 		// 生成token
-		WoopayTokenInfo woopayTokenInfo = createTokenUserInfo(reqDto.getSourceType(),reqDto.getSourceId(), JSONUtil.toJsonStr(reqDto.getContent().getDevcInfo()), orderResultData.getOrderId());
+		WoopayTokenInfo woopayTokenInfo = createTokenUserInfo(reqDto.getSourceType(), reqDto.getSourceId(), JSONUtil.toJsonStr(reqDto.getContent().getDevcInfo()), orderResultData.getOrderId());
 		String token = tokenService.sign(woopayTokenInfo);
 		if (StringUtils.isEmpty(token)) {
 			log.error("token生成异常！");
@@ -195,6 +211,14 @@ public class CreateOrderManager {
 
 		// 组装参数
 		CreateOrderReq createOrderReq = unifiedOrderBuildParams(reqDto);
+
+		// 2023.06.07 增加动态码校验门店
+		if (ProductCodeEnum.DYNAMIC_CODE.getCode().equals(createOrderReq.getOrderInfo().getProductCode())) {
+			if (createOrderReq.getMerchantInfo().getStoreInfo() == null || StringUtils.isEmpty(createOrderReq.getMerchantInfo().getStoreInfo().getStoreId())) {
+				log.info("产品码为：{} 时门店id不能为空！", createOrderReq.getOrderInfo().getProductCode());
+				return NewApiRespDto.fail(NewResponseDto.failureResp("STORE_ID_NOT_NULL", "门店ID不能为空"));
+			}
+		}
 		SingleResponse<OrderInfoRes> orderResult = null;
 		try {
 			log.info("统一创建订单入参：[{}]", JSONUtil.toJsonStr(createOrderReq));
@@ -216,8 +240,11 @@ public class CreateOrderManager {
 		OrderInfoRes orderResultData = orderResult.getData();
 		log.info("订单信息为：【{}】", JSONUtil.toJsonStr(orderResultData));
 
-		// 生成token
-		WoopayTokenInfo woopayTokenInfo = createTokenUserInfo(reqDto.getSourceType(),reqDto.getSourceId(), "", orderResultData.getOrderId());
+		//返回成功信息
+		CreatePayOrderRespDto respDto = new CreatePayOrderRespDto();
+		respDto.setAppId(appId);
+		// 生成token：兼容老的
+		WoopayTokenInfo woopayTokenInfo = createTokenUserInfo(reqDto.getSourceType(), reqDto.getSourceId(), "", orderResultData.getOrderId());
 		String token = tokenService.sign(woopayTokenInfo);
 		if (StringUtils.isEmpty(token)) {
 			log.error("token生成异常！");
@@ -226,10 +253,24 @@ public class CreateOrderManager {
 		//创建data信息
 		String data = createOrderData(orderResult.getData(), token);
 		String url = cashierUrl + "?data=" + data;
-		//返回成功信息
-		CreatePayOrderRespDto respDto = new CreatePayOrderRespDto();
-		respDto.setAppId(appId);
 		respDto.setUrl(url);
+
+		if (ProductCodeEnum.DYNAMIC_CODE.getCode().equals(createOrderReq.getOrderInfo().getProductCode())) {
+			String content = orderUrl + orderResultData.getOrderId() + "&outOrderId=" + orderResultData.getOutOrderId() + "&merchantId=" + orderResultData.getMerchantId() + "&orderAmt=" + orderResultData.getOrderAmt();
+			log.info("内容： [{}] 生成二维码。", content);
+			BufferedImage qrCode = QrcodeGeneUtils.generateQrCode(content, 500, 500, 0);
+			// 将绘制好的图片写入当前路径中
+			ByteArrayOutputStream os = new ByteArrayOutputStream();
+			try {
+				ImageIO.write(qrCode, "png", os);
+				InputStream inputStream = new ByteArrayInputStream(os.toByteArray());
+				String staticFileName = orderResultData.getMerchantId() + "_" + orderResultData.getOrderId() + ".png";
+				String uploadUrl = commOssService.uploadPublic(staticFileName, inputStream);
+				respDto.setDynamicCodeUrl(uploadUrl);
+			} catch (Exception e) {
+				return NewApiRespDto.fail(NewResponseDto.failureResp(BizDealError.CREATE_ORDER_ERROR.getCode(), BizDealError.CREATE_ORDER_ERROR.getMsg()));
+			}
+		}
 
 		return NewApiRespDto.success(NewResponseDto.successResp(respDto));
 	}

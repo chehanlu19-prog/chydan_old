@@ -41,5 +41,10 @@ public class CreatePayOrderRespDto extends ApiRespContentDto {
 	@ApiModelProperty(value="收银台地址")
 	private String url;
 
+	/**
+	 * 动态二维码
+	 */
+	private String dynamicCodeUrl;
+
 
 }
