@@ -203,11 +203,17 @@ public class CoreInnerInvokeManager {
 		if(resultStore==null){
 			return Rresult.failed("CODE_QUERY_FAIL","二维码查询门店信息失败");
 		}
+		//查询机构信息
+		CoreOrganInfo coreOrganInfo = coreOrganInfoService.getOrganInfo(resultStore.getOrganId());
+		if(coreOrganInfo == null){
+			return Rresult.failed("ORGAN_QUERY_FAIL","机构信息失败");
+		}
 		//组装返回数据
 		CoreStoreResultDto coreStoreResultDto=new CoreStoreResultDto();
 		coreStoreResultDto.setStoreId(resultStore.getStoreId());
 		coreStoreResultDto.setStoreName(resultStore.getStoreName());
 		coreStoreResultDto.setOrganId(resultStore.getOrganId());
+		coreStoreResultDto.setOrganName(coreOrganInfo.getName());
 		Long cardId = null;
 		Long contentLibraryId = null;
 		//查询门店卡片信息
@@ -216,8 +222,6 @@ public class CoreInnerInvokeManager {
 			cardId = coreStoreInfo.getCardId();
 			contentLibraryId = coreStoreInfo.getContentLibraryId();
 		}else {
-			//查询机构卡片信息
-			CoreOrganInfo coreOrganInfo = coreOrganInfoService.getOrganInfo(resultStore.getOrganId());
 			if(coreOrganInfo !=null){
 				cardId = coreOrganInfo.getCardId();
 				contentLibraryId = coreOrganInfo.getContentLibraryId();
