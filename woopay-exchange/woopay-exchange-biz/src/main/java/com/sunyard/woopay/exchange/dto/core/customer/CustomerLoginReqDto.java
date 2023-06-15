@@ -19,9 +19,10 @@ import lombok.Data;
 @ApiModel(value = "用户登录信息")
 public class CustomerLoginReqDto implements ApiReqContentDto {
 
+	@NotNull
 	@MaxLength(64)
 	@ApiModelProperty(value = "订单号")
-	private String outOrderId;
+	private String orderId;
 
 	@NotNull
 	@MaxLength(64)
@@ -36,23 +37,7 @@ public class CustomerLoginReqDto implements ApiReqContentDto {
 	@ApiModelProperty(value = "用户手机号")
 	private String phoneNumber;
 
-	@NotNull
-	@MaxLength(128)
-	@ApiModelProperty(value = "识别号")
-	private String unionId;
 
-	@NotNull
-	@MaxLength(64)
-	@ApiModelProperty(value = "openId")
-	private String openId;
-
-	@Validated
-	@ApiModelProperty(value = "设备信息")
-	private DevcInfo devcInfo;
-
-	@Validated
-	@ApiModelProperty(value = "登录信息")
-	private LoginInfo loginInfo;
 
 	@Override
 	public void validateParam() {

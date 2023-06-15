@@ -166,7 +166,7 @@ public class OrderApiController {
 		return createOrderManager.createOrderUnifiedOrder(reqDto);
 	}
 
-	@ApiSign
+	@NewApiSign
 	@Inner(value = false)
 	@PostMapping(value = "core/customer/login")
 	public ApiRespDto<CustomerLoginResDto> customerLogin(@RequestBody ApiReqDto<CustomerLoginReqDto> reqDto) {
