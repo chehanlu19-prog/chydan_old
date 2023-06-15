@@ -203,29 +203,38 @@ public class CoreInnerInvokeManager {
 		if(resultStore==null){
 			return Rresult.failed("CODE_QUERY_FAIL","二维码查询门店信息失败");
 		}
+		//查询机构信息
+		CoreOrganInfo coreOrganInfo = coreOrganInfoService.getOrganInfo(resultStore.getOrganId());
+		if(coreOrganInfo == null){
+			return Rresult.failed("ORGAN_QUERY_FAIL","机构信息失败");
+		}
 		//组装返回数据
 		CoreStoreResultDto coreStoreResultDto=new CoreStoreResultDto();
 		coreStoreResultDto.setStoreId(resultStore.getStoreId());
 		coreStoreResultDto.setStoreName(resultStore.getStoreName());
 		coreStoreResultDto.setOrganId(resultStore.getOrganId());
+		coreStoreResultDto.setOrganName(coreOrganInfo.getName());
 		Long cardId = null;
 		Long contentLibraryId = null;
 		//查询门店卡片信息
 		CoreStoreInfo coreStoreInfo = coreStoreInfoService.getCoreStore(resultStore.getStoreId(),resultStore.getOrganId(),null);
-		if(coreStoreInfo !=null){
+		//获取门店的卡片信息，若门店没有则取机构的卡片信息
+		if(coreStoreInfo.getCardId() !=null){
 			cardId = coreStoreInfo.getCardId();
+		}else {
+			cardId = coreOrganInfo.getCardId();
+		}
+		//获取门店的商品库信息，若门店没有则取机构的商品库信息
+		if(coreStoreInfo.getContentLibraryId() !=null){
 			contentLibraryId = coreStoreInfo.getContentLibraryId();
 		}else {
-			//查询机构卡片信息
-			CoreOrganInfo coreOrganInfo = coreOrganInfoService.getOrganInfo(resultStore.getOrganId());
-			if(coreOrganInfo !=null){
-				cardId = coreOrganInfo.getCardId();
-				contentLibraryId = coreOrganInfo.getContentLibraryId();
-			}
+			contentLibraryId = coreOrganInfo.getContentLibraryId();
 		}
 		if(cardId != null){
 			//调新核心接口，根据卡片id查询卡片信息
+			log.info("根据卡片id查询卡片信息入参：{}",cardId);
 			Rresult<CardQueryRespDto> result = chydanNewCoreFeign.getCardInfo(cardId, SecurityConstants.FROM_IN);
+			log.info("根据卡片id查询卡片信息出参：{}",result);
 			if(!result.isSuccess()){
 				return Rresult.failed(result.getCode(),result.getMsg());
 			}
