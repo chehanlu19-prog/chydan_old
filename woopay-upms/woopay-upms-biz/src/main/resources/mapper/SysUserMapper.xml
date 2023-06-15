@@ -198,6 +198,13 @@
 		</where>
 		ORDER BY u.create_time DESC
 	</select>
+	<!-- 获取多门店的门店名称，并拼接成一个字符串-->
+	<select id="getManyStroeName" resultType="string" >
+		select GROUP_CONCAT(store_name) as store_name from core_store_info where id in
+		<foreach collection="ids" item="item" open="(" separator="," close=")" index="index">
+			'${item}'
+		</foreach>
+	</select>
 
 	<select id="selectVoListByScope" resultMap="baseResultMap">
 		SELECT

@@ -1,6 +1,7 @@
 package com.sunyard.woopay.service.core.manager;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -19,6 +20,7 @@ import com.sunyard.woopay.data.po.CustNameResultDto;
 import com.sunyard.woopay.data.po.OrgNameResultDto;
 import com.sunyard.woopay.data.po.PayMethResultDto;
 import com.sunyard.woopay.service.core.dto.req.CorporationInfo;
+import com.sunyard.woopay.service.core.dto.req.PayMethQueryDto;
 import com.sunyard.woopay.service.core.entity.ConsigneePo;
 import com.sunyard.woopay.service.core.entity.RetailerBussPo;
 import com.sunyard.woopay.service.core.entity.RetailerCertPo;
@@ -26,6 +28,7 @@ import com.sunyard.woopay.service.core.enums.CoreBizError;
 import com.sunyard.woopay.service.core.service.*;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.redisson.api.RList;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -422,5 +425,22 @@ public class CoreInnerInvokeManager {
 			log.info("查询门店信息响应成功,未查询到门店信息");
 			return R.ok(new ArrayList<>(0));
 		}
+	}
+
+	/**
+	 * 批量查询门店信息
+	 * @param ids
+	 * @return
+	 */
+	public R<List<CoreStoreInfoRespDto>>getStoreList(List<String> ids){
+		List<CoreStoreInfo> list = coreStoreInfoService.list(Wrappers.lambdaQuery(CoreStoreInfo.class)
+				.in(CoreStoreInfo::getId,ids)
+				.eq(CoreStoreInfo::getStatus,"00")
+				.eq(CoreStoreInfo::getDeletedFlag,DeletedFlagEnum.DEFAULT.getCode()));
+		if(CollectionUtil.isEmpty(list)){
+			R.failed("门店不存在！");
+		}
+		List<CoreStoreInfoRespDto> respDtos = JSONUtil.toList(JSONUtil.toJsonStr(list),CoreStoreInfoRespDto.class);
+		return R.ok(respDtos);
 	}
 }
