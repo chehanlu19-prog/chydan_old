@@ -16,9 +16,9 @@ import com.sunyard.woopay.data.entity.CoreStoreInfo;
 import com.sunyard.woopay.data.po.CustNameResultDto;
 import com.sunyard.woopay.data.po.OrgNameResultDto;
 import com.sunyard.woopay.data.po.PayMethResultDto;
+import com.sunyard.woopay.service.core.dto.req.PayMethQueryDto;
 import com.sunyard.woopay.service.core.manager.CoreInnerInvokeManager;
 import com.sunyard.woopay.service.core.service.CoreCustFirstOrderLogService;
-import com.sunyard.woopay.service.core.service.CoreStoreInfoService;
 import com.sunyard.woopay.service.core.service.PayMethodService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -222,5 +222,16 @@ public class CoreInnerInvokeController {
 	public SingleResponse<CustFirstOrderResp> custFirstOrder(@RequestBody CustFirstOrderReq req) {
 		log.info("查询客户是否为新客:{}", JSON.toJSONString(req));
 		return coreCustFirstOrderLogService.custFirstOrderQuery(req);
+	}
+	/**
+	 * 批量查询门店信息
+	 * @param ids
+	 * @return
+	 */
+	@Inner(value = false)
+	@PostMapping("/get/storeList/batch")
+	public R<List<CoreStoreInfoRespDto>> getStoreList(@RequestBody List<String> ids){
+		log.info("批量查询门店信息入参:{}", JSON.toJSONString(ids));
+		return coreInnerInvokeManager.getStoreList(ids);
 	}
 }

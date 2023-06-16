@@ -148,7 +148,22 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 	 */
 	@Override
 	public IPage getUsersWithRolePage(Page page, UserDTO userDTO) {
-		return baseMapper.getUserVosPage(page, userDTO, new DataScope());
+		IPage pageResult = baseMapper.getUserVosPage(page, userDTO, new DataScope());
+		if(pageResult.getTotal()<=0){
+			return pageResult;
+		}
+		//查询多门店的门店名称，并拼接成一个字符串
+		List<UserVO> userList =  pageResult.getRecords();
+		List<UserVO> resList = new ArrayList<>();
+		for (UserVO userVO:userList){
+			if(StrUtil.isNotBlank(userVO.getStoreId()) && userVO.getStoreId().contains(",")){
+				List<String> ids = Arrays.asList(userVO.getStoreId().split(","));
+				String storeNames = baseMapper.getManyStroeName(ids);
+				userVO.setStoreName(storeNames);
+			}
+			resList.add(userVO);
+		}
+		return pageResult.setRecords(resList);
 	}
 
 	/**
