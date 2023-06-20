@@ -14,4 +14,7 @@ public class CalcFeeTypeConst {
 	// 提现手续费
 	public static final String WITHDRAWAL_FEE_TYPE = "04";
 
+	//资方息费
+	public static final String BENEFIT_FEE_TYPE = "05";
+
 }
