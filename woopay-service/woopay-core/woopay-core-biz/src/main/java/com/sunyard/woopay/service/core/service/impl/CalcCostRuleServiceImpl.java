@@ -82,8 +82,11 @@ public class CalcCostRuleServiceImpl extends ServiceImpl<CalcCostRuleMapper, Cal
 			queryWrapper.eq("BlNG_SRC_TYPE", BlngSrcTpEnum.PLATFORM.getCode());
 		} else if (isMerchantType(calcCostRule)) {
 			queryWrapper.eq("BlNG_SRC_ID", calcCostRule.getBlngSrcId());
+		} else if (isFunderType(calcCostRule)) {
+			queryWrapper.eq("BlNG_SRC_ID", calcCostRule.getBlngSrcId());
+			queryWrapper.eq("BlNG_SRC_TYPE", BlngSrcTpEnum.FUNDER.getCode());
 		}else {
-			return R.failed("暂不支持该机构类型配置");
+			return R.failed("暂不支持该机构类型配置!");
 		}
 
 		// 平台服务费配置校验
@@ -129,6 +132,14 @@ public class CalcCostRuleServiceImpl extends ServiceImpl<CalcCostRuleMapper, Cal
 			if (result > 0) {
 				log.info("提现手续费平台默认配置已存在，无法新增");
 				return R.failed("提现手续费平台默认配置已存在，无法新增");
+			}
+		}
+		// 资方息费配置校验
+		if (CalcFeeTypeConst.BENEFIT_FEE_TYPE.equals(calcCostRule.getType())) {
+			Integer result = baseMapper.selectCount(queryWrapper);
+			if (result > 0) {
+				log.info("资方息费配置已存在，无法新增");
+				return R.failed("资方息费配置已存在，无法新增");
 			}
 		}
 		calcCostRule.setRuleId(sequence.nextNo());
@@ -185,5 +196,9 @@ public class CalcCostRuleServiceImpl extends ServiceImpl<CalcCostRuleMapper, Cal
 
 	private boolean isMerchantType(CalcCostRule calcCostRule) {
 		return BlngSrcTpEnum.MERCHANT.getCode().equals(calcCostRule.getBlngSrcType());
+	}
+
+	private boolean isFunderType(CalcCostRule calcCostRule) {
+		return BlngSrcTpEnum.FUNDER.getCode().equals(calcCostRule.getBlngSrcType());
 	}
 }
