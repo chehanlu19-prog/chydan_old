@@ -4,6 +4,7 @@ import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.kuye.chydan.common.core.constant.R;
+import com.kuye.chydan.common.core.constant.Rresult;
 import com.kuye.chydan.service.core.dto.req.CalcuFeeReqDto;
 import com.kuye.chydan.service.core.dto.resp.CalcuFeeRespDto;
 import com.sunyard.woopay.common.core.constant.enums.BizScenesEnum;
@@ -170,19 +171,19 @@ public class CalculateFeeManage {
 	 * @param calcList
 	 * @return
 	 */
-	public R<List<CalcuFeeRespDto>> calculateBatch(List<CalcuFeeReqDto> calcList) {
+	public Rresult<List<CalcuFeeRespDto>> calculateBatch(List<CalcuFeeReqDto> calcList) {
 		List<CalcuFeeRespDto> respDtos = new ArrayList<>();
 		for (CalcuFeeReqDto calcDto: calcList) {
 			R<String> result = calculate(calcDto);
 			if (!result.isSuccess()){
-				return R.failed(result.getMsg());
+				return Rresult.failed(result.getMsg());
 			}
 			CalcuFeeRespDto respDto = new CalcuFeeRespDto();
 			respDto.setCaleType(calcDto.getType());
 			respDto.setFeeAmt(result.getData());
 			respDtos.add(respDto);
 		}
-		return R.ok(respDtos);
+		return Rresult.ok(respDtos);
 
 	}
 
