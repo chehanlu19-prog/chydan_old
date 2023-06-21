@@ -4,7 +4,7 @@ import cn.hutool.json.JSONUtil;
 import com.kuye.chydan.service.order.dto.req.orderbizinfo.OrderLinkCustomerReq;
 import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
-import com.sunyard.woopay.common.core.dto.ApiRespDto;
+import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.core.util.ParamValidateUtils;
 import com.sunyard.woopay.common.core.util.enums.ApiRespCode;
 import com.sunyard.woopay.exchange.dto.core.customer.CustomerLoginReqDto;
@@ -32,9 +32,9 @@ public class CustomerLoginManager {
      *
      * @param reqDto
      */
-    public ApiRespDto<CustomerLoginResDto> service(CustomerLoginReqDto reqDto) {
+    public NewApiRespDto<CustomerLoginResDto> service(CustomerLoginReqDto reqDto) {
         //此处只做简单的参数检查，其他的业务逻辑交给具体的模块处理
-        ApiRespDto<CustomerLoginResDto> apiRespDto;
+        NewApiRespDto<CustomerLoginResDto> apiRespDto;
         CustomerLoginResDto customerLoginResDto = new CustomerLoginResDto();
         try {
             // 为了捕获异常。
@@ -50,14 +50,14 @@ public class CustomerLoginManager {
 
             customerLoginResDto.setResult("S");
             customerLoginResDto.setResultMsg("成功");
-            apiRespDto = ApiRespDto.success();
+            apiRespDto = NewApiRespDto.success();
             apiRespDto.build(customerLoginResDto);
 
         } catch (Exception e) {
             log.error("用户登录异常：{}", e.getMessage());
             customerLoginResDto.setResult("F");
             customerLoginResDto.setResultMsg(e.getMessage());
-            apiRespDto = ApiRespDto.fail(ApiRespCode.MISS_PARAM.getCode(), ApiRespCode.MISS_PARAM.getMsg());
+            apiRespDto = NewApiRespDto.fail(ApiRespCode.MISS_PARAM.getCode(), ApiRespCode.MISS_PARAM.getMsg());
         }
 
         apiRespDto.build(customerLoginResDto);
