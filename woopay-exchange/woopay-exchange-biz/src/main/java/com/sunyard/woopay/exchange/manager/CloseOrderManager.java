@@ -45,12 +45,7 @@ public class CloseOrderManager {
 		if( response.isSuccess() ){
 			return NewApiRespDto.success();
 		}else {
-			if(BizDealError.ORDER_NOT_FUND.getCode().equals(response.getErrCode())){
-				return NewApiRespDto.fail(BizDealError.ORDER_NOT_EXIST.getCode(),BizDealError.ORDER_NOT_EXIST.getMsg());
-			}else if(BizDealError.ORDER_STATUS_ERROR.getCode().equals(response.getErrCode())){
-				return NewApiRespDto.fail(BizDealError.ORDER_STATUS_ERROR.getCode(),BizDealError.ORDER_STATUS_ERROR.getMsg());
-			}
-			return NewApiRespDto.fail(BizDealError.SYS_EXCEPTION.getCode(),BizDealError.SYS_EXCEPTION.getMsg());
+			return NewApiRespDto.fail(response.getErrCode(),response.getErrMessage());
 		}
 	}
 }
