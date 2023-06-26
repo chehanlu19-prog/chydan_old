@@ -11,7 +11,7 @@ import lombok.Data;
  * @version: 1.0
  */
 @Data
-public class WithdrawalSmsReqDto {
+public class SmsReqDto {
 
 //    @ApiModelProperty("手机号")
 //    private String PhoneNumber;
@@ -19,7 +19,7 @@ public class WithdrawalSmsReqDto {
     @ApiModelProperty("金额")
     private String amount;
 
-    @ApiModelProperty("类型：01-提现 02-划转")
+    @ApiModelProperty("类型：01-提现 02-划转 AUTO-自动提现")
     private String type;
 
 //    @ApiModelProperty("操作人id")

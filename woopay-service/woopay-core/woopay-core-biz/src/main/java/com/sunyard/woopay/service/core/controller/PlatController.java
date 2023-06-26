@@ -2,7 +2,6 @@ package com.sunyard.woopay.service.core.controller;
 
 import com.alibaba.fastjson.JSON;
 import com.sunyard.woopay.common.core.dto.NewApiRespDto;
-import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.service.core.dto.req.*;
 import com.sunyard.woopay.service.core.manager.*;
 import com.sunyard.woopay.service.core.service.AcctInfoMainService;
@@ -11,7 +10,6 @@ import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -49,15 +47,15 @@ public class PlatController {
 	/**
 	 * 发送短信验证码
 	 *
-	 * @param withdrawalSmsReqDto
+	 * @param smsReqDto
 	 * @return
 	 */
 //	@Inner(value = false)
 	@ApiOperation(value = "发送短信验证码", notes = "发送短信验证码")
 	@PostMapping("/smsCode/send")
-	public NewApiRespDto sendCodeSms(@RequestBody WithdrawalSmsReqDto withdrawalSmsReqDto) {
-		log.info("发送短信验证码接口入参:{}",withdrawalSmsReqDto);
-		return smsSendManager.phoneSmsCode(withdrawalSmsReqDto);
+	public NewApiRespDto sendCodeSms(@RequestBody SmsReqDto smsReqDto) {
+		log.info("发送短信验证码接口入参:{}", smsReqDto);
+		return smsSendManager.phoneSmsCode(smsReqDto);
 	}
 
 	/**

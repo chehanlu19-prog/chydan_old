@@ -29,39 +29,42 @@ import com.kuye.chydan.service.channel.dto.response.UserInfoQuerResDto;
 import com.kuye.chydan.service.channel.feign.ChydanCpcnServiceFeign;
 import com.kuye.chydan.service.core.dto.req.OrganInfoQueryDto;
 import com.kuye.chydan.service.message.api.feign.ChydanMessageNotifyFeign;
-import com.kuye.chydan.service.message.dto.EventParam;
 import com.kuye.chydan.service.message.dto.EventReqParam;
-import com.kuye.chydan.service.message.dto.MessageNotifyRequestDto;
 import com.kuye.chydan.service.message.dto.MessageSendNotifyRequestDto;
 import com.kuye.chydan.service.order.dto.account.QueryAcctInfoReq;
 import com.kuye.chydan.service.order.dto.req.account.AcctInfoBookDto;
 import com.kuye.chydan.service.order.dto.req.account.AcctInfoMainBookDto;
 import com.kuye.chydan.service.order.dto.req.account.AcctInfoMainDto;
+import com.kuye.chydan.service.order.dto.req.account.BookQueryReqDto;
+import com.kuye.chydan.service.order.dto.resp.account.BookQueryRespDto;
 import com.kuye.chydan.service.order.feign.ChydanAcctFeign;
-import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
-import com.sunyard.woopay.common.core.constant.enums.AcctBookTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.constant.enums.OrganTypeEnum;
 import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.core.dto.NewResponseDto;
 import com.sunyard.woopay.common.core.exception.AccountException;
 import com.sunyard.woopay.common.core.util.BeanUtils;
-import com.sunyard.woopay.common.core.util.CollectionUtils;
 import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.core.util.StringUtils;
+import com.sunyard.woopay.common.core.util.enums.OrderPayDealError;
+import com.sunyard.woopay.common.core.util.enums.SystemError;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.data.entity.AcctInfoMain;
+import com.sunyard.woopay.data.entity.BankAcctBindInfo;
 import com.sunyard.woopay.data.entity.CoreAcqGalleryInfo;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
+import com.sunyard.woopay.service.core.dto.req.AutoWithdrawReq;
 import com.sunyard.woopay.service.core.dto.resp.AcctInfoRespDto;
 import com.sunyard.woopay.service.core.manager.CoreInnerInvokeManager;
 import com.sunyard.woopay.service.core.service.AcctInfoMainService;
+import com.sunyard.woopay.service.core.service.BankAcctBindInfoService;
 import com.sunyard.woopay.service.core.service.CoreAcqGalleryInfoService;
-import com.sunyard.woopay.service.core.service.CoreOrganInfoService;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -77,6 +80,7 @@ import java.util.List;
  */
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class AcctInfoMainServiceImpl implements AcctInfoMainService {
 
 
@@ -93,13 +97,12 @@ public class AcctInfoMainServiceImpl implements AcctInfoMainService {
 	private CoreInnerInvokeManager coreInnerInvokeManager;
 
 	@Autowired(required = false)
-	private ChydanOrderFeign chydanAcctFeign;
-
-	@Autowired(required = false)
 	private ChydanAcctFeign acctFeign;
 
-	@Autowired
-	private CoreOrganInfoService coreOrganInfoService;
+	private final StringRedisTemplate stringRedisTemplate;
+
+	@Autowired(required = false)
+	private BankAcctBindInfoService bankAcctBindInfoService;
 
 	/**
 	 * 不可提现余额--默认值
@@ -295,6 +298,56 @@ public class AcctInfoMainServiceImpl implements AcctInfoMainService {
 		}else {
 			return Rresult.failed("FAILED","删除账户信息失败");
 		}
+	}
+
+	@Override
+	public NewApiRespDto autoWithdraw(AutoWithdrawReq req) {
+		log.info("开启/关闭自动提现功能入参:{}",req);
+		WoopayUser woopayUser= SecurityUtils.getUser();
+		//校验验证码
+		//存放验证码的key
+		String redisKey="phone:smsCode:auto:";
+		String flag=stringRedisTemplate.opsForValue().get(redisKey+woopayUser.getPhone());
+		if(StringUtils.isEmpty(flag)){
+			log.info("验证码过期！请重新提现");
+			return NewApiRespDto.fail("FAIL","验证码过期！请重新获取验证码");
+		}
+		if(!flag.equals(req.getSmsCode())){
+			return NewApiRespDto.fail("FAIL","验证码错误！请输入正确验证码");
+		}
+		stringRedisTemplate.delete(redisKey+woopayUser.getPhone());
+		//校验信息源
+		// 管理控制台需要校验登录用户信息与操作人是否一致
+		if (!StringUtils.equals(woopayUser.getOrganId(), req.getOrganId())) {
+			return NewApiRespDto.fail(OrderPayDealError.USER_NO_AUTH.getCode(),OrderPayDealError.USER_NO_AUTH.getMsg());
+		}
+		com.sunyard.woopay.common.core.util.R<CoreOrganInfo> r = coreInnerInvokeManager.queryOrgInfoByCondition(OrganInfoQueryDto.build(req.getOrganType(), req.getOrganId()));
+		if (r.isFail() || r.getData() == null) {
+			log.info("查询机构信息异常:",r.getMsg());
+			return NewApiRespDto.fail(SystemError.UNKNOWN_ERROR.getCode(), r.getMsg());
+		}
+		log.info("查询机构信息:{}",r.getData());
+		BankAcctBindInfo bankAcctBindInfo = bankAcctBindInfoService.getById(req.getAutoBankCard());
+		if (bankAcctBindInfo == null) {
+			log.info("查询绑定银行卡信息异常:",r.getMsg());
+			return NewApiRespDto.fail(SystemError.UNKNOWN_ERROR.getCode(),"银行卡信息错误");
+		}
+		log.info("查询绑定银行卡信息:{}",bankAcctBindInfo);
+		SingleResponse<AcctInfoMainDto> resp = acctFeign.getByAcctNo(req.getAcctNo(), SecurityConstants.FROM_IN);
+		if (!resp.isSuccess() || resp.getData() == null) {
+			log.info("调用账户中心服务查询账户信息异常:",resp.getErrMessage());
+			return NewApiRespDto.fail(SystemError.UNKNOWN_ERROR.getCode(), resp.getErrMessage());
+		}
+		AcctInfoMainDto acctInfoMainDto = resp.getData();
+		log.info("调用账户中心服务查询账户信息异常{}:",acctInfoMainDto);
+		acctInfoMainDto.setAutoBankCard(req.getAutoBankCard());
+		acctInfoMainDto.setAutoWithdraw(req.getAutoWithdraw());
+		SingleResponse<AcctInfoMainDto> updResp = acctFeign.updateAcct(acctInfoMainDto, SecurityConstants.FROM_IN);
+		if (!resp.isSuccess() || resp.getData() == null) {
+			log.info("调用账户中心服务修改账户信息异常:",resp.getErrMessage());
+			return NewApiRespDto.fail(SystemError.UNKNOWN_ERROR.getCode(), resp.getErrMessage());
+		}
+		return NewApiRespDto.success();
 	}
 
 	private Rresult sendWarnNonWithd(BigDecimal oldAmt, CoreOrganInfo coreOrganInfo, BigDecimal actionAmt, String actionName) {

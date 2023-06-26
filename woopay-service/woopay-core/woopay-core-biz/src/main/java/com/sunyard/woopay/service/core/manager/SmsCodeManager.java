@@ -3,7 +3,6 @@ package com.sunyard.woopay.service.core.manager;
 import cn.hutool.json.JSONUtil;
 import com.kuye.chydan.api.common.constant.enums.ChannelTypeEnum;
 import com.kuye.chydan.api.common.constant.enums.MessageTransType;
-import com.kuye.chydan.common.core.constant.R;
 import com.kuye.chydan.common.core.dto.v2.SingleResponse;
 import com.kuye.chydan.common.core.dto.v2.WoopayUser;
 import com.kuye.chydan.service.message.api.feign.ChydanMessageNotifyFeign;
@@ -12,11 +11,9 @@ import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.OrganTypeEnum;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.dto.NewApiRespDto;
-import com.sunyard.woopay.common.core.util.ConvertUtils;
-import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
-import com.sunyard.woopay.service.core.dto.req.WithdrawalSmsReqDto;
+import com.sunyard.woopay.service.core.dto.req.SmsReqDto;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -46,7 +43,7 @@ public class SmsCodeManager {
 
     private final StringRedisTemplate stringRedisTemplate;
 
-    public NewApiRespDto phoneSmsCode(WithdrawalSmsReqDto withdrawalSmsReqDto){
+    public NewApiRespDto phoneSmsCode(SmsReqDto smsReqDto){
         WoopayUser woopayUser= SecurityUtils.getUser();
         if(StringUtils.isEmpty(woopayUser.getPhone())){
             return NewApiRespDto.fail("USER_PHONE_FAIL","发送失败！先绑定手机号");
@@ -55,12 +52,12 @@ public class SmsCodeManager {
 //            return Rresult.failed("USER_PHONE_ERROR","发送失败，请使用本人绑定的手机号");
 //        }
         String type="";
-        if("01".equals(withdrawalSmsReqDto.getType())){
-            type="提现";
-        }else if("02".equals(withdrawalSmsReqDto.getType())){
-            type="划转";
+        if("AUTO".equals(smsReqDto.getType())){
+            //发送开启自动提现验证码
+            return sendSmsCodeAuto(woopayUser.getPhone());
+        }else {
+            return sendSmsCode(woopayUser.getPhone(), smsReqDto.getType(), smsReqDto.getAmount());
         }
-        return sendSmsCode(woopayUser.getPhone(),withdrawalSmsReqDto.getType(),withdrawalSmsReqDto.getAmount());
     }
 
 
@@ -129,10 +126,54 @@ public class SmsCodeManager {
     }
 
 
-//    public Rresult validSmsCode(String phoneNumber,String code){
-//        log.info("短信验证码验证入参---手机号:{},验证码{}",phoneNumber,code);
-//
-//    }
+    public NewApiRespDto sendSmsCodeAuto(String phoneNumber){
+        //存放验证码的key
+        String redisKey="phone:smsCode:auto:";
+        //存放手机号发送次数的key
+        String redisPhone="phone:life:auto:";
+        //key=smsCode:seconds:xxxxx(12345678901)  value:phoneNumber
+        //判断60s内是否重复发送验证码
+        String flag=stringRedisTemplate.opsForValue().get(redisPhone+phoneNumber);
+        if(!StringUtils.isEmpty(flag)){
+            log.info("60s内不允许重复发送短信");
+            return NewApiRespDto.fail("FAIL","验证码发送失败！稍后再试");
+
+        }
+        String code=createRandom(true,6);
+        log.info("发送手机短信验证码，手机号:{},验证码:{}",phoneNumber,code);
+
+        MessageSendNotifyRequestDto sendMessageNotifyReqDto = new MessageSendNotifyRequestDto();
+        sendMessageNotifyReqDto.setRouteMeth(ChannelTypeEnum.SMS.getCode());
+        sendMessageNotifyReqDto.setTransType(MessageTransType.AUTO_WITHDRAW_SMS.getCode());
+        sendMessageNotifyReqDto.setReceiveType(OrganTypeEnum.MERCHANT.getType());
+        EventReqParam eventParam = new EventReqParam();
+        eventParam.setReceiver(phoneNumber);
+        Map map = new HashMap();
+        map.put("smsCode",code);
+        eventParam.setTemplateParam(map);
+        sendMessageNotifyReqDto.setEventParam(eventParam);
+        log.info("调消息中心入参,{}",sendMessageNotifyReqDto);
+        try {
+            SingleResponse result = messageNotifyFeign.sendMessage(sendMessageNotifyReqDto, SecurityConstants.FROM_IN);
+//            MessageNotifyResponseDto dto= ConvertUtils.convertData(result.getData(),MessageNotifyResponseDto.class);
+
+            if (!result.isSuccess()){
+                log.info("短信发送事件至消息中心失败",JSONUtil.toJsonStr(result));
+                return NewApiRespDto.fail("FAIL","验证码发送失败！稍后再试");
+
+            }
+            log.info("调消息中心出参,{}",result);
+            //手机验证码存入redis 过期时间为2分钟 key smsCode:xxxxxx(12345678901) value:code
+            stringRedisTemplate.opsForValue().set(redisKey+phoneNumber,code,300, TimeUnit.SECONDS);
+//            redisPhone.append(phoneNumber);
+            stringRedisTemplate.opsForValue().set(redisPhone.toString(),phoneNumber,60,TimeUnit.SECONDS);
+            log.info("发送成功！短信验证码存入redis【key:{},value:{}】",redisKey,code);
+            return NewApiRespDto.success();
+        }catch (Exception e){
+            log.error(e.getMessage());
+            return NewApiRespDto.fail("FAIL","验证码发送失败！稍后再试");
+        }
+    }
 
     /**
      * 随机生成短信验证码

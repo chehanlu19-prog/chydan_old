@@ -24,6 +24,7 @@ import com.kuye.chydan.service.order.dto.req.account.AcctInfoMainDto;
 import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.data.entity.AcctInfoMain;
+import com.sunyard.woopay.service.core.dto.req.AutoWithdrawReq;
 import com.sunyard.woopay.service.core.dto.resp.AcctInfoRespDto;
 
 /**
@@ -57,4 +58,6 @@ public interface AcctInfoMainService {
     Rresult updateAcct(AcctInfoMainDto acctInfoMain);
 
     Rresult removeAcct(String acctNo);
+
+    NewApiRespDto autoWithdraw(AutoWithdrawReq req);
 }

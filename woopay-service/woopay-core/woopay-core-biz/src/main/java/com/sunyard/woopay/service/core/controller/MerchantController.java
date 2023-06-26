@@ -3,9 +3,12 @@ package com.sunyard.woopay.service.core.controller;
 import com.alibaba.fastjson.JSON;
 import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.service.core.dto.req.AcctRechargeReqContent;
+import com.sunyard.woopay.service.core.dto.req.AutoWithdrawReq;
 import com.sunyard.woopay.service.core.dto.req.WithdrawReqDto;
+import com.sunyard.woopay.service.core.dto.req.SmsReqDto;
 import com.sunyard.woopay.service.core.manager.AcctRechargeManager;
 import com.sunyard.woopay.service.core.manager.AcctWithdrawManager;
+import com.sunyard.woopay.service.core.manager.SmsCodeManager;
 import com.sunyard.woopay.service.core.service.AcctInfoMainService;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
@@ -33,6 +36,9 @@ public class MerchantController {
 
     @Autowired
     private AcctInfoMainService acctInfoMainService;
+
+    @Autowired
+    private SmsCodeManager smsSendManager;
 
     /**
      * 管理控制台提现_商户
@@ -70,5 +76,32 @@ public class MerchantController {
     @GetMapping("/getDetail")
     public NewApiRespDto queryPlatAcct() {
         return acctInfoMainService.getDetailAcct();
+    }
+
+    /**
+     * 管理控制台充值_商户
+     * @param reqDto
+     * @return
+     */
+    @ApiOperation(value = "管理控制台自动提现开关_商户", notes = "管理控制台自动提现开关_商户")
+    @PostMapping(value = "/autoWithdraw")
+//    @PreAuthorize("@pms.hasPermission('merchant_autoWithdraw')" )
+    public NewApiRespDto autoWithdraw(@RequestBody AutoWithdrawReq reqDto) {
+        log.info("商户-管理控制台自动提现开关:{}", JSON.toJSON(reqDto));
+        return (acctInfoMainService.autoWithdraw(reqDto));
+    }
+
+    /**
+     * 发送短信验证码
+     *
+     * @param smsReqDto
+     * @return
+     */
+//	@Inner(value = false)
+    @ApiOperation(value = "发送短信验证码", notes = "发送短信验证码")
+    @PostMapping("/smsCode/send")
+    public NewApiRespDto sendCodeSms(@RequestBody SmsReqDto smsReqDto) {
+        log.info("发送短信验证码接口入参:{}", smsReqDto);
+        return smsSendManager.phoneSmsCode(smsReqDto);
     }
 }
