@@ -414,7 +414,10 @@ public class CreateOrderManager {
 		OrderInfo orderInfo = new OrderInfo();
 		orderInfo.setSourceType(reqDto.getSourceType());
 		orderInfo.setSourceId(reqDto.getSourceId());
-		String outOrderId = sequence.nextNo();
+        String outOrderId = orderReqDto.getOutOrderId();
+        if (StringUtils.isEmpty(outOrderId)) {
+            outOrderId = sequence.nextNo();
+        }
 		orderInfo.setOutOrderId(outOrderId);
 		orderInfo.setOrderSource(orderReqDto.getOrderSource());
 		orderInfo.setProductCode(orderReqDto.getProductCode());
