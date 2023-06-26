@@ -483,7 +483,7 @@ public class OrderApiController {
 
 	@NewApiSign
 	@Inner(value = false)
-	@PostMapping(value = "order/merchant/close")
+	@PostMapping(value = "order/pay/close")
 	public NewApiRespDto merchantOrderClose(@RequestBody NewApiReqDto<ColseOrderReqDto> reqDto){
 		log.info("商家订单关闭请求参数：{}",JSON.toJSON(reqDto));
 		return closeOrderManager.merchantOrderClose(reqDto);

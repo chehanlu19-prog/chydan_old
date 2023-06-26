@@ -90,7 +90,7 @@ private static final long serialVersionUID = 1L;
      * 联系人手机号
      */
     @ApiModelProperty(value="联系人手机号")
-	@RangeLength(min = 11, max = 13)
+	@RangeLength(min = 11, max = 14)
 	//@Pattern(regexp = "^[1][3,4,5,6,7,8,9][0-9]{9}$", message = "手机号格式有误")
 	@MatchPatternList(regexp = {Regulars.regEx5, Regulars.regEx6}, matchAll = false)
     private String contactPersonPhone;
