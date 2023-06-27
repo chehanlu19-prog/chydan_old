@@ -407,6 +407,9 @@ public class CreateOrderManager {
 	 */
 	private CreateOrderReq unifiedOrderBuildParams(NewApiReqDto<CreateUnionPayOrderReqDto> reqDto) {
 		CreateUnionPayOrderReqDto orderReqDto = reqDto.getContent();
+		if(orderReqDto.getCustomerInfo() == null){
+			orderReqDto.setCustomerInfo(new CreateUnionCustomerReqDto());
+		}
 		orderReqDto.validateParam();
 		orderReqDto.getMerchantInfo().validateParam();
 		orderReqDto.getCustomerInfo().validateParam();

@@ -94,7 +94,6 @@ public class CreateUnionPayOrderReqDto implements ApiReqContentDto {
 	/**
 	 * 用户信息
 	 */
-	@NotNull
 	@Validated
 	@ApiModelProperty(value = "用户信息")
 	private CreateUnionCustomerReqDto customerInfo;
