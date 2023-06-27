@@ -102,9 +102,14 @@
         FROM
             order_log_fund f
         LEFT JOIN capital_log_gallery g ON f.ORDER_ID = g.trade_no
-        WHERE
-            f.action_type = '1'
-            AND f.ORDER_STATUS = '1'
+        <where>
+            <if test="actionType!=null and actionType!=''">
+                and f.action_type = '1'
+            </if>
+            <if test="orderStatus!=null and orderStatus!=''">
+                and f.ORDER_STATUS = '1'
+            </if>
+        </where>
     </select>
 
 	<select id="platFundOperateLog" parameterType="com.sunyard.woopay.data.po.PlatFundOperateLogReqDto" resultType="com.sunyard.woopay.data.po.PlatFundOperateLogPo">
