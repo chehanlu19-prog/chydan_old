@@ -30,6 +30,9 @@ public class CreateUnionCustomerReqDto implements ApiReqContentDto {
 	@MaxLength(64)
 	private String customerId;
 
+	@MaxLength(64)
+	private String outCustomerId;
+
 	/**
 	 * 用户额外信息
 	 */

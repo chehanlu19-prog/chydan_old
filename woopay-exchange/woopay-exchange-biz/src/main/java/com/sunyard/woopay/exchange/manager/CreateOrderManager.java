@@ -414,34 +414,33 @@ public class CreateOrderManager {
 		OrderInfo orderInfo = new OrderInfo();
 		orderInfo.setSourceType(reqDto.getSourceType());
 		orderInfo.setSourceId(reqDto.getSourceId());
-        String outOrderId = orderReqDto.getOutOrderId();
-        if (StringUtils.isEmpty(outOrderId)) {
-            outOrderId = sequence.nextNo();
-        }
-		orderInfo.setOutOrderId(outOrderId);
+        orderInfo.setOutOrderId(orderReqDto.getOutOrderId());
 		orderInfo.setOrderSource(orderReqDto.getOrderSource());
 		orderInfo.setProductCode(orderReqDto.getProductCode());
 		orderInfo.setSubject(orderReqDto.getSubject());
 		orderInfo.setOrderAmt(orderReqDto.getOrderAmt());
 
-		orderInfo.setOrderType(OrderType.getCodeByStr(orderReqDto.getDisableStg()));
-		orderInfo.setDisableStg(orderReqDto.getDisableStg());
-		orderInfo.setOverTime(orderReqDto.getOverTime());
-		if (orderReqDto.getExtendParams() != null) {
-			orderInfo.setExtendParams(JSONObject.parseObject(JSONObject.toJSONString(orderReqDto.getExtendParams())));
-		}
-		CustomerInfo customerInfo = new CustomerInfo();
-		CreateUnionMerchantRemarkDto customerRemark = orderReqDto.getCustomerInfo().getCustomerRemark();
-		if (StringUtils.isNotEmpty(orderReqDto.getCustomerInfo().getCustomerId())) {
-			if (customerRemark == null) {
-				customerRemark = new CreateUnionMerchantRemarkDto();
-			}
-			MbrInfo mbrInfo = customerRemark.getMbrInfo();
-			if (mbrInfo == null) {
-				mbrInfo = new MbrInfo();
-			}
-			mbrInfo.setMbrId(orderReqDto.getCustomerInfo().getCustomerId());
-			customerRemark.setMbrInfo(mbrInfo);
+        orderInfo.setOrderType(OrderType.getCodeByStr(orderReqDto.getDisableStg()));
+        orderInfo.setDisableStg(orderReqDto.getDisableStg());
+        orderInfo.setOverTime(orderReqDto.getOverTime());
+        if (orderReqDto.getExtendParams() != null) {
+            orderInfo.setExtendParams(JSONObject.parseObject(JSONObject.toJSONString(orderReqDto.getExtendParams())));
+        }
+        CustomerInfo customerInfo = new CustomerInfo();
+        CreateUnionMerchantRemarkDto customerRemark = orderReqDto.getCustomerInfo().getCustomerRemark();
+        if (customerRemark == null) {
+            customerRemark = new CreateUnionMerchantRemarkDto();
+        }
+        MbrInfo mbrInfo = customerRemark.getMbrInfo();
+        if(StringUtils.isNotEmpty(orderReqDto.getCustomerInfo().getCustomerId())){
+            if (mbrInfo == null) {
+                mbrInfo = new MbrInfo();
+            }
+            mbrInfo.setMbrId(orderReqDto.getCustomerInfo().getCustomerId());
+        }
+        customerRemark.setMbrInfo(mbrInfo);
+        if(StringUtils.isNotEmpty(orderReqDto.getCustomerInfo().getOutCustomerId())){
+			customerRemark.setOutCustomerId(orderReqDto.getCustomerInfo().getOutCustomerId());
 		}
 		if (customerRemark != null) {
 			customerInfo.setUserRemark(JSONObject.parseObject(JSONObject.toJSONString(customerRemark)));
