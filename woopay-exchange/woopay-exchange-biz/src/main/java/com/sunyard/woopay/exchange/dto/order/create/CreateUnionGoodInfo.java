@@ -65,6 +65,7 @@ public class CreateUnionGoodInfo {
 
 	private String goodsCategory;
 
+	@NotNull
 	private String goodsId;
 
 	private String goodsDesc;
