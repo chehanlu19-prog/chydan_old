@@ -259,4 +259,13 @@ public class OrderLogFundServiceImpl extends ServiceImpl<OrderLogFundMapper, Ord
             }
         }
     }
+
+    @Override
+    public List<OrderLogFund> listByTypeAndStatus(String actionType, String orderStatus, String remark) {
+        QueryWrapper queryWrapper = new QueryWrapper();
+        queryWrapper.eq(StringUtils.isNotEmpty(actionType),"action_type",actionType)
+                .eq(StringUtils.isNotEmpty(orderStatus),"order_status",orderStatus)
+                .eq(StringUtils.isNotEmpty(remark),"remark",remark);
+        return baseMapper.selectList(queryWrapper);
+    }
 }

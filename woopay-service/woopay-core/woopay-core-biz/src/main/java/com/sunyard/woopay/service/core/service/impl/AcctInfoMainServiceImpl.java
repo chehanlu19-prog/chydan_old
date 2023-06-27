@@ -32,18 +32,19 @@ import com.kuye.chydan.service.message.api.feign.ChydanMessageNotifyFeign;
 import com.kuye.chydan.service.message.dto.EventReqParam;
 import com.kuye.chydan.service.message.dto.MessageSendNotifyRequestDto;
 import com.kuye.chydan.service.order.dto.account.QueryAcctInfoReq;
-import com.kuye.chydan.service.order.dto.req.account.AcctInfoBookDto;
-import com.kuye.chydan.service.order.dto.req.account.AcctInfoMainBookDto;
-import com.kuye.chydan.service.order.dto.req.account.AcctInfoMainDto;
-import com.kuye.chydan.service.order.dto.req.account.BookQueryReqDto;
+import com.kuye.chydan.service.order.dto.req.account.*;
 import com.kuye.chydan.service.order.dto.resp.account.BookQueryRespDto;
 import com.kuye.chydan.service.order.feign.ChydanAcctFeign;
+import com.sunyard.woopay.common.core.annotation.MaxLength;
+import com.sunyard.woopay.common.core.annotation.NotNull;
+import com.sunyard.woopay.common.core.annotation.RangeValues;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.constant.enums.OrganTypeEnum;
 import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.core.dto.NewResponseDto;
 import com.sunyard.woopay.common.core.exception.AccountException;
+import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.core.util.StringUtils;
@@ -303,6 +304,10 @@ public class AcctInfoMainServiceImpl implements AcctInfoMainService {
 	@Override
 	public NewApiRespDto autoWithdraw(AutoWithdrawReq req) {
 		log.info("开启/关闭自动提现功能入参:{}",req);
+		Rresult rresult=validateReq(req);
+		if(rresult.isFail()){
+			return NewApiRespDto.fail("FAIL",rresult.getMsg());
+		}
 		WoopayUser woopayUser= SecurityUtils.getUser();
 		//校验验证码
 		//存放验证码的key
@@ -374,6 +379,16 @@ public class AcctInfoMainServiceImpl implements AcctInfoMainService {
 		//发送消息
 		messageNotifyFeign.sendMessage(messageNotifyRequestDto, SecurityConstants.FROM_IN);
 
+		return Rresult.ok();
+	}
+
+	private Rresult validateReq(AutoWithdrawReq req) {
+		if(StringUtils.isEmpty(req.getAutoBankCard())){
+			return Rresult.failed(SystemError.UNKNOWN_ERROR.getCode(),"请选择银行卡");
+		}
+		if(StringUtils.isEmpty(req.getSmsCode())){
+			return Rresult.failed(SystemError.UNKNOWN_ERROR.getCode(),"请填写验证码");
+		}
 		return Rresult.ok();
 	}
 }

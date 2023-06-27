@@ -66,4 +66,6 @@ public interface OrderLogFundService extends IService<OrderLogFund> {
     OrderLogFundPo queryByTradeNo(String tradeNo);
 
     void fundLogExport(PlatFundOperateLogReqDto req, HttpServletResponse httpServletResponse);
+
+    List<OrderLogFund> listByTypeAndStatus(String actionType, String orderStatus,String remark);
 }
