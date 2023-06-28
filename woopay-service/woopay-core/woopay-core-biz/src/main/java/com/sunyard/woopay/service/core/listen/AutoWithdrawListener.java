@@ -35,7 +35,7 @@ public class AutoWithdrawListener {
             exchange = @Exchange(name = "${mq.config.exchange.name}", type = "x-delayed-message",
                     arguments = @Argument(name = "x-delayed-type", value = "direct"))))
     @RabbitHandler
-    public void mktPoolNotify(Channel channel, Message message) throws IOException {
+    public void sendWithdrawCpcn(Channel channel, Message message) throws IOException {
         log.info("接收到自动提现预下单通知消息:{}", new String(message.getBody()));
         AutoWithMessageDto dto = JSONUtil.toBean(new String(message.getBody()), AutoWithMessageDto.class);
         log.info("监听队列中消息,【{}】", dto);
