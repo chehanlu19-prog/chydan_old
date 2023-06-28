@@ -44,11 +44,6 @@ public class AutoWithdrawQueneConfig {
 	@Value("${mq.config.auto_withdraw.queue.routeKey}")
 	private String routeKey;
 
-	/**
-	 * 绑定路由key
-	 */
-	@Value("${mq.config.auto_withdraw.queue.delayTime}")
-	private int delayTime;
 
 	@Bean
 	public Queue autoWithdrawQuene() {

@@ -69,22 +69,8 @@ public class AutoWithdrawSchedule {
     public void createAutoWithdraw() {
         log.info("Start auto withdraw!!");
         String param = XxlJobHelper.getJobParam(); // 获取参数
-        // 查询开启自动提现的商户
-        Page page=new Page<>();
-        page.setSize(1000L);
-        page.setCurrent(1);
-        QueryAcctInfoReq queryAcctInfoReq=new QueryAcctInfoReq();
-        queryAcctInfoReq.setAutoWithdraw("OPEN");
-        queryAcctInfoReq.setPage(page);
-        SingleResponse<List<AcctInfoMainDto>> result2 = chydanAcctFeign.listAccts(queryAcctInfoReq,SecurityConstants.FROM_IN);
-        if (CollectionUtils.isEmpty(result2.getData())) {
-            log.info("没有开启自动提现的商户，任务结束-------------");
-            XxlJobHelper.handleSuccess(); // v2.3.0 设置任务结果
-            return;
-        }
-        log.info("存在开启自动提现的商户,开始自动提现,数量:[{}]", result2.getData().size());
         // 发起预提现，进行资金的划拨冻结
-        autoWithdrawManager.initiateWithdraw(result2.getData());
+        autoWithdrawManager.initiateWithdraw();
         XxlJobHelper.handleSuccess(); // v2.3.0 设置任务结果
     }
 

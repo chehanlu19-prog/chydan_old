@@ -1,8 +1,10 @@
 package com.sunyard.woopay.service.core.manager;
 
 import cn.hutool.json.JSONUtil;
+import com.kuye.chydan.common.core.constant.Page;
 import com.kuye.chydan.common.core.dto.v2.SingleResponse;
 import com.kuye.chydan.service.core.dto.req.OrganInfoQueryDto;
+import com.kuye.chydan.service.order.dto.account.QueryAcctInfoReq;
 import com.kuye.chydan.service.order.dto.req.account.AcctInfoMainDto;
 import com.kuye.chydan.service.order.dto.req.account.BookQueryReqDto;
 import com.kuye.chydan.service.order.dto.req.account.TransElecDto;
@@ -23,10 +25,13 @@ import com.sunyard.woopay.service.core.dto.AutoWithMessageDto;
 import com.sunyard.woopay.service.core.service.BankAcctBindInfoService;
 import com.sunyard.woopay.service.core.service.OrderLogFundService;
 import com.sunyard.woopay.service.core.service.impl.AsynWithdrawService;
+import com.xxl.job.core.context.XxlJobHelper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cloud.context.config.annotation.RefreshScope;
 import org.springframework.stereotype.Service;
 import javax.annotation.Resource;
 import java.math.BigDecimal;
@@ -41,6 +46,7 @@ import java.util.Map;
  */
 @Slf4j
 @Service
+@RefreshScope
 public class AutoWithdrawManager {
 
     @Autowired
@@ -71,21 +77,42 @@ public class AutoWithdrawManager {
     @Autowired
     private AutoWithdrawQueneConfig autoWithdrawQueneConfig;
 
+    /**
+     * 自动提现延迟时间
+     */
+    @Value("${autoWithdraw.delayTime}")
+    private int delayTime;
 
-    public void initiateWithdraw(List<AcctInfoMainDto> result) {
+
+    public void initiateWithdraw() {
+        // 查询开启自动提现的商户
+        Page page=new Page<>();
+        page.setSize(1000L);
+        page.setCurrent(1);
+        QueryAcctInfoReq queryAcctInfoReq=new QueryAcctInfoReq();
+        queryAcctInfoReq.setAutoWithdraw("OPEN");
+        queryAcctInfoReq.setPage(page);
+        SingleResponse<List<AcctInfoMainDto>> result = chydanAcctFeign.listAccts(queryAcctInfoReq,SecurityConstants.FROM_IN);
+        if (CollectionUtils.isEmpty(result.getData())) {
+            log.info("没有开启自动提现的商户，任务结束-------------");
+            XxlJobHelper.handleSuccess(); // v2.3.0 设置任务结果
+            return;
+        }
+        log.info("存在开启自动提现的商户,开始自动提现,数量:[{}]", result.getData().size());
         int i = 0;
-        for (AcctInfoMainDto acctInfoMainDto : result) {
+        for (AcctInfoMainDto acctInfoMainDto : result.getData()) {
             i++;
             log.info("第[{}]个机构,机构号{}开始准备自动提现",i,acctInfoMainDto.getUserId());
             Map<String, Object> data=new HashMap<>();
             Rresult rresult=bizValidate(data,acctInfoMainDto);
             if(rresult.isFail()){
-                log.info("机构号{}自动提现校验异常！,异常信息{}",acctInfoMainDto.getUserId(),rresult.getMsg());
-            }
-            //发送提现订单
-            Rresult withdrawResult=makeWithdraw(acctInfoMainDto,data);
-            if(rresult.isFail()){
-                log.info("机构号{}发起自动预提现异常！,异常信息{}",acctInfoMainDto.getUserId(),rresult.getMsg());
+                log.error("机构号{}自动提现校验异常！,异常信息{}",acctInfoMainDto.getUserId(),rresult.getMsg());
+            }else {
+                //发送提现订单
+                Rresult withdrawResult=makeWithdraw(data);
+                if(withdrawResult.isFail()){
+                    log.error("机构号{}发起自动预提现异常！,异常信息{}",acctInfoMainDto.getUserId(),rresult.getMsg());
+                }
             }
         }
     }
@@ -126,7 +153,7 @@ public class AutoWithdrawManager {
             log.info("账簿bookNo[{}]可用余额[{}]不足",bookQueryRespDto.getBookNo(),bookQueryRespDto.getUsableAmt());
             return Rresult.failed("USABLE_AMT_NOT_ENOUGH", "可提现金额不足");
         }
-        if(organInfo.getData().getUserType().equals("M")){
+        if(organInfo.getData().getType().equals("M")){
             // 不可提现余额
             BigDecimal nonWithAmt= bookQueryRespDto.getNonWithdrawAmt();
             //TODO 新增不可提现余额的判断
@@ -134,8 +161,9 @@ public class AutoWithdrawManager {
 //                //账簿余额小于不可提现余额
 //                return Rresult.failed("USABLE_AMT_NOT_ENOUGH", "可提现金额不足");
 //            }
-            if(usableAmt.compareTo(nonWithAmt)<1){
+            if(usableAmt.compareTo(nonWithAmt)>0){
                 //账簿余额大于不可提现余额
+                log.info("账簿bookNo[{}]可提现金额大于不可提现余额，可以提现！",bookQueryRespDto.getBookNo());
                 bookQueryRespDto.setUsableAmt(usableAmt.subtract(nonWithAmt));
             }else {
                 log.info("账簿bookNo[{}]可提现金额小于不可提现余额，提现失败！",bookQueryRespDto.getBookNo());
@@ -177,7 +205,7 @@ public class AutoWithdrawManager {
 //        return Rresult.ok();
     }
 
-    public Rresult makeWithdraw( AcctInfoMainDto acctInfoMainDto, Map<String, Object> context) {
+    public Rresult makeWithdraw( Map<String, Object> context) {
         // 参数校验时查询的账簿信息
         BookQueryRespDto bookQueryRespDto = (BookQueryRespDto) context.get("bookInfo");
         CoreOrganInfo coreOrganInfo = (CoreOrganInfo) context.get("organInfo");
@@ -208,11 +236,16 @@ public class AutoWithdrawManager {
         AutoWithMessageDto messageByMq = new AutoWithMessageDto();
         messageByMq.setFundOrderId(orderId);
         String msg = JSONUtil.toJsonStr(messageByMq);
-        log.info("提现预下单订单号放入队列发送数据={},延迟时间{}分钟以后", msg, autoWithdrawQueneConfig.getDelayTime());
-        rabbitTemplate.convertAndSend(mqExchangeConfig.getExchangeName(), autoWithdrawQueneConfig.getRouteKey(), msg, message -> {
-            message.getMessageProperties().setDelay(autoWithdrawQueneConfig.getDelayTime()* 60 * 1000);
-            return message;
-        });
+        log.info("提现预下单订单号放入队列发送数据={},延迟时间{}分钟以后", msg, delayTime);
+        try {
+            rabbitTemplate.convertAndSend(mqExchangeConfig.getExchangeName(), autoWithdrawQueneConfig.getRouteKey(), msg, message -> {
+                message.getMessageProperties().setDelay(delayTime* 60 * 1000);
+                return message;
+            });
+        }catch (Exception e){
+            log.error("提现预下单订单号推送消息异常:{}。",e.getMessage());
+        }
+
     }
 
     private OrderLogFund pack(BookQueryRespDto bookQueryRespDto, CoreOrganInfo coreOrganInfo, BankAcctBindInfo bankAcctBindInfo) {
