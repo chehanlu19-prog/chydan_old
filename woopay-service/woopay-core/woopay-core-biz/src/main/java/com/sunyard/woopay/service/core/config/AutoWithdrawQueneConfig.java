@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.stereotype.Component;
 
 /**
  * @version 1.0
@@ -23,8 +24,7 @@ import org.springframework.context.annotation.Configuration;
 @Data
 public class AutoWithdrawQueneConfig {
 
-	@Autowired(required = false)
-	@Qualifier("autoWithdrawtExchange")
+	@Autowired
 	private CustomExchange customExchange;
 
 	/**
@@ -51,13 +51,13 @@ public class AutoWithdrawQueneConfig {
 	private int delayTime;
 
 	@Bean
-	public Queue autoWithdrawQueneConfig() {
+	public Queue autoWithdrawQuene() {
 		return new Queue(name, durable);
 	}
 
 	@Bean
-	Binding mktPoolNotifyByChannelExchangeAndRoute() {
-		return BindingBuilder.bind(autoWithdrawQueneConfig()).
+	Binding AutoWithdrawSendExchangeAndRoute() {
+		return BindingBuilder.bind(autoWithdrawQuene()).
 				to(customExchange).with(routeKey).noargs();
 	}
 }

@@ -65,10 +65,10 @@ public class AutoWithdrawManager {
     @Resource
     private RabbitTemplate rabbitTemplate;
 
-    @Resource
+    @Autowired
     private MqExchangeConfig mqExchangeConfig;
 
-    @Resource
+    @Autowired
     private AutoWithdrawQueneConfig autoWithdrawQueneConfig;
 
 
