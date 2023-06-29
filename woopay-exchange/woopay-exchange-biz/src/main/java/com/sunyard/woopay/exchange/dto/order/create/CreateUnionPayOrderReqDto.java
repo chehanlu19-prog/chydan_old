@@ -5,7 +5,6 @@ import com.sunyard.woopay.common.core.constant.regEx.Regulars;
 import com.sunyard.woopay.common.core.dto.ApiReqContentDto;
 import com.sunyard.woopay.common.core.exception.ParamValidateMissException;
 import com.sunyard.woopay.common.core.util.ParamValidateUtils;
-import com.sunyard.woopay.exchange.dto.GoodInfo;
 import com.sunyard.woopay.exchange.enums.ParamValidateError;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
@@ -95,7 +94,6 @@ public class CreateUnionPayOrderReqDto implements ApiReqContentDto {
 	/**
 	 * 用户信息
 	 */
-	@NotNull
 	@Validated
 	@ApiModelProperty(value = "用户信息")
 	private CreateUnionCustomerReqDto customerInfo;
@@ -115,7 +113,7 @@ public class CreateUnionPayOrderReqDto implements ApiReqContentDto {
 	@NotNull
 	@Validated
 	@ApiModelProperty(value = "商品信息")
-	private List<GoodInfo> goodInfoList;
+	private List<CreateUnionGoodInfo> goodsInfoList;
 
 	@ApiModelProperty(value = "业务扩展信息")
 	private ExtendParamInfo extendParams;
