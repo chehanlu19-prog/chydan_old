@@ -20,11 +20,13 @@ package com.sunyard.woopay.data.entity;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.extension.activerecord.Model;
+import com.sunyard.woopay.common.core.annotation.MatchPatternList;
 import com.sunyard.woopay.common.core.annotation.MaxLength;
 import com.sunyard.woopay.common.core.annotation.Pattern;
 import com.sunyard.woopay.common.core.annotation.RangeLength;
 import com.sunyard.woopay.common.core.constant.enums.OrganStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.OrganTypeEnum;
+import com.sunyard.woopay.common.core.constant.regEx.Regulars;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -88,8 +90,9 @@ private static final long serialVersionUID = 1L;
      * 联系人手机号
      */
     @ApiModelProperty(value="联系人手机号")
-	@RangeLength(min = 11, max = 11)
-	@Pattern(regexp = "^[1][3,4,5,6,7,8,9][0-9]{9}$", message = "手机号格式有误")
+	@RangeLength(min = 11, max = 14)
+	//@Pattern(regexp = "^[1][3,4,5,6,7,8,9][0-9]{9}$", message = "手机号格式有误")
+	@MatchPatternList(regexp = {Regulars.regEx5, Regulars.regEx6}, matchAll = false)
     private String contactPersonPhone;
     /**
      * 状态

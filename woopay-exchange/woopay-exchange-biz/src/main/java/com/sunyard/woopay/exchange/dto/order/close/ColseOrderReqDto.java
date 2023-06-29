@@ -32,7 +32,7 @@ public class ColseOrderReqDto implements ApiReqContentDto {
 	/**
 	 * 商户号
 	 */
-	@NotNull
+//	@NotNull
 	@ApiModelProperty(value="外部订单号")
 	private String merchantId;
 
