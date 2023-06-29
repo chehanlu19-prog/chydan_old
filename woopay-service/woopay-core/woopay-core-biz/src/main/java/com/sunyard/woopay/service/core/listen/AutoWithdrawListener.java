@@ -46,8 +46,12 @@ public class AutoWithdrawListener {
         try {
             //处理消息
             OrderLogFund orderLogFund=orderLogFundService.getById(dto.getFundOrderId());
-            autoWithdrawManager.withdrawRequestChannel(orderLogFund);
+            if("0".equals(orderLogFund.getOrderStatus())){
+                log.info("提现订单状态为已下单");
+                autoWithdrawManager.withdrawRequestChannel(orderLogFund);
+            }
             // 确认消息，从队列移除
+            log.info("提现订单状态已处理");
             channel.basicAck(message.getMessageProperties().getDeliveryTag(), true);
         } catch (Exception e) {
             //重新回到队列
