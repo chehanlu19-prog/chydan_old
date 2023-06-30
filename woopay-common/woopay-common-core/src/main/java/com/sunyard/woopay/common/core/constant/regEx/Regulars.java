@@ -32,7 +32,7 @@ public final class Regulars {
     /**
      * 座机电话号码（国内）
      */
-    public static String regEx6 = "\\d{3}-\\d{8}|\\d{4}-\\d{7}";
+    public final static String regEx6 = "\\d{3}-\\d{8}|\\d{4}-\\d{7}";
     /**
      * 金额的输入格式
      */

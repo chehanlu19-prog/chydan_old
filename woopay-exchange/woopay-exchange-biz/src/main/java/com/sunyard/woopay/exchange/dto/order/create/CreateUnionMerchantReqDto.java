@@ -32,7 +32,6 @@ public class CreateUnionMerchantReqDto implements ApiReqContentDto {
 	/**
 	 * app
 	 */
-	@NotNull
 	@MaxLength(32)
 	@MinLength(1)
 	@Pattern(regexp = Regulars.regEx15)

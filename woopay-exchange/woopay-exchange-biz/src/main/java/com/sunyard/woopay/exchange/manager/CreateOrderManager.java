@@ -194,16 +194,16 @@ public class CreateOrderManager {
 
 		reqDto.validateParam();
 
-		if (CollectionUtils.isEmpty(reqDto.getContent().getGoodInfoList())) {
+		if (CollectionUtils.isEmpty(reqDto.getContent().getGoodsInfoList())) {
 			log.info("商品信息不能为空！！");
 			return NewApiRespDto.fail(NewResponseDto.failureResp("GOODS_INFO_NOT_NULL", "商品不能为空"));
 		}
-		for (GoodInfo item : reqDto.getContent().getGoodInfoList()) {
-			if (StringUtils.isEmpty(item.getGoodImage())) {
+		for (CreateUnionGoodInfo item : reqDto.getContent().getGoodsInfoList()) {
+			if (StringUtils.isEmpty(item.getGoodsImage())) {
 				log.info("商品图片不能为空！");
 				return NewApiRespDto.fail(NewResponseDto.failureResp("GOODS_IMAGE_NOT_NULL", "商品图片不能为空"));
 			}
-			if (StringUtils.isEmpty(item.getGoodId())) {
+			if (StringUtils.isEmpty(item.getGoodsId())) {
 				log.info("商品id不能为空！");
 				return NewApiRespDto.fail(NewResponseDto.failureResp("GOODS_ID_NOT_NULL", "商品ID不能为空"));
 			}
@@ -407,6 +407,9 @@ public class CreateOrderManager {
 	 */
 	private CreateOrderReq unifiedOrderBuildParams(NewApiReqDto<CreateUnionPayOrderReqDto> reqDto) {
 		CreateUnionPayOrderReqDto orderReqDto = reqDto.getContent();
+		if(orderReqDto.getCustomerInfo() == null){
+			orderReqDto.setCustomerInfo(new CreateUnionCustomerReqDto());
+		}
 		orderReqDto.validateParam();
 		orderReqDto.getMerchantInfo().validateParam();
 		orderReqDto.getCustomerInfo().validateParam();
@@ -414,46 +417,54 @@ public class CreateOrderManager {
 		OrderInfo orderInfo = new OrderInfo();
 		orderInfo.setSourceType(reqDto.getSourceType());
 		orderInfo.setSourceId(reqDto.getSourceId());
-		orderInfo.setOutOrderId(orderReqDto.getOutOrderId());
+        orderInfo.setOutOrderId(orderReqDto.getOutOrderId());
 		orderInfo.setOrderSource(orderReqDto.getOrderSource());
 		orderInfo.setProductCode(orderReqDto.getProductCode());
 		orderInfo.setSubject(orderReqDto.getSubject());
 		orderInfo.setOrderAmt(orderReqDto.getOrderAmt());
 
-		orderInfo.setOrderType(OrderType.getCodeByStr(orderReqDto.getDisableStg()));
-		orderInfo.setDisableStg(orderReqDto.getDisableStg());
-		orderInfo.setOverTime(orderReqDto.getOverTime());
-		if (orderReqDto.getExtendParams() != null) {
-			orderInfo.setExtendParams(JSONObject.parseObject(JSONObject.toJSONString(orderReqDto.getExtendParams())));
-		}
-		CustomerInfo customerInfo = new CustomerInfo();
-		CreateUnionMerchantRemarkDto customerRemark = orderReqDto.getCustomerInfo().getCustomerRemark();
-		if (StringUtils.isNotEmpty(orderReqDto.getCustomerInfo().getCustomerId())) {
-			if (customerRemark == null) {
-				customerRemark = new CreateUnionMerchantRemarkDto();
-			}
-			MbrInfo mbrInfo = customerRemark.getMbrInfo();
-			if (mbrInfo == null) {
-				mbrInfo = new MbrInfo();
-			}
-			mbrInfo.setMbrId(orderReqDto.getCustomerInfo().getCustomerId());
-			customerRemark.setMbrInfo(mbrInfo);
+        orderInfo.setOrderType(OrderType.getCodeByStr(orderReqDto.getDisableStg()));
+        orderInfo.setDisableStg(orderReqDto.getDisableStg());
+        orderInfo.setOverTime(orderReqDto.getOverTime());
+        if (orderReqDto.getExtendParams() != null) {
+            orderInfo.setExtendParams(JSONObject.parseObject(JSONObject.toJSONString(orderReqDto.getExtendParams())));
+        }
+        CustomerInfo customerInfo = new CustomerInfo();
+        CreateUnionMerchantRemarkDto customerRemark = orderReqDto.getCustomerInfo().getCustomerRemark();
+        if (customerRemark == null) {
+            customerRemark = new CreateUnionMerchantRemarkDto();
+        }
+        MbrInfo mbrInfo = customerRemark.getMbrInfo();
+        if(StringUtils.isNotEmpty(orderReqDto.getCustomerInfo().getCustomerId())){
+            if (mbrInfo == null) {
+                mbrInfo = new MbrInfo();
+            }
+            mbrInfo.setMbrId(orderReqDto.getCustomerInfo().getCustomerId());
+        }
+        customerRemark.setMbrInfo(mbrInfo);
+        if(StringUtils.isNotEmpty(orderReqDto.getCustomerInfo().getOutCustomerId())){
+			customerRemark.setOutCustomerId(orderReqDto.getCustomerInfo().getOutCustomerId());
 		}
 		if (customerRemark != null) {
 			customerInfo.setUserRemark(JSONObject.parseObject(JSONObject.toJSONString(customerRemark)));
 		}
 
-		if (!CollectionUtils.isEmpty(orderReqDto.getGoodInfoList())) {
-			List<GoodInfoList> list = new ArrayList<>(orderReqDto.getGoodInfoList().size());
-			orderReqDto.getGoodInfoList().forEach(i -> {
+		if (!CollectionUtils.isEmpty(orderReqDto.getGoodsInfoList())) {
+			List<GoodInfoList> list = new ArrayList<>(orderReqDto.getGoodsInfoList().size());
+			orderReqDto.getGoodsInfoList().forEach(i -> {
 				GoodInfoList goodInfo = new GoodInfoList();
-				BeanUtils.copyProperties(i, goodInfo);
-				if (StringUtils.isNotEmpty(i.getGoodPrice())) {
-					goodInfo.setGoodPrice(new BigDecimal(i.getGoodPrice()));
+				goodInfo.setGoodName(i.getGoodsName());
+				if (StringUtils.isNotEmpty(i.getGoodsPrice())) {
+					goodInfo.setGoodPrice(new BigDecimal(i.getGoodsPrice()));
 				}
 				if (StringUtils.isNotEmpty(i.getQuantity())) {
 					goodInfo.setQuantity(Integer.valueOf(i.getQuantity()));
 				}
+				goodInfo.setGoodImage(i.getGoodsImage());
+				goodInfo.setBrandName(i.getBrandName());
+				goodInfo.setGoodsCategory(i.getGoodsCategory());
+				goodInfo.setGoodId(i.getGoodsId());
+				goodInfo.setGoodDesc(i.getGoodsDesc());
 				list.add(goodInfo);
 			});
 			orderInfo.setGoodInfo(list);
