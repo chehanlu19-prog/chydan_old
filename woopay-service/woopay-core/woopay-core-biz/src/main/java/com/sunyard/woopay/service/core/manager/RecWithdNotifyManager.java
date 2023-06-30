@@ -1,10 +1,18 @@
 package com.sunyard.woopay.service.core.manager;
 
 import cn.hutool.json.JSONUtil;
+import com.alibaba.fastjson.JSON;
+import com.kuye.chydan.api.common.constant.enums.ChannelTypeEnum;
+import com.kuye.chydan.api.common.constant.enums.MessageTransType;
+import com.kuye.chydan.api.common.constant.enums.ReceiverType;
 import com.kuye.chydan.common.core.dto.v2.SingleResponse;
 import com.kuye.chydan.service.channel.dto.notify.RechargeOrWithdrawNotifyDto;
 import com.kuye.chydan.service.core.dto.WithdrawrechargeNotifyDto;
+import com.kuye.chydan.service.message.api.feign.ChydanMessageNotifyFeign;
+import com.kuye.chydan.service.message.dto.EventReqParam;
+import com.kuye.chydan.service.message.dto.MessageSendNotifyRequestDto;
 import com.kuye.chydan.service.order.dto.builder.AmtTradeAcctReqDtoBuilder;
+import com.kuye.chydan.service.order.dto.common.EmailInfoDto;
 import com.kuye.chydan.service.order.dto.req.account.AmtTradeAcctReqDto;
 import com.kuye.chydan.service.order.dto.req.account.BookQueryReqDto;
 import com.kuye.chydan.service.order.dto.req.account.ElecBookPo;
@@ -33,12 +41,15 @@ import org.springframework.boot.autoconfigure.klock.annotation.Klock;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.annotation.Resource;
 import java.io.IOException;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;
 import java.time.temporal.ChronoField;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * @author ：hwx
@@ -61,6 +72,9 @@ public class RecWithdNotifyManager {
     @Autowired
     private FunderManager funderManager;
 
+	@Resource
+	private ChydanMessageNotifyFeign messageNotifyFeign;
+
 
     @RabbitListener(bindings = @QueueBinding(
             key = "${mq.config.recharge_withdraw_notify.queue.routeKey}",
@@ -75,7 +89,9 @@ public class RecWithdNotifyManager {
             OrderLogFundPo orderLogFundPo=orderLogFundService.queryByTradeNo(rechargeOrWithdrawNotifyDto.getSourceTxSN());
 			if(orderLogFundPo==null){
 				log.error("不存在的提现流水，tradeNo:{},SourceTxSN:{}",rechargeOrWithdrawNotifyDto.getSourceTxSN(),rechargeOrWithdrawNotifyDto.getSourceTxSN());
-				channel.basicReject(message.getMessageProperties().getDeliveryTag(), true);
+//				channel.basicReject(message.getMessageProperties().getDeliveryTag(), true);
+				sendMessage(rechargeOrWithdrawNotifyDto.getSourceTxCode(),
+						rechargeOrWithdrawNotifyDto.getSourceTxSN(),"不存在的提现流水");
 				return;
 			}
             if("4641".equals(rechargeOrWithdrawNotifyDto.getSourceTxCode())){
@@ -90,6 +106,8 @@ public class RecWithdNotifyManager {
         } catch (Exception e) {
             //重新回到队列
             //requeue =true 重回队列，false 丢弃
+			sendMessage(rechargeOrWithdrawNotifyDto.getSourceTxCode(),
+					rechargeOrWithdrawNotifyDto.getSourceTxSN(),e.getMessage());
             channel.basicReject(message.getMessageProperties().getDeliveryTag(), false);
         }
     }
@@ -343,4 +361,33 @@ public class RecWithdNotifyManager {
 		condition.setTradeNo(orderLogFundPo.getTradeNo());
         return condition;
     }
+
+	/**
+	 * 异常发送飞书
+	 * @param
+	 */
+	private void sendMessage(String orderType,String orderId,String errorMsg) {
+
+		//封装消息参数
+		MessageSendNotifyRequestDto messageSendNotifyRequestDto = new MessageSendNotifyRequestDto();
+		messageSendNotifyRequestDto.setRouteMeth(ChannelTypeEnum.FEI_SHU_ROBOT.getCode()); //路由方式-飞书机器人
+		messageSendNotifyRequestDto.setTransType(MessageTransType.RECHARGE_WITHDRAW_EXEC.getCode()); //充值提现处理异常预警
+		messageSendNotifyRequestDto.setReceiveType(ReceiverType.P.getCode()); //平台接收
+		EventReqParam eventReqParam = new EventReqParam();
+
+		Map<String, Object> map = new HashMap();
+		//日期
+		if("4641".equals(orderType)){
+			map.put("orderType", "充值");
+		}else if("4643".equals(orderType)){
+			map.put("orderType", "提现");
+		}
+		map.put("orderId", orderId);
+		map.put("errorMsg", errorMsg);
+		eventReqParam.setTemplateParam(map);
+		messageSendNotifyRequestDto.setEventParam(eventReqParam);
+		log.info("发送飞书入参:【{}】", JSON.toJSON(messageSendNotifyRequestDto));
+		messageNotifyFeign.sendMessage(messageSendNotifyRequestDto,SecurityConstants.FROM_IN);
+
+	}
 }
