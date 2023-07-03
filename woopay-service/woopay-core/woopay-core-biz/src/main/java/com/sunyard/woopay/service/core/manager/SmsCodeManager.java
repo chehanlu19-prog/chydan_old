@@ -52,12 +52,18 @@ public class SmsCodeManager {
 //            return Rresult.failed("USER_PHONE_ERROR","发送失败，请使用本人绑定的手机号");
 //        }
         String type="";
-        if("AUTO".equals(smsReqDto.getType())){
-            //发送开启自动提现验证码
-            return sendSmsCodeAuto(woopayUser.getPhone());
-        }else {
-            return sendSmsCode(woopayUser.getPhone(), smsReqDto.getType(), smsReqDto.getAmount());
+        switch (smsReqDto.getType()){
+            case "CLOSE":return sendSmsCodeAuto(woopayUser.getPhone(),"关闭");
+
+            case "OPEN":return sendSmsCodeAuto(woopayUser.getPhone(),"开启");
+            default:return sendSmsCode(woopayUser.getPhone(), smsReqDto.getType(), smsReqDto.getAmount());
         }
+//        if("OPEN".equals(smsReqDto.getType())){
+//            //发送开启自动提现验证码
+//            return sendSmsCodeAuto(woopayUser.getPhone());
+//        }else {
+//
+//        }
     }
 
 
@@ -126,7 +132,7 @@ public class SmsCodeManager {
     }
 
 
-    public NewApiRespDto sendSmsCodeAuto(String phoneNumber){
+    public NewApiRespDto sendSmsCodeAuto(String phoneNumber,String type){
         //存放验证码的key
         String redisKey="phone:smsCode:auto:";
         //存放手机号发送次数的key
@@ -150,6 +156,7 @@ public class SmsCodeManager {
         eventParam.setReceiver(phoneNumber);
         Map map = new HashMap();
         map.put("smsCode",code);
+        map.put("type",type);
         eventParam.setTemplateParam(map);
         sendMessageNotifyReqDto.setEventParam(eventParam);
         log.info("调消息中心入参,{}",sendMessageNotifyReqDto);

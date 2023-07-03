@@ -19,7 +19,7 @@ public class SmsReqDto {
     @ApiModelProperty("金额")
     private String amount;
 
-    @ApiModelProperty("类型：01-提现 02-划转 AUTO-自动提现")
+    @ApiModelProperty("类型：01-提现 02-划转 OPEN-自动提现开启 CLOSED-自动提现关闭")
     private String type;
 
 //    @ApiModelProperty("操作人id")
