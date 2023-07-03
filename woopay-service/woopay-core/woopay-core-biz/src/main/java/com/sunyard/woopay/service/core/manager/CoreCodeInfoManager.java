@@ -221,6 +221,7 @@ public class CoreCodeInfoManager {
 					(DateTimeFormatter.ofPattern(DateUtils.STYLE_YYYYMMDDHHMMSS_24)) + ".png";
 			String staticCodeTempFilePath = staticCodeTempDir + File.separator + staticFileName;
 			generateStaticCode(qrCode, temBgPicSavePath, coreStoreInfo.getStoreName(), staticCodeTempFilePath);
+			log.info("生成新的二维码图片路径:{}",staticCodeTempFilePath);
 			File tempFile = new File(staticCodeTempFilePath);
 			boolean upload = ossService.upload(ossProperties.getBucketName(), staticFileName, tempFile);
 			if (!upload) {
@@ -251,6 +252,7 @@ public class CoreCodeInfoManager {
 				return R.ok("重新生成二维码成功");
 			}
 		} catch (Exception e) {
+			log.error("重新生成二维码异常",e);
 			e.printStackTrace();
 		}
 
@@ -316,6 +318,7 @@ public class CoreCodeInfoManager {
 		//判断门店的静态码图片
 		if(storeInfo.getStaticCodeUrl()!=null){
 			HttpUtil.downloadFileFromUrl(storeInfo.getStaticCodeUrl(), new File(temBgPicSavePath));
+			log.info("下载门店背景图路径：{}",temBgPicSavePath);
 			return temBgPicSavePath;
 		}
 		//若门店未配置，则查询机构的静态码图片
@@ -325,6 +328,7 @@ public class CoreCodeInfoManager {
 			throw new BizException("STATIC_CODE_IS_NULL","商户背景图片路径未配置，地址为空");
 		}
 		HttpUtil.downloadFileFromUrl(coreOrganInfo.getStaticCodeUrl(), new File(temBgPicSavePath));
+		log.info("下载商户背景图路径：{}",temBgPicSavePath);
 		return temBgPicSavePath;
 
 	}
