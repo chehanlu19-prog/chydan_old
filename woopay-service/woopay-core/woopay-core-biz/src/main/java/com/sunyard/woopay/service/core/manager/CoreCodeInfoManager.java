@@ -234,7 +234,7 @@ public class CoreCodeInfoManager {
 
 			// 2. 查找原二维码文件的地址，删除在文件服务器上的文件
 			if (staticCodeFilePathQueryDto != null) {
-				boolean deleteFile = ossService.deleteFile(staticCodeFilePathQueryDto.getFileName(), staticCodeFilePathQueryDto.getBucketName());
+				boolean deleteFile = ossService.deleteFile(staticCodeFilePathQueryDto.getBucketName() , staticCodeFilePathQueryDto.getFileName());
 				log.info("删除原静态二维码图片 {}", deleteFile);
 			}
 
