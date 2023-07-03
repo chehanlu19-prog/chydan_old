@@ -341,6 +341,9 @@ public class RecWithdNotifyManager {
         condition.setTrxScenes(AcctTrxScenesEnum.WITHDRAW.getCode());
         condition.setOrderId(orderLogFund.getOrderId());
         condition.setAcctAmt(orderLogFund.getActionAmt());
+		if(StringUtils.isNotEmpty(orderLogFund.getRemark())){
+			condition.setRemark(orderLogFund.getRemark());
+		}
         return condition;
     }
 
@@ -359,6 +362,9 @@ public class RecWithdNotifyManager {
         condition.setTransType("1");//划转类型 冻结转可用
         condition.setTransAmt(orderLogFundPo.getActionAmt().toString());
 		condition.setTradeNo(orderLogFundPo.getTradeNo());
+		if(StringUtils.isNotEmpty(orderLogFundPo.getRemark())){
+			condition.setRemark(orderLogFundPo.getRemark());
+		}
         return condition;
     }
 

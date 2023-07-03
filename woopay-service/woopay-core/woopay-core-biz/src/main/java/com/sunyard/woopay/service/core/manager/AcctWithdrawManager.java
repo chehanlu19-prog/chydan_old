@@ -315,6 +315,9 @@ public class AcctWithdrawManager {
         condition.setTransType("0");//划转类型 可用转冻结
         condition.setTransAmt(orderLogFund.getActionAmt().toString());
         condition.setTradeNo(orderLogFund.getOrderId());
+        if(StringUtils.isNotEmpty(orderLogFund.getRemark())){
+            condition.setRemark(orderLogFund.getRemark());
+        }
         return condition;
     }
 

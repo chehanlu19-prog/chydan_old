@@ -213,6 +213,9 @@ public class AsynWithdrawService {
         condition.setTransType("1");//划转类型 冻结转可用
         condition.setTransAmt(orderLogFund.getActionAmt().toString());
         condition.setTradeNo(orderLogFund.getOrderId());
+        if(StringUtils.isNotEmpty(orderLogFund.getRemark())){
+            condition.setRemark(orderLogFund.getRemark());
+        }
         return condition;
     }
 }
