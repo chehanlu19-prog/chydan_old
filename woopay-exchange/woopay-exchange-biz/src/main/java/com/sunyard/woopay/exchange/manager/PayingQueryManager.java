@@ -44,6 +44,8 @@ public class PayingQueryManager {
 	@Autowired(required = false)
 	private ChydanOrderFeign orderFeign;
 
+	private final static  String PAY_SUCCESS = "PAY_SUCCESS";
+
 	/**
 	 * 用户订单列表查询
 	 *
@@ -221,7 +223,13 @@ public class PayingQueryManager {
 		DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 		reqDto.setCreatedTime(dateTimeFormatter.format(queryByAppRespDto.getCreatedTime()));
 		JSONObject extInfos = new JSONObject();
-		BigDecimal surplusAmt = new BigDecimal(queryByAppRespDto.getOrderAmt()).subtract(queryByAppRespDto.getRefundAmt());
+		BigDecimal surplusAmt = BigDecimal.ZERO;
+		// 只要当支付成功（待还款，已结清），退款中，已退款 才计算这个值，
+        if (PAY_SUCCESS.equals(reqDto.getOrderStatus())
+		|| OrderStatus.REFUND_ING.getCode().equals(reqDto.getOrderStatus())
+		|| OrderStatus.REFUND_SUCC.getCode().equals(reqDto.getOrderStatus())) {
+            surplusAmt = new BigDecimal(queryByAppRespDto.getOrderAmt()).subtract(queryByAppRespDto.getRefundAmt());
+        }
 		extInfos.put("surplusAmt", String.valueOf(surplusAmt));
 		reqDto.setExtInfos(extInfos);
 		return reqDto;
@@ -234,7 +242,7 @@ public class PayingQueryManager {
 	 */
 	public static String transStatus(String orderStatus) {
 		if ("WAIT_REPAY".equals(orderStatus) || "COMPLET".equals(orderStatus)) {
-			return "PAY_SUCCESS";
+			return PAY_SUCCESS;
 		}
 		return orderStatus;
 	}
