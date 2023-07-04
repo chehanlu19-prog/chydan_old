@@ -160,8 +160,7 @@ public class CalculateFeeManage {
 
 		if (calcCostRule == null || isEmpty(calcCostRule.getFormula())) {
 			log.info("计费规则不存在 所属源编号 {},计费类型 {}", reqDto.getBlingSrcId(), reqDto.getType());
-			//return R.failed(CalcFeeError.NO_CALC_RULE.getMsg());
-			return R.ok("0.00");
+			return R.failed(CalcFeeError.NO_CALC_RULE.getMsg());
 		}
 
 		// 根据公式计算费用
