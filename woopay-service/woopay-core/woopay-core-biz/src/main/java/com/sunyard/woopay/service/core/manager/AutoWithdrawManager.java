@@ -1,5 +1,6 @@
 package com.sunyard.woopay.service.core.manager;
 
+import cn.hutool.core.date.DateUtil;
 import cn.hutool.json.JSONUtil;
 import com.kuye.chydan.common.core.constant.Page;
 import com.kuye.chydan.common.core.dto.v2.SingleResponse;
@@ -264,7 +265,7 @@ public class AutoWithdrawManager {
                 .blngSrcId(coreOrganInfo.getOrganId())
                 .acctNo(bookQueryRespDto.getAcctNo())
                 .bookType(bookQueryRespDto.getBookType())
-                .remark("自动提现")
+                .remark("自动提现"+ DateUtil.today())
                 .bookNo(bookQueryRespDto.getBookNo())
                 .actionAmt(bookQueryRespDto.getUsableAmt())
                 .payerId(bookQueryRespDto.getBookNo())
