@@ -2,18 +2,18 @@ package com.sunyard.woopay.service.core.manager;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.kuye.chydan.common.core.constant.Rresult;
 import com.kuye.chydan.service.core.api.feign.ChydanNewCoreFeign;
 import com.kuye.chydan.service.core.dto.card.*;
+import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.CollectionUtils;
-import com.kuye.chydan.common.core.constant.Rresult;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
-import com.sunyard.woopay.data.po.CoreStoreCardPo;
 import com.sunyard.woopay.data.entity.CoreStoreInfo;
+import com.sunyard.woopay.data.po.CoreStoreCardPo;
 import com.sunyard.woopay.service.core.dto.req.QueryStoreCardDto;
 import com.sunyard.woopay.service.core.dto.req.StoreCardDelReqDto;
 import com.sunyard.woopay.service.core.dto.req.StoreCardDto;
-import com.sunyard.woopay.service.core.dto.resp.CoreStoreInfoRespDto;
 import com.sunyard.woopay.service.core.dto.resp.StoreCardQueryRespDto;
 import com.sunyard.woopay.service.core.service.CoreOrganInfoService;
 import com.sunyard.woopay.service.core.service.CoreStoreInfoService;
@@ -60,7 +60,8 @@ public class CoreStoreManager {
 		//检查门店是否存在
 		CoreStoreInfo coreStoreInfo = coreStoreInfoService.getOne(Wrappers.lambdaQuery(CoreStoreInfo.class)
 				.eq(CoreStoreInfo::getOrganId,storeCardDto.getMerchantId())
-				.eq(CoreStoreInfo::getStoreId,storeCardDto.getStoreId()));
+				.eq(CoreStoreInfo::getStoreId,storeCardDto.getStoreId())
+				.eq(CoreStoreInfo::getDeletedFlag, DeletedFlagEnum.DEFAULT.getCode()));
 		if(coreStoreInfo == null){
 			return Rresult.failed("STORE_NOT_FIND","门店信息不存在!");
 		}
