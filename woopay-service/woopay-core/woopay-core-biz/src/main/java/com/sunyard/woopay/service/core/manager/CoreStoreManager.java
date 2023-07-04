@@ -181,7 +181,7 @@ public class CoreStoreManager {
 		}
 		boolean flag = coreStoreInfoService.update(Wrappers.lambdaUpdate(CoreStoreInfo.class)
 				.set(CoreStoreInfo::getContentLibraryId,null)
-				.in(CoreStoreInfo::getId,dto.getIds()));
+				.in(CoreStoreInfo::getStoreId,dto.getIds()));
 		if (!flag){
 			return Rresult.failed("DELETE_STORE_CARD_FAIL","删除门店与内容库关联信息失败!");
 		}
