@@ -265,7 +265,7 @@ public class AutoWithdrawManager {
                 .blngSrcId(coreOrganInfo.getOrganId())
                 .acctNo(bookQueryRespDto.getAcctNo())
                 .bookType(bookQueryRespDto.getBookType())
-                .remark("自动提现"+ DateUtil.today())
+                .remark(DateUtil.today()+"提现")
                 .bookNo(bookQueryRespDto.getBookNo())
                 .actionAmt(bookQueryRespDto.getUsableAmt())
                 .payerId(bookQueryRespDto.getBookNo())
