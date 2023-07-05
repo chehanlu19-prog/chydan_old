@@ -173,6 +173,8 @@ public class RecWithdNotifyManager {
 		}
 		// 明确失败
 		if (StringUtils.equals("40", dto.getStatus())) {
+			//TODO 发送失败预警
+			sendMessage(dto.getSourceTxCode(),dto.getSourceTxSN(),dto.getResponseMessage());
 			orderLogFundPo.setOrderStatus("6");
 			orderLogFundPo.setOrderStatusDesc("交易失败");
 			orderLogFundPo.setTrxStatus("4");
