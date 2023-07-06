@@ -1,5 +1,6 @@
 package com.sunyard.woopay.service.core.manager;
 
+import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.kuye.chydan.service.core.dto.card.*;
@@ -48,14 +49,16 @@ public class CoreOrganManager {
 		OrganCardQueryRespDto respDto = new OrganCardQueryRespDto();
 		//根据门店编号查询卡片信息
 		List<OrganCardBatchDto> storeList = reqDto.getOrganList().stream().filter(cardDto -> StringUtils.isNotEmpty(cardDto.getStoreId())).collect(Collectors.toList());
-		if(storeList !=null){
+		if(CollectionUtil.isNotEmpty(storeList)){
 			List<StoreCardDto> storeCardList = new ArrayList<>();
 			for(OrganCardBatchDto cardDto : storeList){
 				//查询门店卡片信息
 				CoreStoreInfo coreStoreInfo =coreStoreInfoService.getCoreStore(cardDto.getStoreId(),cardDto.getOrganId(),null);
-				StoreCardDto storeCardDto = new StoreCardDto();
-				BeanUtils.copyProperties(coreStoreInfo,storeCardDto);
-				storeCardList.add(storeCardDto);
+				if(coreStoreInfo != null){
+					StoreCardDto storeCardDto = new StoreCardDto();
+					BeanUtils.copyProperties(coreStoreInfo,storeCardDto);
+					storeCardList.add(storeCardDto);
+				}
 			}
 			respDto.setStoreCardList(storeCardList);
 		}
@@ -66,11 +69,13 @@ public class CoreOrganManager {
 						.eq(CoreOrganInfo::getDeletedFlag, DeletedFlagEnum.DEFAULT.getCode())
 		);
 		List<OrganCardDto> organLists = new ArrayList<>();
-		for (CoreOrganInfo coreOrganInfo : organCardList) {
-			OrganCardDto organCardDto = new OrganCardDto();
-			BeanUtils.copyProperties(coreOrganInfo,organCardDto);
-			organCardDto.setOrganName(coreOrganInfo.getName());
-			organLists.add(organCardDto);
+		if(CollectionUtil.isNotEmpty(organCardList)){
+			for (CoreOrganInfo coreOrganInfo : organCardList) {
+				OrganCardDto organCardDto = new OrganCardDto();
+				BeanUtils.copyProperties(coreOrganInfo,organCardDto);
+				organCardDto.setOrganName(coreOrganInfo.getName());
+				organLists.add(organCardDto);
+			}
 		}
 		respDto.setOrganCardList(organLists);
 		return Rresult.ok(respDto);

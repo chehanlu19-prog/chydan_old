@@ -17,6 +17,7 @@
 
 package com.sunyard.woopay.service.core.controller;
 
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.kuye.chydan.service.core.dto.card.OrganCardBatchQueryReqDto;
 import com.kuye.chydan.service.core.dto.card.OrganCardQueryReqDto;
@@ -128,7 +129,8 @@ public class CoreOrganInfoController {
 	@PutMapping
 	@PreAuthorize("@pms.hasPermission('core_coreorganinfo_edit')")
 	public R updateById(@RequestBody CoreOrganInfo coreOrganInfo) {
-		Boolean info = coreOrganInfoService.updateById(coreOrganInfo);
+		Boolean info = coreOrganInfoService.update(Wrappers.lambdaUpdate(CoreOrganInfo.class)
+				.eq(CoreOrganInfo::getOrganId,coreOrganInfo.getOrganId()));
 		if (info) {
 			return R.ok(null, "添加成功");
 		} else {
