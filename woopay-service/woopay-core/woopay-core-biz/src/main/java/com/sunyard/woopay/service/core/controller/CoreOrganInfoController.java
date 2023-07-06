@@ -130,17 +130,17 @@ public class CoreOrganInfoController {
 	@PreAuthorize("@pms.hasPermission('core_coreorganinfo_edit')")
 	public R updateById(@RequestBody CoreOrganInfo coreOrganInfo) {
 		log.info("修改机构信息表入参:{}",coreOrganInfo);
-		CoreOrganInfo updOrganInfo = new CoreOrganInfo();
-		updOrganInfo.setName(coreOrganInfo.getName());
-		updOrganInfo.setType(coreOrganInfo.getType());
-		updOrganInfo.setUniqueId(coreOrganInfo.getUniqueId());
-		updOrganInfo.setContactPerson(coreOrganInfo.getContactPerson());
-		updOrganInfo.setContactPersonPhone(coreOrganInfo.getContactPersonPhone());
-		updOrganInfo.setContentLibraryId(coreOrganInfo.getContentLibraryId());
-		updOrganInfo.setCardId(coreOrganInfo.getCardId());
-		updOrganInfo.setStaticCodeUrl(coreOrganInfo.getStaticCodeUrl());
-		Boolean info = coreOrganInfoService.update(updOrganInfo,Wrappers.lambdaUpdate(CoreOrganInfo.class)
-				.eq(CoreOrganInfo::getOrganId,coreOrganInfo.getOrganId()));
+		Boolean info = coreOrganInfoService.update(Wrappers.lambdaUpdate(CoreOrganInfo.class)
+				.eq(CoreOrganInfo::getOrganId,coreOrganInfo.getOrganId())
+				.set(CoreOrganInfo::getType,coreOrganInfo.getType())
+				.set(CoreOrganInfo::getName,coreOrganInfo.getName())
+				.set(CoreOrganInfo::getUniqueId,coreOrganInfo.getUniqueId())
+				.set(CoreOrganInfo::getContactPerson,coreOrganInfo.getContactPerson())
+				.set(CoreOrganInfo::getContactPersonPhone,coreOrganInfo.getContactPersonPhone())
+				.set(CoreOrganInfo::getContentLibraryId,coreOrganInfo.getContentLibraryId())
+				.set(CoreOrganInfo::getCardId,coreOrganInfo.getCardId())
+				.set(CoreOrganInfo::getStaticCodeUrl,coreOrganInfo.getStaticCodeUrl())
+		);
 		if (info) {
 			return R.ok("修改成功");
 		} else {
