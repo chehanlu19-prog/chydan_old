@@ -129,12 +129,22 @@ public class CoreOrganInfoController {
 	@PutMapping
 	@PreAuthorize("@pms.hasPermission('core_coreorganinfo_edit')")
 	public R updateById(@RequestBody CoreOrganInfo coreOrganInfo) {
-		Boolean info = coreOrganInfoService.update(Wrappers.lambdaUpdate(CoreOrganInfo.class)
+		log.info("修改机构信息表入参:{}",coreOrganInfo);
+		CoreOrganInfo updOrganInfo = new CoreOrganInfo();
+		updOrganInfo.setName(coreOrganInfo.getName());
+		updOrganInfo.setType(coreOrganInfo.getType());
+		updOrganInfo.setUniqueId(coreOrganInfo.getUniqueId());
+		updOrganInfo.setContactPerson(coreOrganInfo.getContactPerson());
+		updOrganInfo.setContactPersonPhone(coreOrganInfo.getContactPersonPhone());
+		updOrganInfo.setContentLibraryId(coreOrganInfo.getContentLibraryId());
+		updOrganInfo.setCardId(coreOrganInfo.getCardId());
+		updOrganInfo.setStaticCodeUrl(coreOrganInfo.getStaticCodeUrl());
+		Boolean info = coreOrganInfoService.update(updOrganInfo,Wrappers.lambdaUpdate(CoreOrganInfo.class)
 				.eq(CoreOrganInfo::getOrganId,coreOrganInfo.getOrganId()));
 		if (info) {
-			return R.ok(null, "添加成功");
+			return R.ok("修改成功");
 		} else {
-			return R.failed("添加失败");
+			return R.failed("修改失败");
 		}
 	}
 
