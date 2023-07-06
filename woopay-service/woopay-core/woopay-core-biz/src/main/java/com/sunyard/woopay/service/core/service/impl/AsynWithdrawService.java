@@ -1,6 +1,9 @@
 package com.sunyard.woopay.service.core.service.impl;
 
 import com.alibaba.fastjson.JSON;
+import com.kuye.chydan.api.common.constant.enums.ChannelTypeEnum;
+import com.kuye.chydan.api.common.constant.enums.MessageTransType;
+import com.kuye.chydan.api.common.constant.enums.ReceiverType;
 import com.kuye.chydan.common.core.dto.v2.SingleResponse;
 import com.kuye.chydan.common.core.util.StringUtils;
 import com.kuye.chydan.service.channel.dto.builder.WithdrawDtoBuilder;
@@ -8,6 +11,9 @@ import com.kuye.chydan.service.channel.dto.request.WithDrawalDto;
 import com.kuye.chydan.service.channel.dto.response.WithDrawalResDto;
 import com.kuye.chydan.service.channel.feign.ChydanCpcnServiceFeign;
 import com.kuye.chydan.service.core.dto.req.CapitalLogCreateReqDto;
+import com.kuye.chydan.service.message.api.feign.ChydanMessageNotifyFeign;
+import com.kuye.chydan.service.message.dto.EventReqParam;
+import com.kuye.chydan.service.message.dto.MessageSendNotifyRequestDto;
 import com.kuye.chydan.service.order.dto.req.account.TransElecDto;
 import com.kuye.chydan.service.order.dto.resp.GalleryCreateRespDto;
 import com.kuye.chydan.service.order.dto.resp.account.BookQueryRespDto;
@@ -29,6 +35,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+
+import javax.annotation.Resource;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * @author Nemo
@@ -54,6 +64,9 @@ public class AsynWithdrawService {
 
     @Autowired
     private CpcnConfig cpcnConfig;
+
+    @Resource
+    private ChydanMessageNotifyFeign messageNotifyFeign;
 
     /**
      * 异步执行提现操作
@@ -148,6 +161,7 @@ public class AsynWithdrawService {
         orderLogFund.setRespMsg(result.getResponseMessage());
         //入参转换
 //		OrderLogFundDto orderLogFundReqDto = BeanUtils.copyProperties(orderLogFund, OrderLogFundDto.class);
+        sendMessage(orderLogFund.getOrderId(),result.getResponseMessage());
 		R<Boolean> r2 = orderLogFundService.updateFundLog(orderLogFund);
         if (r2.isFail()||!r2.getData()) {
             throw new UnknownException(OrderPayDealError.ORDER_UPDATE_FAIL.getCode(),OrderPayDealError.ORDER_UPDATE_FAIL.getMsg());
@@ -192,6 +206,7 @@ public class AsynWithdrawService {
 //        if (r.isFail() || !r.getData()) {
 //            throw new UnknownException(OrderPayDealError.ORDER_UPDATE_FAIL.getCode(), r.getMsg());
 //        }
+        sendMessage(orderLogFund.getOrderId(),msg);
         R<Boolean> r2 = orderLogFundService.updateFundLog(orderLogFund);
         if (r2.isFail()||!r2.getData()) {
             throw new UnknownException(OrderPayDealError.ORDER_UPDATE_FAIL.getCode(),OrderPayDealError.ORDER_UPDATE_FAIL.getMsg());
@@ -213,6 +228,29 @@ public class AsynWithdrawService {
         condition.setTransType("1");//划转类型 冻结转可用
         condition.setTransAmt(orderLogFund.getActionAmt().toString());
         condition.setTradeNo(orderLogFund.getOrderId());
+        if(StringUtils.isNotEmpty(orderLogFund.getRemark())){
+            condition.setRemark(orderLogFund.getRemark());
+        }
         return condition;
+    }
+
+    private void sendMessage(String orderId,String errorMsg) {
+
+        //封装消息参数
+        MessageSendNotifyRequestDto messageSendNotifyRequestDto = new MessageSendNotifyRequestDto();
+        messageSendNotifyRequestDto.setRouteMeth(ChannelTypeEnum.FEI_SHU_ROBOT.getCode()); //路由方式-飞书机器人
+        messageSendNotifyRequestDto.setTransType(MessageTransType.RECHARGE_WITHDRAW_EXEC.getCode()); //充值提现处理异常预警
+        messageSendNotifyRequestDto.setReceiveType(ReceiverType.P.getCode()); //平台接收
+        EventReqParam eventReqParam = new EventReqParam();
+
+        Map<String, Object> map = new HashMap();
+        map.put("orderType", "提现");
+        map.put("orderId", orderId);
+        map.put("errorMsg", errorMsg);
+        eventReqParam.setTemplateParam(map);
+        messageSendNotifyRequestDto.setEventParam(eventReqParam);
+        log.info("发送飞书入参:【{}】", JSON.toJSON(messageSendNotifyRequestDto));
+        messageNotifyFeign.sendMessage(messageSendNotifyRequestDto,SecurityConstants.FROM_IN);
+
     }
 }
