@@ -2,7 +2,11 @@ package com.sunyard.woopay.exchange;
 
 import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
+import com.sunyard.woopay.common.core.util.StringUtils;
+import com.sunyard.woopay.exchange.dto.order.create.CreatePayOrderReqDto;
+import org.apache.commons.codec.binary.Base64;
 
+import java.lang.reflect.Type;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 
@@ -77,18 +81,14 @@ public class Test {
 	}
 
 	public static void main(String[] args) {
-		String jsonstr = "{\n" +
-				"    \"bizContent\":\"{\\\"goodInfoList\\\":[{\\\"goodImage\\\":\\\"5Zu+54mHMS5qcGc=\\\",\\\"mrchntName\\\":\\\"耐克\\\",\\\"goodPrice\\\":\\\"499\\\",\\\"goodName\\\":\\\"男运动鞋\\\",\\\"goodDesc\\\":\\\"绝对防水登山鞋38码\\\"},{\\\"goodImage\\\":\\\"5Zu+54mHMS5qcGc=\\\",\\\"mrchntName\\\":\\\"耐克2\\\",\\\"goodPrice\\\":\\\"699\\\",\\\"goodName\\\":\\\"男运动鞋2\\\",\\\"goodDesc\\\":\\\"绝对防水登山鞋38码2\\\"}],\\\"quitUrl\\\":\\\"http://www.baidu.com\\\",\\\"overTime\\\":\\\"60\\\",\\\"bizScenes\\\":\\\"00\\\",\\\"bizChannel\\\":\\\"00\\\",\\\"outOrderId\\\":\\\"011109a4a14c46ccb2c095de593e8b1e\\\",\\\"customerId\\\":\\\"10002\\\",\\\"orderInfo\\\":{\\\"subject\\\":\\\"测试\\\",\\\"inAcctNo\\\":\\\"20001\\\",\\\"merchantId\\\":\\\"122809647487778816\\\",\\\"sumAmt\\\":\\\"100\\\",\\\"disableStg\\\":\\\"0\\\"},\\\"notifyUrl\\\":\\\"http://10.204.63.156:6062/payResult/notify\\\",\\\"returnUrl\\\":\\\"http://www.baidu.com\\\",\\\"scenesInfo\\\":{\\\"storeId\\\":\\\"10001\\\",\\\"storeName\\\":\\\"上海路1号店\\\"},\\\"merchantRemark\\\":{\\\"mbrInfo\\\":{\\\"mbrPhn\\\":\\\"18900000001\\\",\\\"mbrRegTime\\\":\\\"20211203 143012\\\",\\\"mbrLastActTime\\\":\\\"20211204 152811\\\",\\\"mbrId\\\":\\\"20210000001\\\"},\\\"custHstCspInfo\\\":{\\\"lastCspMode\\\":\\\"4\\\",\\\"annCspCnt\\\":\\\"8\\\",\\\"lastCspTime\\\":\\\"20211204 132811\\\"}}}\",\n" +
-				"    \"reqTime\":\"085516\",\n" +
-				"    \"version\":\"1.0\",\n" +
-				"    \"reqDate\":\"20211209\",\n" +
-				"    \"sourceType\":\"M\",\n" +
-				"    \"signType\":\"NA\",\n" +
-				"    \"transCode\":\"2001\"\n" +
-				"}";
-		ApiReqDto apiReqDto = JSONUtil.toBean(jsonstr, ApiReqDto.class);
 
-		//PrecreatePayOrderReqDto precreatePayOrderReqDto = JSONUtil.toBean(apiReqDto.getBizContent(), PrecreatePayOrderReqDto.class);
-		//System.out.println(precreatePayOrderReqDto);
+		String bizContent = new String(Base64.decodeBase64("eyJvdXRPcmRlcklkIjoiRTAxMDAwMDQwMjA1MjMwNjIwNTAwMDQiLCJiaXpDaGFubmVsIjoiMDEiLCJiaXpTY2VuZXMiOiIwMCIsImRldmNJbmZvIjp7IkltZWkiOiIiLCJJcCI6IjE5Mi4xNjguMC4xIiwiR3BzTG9uZ2l0dWRlIjoiIiwiR3BzTGF0aXR1ZGUiOiIiLCJEZXZpY2VUeXBlIjoiIiwiRGV2aWNlTmFtZSI6IiIsIk5ldHdvcmtUeXBlIjoiIiwiV2lmaU1hYyI6IiIsIldpZmlTc2lkIjoiIiwiV2lmaU5hbWUiOiIifSwicmV0dXJuVXJsIjoiL3N1YlBhZ2VzL3RyYWRlL3BheW1lbnQtaW50ZXJtZWRpYXRlLXBhZ2UvaW5kZXg/T3JkZXJJZD0xNzE0MTEyIiwicXVpdFVybCI6InN1YlBhZ2VzL29yZGVycy9vcmRlci1kZXRhaWxzL29yZGVyLWRldGFpbHM/T3JkZXJJZD0xNzE0MTEyIiwibm90aWZ5VXJsIjoiaHR0cHM6Ly93eGEtdHAuZXpycHJvLmNvbS9jYi9DRWdncy9QYXltZW50Tm90aWZ5LzEwMDAiLCJvdmVyVGltZSI6IjE1IiwiY3VzdG9tZXJJZCI6IiIsIm9yZGVySW5mbyI6eyJzdWJqZWN0Ijoid293IGNvbG91ciA4MzAyMDkyMjUwMDAxIiwic3VtQW10IjoiMC4xIiwibWVyY2hhbnRJZCI6IjUyMzU3ODg4ODg4ODg4ODg4OCIsImluQWNjdE5vIjoiIiwibWVyY2hhbnROYW1lIjoiIiwiZGlzYWJsZVN0ZyI6IjAifSwiZ29vZEluZm9MaXN0IjpbeyJtcmNobnROYW1lIjoiIiwiZ29vZE5hbWUiOiJ3b3cgY29sb3VyIDgzMDIwOTIyNTAwMDEiLCJnb29kSW1hZ2UiOiJodHRwczovL2ltZ2MxLXRwLmV6cnByby5jb20vaW1nLzEwMDAvMjMwMzIxMmQ4ZDY4OTJlNmQ2Y2M1OGMxNzViOTBjLnBuZyIsImdvb2REZXNjIjoid293IGNvbG91ciA4MzAyMDkyMjUwMDAxIiwiZ29vZFByaWNlIjoiMC4xMCJ9XSwibWVyY2hhbnRSZW1hcmsiOnsiY3VzdEhzdENzcEluZm8iOiIiLCJpc0V4aXN0SGlzVHJhbnMiOiIwIiwibGFzdENzcFRpbWUiOiIiLCJsYXN0Q3NwTW9kZSI6IiIsIm1ickluZm8iOnsiTWJySWQiOiIxNDI5NTczMSIsIk1iclBobiI6IiIsIk1iclJlZ1RpbWUiOiIiLCJNYnJMYXN0QWN0VGltZSI6IiJ9fSwic2NlbmVzSW5mbyI6eyJzdG9yZUlkIjoiMjE4NDMzMzIiLCJzdG9yZU5hbWUiOiIyMTg0MzMzMiJ9fQ=="));
+		Type type = CreatePayOrderReqDto.class;
+		// 转换实体
+		CreatePayOrderReqDto reqDto = JSONUtil.toBean(bizContent, type, true);
+		System.out.println("reqDto:"+reqDto);
 	}
+
+
+
 }

@@ -126,7 +126,7 @@ public class CoreCodeInfoManager {
 					boolean deleteFlag = FileUtils.deleteFile(temBgPicSavePath);
 					log.debug("删除临时商户静态码背景图片 {}", deleteFlag);
 				} catch (Exception e) {
-					e.printStackTrace();
+					log.error("生成静态码异常!",e);
 					log.info("商户：{}下的门店：{}生成静态码异常", woopayUser.getOrganId(), storeInfo.getStoreId());
 				}
 			}
