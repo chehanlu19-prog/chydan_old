@@ -3,6 +3,7 @@ package com.sunyard.woopay.service.core;
 import com.sunyard.woopay.common.core.util.SpringContextHolder;
 import com.sunyard.woopay.common.feign.annotation.EnableWoopayFeignClients;
 import com.sunyard.woopay.common.job.annotation.EnableWoopayXxlJob;
+import com.sunyard.woopay.common.mq.servcie.impl.RabbitServiceImpl;
 import com.sunyard.woopay.common.security.annotation.EnableWoopayResourceServer;
 import com.sunyard.woopay.common.swagger.annotation.EnableWoopaySwagger2;
 import org.mybatis.spring.annotation.MapperScan;
@@ -21,7 +22,7 @@ import org.springframework.context.annotation.Import;
 @SpringCloudApplication
 @EnableWoopayFeignClients(basePackages ={"com.sunyard.woopay","com.kuye.chydan"} )
 @EnableWoopayResourceServer
-@Import(SpringContextHolder.class)
+@Import({SpringContextHolder.class,RabbitServiceImpl.class})
 @MapperScan(basePackages={"com.sunyard.woopay.data.mapper"})
 public class WoopayCoreApplication {
     public static void main(String[] args) {

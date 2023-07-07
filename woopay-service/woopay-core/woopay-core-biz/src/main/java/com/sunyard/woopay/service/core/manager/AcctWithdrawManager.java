@@ -3,12 +3,15 @@ package com.sunyard.woopay.service.core.manager;
 import com.kuye.chydan.common.core.dto.v2.SingleResponse;
 import com.kuye.chydan.common.core.dto.v2.WoopayUser;
 import com.kuye.chydan.service.core.dto.req.OrganInfoQueryDto;
+import com.kuye.chydan.service.order.dto.QueryPendFundDto;
 import com.kuye.chydan.service.order.dto.req.account.BookQueryReqDto;
 import com.kuye.chydan.service.order.dto.req.account.TransElecDto;
 import com.kuye.chydan.service.order.dto.resp.account.BookQueryRespDto;
 import com.kuye.chydan.service.order.feign.ChydanAcctFeign;
+import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.AcctBookStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.OrganTypeEnum;
 import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.core.dto.NewResponseDto;
 import com.sunyard.woopay.common.core.exception.AuthValidateException;
@@ -24,7 +27,6 @@ import com.sunyard.woopay.data.builder.OrderLogFundBuilder;
 import com.sunyard.woopay.data.entity.BankAcctBindInfo;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.data.entity.OrderLogFund;
-import com.sunyard.woopay.service.core.config.CpcnConfig;
 import com.sunyard.woopay.service.core.dto.req.WithdrawReqDto;
 import com.sunyard.woopay.service.core.service.BankAcctBindInfoService;
 import com.sunyard.woopay.service.core.service.OrderLogFundService;
@@ -64,7 +66,7 @@ public class AcctWithdrawManager {
     private OrderLogFundService orderLogFundService;
 
     @Autowired
-    private CpcnConfig cpcnConfig;
+    private ChydanOrderFeign chydanOrderFeign;
 
     @Autowired
     @Qualifier("snowflakeSequence")
@@ -173,30 +175,34 @@ public class AcctWithdrawManager {
             log.info("账户状态异常, 请联系管理员");
             return Rresult.failed("ACCT_BOOK_STATUS_NOT_NORMAL", "账户状态异常, 请联系管理员");
         }
-        // 可提现金额
-        BigDecimal usableAmt = bookQueryRespDto.getUsableAmt();
-        // 发起提现金额
-        BigDecimal actionAmt = new BigDecimal(reqContentDto.getAmount());
-        if (actionAmt.compareTo(usableAmt) == 1) {
-            log.info("可提现金额不足");
-            return Rresult.failed("USABLE_AMT_NOT_ENOUGH", "可提现金额不足");
+        Rresult rresult=calcWithdrawAmt(bookQueryRespDto,reqContentDto);
+        if(rresult.isFail()){
+            return rresult;
         }
-        if(reqContentDto.getOrganType().equals("M")){
-            // 不可提现余额
-            BigDecimal nonWithAmt= bookQueryRespDto.getNonWithdrawAmt();
-            //TODO 新增不可提现余额的判断
-            if(nonWithAmt.compareTo(usableAmt)==1){
-                //账簿余额小于不可提现余额
-                return Rresult.failed("USABLE_AMT_NOT_ENOUGH", "可提现金额不足");
-            }
-            if(actionAmt.compareTo(usableAmt.subtract(nonWithAmt))==1){
-                //提现余额大于可提现余额
-                return Rresult.failed("USABLE_AMT_NOT_ENOUGH", "可提现金额不足");
-            }
-            if (actionAmt.compareTo(usableAmt) == 1) {
-                return Rresult.failed("USABLE_AMT_NOT_ENOUGH", "可提现金额不足");
-            }
-        }
+//        // 可提现金额
+//        BigDecimal usableAmt = bookQueryRespDto.getUsableAmt();
+//        // 发起提现金额
+//        BigDecimal actionAmt = new BigDecimal(reqContentDto.getAmount());
+//        if (actionAmt.compareTo(usableAmt) == 1) {
+//            log.info("可提现金额不足");
+//            return Rresult.failed("USABLE_AMT_NOT_ENOUGH", "可提现金额不足");
+//        }
+//        if(reqContentDto.getOrganType().equals("M")){
+//            // 不可提现余额
+//            BigDecimal nonWithAmt= bookQueryRespDto.getNonWithdrawAmt();
+//            //TODO 新增不可提现余额的判断
+//            if(nonWithAmt.compareTo(usableAmt)==1){
+//                //账簿余额小于不可提现余额
+//                return Rresult.failed("USABLE_AMT_NOT_ENOUGH", "可提现金额不足");
+//            }
+//            if(actionAmt.compareTo(usableAmt.subtract(nonWithAmt))==1){
+//                //提现余额大于可提现余额
+//                return Rresult.failed("USABLE_AMT_NOT_ENOUGH", "可提现金额不足");
+//            }
+//            if (actionAmt.compareTo(usableAmt) == 1) {
+//                return Rresult.failed("USABLE_AMT_NOT_ENOUGH", "可提现金额不足");
+//            }
+//        }
         context.put("bookQueryRespDto", bookQueryRespDto);
         return Rresult.ok();
     }
@@ -309,6 +315,44 @@ public class AcctWithdrawManager {
         condition.setTransType("0");//划转类型 可用转冻结
         condition.setTransAmt(orderLogFund.getActionAmt().toString());
         condition.setTradeNo(orderLogFund.getOrderId());
+        if(StringUtils.isNotEmpty(orderLogFund.getRemark())){
+            condition.setRemark(orderLogFund.getRemark());
+        }
         return condition;
+    }
+
+    private Rresult calcWithdrawAmt(BookQueryRespDto bookQueryRespDto,WithdrawReqDto reqContentDto){
+        // 可用余额
+        BigDecimal usableAmt = bookQueryRespDto.getUsableAmt();
+        //不可提现余额
+        BigDecimal nonWithdrawAmt=bookQueryRespDto.getNonWithdrawAmt();
+        // 发起提现金额
+        BigDecimal actionAmt = new BigDecimal(reqContentDto.getAmount());
+        // 可提现金额
+        BigDecimal canWithdrawAmt=BigDecimal.ZERO;
+        if(OrganTypeEnum.MERCHANT.getType().equals(reqContentDto.getOrganType())){
+            SingleResponse<QueryPendFundDto> fundResult=chydanOrderFeign.queryPendFund(reqContentDto.getOrganId(),SecurityConstants.FROM_IN);
+            if(!fundResult.isSuccess()){
+                return Rresult.failed("USABLE_AMT_NOT_ENOUGH", "可提现金额不足");
+            }
+            QueryPendFundDto pendFundDto=fundResult.getData();
+            log.info("[{}]商户今日交易统计:{}",reqContentDto.getOrganId(),pendFundDto);
+            //1. 当日的净收入大于等于不可提现余额，可提现余额=余额-（当天收入-支出）
+            if (pendFundDto.getCleanAmount().compareTo(nonWithdrawAmt)> -1) {
+                canWithdrawAmt=usableAmt.subtract(pendFundDto.getCleanAmount());
+            }else {//2. 当日的收入-支出小于不可提现余额，可提现余额=余额-不可提现余额
+                canWithdrawAmt=usableAmt.subtract(nonWithdrawAmt);
+            }
+            if(actionAmt.compareTo(usableAmt.subtract(canWithdrawAmt))==1){
+                //提现余额大于可提现余额
+                return Rresult.failed("USABLE_AMT_NOT_ENOUGH", "可提现金额不足");
+            }
+        }else if(OrganTypeEnum.FUNDER.getType().equals(reqContentDto.getOrganType())){
+            if (actionAmt.compareTo(usableAmt) == 1) {
+                log.info("可提现金额不足");
+                return Rresult.failed("USABLE_AMT_NOT_ENOUGH", "可提现金额不足");
+            }
+        }
+        return Rresult.ok();
     }
 }
