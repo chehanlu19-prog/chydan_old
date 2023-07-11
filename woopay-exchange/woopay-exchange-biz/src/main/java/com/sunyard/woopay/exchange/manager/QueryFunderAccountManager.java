@@ -1,23 +1,14 @@
 package com.sunyard.woopay.exchange.manager;
 
-import com.alibaba.fastjson.JSON;
-import com.alibaba.fastjson.JSONArray;
 import com.kuye.chydan.common.core.constant.SecurityConstants;
 import com.kuye.chydan.common.core.dto.v2.SingleResponse;
 import com.kuye.chydan.service.core.api.feign.ChydanFunderFeign;
 import com.kuye.chydan.service.core.dto.account.BankAcctListRespDto;
 import com.kuye.chydan.service.core.dto.req.QueryFunderReqDto;
 import com.kuye.chydan.service.core.dto.resp.AcctInfoRespDto;
-import com.sunyard.woopay.common.core.constant.enums.BlngSrcTpEnum;
-import com.sunyard.woopay.common.core.constant.errorCodeEnums.BizDealError;
 import com.sunyard.woopay.common.core.dto.*;
-import com.sunyard.woopay.common.core.util.BeanUtils;
-import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.ApiRespCode;
-import com.sunyard.woopay.common.core.util.enums.RespCode;
-import com.sunyard.woopay.common.core.util.enums.ResultCode;
-import com.sunyard.woopay.common.core.util.enums.TradeStatus;
 import com.sunyard.woopay.exchange.dto.QueryFunderAccountReqDto;
 import com.sunyard.woopay.exchange.dto.account.*;
 import lombok.AllArgsConstructor;
@@ -25,8 +16,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * @Description:

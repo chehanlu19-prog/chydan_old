@@ -27,8 +27,10 @@ import com.kuye.chydan.service.order.dto.account.QueryAcctInfoReq;
 import com.kuye.chydan.service.order.dto.account.QueryAcctInfoRespInfo;
 import com.kuye.chydan.service.order.dto.common.EmailInfoDto;
 import com.kuye.chydan.service.order.dto.req.CustOperateLogReqDto;
+import com.kuye.chydan.service.order.dto.req.account.AcctInfoBookDto;
 import com.kuye.chydan.service.order.feign.ChydanAcctFeign;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
+import com.sunyard.woopay.common.core.constant.enums.AcctBookTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.BlngSrcTpEnum;
 import com.sunyard.woopay.common.core.constant.enums.InvokeTypeEnum;
 import com.sunyard.woopay.common.core.constant.errorCodeEnums.BizDealError;
@@ -42,6 +44,7 @@ import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
+import org.springframework.security.core.parameters.P;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -101,10 +104,14 @@ public class FunderAcctQueryManager {
 			queryAcctInfoReq.setUserId(sourceId);
 			SingleResponse<List<QueryAcctInfoRespInfo>> response = chydanAcctFeign.queryQuota(queryAcctInfoReq, SecurityConstants.FROM_IN);
 			if(!response.isSuccess()){
-
+				log.info("查询资方账户信息为:{}", JSONObject.toJSONString(response.getData()));
+				//发送邮件
+				respDto.setResult(RespCode.UNKNOWN_EXCEPTION.getCode());
+				respDto.setResultMsg(RespCode.UNKNOWN_EXCEPTION.getMsg());
+				return respDto;
 			}
-			List<QueryAcctInfoRespInfo> accountInfo=response.getData();
-			if (CollectionUtils.isNotEmpty(response.getData())) {
+			List<QueryAcctInfoRespInfo> accountInfos=response.getData();
+			if (CollectionUtils.isNotEmpty(accountInfos)) {
 				log.info("查询资方账户信息为:{}", JSONObject.toJSONString(response.getData()));
 				//封装结果
 				for (QueryAcctInfoRespInfo var : response.getData()) {
@@ -112,26 +119,44 @@ public class FunderAcctQueryManager {
 					BeanUtils.copyProperties(var, acctInfoDto);
 					acctInfoDto.setAcctId(var.getAcctNo());
 					acctInfoDto.setCreatedTime(var.getCreatedTime().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
+
+					queryAcctInfoReq.setAcctNo(var.getAcctNo());
+					SingleResponse<List<AcctInfoBookDto>> books = chydanAcctFeign.listBooks(queryAcctInfoReq, SecurityConstants.FROM_IN);
+					if(!response.isSuccess()){
+						log.info("查询资方账户信息为:{}", JSONObject.toJSONString(response.getData()));
+						//发送邮件
+						respDto.setResult(RespCode.UNKNOWN_EXCEPTION.getCode());
+						respDto.setResultMsg(RespCode.UNKNOWN_EXCEPTION.getMsg());
+						return respDto;
+					}
+					for (AcctInfoBookDto book : books.getData()) {
+						if("BOOK_BALANCE".equals(book.getBookType())){
+							acctInfoDto.setLoanAmt(book.getAmt().toString());
+						}else if ("BOOK_FEE".equals(book.getBookType())){
+							acctInfoDto.setFeeAmt(book.getAmt().toString());
+						}
+					}
 					acctInfo.add(acctInfoDto);
 				}
-				//查询中金实时余额信息 todo 目前取第一个 这里多通道就会有问题,待优化
-				AcctInfoCpcnRespDto cpcnInfo = getCpcnInfo(accountInfo.get(0).getOutUserId());
-				if (cpcnInfo == null) {
-					log.info("中金查询余额信息失败,返回失败");
-					//返回错误信息
-					respDto.setResult(BizDealError.ZJB2B_SERVICE_ERROR.getCode());
-					respDto.setResultMsg(BizDealError.ZJB2B_SERVICE_ERROR.getMsg());
-					//添加日志
-					acctInfoAddLog(reqDto,respDto);
-					//发送邮件
-//					acctInfoEmail(reqDto,respDto);
-					return respDto;
-				}
-				for (AcctInfoDto var : acctInfo) {
-					var.setTotalAmt(cpcnInfo.getBalance()); //总的
-					var.setPendAmt(cpcnInfo.getReceivableBalance()); //在途
-					var.setUsableAmt(cpcnInfo.getReceivedBalance()); //可用
-				}
+
+				//查询中金实时余额信息 todo 2023-07-11不查中金  目前取第一个 这里多通道就会有问题,待优化
+//				AcctInfoCpcnRespDto cpcnInfo = getCpcnInfo(accountInfo.get(0).getOutUserId());
+//				if (cpcnInfo == null) {
+//					log.info("中金查询余额信息失败,返回失败");
+//					//返回错误信息
+//					respDto.setResult(BizDealError.ZJB2B_SERVICE_ERROR.getCode());
+//					respDto.setResultMsg(BizDealError.ZJB2B_SERVICE_ERROR.getMsg());
+//					//添加日志
+//					acctInfoAddLog(reqDto,respDto);
+//					//发送邮件
+////					acctInfoEmail(reqDto,respDto);
+//					return respDto;
+//				}
+//				for (AcctInfoDto var : acctInfo) {
+//					var.setTotalAmt(cpcnInfo.getBalance()); //总的
+//					var.setPendAmt(cpcnInfo.getReceivableBalance()); //在途
+//					var.setUsableAmt(cpcnInfo.getReceivedBalance()); //可用
+//				}
 				JSONArray array = JSONArray.parseArray(JSON.toJSONString(acctInfo));
 				//返回成功信息
 				log.info("查询资方账户信息成功");

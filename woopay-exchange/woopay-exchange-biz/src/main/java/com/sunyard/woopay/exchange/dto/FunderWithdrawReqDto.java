@@ -35,6 +35,14 @@ public class FunderWithdrawReqDto implements ApiReqContentDto {
 	private String acctId;
 
 	/**
+	 * 账簿类型
+	 */
+	@NotNull
+	@MaxLength(64)
+	@ApiModelProperty(value = "账簿类型")
+	private String bookType;
+
+	/**
 	 * 提现金额
 	 */
 	@NotNull

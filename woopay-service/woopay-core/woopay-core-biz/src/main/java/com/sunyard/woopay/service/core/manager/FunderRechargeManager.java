@@ -103,8 +103,8 @@ public class FunderRechargeManager {
             funderRechargeRespContent.setResultMsg(OrderPayDealError.ORDER_REQ_REPEAT_ERROR.getMsg());
             return Rresult.failed("REPEAT_OUT_REQUEST", "请求订单号重复！");
         }
-        //TODO 根据账户号+账簿类型查询电子账簿  默认使用资方余额账簿 BOOK_BALANCE
-        ElecBookPo elecBookPo = queryAndValidate(reqContentDto.getAcctId(), "BOOK_BALANCE");
+        //TODO 根据账户号+账簿类型查询电子账簿
+        ElecBookPo elecBookPo = queryAndValidate(reqContentDto.getAcctId(), reqContentDto.getBookType());
         // 验证账户所属源+所属源编号与接口传递是否一致
         log.info("账户信息:{}",elecBookPo);
         validateBlngSrc(elecBookPo, reqContentDto);

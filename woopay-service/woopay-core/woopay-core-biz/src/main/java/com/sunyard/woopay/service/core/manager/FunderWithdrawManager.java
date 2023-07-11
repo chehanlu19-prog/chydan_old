@@ -95,7 +95,7 @@ public class FunderWithdrawManager {
 		// 根据所属源类型和所属源编号检验用户是否存在
 		R<CoreOrganInfo> organInfoResult = coreInnerInvokeManager.queryOrgInfoByCondition(OrganInfoQueryDto.build(reqDto.getUserType(), reqDto.getUserId()));
 		if (organInfoResult.isFail() || organInfoResult.getData() == null) {
-			log.info("调用核心服务查询机构信息异常:",organInfoResult.getMsg());
+			log.info("调用核心服务查询机构信息异常:{}",organInfoResult.getMsg());
 			return Rresult.failed("QUERY_ORGAN_FAILD",  "查询资方基本信息失败，失败原因："+organInfoResult.getMsg());
 		}
 		log.info("调用核心服务查询机构信息:{}",organInfoResult.getData());
@@ -114,9 +114,9 @@ public class FunderWithdrawManager {
 		context.put("bankAcctBindInfo", bandInfoResult);
 
 		//资方余额账簿 所有来源需校验账户余额---当前流程首次判断余额是否足够(高并发时不可靠, 所以在账户中心还有一次控制)
-		SingleResponse<BookQueryRespDto> resp = chydanAcctFeign.queryAcctBookById(new BookQueryReqDto(reqDto.getUserId(),reqDto.getUserType(), "BOOK_BALANCE"), SecurityConstants.FROM_IN);
+		SingleResponse<BookQueryRespDto> resp = chydanAcctFeign.queryAcctBookById(new BookQueryReqDto(reqDto.getUserId(),reqDto.getUserType(), reqDto.getBookType()), SecurityConstants.FROM_IN);
 		if (!resp.isSuccess() || resp.getData() == null) {
-			log.info("查询电子账簿信息异常:",resp.getErrMessage());
+			log.info("查询电子账簿信息异常:{}",resp.getErrMessage());
 			return Rresult.failed("QUERY_ACCTBOOK_FAILD", "查询电子账簿信息失败,失败原因："+resp.getErrMessage());
 		}
 		BookQueryRespDto bookQueryRespDto = resp.getData();
@@ -125,14 +125,15 @@ public class FunderWithdrawManager {
 			log.info("账户状态异常, 请联系管理员");
 			return Rresult.failed("ACCT_BOOK_STATUS_NOT_NORMAL", "账户状态异常, 请联系管理员");
 		}
+		//TODO 默认T+1 不计算不可提现金额
 		// 可提现金额
-		BigDecimal usableAmt = bookQueryRespDto.getUsableAmt();
+		/**BigDecimal usableAmt = bookQueryRespDto.getUsableAmt();
 		// 发起提现金额
 		BigDecimal actionAmt = new BigDecimal(reqDto.getAmount());
 		if (actionAmt.compareTo(usableAmt) == 1) {
 			log.info("可提现金额不足");
 			return Rresult.failed("USABLE_AMT_NOT_ENOUGH", "可提现金额不足");
-		}
+		}*/
 		context.put("bookQueryRespDto", bookQueryRespDto);
 		return Rresult.ok();
 	}
