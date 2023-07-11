@@ -95,7 +95,7 @@ public class AcctRechargeManager {
         R<Boolean> r = orderLogFundService.saveFundLog(orderLogFund);
         if (r.isFail()|| !r.getData()) {
 //            throw new BusinessProcessFailException(OrderPayDealError.ORDER_RECORD_FAIL.getCode(), r.getMsg());
-            log.info("记录订单,订单状态为待充值————失败：",r.getMsg());
+            log.info("记录订单,订单状态为待充值————失败：{}",r.getMsg());
             return NewApiRespDto.fail(NewResponseDto.failureResp(OrderPayDealError.ORDER_RECORD_FAIL.getCode(),r.getMsg()));
         }
         // 记录通道流水表,调用通道充值接口
@@ -105,7 +105,7 @@ public class AcctRechargeManager {
         R<GalleryCreateRespDto> r2 = capitalLogManager.galleryCreate(orderLogGallery);
         if (r2.isFail()) {
 //            throw new BusinessProcessFailException(OrderPayDealError.GALLERY_ORDER_RECORD_FAIL.getCode(), r2.getMsg());
-            log.info("记录通道流水表,调用通道充值接口————失败：",r.getMsg());
+            log.info("记录通道流水表,调用通道充值接口————失败：{}",r.getMsg());
             return NewApiRespDto.fail(OrderPayDealError.GALLERY_ORDER_RECORD_FAIL.getCode(),r.getMsg());
         }
         // 组装通道报文
@@ -114,7 +114,7 @@ public class AcctRechargeManager {
         com.kuye.chydan.common.core.constant.R<RechargeResDto> r3 = cpcnServiceFeign.recharge(rechargeDto,SecurityConstants.FROM_IN);
         if (r3.isFail() || r3.getData() == null || StringUtils.isEmpty(r3.getData().getEBankPayURL())) {
 //            throw new BusinessProcessFailException(OrderPayDealError.GALLERY_ORDER_FAIL.getCode(), r3.getMsg());
-            log.info("通道下单失败：",r.getMsg());
+            log.info("通道下单失败：{}",r.getMsg());
             return NewApiRespDto.fail(OrderPayDealError.GALLERY_ORDER_FAIL.getCode(),r.getMsg());
         }
         // 更新通道流水状态
@@ -142,7 +142,7 @@ public class AcctRechargeManager {
             return NewApiRespDto.fail(OrderPayDealError.ORDER_UPDATE_FAIL.getCode(),r.getMsg());
         }
         // 组装应答报文
-        log.info("充值下单成功，返回收银台连接：",r3.getData().getEBankPayURL());
+        log.info("充值下单成功，返回收银台连接：{}",r3.getData().getEBankPayURL());
         return NewApiRespDto.success(NewResponseDto.successResp(new OrderPayRechargeRespContent(r3.getData().getEBankPayURL())));
         // 异步获取充值结果
         // 更新充值结果，充值成功发起记账

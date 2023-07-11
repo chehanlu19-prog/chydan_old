@@ -67,7 +67,7 @@ public class FunderRechargeManager {
 
 
     public SingleResponse<FunderRechargeRespContent> funderRechanrge(AcctFundRechargeDto reqDto){
-        log.info("资方提现入参:{}",reqDto);
+        log.info("资方充值入参:{}",reqDto);
         //参数检验
         reqDto.validateParam();
         Map<String, Object> context=new HashMap<>();
