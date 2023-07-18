@@ -86,6 +86,7 @@ public enum ParamValidateError implements EnumAware {
     PARAM_ILLEGAL_CHARACTER("PARAM_ILLEGAL_CHARACTER", "参数【%s】存在非法字符"),
     PARAM_MISS_ERROR("PARAM_MISS_ERROR", "参数【%s】必输"),
 	QUANTITY_NOT_MATCH("QUANTITY_NOT_MATCH", "商品数量必须是正整数"),
+	PARAM_IS_NULL("PARAM_MISS_ERROR", "参数【%s】不能为空"),
     ;
     private String code;
     private String msg;
