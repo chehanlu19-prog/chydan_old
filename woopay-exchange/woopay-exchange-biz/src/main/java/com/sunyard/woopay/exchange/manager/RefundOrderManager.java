@@ -52,6 +52,7 @@ public class RefundOrderManager {
 		BeanUtil.copyProperties(refundApplyReqDto,invokeRefundReqDto);
 		invokeRefundReqDto.setOutRefundOrderId(refundApplyReqDto.getOutRfndOrdId());
 		invokeRefundReqDto.setMerchantId(reqDto.getSourceId());
+		invokeRefundReqDto.setSource("INTERFACE");
 		SingleResponse<InvokeRefundRespDto> result = chydanOrderFeign.invokeRefund(invokeRefundReqDto);
 /*		if (result == null) {
 			log.error("订单退款申请失败：调用order模块失败");
