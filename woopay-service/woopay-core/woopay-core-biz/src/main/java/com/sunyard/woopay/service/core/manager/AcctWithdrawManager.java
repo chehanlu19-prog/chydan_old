@@ -151,14 +151,14 @@ public class AcctWithdrawManager {
         }
 		R<CoreOrganInfo> r = coreInnerInvokeManager.queryOrgInfoByCondition(OrganInfoQueryDto.build(reqContentDto.getOrganType(), reqContentDto.getOrganId()));
 		if (r.isFail() || r.getData() == null) {
-            log.info("调用核心服务查询机构信息异常:",r.getMsg());
+            log.info("调用核心服务查询机构信息异常:{}",r.getMsg());
             return Rresult.failed(SystemError.UNKNOWN_ERROR.getCode(), r.getMsg());
         }
         log.info("调用核心服务查询机构信息:{}",r.getData());
         context.put("coreOrganInfo", r.getData());
         BankAcctBindInfo bankAcctBindInfo = bankAcctBindInfoService.getById(reqContentDto.getBindLogId());
         if (bankAcctBindInfo == null) {
-            log.info("调用账户中心服务查询绑定银行卡信息异常:",r.getMsg());
+            log.info("调用账户中心服务查询绑定银行卡信息异常:{}",r.getMsg());
             return Rresult.failed(SystemError.UNKNOWN_ERROR.getCode(),SystemError.UNKNOWN_ERROR.getMsg());
         }
         log.info("调用账户中心服务查询绑定银行卡信息:{}",bankAcctBindInfo);
@@ -166,7 +166,7 @@ public class AcctWithdrawManager {
         //TODO 账簿类型需要修改 reqContentDto.getBookType()
         SingleResponse<BookQueryRespDto> resp = chydanAcctFeign.queryAcctBookById(new BookQueryReqDto(reqContentDto.getOrganId(),reqContentDto.getOrganType(), reqContentDto.getBookType()), SecurityConstants.FROM_IN);
         if (!resp.isSuccess() || resp.getData() == null) {
-            log.info("调用账户中心服务查询电子账簿信息异常:",resp.getErrMessage());
+            log.info("调用账户中心服务查询电子账簿信息异常:{}",resp.getErrMessage());
             return Rresult.failed(SystemError.UNKNOWN_ERROR.getCode(), resp.getErrMessage());
         }
         BookQueryRespDto bookQueryRespDto = resp.getData();
@@ -348,10 +348,11 @@ public class AcctWithdrawManager {
                 return Rresult.failed("USABLE_AMT_NOT_ENOUGH", "可提现金额不足");
             }
         }else if(OrganTypeEnum.FUNDER.getType().equals(reqContentDto.getOrganType())){
-            if (actionAmt.compareTo(usableAmt) == 1) {
-                log.info("可提现金额不足");
-                return Rresult.failed("USABLE_AMT_NOT_ENOUGH", "可提现金额不足");
-            }
+            //TODO 不计算不可提现余额
+//            if (actionAmt.compareTo(usableAmt) == 1) {
+//                log.info("可提现金额不足");
+//                return Rresult.failed("USABLE_AMT_NOT_ENOUGH", "可提现金额不足");
+//            }
         }
         return Rresult.ok();
     }

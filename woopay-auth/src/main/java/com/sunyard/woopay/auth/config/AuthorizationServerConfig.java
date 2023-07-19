@@ -22,6 +22,7 @@ package com.sunyard.woopay.auth.config;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sunyard.woopay.common.security.component.WoopayCommenceAuthExceptionEntryPoint;
 import com.sunyard.woopay.common.security.component.WoopayWebResponseExceptionTranslator;
+import com.sunyard.woopay.common.security.service.ChydanPayCustomTokenServices;
 import com.sunyard.woopay.common.security.service.WoopayCustomTokenServices;
 import lombok.AllArgsConstructor;
 import lombok.SneakyThrows;
@@ -110,4 +111,24 @@ public class AuthorizationServerConfig extends AuthorizationServerConfigurerAdap
 		}
 	}
 
+
+	@Bean
+	public ChydanPayCustomTokenServices chydanPayCustomTokenServices() {
+		ChydanPayCustomTokenServices tokenServices = new ChydanPayCustomTokenServices();
+		tokenServices.setTokenStore(redisTokenStore);
+		tokenServices.setSupportRefreshToken(true);
+		tokenServices.setReuseRefreshToken(false);
+		tokenServices.setClientDetailsService(woopayClientDetailsServiceImpl);
+		tokenServices.setTokenEnhancer(tokenEnhancer);
+		addChydanPayUserDetailsService(tokenServices, woopayUserDetailsService);
+		return tokenServices;
+	}
+
+	private void addChydanPayUserDetailsService(ChydanPayCustomTokenServices tokenServices, UserDetailsService userDetailsService) {
+		if (userDetailsService != null) {
+			PreAuthenticatedAuthenticationProvider provider = new PreAuthenticatedAuthenticationProvider();
+			provider.setPreAuthenticatedUserDetailsService(new UserDetailsByNameServiceWrapper<>(userDetailsService));
+			tokenServices.setAuthenticationManager(new ProviderManager(Collections.singletonList(provider)));
+		}
+	}
 }

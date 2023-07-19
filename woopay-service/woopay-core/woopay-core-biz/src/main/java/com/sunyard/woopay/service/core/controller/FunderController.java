@@ -1,10 +1,12 @@
 package com.sunyard.woopay.service.core.controller;
 
 import com.alibaba.fastjson.JSON;
+import com.kuye.chydan.common.core.constant.Rresult;
 import com.kuye.chydan.common.core.dto.v2.SingleResponse;
 import com.kuye.chydan.service.channel.dto.request.AcctInfoRespDto;
 import com.kuye.chydan.service.core.dto.account.BankAcctListRespDto;
 import com.kuye.chydan.service.core.dto.account.BankAcctReqDto;
+import com.kuye.chydan.service.core.dto.funder.FunderAllDto;
 import com.kuye.chydan.service.core.dto.req.AcctFundRechargeDto;
 import com.kuye.chydan.service.core.dto.req.FunderWithdrawReqDto;
 import com.kuye.chydan.service.core.dto.req.QueryFunderReqDto;
@@ -17,7 +19,6 @@ import com.sunyard.woopay.common.core.dto.NewApiReqDto;
 import com.sunyard.woopay.common.core.dto.NewApiRespDto;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
-import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.sign.annotation.ApiSign;
 import com.sunyard.woopay.data.entity.OrderLogFund;
@@ -26,12 +27,14 @@ import com.sunyard.woopay.service.core.dto.req.PlatAcctTransReqDto;
 import com.sunyard.woopay.service.core.dto.req.WithdrawReqDto;
 import com.sunyard.woopay.service.core.manager.*;
 import com.sunyard.woopay.service.core.service.AcctInfoMainService;
+import com.sunyard.woopay.service.core.service.CoreOrganInfoService;
 import com.sunyard.woopay.service.core.service.OrderLogFundService;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import java.util.List;
 
 /**
  * @author ：hwx
@@ -65,6 +68,9 @@ public class FunderController {
 
 	@Autowired
 	private  OrderLogFundService orderLogFundService;
+
+	@Autowired
+	private CoreOrganInfoService organInfoService;
 
     /**
      * 资金方查询账户信息
@@ -152,5 +158,14 @@ public class FunderController {
 		BeanUtils.copyProperties(logFund, res);
 		return SingleResponse.buildSuccess(res);
 	}
+
+	@Inner(value = false)
+	@ApiOperation(value = "获取资金方信息列表", notes = "获取资金方信息列表")
+	@GetMapping("/query/list")
+	public Rresult<List<FunderAllDto>> queryList() {
+		log.info("查询资金方信息");
+    	return Rresult.ok(organInfoService.queryFunderList());
+	}
+
 
 }

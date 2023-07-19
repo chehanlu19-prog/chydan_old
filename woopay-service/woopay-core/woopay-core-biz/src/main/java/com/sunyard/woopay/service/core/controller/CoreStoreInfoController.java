@@ -17,13 +17,7 @@
 
 package com.sunyard.woopay.service.core.controller;
 
-import cn.afterturn.easypoi.excel.ExcelExportUtil;
-import cn.afterturn.easypoi.excel.ExcelImportUtil;
-import cn.afterturn.easypoi.excel.entity.ExportParams;
-import cn.afterturn.easypoi.excel.entity.ImportParams;
-import cn.afterturn.easypoi.excel.entity.enmus.ExcelType;
 import cn.hutool.core.io.IoUtil;
-import cn.hutool.json.JSONUtil;
 import com.alibaba.excel.EasyExcel;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -32,20 +26,19 @@ import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.excel.annotation.RequestExcel;
 import com.sunyard.woopay.common.excel.annotation.ResponseExcel;
 import com.sunyard.woopay.common.log.annotation.SysLog;
-import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.data.entity.CoreStoreInfo;
 import com.sunyard.woopay.data.po.StoreExcelVo;
 import com.sunyard.woopay.service.core.entity.StoreExcelPo;
+import com.sunyard.woopay.service.core.manager.CoreStoreManager;
 import com.sunyard.woopay.service.core.service.CoreBizFileService;
 import com.sunyard.woopay.service.core.service.CoreStoreInfoService;
-import com.sunyard.woopay.service.core.threadexcel.StoreInputPo;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.poi.ss.usermodel.Workbook;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.BindingResult;
@@ -74,6 +67,9 @@ public class CoreStoreInfoController {
     private final  CoreStoreInfoService coreStoreInfoService;
 
 	private final CoreBizFileService coreBizFileService;
+
+	@Autowired
+	private CoreStoreManager coreStoreManager;
 
     /**
      * 分页查询
@@ -220,8 +216,6 @@ public class CoreStoreInfoController {
 		return r;
 	}
 
-
-
 	private StoreExcelPo buildExcelData(){
 		StoreExcelPo storeExcelVo=new StoreExcelPo();
 		storeExcelVo.setStoreId("123456");
@@ -233,4 +227,6 @@ public class CoreStoreInfoController {
 		storeExcelVo.setStoreAddr("中国");
 		return storeExcelVo;
 	}
+
+
 }

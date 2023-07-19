@@ -166,10 +166,10 @@ public class OrderApiController {
 		return createOrderManager.createOrderUnifiedOrder(reqDto);
 	}
 
-	@ApiSign
+	@NewApiSign
 	@Inner(value = false)
 	@PostMapping(value = "core/customer/login")
-	public ApiRespDto<CustomerLoginResDto> customerLogin(@RequestBody ApiReqDto<CustomerLoginReqDto> reqDto) {
+	public NewApiRespDto<CustomerLoginResDto> customerLogin(@RequestBody NewApiReqDto<CustomerLoginReqDto> reqDto) {
 		log.info("用户登录请求:{}", JSON.toJSON(reqDto));
 		return customerLoginManager.service(reqDto.getContent());
 	}

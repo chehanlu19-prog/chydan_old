@@ -124,4 +124,22 @@ public class CoreStoreInfo extends Model<CoreStoreInfo> {
 	 */
 	@ApiModelProperty(value = "静态码标记 0-未生成 1-已生成")
 	private String staticCodeFlag;
+
+	/**
+	 * 卡片编号
+	 */
+	@ApiModelProperty(value="卡片编号")
+	private Long cardId;
+
+	/**
+	 * 内容库编号
+	 */
+	@ApiModelProperty(value="内容库编号")
+	private Long contentLibraryId;
+
+	/**
+	 * 静态二维码路径
+	 */
+	@ApiModelProperty(value="静态二维码路径")
+	private String staticCodeUrl;
 }

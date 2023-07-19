@@ -99,6 +99,7 @@ private static final long serialVersionUID = 1L;
      */
     @ApiModelProperty(value="状态")
     private String status;
+
     /**
      * 开户状态
      */
@@ -125,6 +126,24 @@ private static final long serialVersionUID = 1L;
 	 */
 	@ApiModelProperty(value="用户类型：01-个体工商户 00-企业用户")
 	private String userType;
+
+	/**
+	 * 卡片编号
+	 */
+	@ApiModelProperty(value="卡片编号")
+	private Long cardId;
+
+	/**
+	 * 内容库编号
+	 */
+	@ApiModelProperty(value="内容库编号")
+	private Long contentLibraryId;
+
+	/**
+	 * 静态二维码路径
+	 */
+	@ApiModelProperty(value="静态二维码路径")
+	private String staticCodeUrl;
 
 	public boolean isNormelStatus() {
 		if (OrganStatusEnum.NORMAL.getStatus().equals(this.status)) {

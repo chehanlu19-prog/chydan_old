@@ -1,8 +1,7 @@
 package com.sunyard.woopay.exchange.controller.outer;
 
 import com.alibaba.fastjson.JSON;
-import com.kuye.chydan.common.core.constant.Rresult;
-import com.kuye.chydan.service.core.dto.resp.QueryStoreByMerchantRespDto;
+import com.kuye.chydan.service.core.dto.resp.CoreStoreResultDto;
 import com.kuye.chydan.service.recon.dto.DownloadBillRespDto;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
@@ -12,26 +11,10 @@ import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.sign.annotation.ApiSign;
 import com.sunyard.woopay.common.sign.annotation.NewApiSign;
-import com.sunyard.woopay.exchange.dto.AcctRechargeReqContent;
-import com.sunyard.woopay.exchange.dto.DownloadReconBillReqDto;
-import com.sunyard.woopay.exchange.dto.MessageStatusReqDto;
-import com.sunyard.woopay.exchange.dto.MktAppendReqDto;
-import com.sunyard.woopay.exchange.dto.MktApplyReqDto;
-import com.sunyard.woopay.exchange.dto.MktReleaseReqDto;
-import com.sunyard.woopay.exchange.dto.QueryAcctReqDto;
-import com.sunyard.woopay.exchange.dto.QueryCodeStoreDto;
-import com.sunyard.woopay.exchange.dto.QueryMchDisRespDto;
-import com.sunyard.woopay.exchange.dto.QueryMchDiscountReqDto;
-import com.sunyard.woopay.exchange.dto.QueryMktAcctReqDto;
-import com.sunyard.woopay.exchange.dto.QueryPayOrderReqDto;
-import com.sunyard.woopay.exchange.dto.QueryStoreByMerchantReq;
-import com.sunyard.woopay.exchange.dto.QueryStoreByMerchantRes;
-import com.sunyard.woopay.exchange.dto.QuerySubscribeDto;
-import com.sunyard.woopay.exchange.dto.SubscribeReqDto;
+import com.sunyard.woopay.exchange.dto.*;
 import com.sunyard.woopay.exchange.dto.core.customer.CustomerPhoneUpdReqDto;
 import com.sunyard.woopay.exchange.manager.*;
 import com.sunyard.woopay.exchange.service.AbstractCommonReqService;
-import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -116,6 +99,9 @@ public class ExchangeApiController {
 	@Autowired
 	private QueryMchDiscManager queryMchDiscManager;
 
+	@Autowired
+	private CodeStoreManager codeStoreManager;
+
 	/**
 	 * 查询订阅通知
 	 *
@@ -183,12 +169,25 @@ public class ExchangeApiController {
 	 * @param reqDto
 	 * @return
 	 */
-	@Inner(value = false)
+	/*@Inner(value = false)
 	@ApiSign
 	@PostMapping(value = "qr/query")
 	public ApiRespDto<String> preCodeStore(@RequestBody ApiReqDto<QueryCodeStoreDto> reqDto) throws Exception {
 		log.info("二维码信息查询请求参数:{}", JSON.toJSON(reqDto));
 		return queryCodeStoreService.service(reqDto);
+	}
+*/
+	/**
+	 * 二维码信息查询
+	 * @param reqDto
+	 * @return
+	 */
+	@Inner(value = false)
+	@NewApiSign
+	@PostMapping(value = "qr/query")
+	public NewApiRespDto<CoreStoreResultDto> preCodeStore(@RequestBody NewApiReqDto<QueryCodeStoreDto> reqDto){
+		log.info("二维码信息查询请求参数:{}", JSON.toJSON(reqDto));
+		return codeStoreManager.preCodeStore(reqDto.getContent());
 	}
 
 

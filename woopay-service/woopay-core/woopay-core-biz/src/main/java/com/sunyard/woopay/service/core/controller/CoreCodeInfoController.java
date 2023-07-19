@@ -34,6 +34,7 @@ import com.sunyard.woopay.service.core.service.CoreCodeInfoService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -54,6 +55,7 @@ import java.util.List;
  * @author pigx code generator
  * @date 2022-01-10 14:37:22
  */
+@Slf4j
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/corecodeinfo")
@@ -113,6 +115,7 @@ public class CoreCodeInfoController {
 	@PostMapping(value = "reGenerate")
 	@PreAuthorize("@pms.hasPermission('core_staticcode_regenerate')")
 	public R reGenerate(@RequestBody ReGeneStaticCodeReqDto reqDto) {
+		log.info("重新生成静态二维码入参:{}",reqDto);
 		WoopayUser woopayUser = SecurityUtils.getUser();
 		return coreCodeInfoManager.reGenerateStatCodeInfo(woopayUser, reqDto);
 	}

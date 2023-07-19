@@ -44,7 +44,7 @@ import org.springframework.security.web.authentication.logout.LogoutSuccessHandl
  * @date 2018/6/22 认证相关配置
  */
 @Primary
-@Order(90)
+@Order(89)
 @Configuration
 public class WebSecurityConfigurer extends WebSecurityConfigurerAdapter {
 

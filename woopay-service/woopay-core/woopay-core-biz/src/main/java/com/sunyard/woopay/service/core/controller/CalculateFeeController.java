@@ -2,7 +2,9 @@ package com.sunyard.woopay.service.core.controller;
 
 import com.alibaba.fastjson.JSON;
 import com.kuye.chydan.common.core.constant.R;
+import com.kuye.chydan.common.core.constant.Rresult;
 import com.kuye.chydan.service.core.dto.req.CalcuFeeReqDto;
+import com.kuye.chydan.service.core.dto.resp.CalcuFeeRespDto;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.service.core.manager.CalculateFeeManage;
 import io.swagger.annotations.Api;
@@ -13,6 +15,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 @Slf4j
 @RestController
@@ -29,6 +33,14 @@ public class CalculateFeeController {
 	public R<String> calclateFee(@RequestBody CalcuFeeReqDto calcuFeeReqDto) {
 		log.info("计费接口入参：{}", JSON.toJSONString(calcuFeeReqDto));
 		return calculateFeeManage.calculate(calcuFeeReqDto);
+	}
+
+	@ApiOperation(value = "批量计费接口",notes = "计费")
+	@PostMapping("/calcfeeBatch")
+	@Inner(value = false)
+	public Rresult<List<CalcuFeeRespDto>> calcfeeBatch(@RequestBody List<CalcuFeeReqDto> reqDtos) {
+		log.info("批量计费接口入参：{}", JSON.toJSONString(reqDtos));
+		return calculateFeeManage.calculateBatch(reqDtos);
 	}
 
 /*	@ApiOperation(value = "查询计费信息",notes = "计费")

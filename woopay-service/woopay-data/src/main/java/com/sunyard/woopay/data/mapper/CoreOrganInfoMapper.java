@@ -19,6 +19,7 @@ package com.sunyard.woopay.data.mapper;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
+import com.sunyard.woopay.data.dto.resp.FunderAllInfoDto;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.data.po.OrgAndExpandQueryDto;
 import com.sunyard.woopay.data.po.OrgNameResultDto;
@@ -48,4 +49,7 @@ public interface CoreOrganInfoMapper extends WoopayBaseMapper<CoreOrganInfo> {
 	 * @return
 	 */
 	OrgAndExpandQueryDto queryOrganAndExpandInfo(String organId);
+
+
+	List<FunderAllInfoDto> queryFunderList();
 }

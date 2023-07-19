@@ -6,8 +6,12 @@ import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.kuye.chydan.common.core.constant.Rresult;
+import com.kuye.chydan.service.core.api.feign.ChydanNewCoreFeign;
+import com.kuye.chydan.service.core.dto.card.*;
 import com.kuye.chydan.service.core.dto.req.*;
 import com.kuye.chydan.service.core.dto.resp.*;
+import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.CalcStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.CalcTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
@@ -69,6 +73,8 @@ public class CoreInnerInvokeManager {
 	private final CoreOrganExpandInfoMapper coreOrganExpandInfoMapper;
 
 	private final CoreOrganBizConfMapper coreOrganBizConfMapper;
+
+	private final ChydanNewCoreFeign chydanNewCoreFeign;
 
 	@Autowired(required = false)
 	private CoreStoreInfoMapper coreStoreInfoMapper;
@@ -166,27 +172,25 @@ public class CoreInnerInvokeManager {
 		return R.failed("查询客户信息失败");
 	}
 
-	public R<CoreStoreResultDto>  queryStoreByCode(CodeStoreDto reqDto) {
-		log.info("二维码查询门店信息入参 {}", JSONUtil.toJsonStr(reqDto));
+	public Rresult<CoreStoreResultDto> queryStoreByCode(CodeStoreDto reqDto) {
 		QueryWrapper<CoreCodeInfo> queryWrapperCode = new QueryWrapper<>();
 		queryWrapperCode.eq("DELETED_FLAG", "0");
 		queryWrapperCode.eq("CODE_ID", reqDto.getCodeId());
 		CoreCodeInfo resultCode = coreCodeInfoService.getBaseMapper().selectOne(queryWrapperCode);
 		log.info("二维码信息,{}",JSONUtil.toJsonStr(resultCode));
 		if (resultCode == null) {
-			return R.failed("二维码查询门店信息失败!该二维码不存在");
+			return Rresult.failed("CODE_NOT_FIND","该二维码不存在!");
 		}
 		if(resultCode.getStatus().equals("01")){
-			return R.failed("二维码查询门店信息失败!该二维码已失效");
+			return Rresult.failed("CODE_IS_EXPIRE","该二维码已失效！");
 		}
-
 		QueryWrapper<CoreCodeBindInfo> queryWrapperBind=new QueryWrapper<>();
 		queryWrapperBind.eq("DELETED_FLAG", DeletedFlagEnum.DEFAULT.getCode());
 		queryWrapperBind.eq("CODE_ID",resultCode.getId());
 		CoreCodeBindInfo resultBind=coreCodeBindInfoService.getBaseMapper().selectOne(queryWrapperBind);
 		log.info("根据二维码信息查询绑定关系，【{}】",JSONUtil.toJsonStr(resultBind));
 		if(resultBind == null){
-			return R.failed("二维码查询门店信息失败！门店绑定已失效");
+			return Rresult.failed("STORE_CODE_IS_EXPIRE","门店绑定二维码信息已失效!");
 		}
 		QueryWrapper<CoreStoreInfo> queryWrapperStore=new QueryWrapper<>();
 		queryWrapperStore.eq("DELETED_FLAG", DeletedFlagEnum.DEFAULT.getCode());
@@ -194,21 +198,56 @@ public class CoreInnerInvokeManager {
 		CoreStoreInfo resultStore=coreStoreInfoService.getBaseMapper().selectOne(queryWrapperStore);
 		log.info("根据绑定关系查询门店信息，【{}】",JSONUtil.toJsonStr(resultStore));
 		if(resultStore == null){
-			return R.failed("二维码查询门店信息失败！该门店不存在");
+			return Rresult.failed("STORE_NO_FIND","该门店不存在!");
 		}
 		if(resultStore.getStatus().equals("01")){
-			return R.failed("二维码查询门店信息失败!门店已关闭");
+			return Rresult.failed("STORE_IS_COLSE","门店已关闭!");
 		}
-		if(resultStore!=null){
-			//组装返回数据
-			CoreStoreResultDto coreStoreResultDto=new CoreStoreResultDto();
-			coreStoreResultDto.setStoreId(resultStore.getStoreId());
-			coreStoreResultDto.setStoreName(resultStore.getStoreName());
-			coreStoreResultDto.setOrganId(resultStore.getOrganId());
-			return R.ok(coreStoreResultDto);
+		if(resultStore==null){
+			return Rresult.failed("CODE_QUERY_FAIL","二维码查询门店信息失败");
 		}
-		log.info("二维码查询门结束======================");
-		return R.failed("二维码查询门店信息失败");
+		//查询机构信息
+		CoreOrganInfo coreOrganInfo = coreOrganInfoService.getOrganInfo(resultStore.getOrganId());
+		if(coreOrganInfo == null){
+			return Rresult.failed("ORGAN_QUERY_FAIL","机构信息失败");
+		}
+		//组装返回数据
+		CoreStoreResultDto coreStoreResultDto=new CoreStoreResultDto();
+		coreStoreResultDto.setStoreId(resultStore.getStoreId());
+		coreStoreResultDto.setStoreName(resultStore.getStoreName());
+		coreStoreResultDto.setOrganId(resultStore.getOrganId());
+		coreStoreResultDto.setOrganName(coreOrganInfo.getName());
+		Long cardId = null;
+		Long contentLibraryId = null;
+		//查询门店卡片信息
+		CoreStoreInfo coreStoreInfo = coreStoreInfoService.getCoreStore(resultStore.getStoreId(),resultStore.getOrganId(),null);
+		//获取门店的卡片信息，若门店没有则取机构的卡片信息
+		if(coreStoreInfo.getCardId() !=null){
+			cardId = coreStoreInfo.getCardId();
+		}else {
+			cardId = coreOrganInfo.getCardId();
+		}
+		//获取门店的商品库信息，若门店没有则取机构的商品库信息
+		if(coreStoreInfo.getContentLibraryId() !=null){
+			contentLibraryId = coreStoreInfo.getContentLibraryId();
+		}else {
+			contentLibraryId = coreOrganInfo.getContentLibraryId();
+		}
+		if(cardId != null){
+			//调新核心接口，根据卡片id查询卡片信息
+			log.info("根据卡片id查询卡片信息入参：{}",cardId);
+			Rresult<CardQueryRespDto> result = chydanNewCoreFeign.getCardInfo(cardId, SecurityConstants.FROM_IN);
+			log.info("根据卡片id查询卡片信息出参：{}",result);
+			if(!result.isSuccess()){
+				return Rresult.failed(result.getCode(),result.getMsg());
+			}
+			CardQueryRespDto cardQueryRespDto = result.getData();
+			CardDto cardDto = new CardDto();
+			BeanUtils.copyProperties(cardQueryRespDto,cardDto);
+			coreStoreResultDto.setCardDto(cardDto);
+		}
+		coreStoreResultDto.setContentLibraryId(contentLibraryId);
+		return Rresult.ok(coreStoreResultDto);
 	}
 
 	public R<CoreStoreInfo> queryStaticStore(CoreStoreInfo coreStoreInfo){

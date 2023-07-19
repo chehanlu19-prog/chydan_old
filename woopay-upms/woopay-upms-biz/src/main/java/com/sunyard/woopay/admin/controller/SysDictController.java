@@ -29,6 +29,7 @@ import com.sunyard.woopay.admin.service.SysDictService;
 import com.sunyard.woopay.common.core.constant.CacheConstants;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
+import com.sunyard.woopay.common.security.annotation.Inner;
 import io.swagger.annotations.Api;
 import lombok.AllArgsConstructor;
 import org.springframework.cache.annotation.CacheEvict;
@@ -81,6 +82,7 @@ public class SysDictController {
 	 * @param type 类型
 	 * @return 同类型字典
 	 */
+	@Inner(value = false)
 	@GetMapping("/type/{type}")
 	@Cacheable(value = CacheConstants.DICT_DETAILS, key = "#type", unless = "#result.data.isEmpty()")
 	public R getDictByType(@PathVariable String type) {

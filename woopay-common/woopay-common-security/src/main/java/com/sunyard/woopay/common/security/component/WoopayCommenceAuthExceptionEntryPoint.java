@@ -20,6 +20,7 @@ package com.sunyard.woopay.common.security.component;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sunyard.woopay.common.core.constant.CommonConstants;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.security.exception.ChydanLoginException;
 import com.sunyard.woopay.common.security.util.WoopaySecurityMessageSourceUtil;
 import lombok.AllArgsConstructor;
 import lombok.SneakyThrows;
@@ -87,6 +88,9 @@ public class WoopayCommenceAuthExceptionEntryPoint implements AuthenticationEntr
 					.getMessage("AbstractAccessDecisionManager.expireToken", authException.getMessage());
 			response.setStatus(HttpStatus.FAILED_DEPENDENCY.value());
 			result.setMsg(msg);
+		}
+		if (authException instanceof ChydanLoginException) {
+			result.setMsg(authException.getMessage());
 		}
 
 		PrintWriter printWriter = response.getWriter();

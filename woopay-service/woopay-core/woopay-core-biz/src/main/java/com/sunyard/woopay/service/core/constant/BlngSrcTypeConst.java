@@ -7,4 +7,7 @@ public class BlngSrcTypeConst {
 
 	// 商户
 	public static final String SRC_TYPE_MERCHANT = "M";
+
+	//商户
+	public static final String SRC_TYPE_FUNDER = "F";
 }

@@ -126,7 +126,7 @@ public class CoreCustomerInfoController {
 	@ApiOperation("用户登录-2014")
 	@PostMapping(value = "/login")
 	public R customerLogin(@RequestBody CustomerLoginDto dto) {
-		log.info("用户登录请求入参：{}", JSONUtil.toJsonStr(dto));
+		log.info("用户关联订单请求入参：{}", JSONUtil.toJsonStr(dto));
 		return customerManager.customerLogin(dto);
 	}
 }

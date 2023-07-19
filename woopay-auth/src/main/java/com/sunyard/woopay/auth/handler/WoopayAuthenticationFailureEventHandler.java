@@ -20,8 +20,13 @@ package com.sunyard.woopay.auth.handler;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
+import cn.hutool.extra.servlet.ServletUtil;
+import cn.hutool.http.useragent.UserAgent;
+import cn.hutool.http.useragent.UserAgentUtil;
+import com.kuye.chydan.service.core.dto.CustLoginLogDto;
 import com.sunyard.woopay.admin.api.dto.SysLogDTO;
 import com.sunyard.woopay.admin.api.feign.RemoteLogService;
+import com.sunyard.woopay.auth.listen.CustomerLoginEventPublisher;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.util.KeyStrResolver;
 import com.sunyard.woopay.common.core.util.WebUtils;
@@ -38,6 +43,10 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDateTime;
+
+import static com.google.common.net.HttpHeaders.USER_AGENT;
+
 /**
  * @author woopay
  * @date 2018/10/8
@@ -50,6 +59,8 @@ public class WoopayAuthenticationFailureEventHandler implements AuthenticationFa
 	private final RemoteLogService logService;
 
 	private final KeyStrResolver tenantKeyStrResolver;
+
+	private final CustomerLoginEventPublisher customerLoginEventPublisher;
 
 	/**
 	 * 异步处理，登录失败方法
@@ -66,17 +77,35 @@ public class WoopayAuthenticationFailureEventHandler implements AuthenticationFa
 			HttpServletRequest request, HttpServletResponse response) {
 		String username = authentication.getName();
 		SysLogDTO sysLog = SysLogUtils.getSysLog(request, username);
-		sysLog.setTitle(username + "用户登录");
+		sysLog.setTitle(username + "用户登录失败");
 		sysLog.setType(LogTypeEnum.ERROR.getType());
 		sysLog.setParams(username);
 		sysLog.setException(authenticationException.getLocalizedMessage());
 		String header = request.getHeader(HttpHeaders.AUTHORIZATION);
 		sysLog.setServiceId(WebUtils.extractClientId(header).orElse("N/A"));
 		sysLog.setTenantId(Integer.parseInt(tenantKeyStrResolver.key()));
-
+		//TODO 记录四次付用户登录日志
+		String path=request.getRequestURI();
+		if (path.contains("wechat")) {
+			saveLog(username,request);
+		}
 		logService.saveLog(sysLog, SecurityConstants.FROM_IN);
 
 		log.info("用户：{} 登录失败，异常：{}", username, authenticationException.getLocalizedMessage());
+	}
+
+	private void saveLog(String customerId, HttpServletRequest request){
+		CustLoginLogDto custLoginLogDto=new CustLoginLogDto();
+		String requestHeader = request.getHeader("user-agent");
+		UserAgent userAgent = UserAgentUtil.parse(requestHeader);
+		custLoginLogDto.setCustomerId(customerId);
+		custLoginLogDto.setSource("WX_MINI");
+		custLoginLogDto.setLoginTime(LocalDateTime.now());
+		custLoginLogDto.setLoginIp(ServletUtil.getClientIP(request, new String[0]));
+		custLoginLogDto.setOperateSystem(userAgent.getOsVersion());
+		custLoginLogDto.setModel(userAgent.getEngine().getName());
+		custLoginLogDto.setLoginAgent(requestHeader);
+		customerLoginEventPublisher.publish(custLoginLogDto);
 	}
 
 }

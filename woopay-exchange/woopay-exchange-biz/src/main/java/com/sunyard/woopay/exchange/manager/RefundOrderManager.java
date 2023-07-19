@@ -9,15 +9,15 @@ import com.kuye.chydan.service.order.dto.resp.refund.InvokeRefundRespDto;
 import com.kuye.chydan.service.order.dto.resp.refund.QueryRefundRespDto;
 import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
 import com.sunyard.woopay.common.core.dto.*;
+import com.sunyard.woopay.common.core.exception.ParamValidateMissException;
+import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.exchange.dto.refund.QueryRefundOrderMchReqDto;
 import com.sunyard.woopay.exchange.dto.refund.QueryRefundOrderMchRespDto;
 import com.sunyard.woopay.exchange.dto.refund.RefundApplyReqDto;
 import com.sunyard.woopay.exchange.dto.refund.RefundApplyRespDto;
-import com.sunyard.woopay.exchange.dto.refund.old.QueryRefundOrderReqDto;
-import com.sunyard.woopay.exchange.dto.refund.old.QueryRefundOrderRespDto;
 import com.sunyard.woopay.exchange.dto.refund.old.RefundOrderReqDto;
 import com.sunyard.woopay.exchange.dto.refund.old.RefundOrderRespDto;
-import com.sunyard.woopay.exchange.enums.OrderPayDealError;
+import com.sunyard.woopay.exchange.enums.ParamValidateError;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -43,11 +43,16 @@ public class RefundOrderManager {
 	 * @return
 	 */
 	public ApiRespDto<RefundOrderRespDto> refundOrder(ApiReqDto<RefundOrderReqDto> reqDto){
+		if(StringUtils.isEmpty(reqDto.getSourceId())){
+			throw new ParamValidateMissException(ParamValidateError.PARAM_IS_NULL,"sourceId");
+		}
 		//reqDto.validateParam();
 		RefundOrderReqDto refundApplyReqDto = reqDto.getContent();
 		InvokeRefundReqDto invokeRefundReqDto = new InvokeRefundReqDto();
 		BeanUtil.copyProperties(refundApplyReqDto,invokeRefundReqDto);
 		invokeRefundReqDto.setOutRefundOrderId(refundApplyReqDto.getOutRfndOrdId());
+		invokeRefundReqDto.setMerchantId(reqDto.getSourceId());
+		invokeRefundReqDto.setSource("INTERFACE");
 		SingleResponse<InvokeRefundRespDto> result = chydanOrderFeign.invokeRefund(invokeRefundReqDto);
 /*		if (result == null) {
 			log.error("订单退款申请失败：调用order模块失败");
@@ -74,12 +79,16 @@ public class RefundOrderManager {
 	 * @return
 	 */
 	public NewApiRespDto<RefundApplyRespDto> refundApply(NewApiReqDto<RefundApplyReqDto> reqDto){
+		if(StringUtils.isEmpty(reqDto.getSourceId())){
+			throw new ParamValidateMissException(ParamValidateError.PARAM_IS_NULL,"sourceId");
+		}
 		reqDto.validateParam();
 		RefundApplyReqDto refundApplyReqDto = reqDto.getContent();
 		InvokeRefundReqDto invokeRefundReqDto = new InvokeRefundReqDto();
 		BeanUtil.copyProperties(refundApplyReqDto,invokeRefundReqDto);
 		invokeRefundReqDto.setReqTime(LocalDateTime.parse(reqDto.getReqTime(), DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
 		invokeRefundReqDto.setSource("INTERFACE");
+		invokeRefundReqDto.setMerchantId(reqDto.getSourceId());
 		SingleResponse<InvokeRefundRespDto> result = chydanOrderFeign.invokeRefund(invokeRefundReqDto);
 	/*	if (result == null) {
 			log.error("订单退款申请失败：调用order模块失败");

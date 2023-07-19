@@ -2,9 +2,13 @@ package com.sunyard.woopay.service.core.manager;
 
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.kuye.chydan.common.core.constant.R;
+import com.kuye.chydan.common.core.constant.Rresult;
 import com.kuye.chydan.service.core.dto.req.CalcuFeeReqDto;
+import com.kuye.chydan.service.core.dto.resp.CalcuFeeRespDto;
 import com.sunyard.woopay.common.core.constant.enums.BizScenesEnum;
+import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.fee.FeeUtils;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.data.entity.CalcCostRule;
@@ -16,16 +20,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 
 import static com.sunyard.woopay.common.core.util.StringUtils.isEmpty;
 import static com.sunyard.woopay.service.core.constant.BlngSrcTypeConst.SRC_TYPE_MERCHANT;
 import static com.sunyard.woopay.service.core.constant.BlngSrcTypeConst.SRC_TYPE_PLATFORM;
+import static com.sunyard.woopay.service.core.constant.BlngSrcTypeConst.SRC_TYPE_FUNDER;
 import static com.sunyard.woopay.service.core.constant.CalcFeeRuleStatusConst.OPEN;
-import static com.sunyard.woopay.service.core.constant.CalcFeeTypeConst.GALLERY_FEE_TYPE;
-import static com.sunyard.woopay.service.core.constant.CalcFeeTypeConst.PALT_FEE_TYPE;
-import static com.sunyard.woopay.service.core.constant.CalcFeeTypeConst.REFUND_FEE_TYPE;
-import static com.sunyard.woopay.service.core.constant.CalcFeeTypeConst.WITHDRAWAL_FEE_TYPE;
+import static com.sunyard.woopay.service.core.constant.CalcFeeTypeConst.*;
 
 /**
  * @author jiy.fang
@@ -95,27 +98,9 @@ public class CalculateFeeManage {
 		} else if (REFUND_FEE_TYPE.equals(reqDto.getType())) {
 			//退款备付金不存在，直接报错
 			return R.failed(CalcFeeError.NO_CALC_RULE.getMsg());
-			/*queryWrapper.eq("BLNG_SRC_TYPE", SRC_TYPE_MERCHANT);
-			queryWrapper.eq("BLNG_SRC_ID", reqDto.getBlingSrcId());
-			queryWrapper.eq("TYPE", REFUND_FEE_TYPE);
-			queryWrapper.eq("STATUS", OPEN);
-			queryWrapper.eq("DELETED_FLAG", "0");
-//			calcCostRule = calcCostRuleService.getOne(queryWrapper);
-			calcCostRule=checkCalc(queryWrapper,reqDto.getCategory());
-			if (calcCostRule == null || isEmpty(calcCostRule.getFormula())) {
-				log.info("商户 {} 退款备付金计费规则未配置，使用平台默认退款备付金计费规则", reqDto.getBlingSrcId());
-				queryWrapper.clear();
-				queryWrapper.eq("BLNG_SRC_TYPE", SRC_TYPE_PLATFORM);
-				queryWrapper.eq("TYPE", PALT_FEE_TYPE);
-				queryWrapper.eq("STATUS", OPEN);
-				queryWrapper.eq("DELETED_FLAG", "0");
-//				calcCostRule = calcCostRuleService.getOne(queryWrapper);
-				calcCostRule=checkCalc(queryWrapper,reqDto.getCategory());
-			}*/
 		} else if (GALLERY_FEE_TYPE.equals(reqDto.getType())) {
 			//如果商户配置了通道手续费，优先用商户的通道手续费，没有再采用平台的
 			//先查商户配了通道手续费
-
 			if (StringUtils.isNotEmpty(reqDto.getBlingSrcId())){
 				log.info("查询通道手续费,根据商户id:{}",reqDto.getBlingSrcId());
 				queryWrapper.eq("BLNG_SRC_TYPE", SRC_TYPE_MERCHANT);
@@ -153,6 +138,15 @@ public class CalculateFeeManage {
 			queryWrapper.eq("STATUS", OPEN);
 			queryWrapper.eq("DELETED_FLAG", "0");
 			calcCostRule = calcCostRuleService.getOne(queryWrapper);
+		//资方息费
+		} else if (BENEFIT_FEE_TYPE.equals(reqDto.getType())){
+			calcCostRule = calcCostRuleService.getOne(Wrappers.lambdaQuery(CalcCostRule.class)
+					.eq(CalcCostRule::getBlngSrcType,SRC_TYPE_FUNDER)
+					.eq(CalcCostRule::getType,reqDto.getType())
+					.eq(CalcCostRule::getBlngSrcId,reqDto.getBlingSrcId())
+					.eq(CalcCostRule::getStatus,OPEN)
+					.eq(CalcCostRule::getDeletedFlag, DeletedFlagEnum.DEFAULT.getCode()));
+
 		}else {
 			log.info("计费类型不存在 {},计费类型 {}", reqDto.getBlingSrcId(), reqDto.getType());
 			return R.failed(CalcFeeError.NO_CALC_TYPE.getMsg());
@@ -160,7 +154,8 @@ public class CalculateFeeManage {
 
 		if (calcCostRule == null || isEmpty(calcCostRule.getFormula())) {
 			log.info("计费规则不存在 所属源编号 {},计费类型 {}", reqDto.getBlingSrcId(), reqDto.getType());
-			return R.failed(CalcFeeError.NO_CALC_RULE.getMsg());
+			//return R.failed(CalcFeeError.NO_CALC_RULE.getMsg());
+			return R.ok("0.00");
 		}
 
 		// 根据公式计算费用
@@ -169,6 +164,27 @@ public class CalculateFeeManage {
 		feeAmount = FeeUtils.getFeeAmt(calcCostRule.getFormula(), payAmt);
 		log.info("商户 {} 计费成功，计费金额 {}", reqDto.getBlingSrcId(), feeAmount.toPlainString());
 		return R.ok(feeAmount.toPlainString(), "计费成功");
+
+	}
+
+	/**
+	 * 批量查询计费信息
+	 * @param calcList
+	 * @return
+	 */
+	public Rresult<List<CalcuFeeRespDto>> calculateBatch(List<CalcuFeeReqDto> calcList) {
+		List<CalcuFeeRespDto> respDtos = new ArrayList<>();
+		for (CalcuFeeReqDto calcDto: calcList) {
+			R<String> result = calculate(calcDto);
+			if (!result.isSuccess()){
+				return Rresult.failed(result.getMsg());
+			}
+			CalcuFeeRespDto respDto = new CalcuFeeRespDto();
+			respDto.setCaleType(calcDto.getType());
+			respDto.setFeeAmt(result.getData());
+			respDtos.add(respDto);
+		}
+		return Rresult.ok(respDtos);
 
 	}
 
