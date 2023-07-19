@@ -1,6 +1,7 @@
 package com.sunyard.woopay.exchange.manager;
 
 import cn.hutool.json.JSONUtil;
+import com.kuye.chydan.common.core.dto.v2.SingleResponse;
 import com.kuye.chydan.service.order.dto.req.orderbizinfo.OrderLinkCustomerReq;
 import com.kuye.chydan.service.order.feign.ChydanOrderFeign;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
@@ -46,13 +47,16 @@ public class CustomerLoginManager {
             orderReqDto.setCustomerName(reqDto.getCustomerName());
             orderReqDto.setPhoneNumber(reqDto.getPhoneNumber());
             log.info("订单设置用户id入参：{}", JSONUtil.toJsonStr(orderReqDto));
-            chydanOrderFeign.customerOrder(orderReqDto, SecurityConstants.FROM);
-
-            customerLoginResDto.setResult("S");
-            customerLoginResDto.setResultMsg("成功");
-            apiRespDto = NewApiRespDto.success();
-            apiRespDto.build(customerLoginResDto);
-
+            SingleResponse singleResponse = chydanOrderFeign.customerOrder(orderReqDto, SecurityConstants.FROM);
+            log.info("订单设置用户id响应:{}", JSONUtil.toJsonStr(singleResponse));
+            if (singleResponse.isSuccess()) {
+                customerLoginResDto.setResult("S");
+                customerLoginResDto.setResultMsg("成功");
+                apiRespDto = NewApiRespDto.success();
+                apiRespDto.build(customerLoginResDto);
+            } else {
+                apiRespDto = NewApiRespDto.fail(singleResponse.getErrCode(), singleResponse.getErrMessage());
+            }
         } catch (Exception e) {
             log.error("用户登录异常：{}", e.getMessage());
             customerLoginResDto.setResult("F");
