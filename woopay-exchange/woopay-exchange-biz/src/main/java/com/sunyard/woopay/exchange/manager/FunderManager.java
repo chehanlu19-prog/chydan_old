@@ -36,7 +36,10 @@ public class FunderManager {
 
     public ApiRespDto<FunderWithdrawRespDto> funderWithdraw(ApiReqDto<FunderWithdrawReqDto> reqDto){
         com.kuye.chydan.service.core.dto.req.FunderWithdrawReqDto dto=new com.kuye.chydan.service.core.dto.req.FunderWithdrawReqDto();
-        BeanUtils.copyProperties(reqDto.getContent(),dto);
+        if(!"1".equals(dto.getWithdrawType())){
+			return  ApiRespDto.fail("FAILED","只支持隔日到账！");
+		}
+		BeanUtils.copyProperties(reqDto.getContent(),dto);
         dto.setUserType(reqDto.getSourceType());
         dto.setUserId(reqDto.getSourceId());
         SingleResponse<FunderWithdrawRespDto> response=chydanFunderFeign.funderWithdraw(dto, SecurityConstants.FROM_IN);
