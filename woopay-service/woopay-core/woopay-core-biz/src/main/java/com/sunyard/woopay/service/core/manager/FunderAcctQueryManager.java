@@ -118,7 +118,7 @@ public class FunderAcctQueryManager {
 				for (AcctInfoMainDto var : response.getData()) {
 					acctInfoDto = new AcctInfoDto();
 					BeanUtils.copyProperties(var, acctInfoDto);
-					acctInfoDto.setTotalAmt(var.getUsableAmt().toString());
+					acctInfoDto.setTotalAmt(var.getTotalAmt().toString());
 					acctInfoDto.setAcctId(var.getAcctNo());
 					acctInfoDto.setCreatedTime(var.getCreatedTime().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
 
