@@ -138,6 +138,14 @@ public class FunderAcctQueryManager {
 							acctInfoDto.setFeeAmt(book.getAmt().toString());
 						}
 					}
+					switch (var.getStatus()){
+						case "NORMAL" :acctInfoDto.setStatus("00"); break;
+						case "FREEZE" : acctInfoDto.setStatus("01"); break;
+						case "BAN_INTER": acctInfoDto.setStatus("02"); break;
+						case "BAN_OUT": acctInfoDto.setStatus("03"); break;
+						case "APPLYING":acctInfoDto.setStatus("04"); break;
+						case "CANCEL": acctInfoDto.setStatus("05"); break;
+					}
 					acctInfo.add(acctInfoDto);
 				}
 
