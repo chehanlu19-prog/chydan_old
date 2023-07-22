@@ -68,6 +68,9 @@ public class FunderWithdrawManager {
 		log.info("资方提现入参:{}",reqDto);
 		//参数检验
 		reqDto.validateParam();
+		if(!"1".equals(reqDto.getWithdrawType())){
+			return  SingleResponse.buildFailure("FAILED","只支持隔日到账");
+		}
 		Map<String, Object> context=new HashMap<>();
 		//校验
 		Rresult reqResult = bizValidate(reqDto , context);

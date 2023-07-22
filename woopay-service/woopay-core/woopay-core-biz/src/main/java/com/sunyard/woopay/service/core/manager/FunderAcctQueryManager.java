@@ -28,6 +28,7 @@ import com.kuye.chydan.service.order.dto.account.QueryAcctInfoRespInfo;
 import com.kuye.chydan.service.order.dto.common.EmailInfoDto;
 import com.kuye.chydan.service.order.dto.req.CustOperateLogReqDto;
 import com.kuye.chydan.service.order.dto.req.account.AcctInfoBookDto;
+import com.kuye.chydan.service.order.dto.req.account.AcctInfoMainDto;
 import com.kuye.chydan.service.order.feign.ChydanAcctFeign;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.AcctBookTypeEnum;
@@ -102,7 +103,7 @@ public class FunderAcctQueryManager {
 			//查询资方账户信息
 			QueryAcctInfoReq queryAcctInfoReq=new QueryAcctInfoReq();
 			queryAcctInfoReq.setUserId(sourceId);
-			SingleResponse<List<QueryAcctInfoRespInfo>> response = chydanAcctFeign.queryQuota(queryAcctInfoReq, SecurityConstants.FROM_IN);
+			SingleResponse<List<AcctInfoMainDto>> response = chydanAcctFeign.listAccts(queryAcctInfoReq, SecurityConstants.FROM_IN);
 			if(!response.isSuccess()){
 				log.info("查询资方账户信息为:{}", JSONObject.toJSONString(response.getData()));
 				//发送邮件
@@ -110,13 +111,14 @@ public class FunderAcctQueryManager {
 				respDto.setResultMsg(RespCode.UNKNOWN_EXCEPTION.getMsg());
 				return respDto;
 			}
-			List<QueryAcctInfoRespInfo> accountInfos=response.getData();
+			List<AcctInfoMainDto> accountInfos=response.getData();
 			if (CollectionUtils.isNotEmpty(accountInfos)) {
 				log.info("查询资方账户信息为:{}", JSONObject.toJSONString(response.getData()));
 				//封装结果
-				for (QueryAcctInfoRespInfo var : response.getData()) {
+				for (AcctInfoMainDto var : response.getData()) {
 					acctInfoDto = new AcctInfoDto();
 					BeanUtils.copyProperties(var, acctInfoDto);
+					acctInfoDto.setTotalAmt(var.getUsableAmt().toString());
 					acctInfoDto.setAcctId(var.getAcctNo());
 					acctInfoDto.setCreatedTime(var.getCreatedTime().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
 
@@ -135,6 +137,14 @@ public class FunderAcctQueryManager {
 						}else if ("BOOK_FEE".equals(book.getBookType())){
 							acctInfoDto.setFeeAmt(book.getAmt().toString());
 						}
+					}
+					switch (var.getStatus()){
+						case "NORMAL" :acctInfoDto.setStatus("00"); break;
+						case "FREEZE" : acctInfoDto.setStatus("01"); break;
+						case "BAN_INTER": acctInfoDto.setStatus("02"); break;
+						case "BAN_OUT": acctInfoDto.setStatus("03"); break;
+						case "APPLYING":acctInfoDto.setStatus("04"); break;
+						case "CANCEL": acctInfoDto.setStatus("05"); break;
 					}
 					acctInfo.add(acctInfoDto);
 				}
