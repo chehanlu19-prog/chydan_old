@@ -25,6 +25,9 @@ public class QueryByAppReqDto implements ApiReqContentDto {
 	@ApiModelProperty(value="外部订单号")
 	private String outOrderId;
 
+	@ApiModelProperty(value="用户号")
+	private String customerId;
+
 	@Override
 	public void validateParam() {
 
