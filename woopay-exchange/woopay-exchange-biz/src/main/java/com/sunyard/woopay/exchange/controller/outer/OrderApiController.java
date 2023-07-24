@@ -25,6 +25,7 @@ import com.sunyard.woopay.exchange.dto.discount.DiscountReqDto;
 import com.sunyard.woopay.exchange.dto.discount.PayDiscountResDto;
 import com.sunyard.woopay.exchange.dto.discount.RepayDiscountReq;
 import com.sunyard.woopay.exchange.dto.order.close.ColseOrderReqDto;
+import com.sunyard.woopay.exchange.dto.order.close.OrderCallOffReqDto;
 import com.sunyard.woopay.exchange.dto.order.create.CreateMallPayOrderReqDto;
 import com.sunyard.woopay.exchange.dto.order.create.CreatePayOrderReqDto;
 import com.sunyard.woopay.exchange.dto.order.create.CreateStaticPayOrderReqDto;
@@ -488,4 +489,13 @@ public class OrderApiController {
 		log.info("商家订单关闭请求参数：{}",JSON.toJSON(reqDto));
 		return closeOrderManager.merchantOrderClose(reqDto);
 	}
+
+
+    @NewApiSign
+    @Inner(value = false)
+    @PostMapping(value = "order/pay/callOff")
+    public NewApiRespDto orderPayCallOff(@RequestBody NewApiReqDto<OrderCallOffReqDto> reqDto) {
+        log.info("用户支付取消请求参数：{}", JSON.toJSON(reqDto));
+        return closeOrderManager.orderPayCallOff(reqDto);
+    }
 }
