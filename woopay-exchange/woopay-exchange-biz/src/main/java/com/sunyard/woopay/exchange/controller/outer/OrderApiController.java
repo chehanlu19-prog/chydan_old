@@ -7,7 +7,6 @@ import com.kuye.chydan.service.order.dto.WaitPayAmountDto;
 import com.kuye.chydan.service.order.dto.resp.contract.QueryContractRespDto;
 import com.kuye.chydan.service.order.dto.resp.orderbizinfo.FullPayQueryRespDto;
 import com.kuye.chydan.service.order.dto.resp.orderbizinfo.OrderInfoListRespDto;
-import com.kuye.chydan.service.order.dto.resp.orderbizinfo.QueryByAppRespDto;
 import com.kuye.chydan.service.order.dto.resp.orderbizinfo.QueryByMchRespDto;
 import com.kuye.chydan.service.order.dto.resp.repay.CreateOverdueRepayRespDto;
 import com.kuye.chydan.service.order.dto.resp.repay.CreateRepayRespDto;
@@ -33,7 +32,6 @@ import com.sunyard.woopay.exchange.dto.order.create.CreateUnionPayOrderReqDto;
 import com.sunyard.woopay.exchange.dto.order.query.FirstPayResultQueryReqDto;
 import com.sunyard.woopay.exchange.dto.order.query.FullPayResQueryReqDto;
 import com.sunyard.woopay.exchange.dto.order.query.PayingQueryOrderReqDto;
-import com.sunyard.woopay.exchange.dto.order.query.QueryByAppReqDto;
 import com.sunyard.woopay.exchange.dto.order.repay.*;
 import com.sunyard.woopay.exchange.dto.payment.PaymentWXReqDto;
 import com.sunyard.woopay.exchange.dto.payment.RepaymentWXReqDto;
@@ -211,19 +209,7 @@ public class OrderApiController {
 		return payingQueryManager.payingQuery(dto.getContent());
 	}
 
-	/**
-	 * 支付订单查询—小程序
-	 *
-	 * @param dto
-	 * @return
-	 */
-	@NewApiSign
-	@Inner(value = false)
-	@PostMapping("/order/pay/queryByApp")
-	public NewApiRespDto<QueryByAppRespDto> queryByApp(@RequestBody NewApiReqDto<QueryByAppReqDto> dto) {
-		log.info("支付订单查询—小程序:{}", JSON.toJSON(dto));
-		return payingQueryManager.queryOrderByApp(dto);
-	}
+
 
 	/**
 	 * 合同列表查询

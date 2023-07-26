@@ -20,7 +20,6 @@ import com.sunyard.woopay.exchange.dto.QueryCustWaitRepayMchInfoReqDto;
 import com.sunyard.woopay.exchange.dto.QueryPayOrderReqDto;
 import com.sunyard.woopay.exchange.dto.order.query.FullPayResQueryReqDto;
 import com.sunyard.woopay.exchange.dto.order.query.PayingQueryOrderReqDto;
-import com.sunyard.woopay.exchange.dto.order.query.QueryByAppReqDto;
 import com.sunyard.woopay.exchange.enums.OrderStatus;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -77,35 +76,7 @@ public class PayingQueryManager {
 	}
 
 
-	/**
-	 * 支付订单查询—小程序
-	 *
-	 * @param
-	 * @return
-	 */
-	public NewApiRespDto<QueryByAppRespDto> queryOrderByApp(NewApiReqDto<QueryByAppReqDto> apiReqDto) {
 
-		try {
-			//入参转化
-			QueryByAppReqDto dto = apiReqDto.getContent();
-			QueryByAppReq queryByAppReq = BeanUtils.copyProperties(dto, QueryByAppReq.class);
-			//请求order
-			SingleResponse<QueryByAppRespDto> orderResponse = orderFeign.payQueryByApp(queryByAppReq, SecurityConstants.FROM_IN);
-			if (orderResponse.isSuccess()) {
-				//成功
-				log.info("支付订单查询成功,响应结果:{}", JSON.toJSONString(orderResponse.getData()));
-
-				return NewApiRespDto.success(NewResponseDto.successResp(orderResponse.getData()));
-			} else {
-				//失败
-				log.info("支付订单查询失败,响应结果:{}", JSON.toJSONString(orderResponse));
-				return NewApiRespDto.fail(orderResponse.getErrCode(), orderResponse.getErrMessage());
-			}
-		} catch (Exception e) {
-			log.error("用户订单列表查询,发生异常:{}", e.getMessage());
-			return NewApiRespDto.fail(BizDealError.ALL_SYS_ERROR.getCode(), BizDealError.ALL_SYS_ERROR.getMsg());
-		}
-	}
 
 	/**
 	 * 全额支付结果查询
