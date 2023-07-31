@@ -7,7 +7,6 @@ import com.kuye.chydan.service.order.dto.WaitPayAmountDto;
 import com.kuye.chydan.service.order.dto.resp.contract.QueryContractRespDto;
 import com.kuye.chydan.service.order.dto.resp.orderbizinfo.FullPayQueryRespDto;
 import com.kuye.chydan.service.order.dto.resp.orderbizinfo.OrderInfoListRespDto;
-import com.kuye.chydan.service.order.dto.resp.orderbizinfo.QueryByAppRespDto;
 import com.kuye.chydan.service.order.dto.resp.orderbizinfo.QueryByMchRespDto;
 import com.kuye.chydan.service.order.dto.resp.repay.CreateOverdueRepayRespDto;
 import com.kuye.chydan.service.order.dto.resp.repay.CreateRepayRespDto;
@@ -25,6 +24,7 @@ import com.sunyard.woopay.exchange.dto.discount.DiscountReqDto;
 import com.sunyard.woopay.exchange.dto.discount.PayDiscountResDto;
 import com.sunyard.woopay.exchange.dto.discount.RepayDiscountReq;
 import com.sunyard.woopay.exchange.dto.order.close.ColseOrderReqDto;
+import com.sunyard.woopay.exchange.dto.order.close.OrderCallOffReqDto;
 import com.sunyard.woopay.exchange.dto.order.create.CreateMallPayOrderReqDto;
 import com.sunyard.woopay.exchange.dto.order.create.CreatePayOrderReqDto;
 import com.sunyard.woopay.exchange.dto.order.create.CreateStaticPayOrderReqDto;
@@ -32,7 +32,6 @@ import com.sunyard.woopay.exchange.dto.order.create.CreateUnionPayOrderReqDto;
 import com.sunyard.woopay.exchange.dto.order.query.FirstPayResultQueryReqDto;
 import com.sunyard.woopay.exchange.dto.order.query.FullPayResQueryReqDto;
 import com.sunyard.woopay.exchange.dto.order.query.PayingQueryOrderReqDto;
-import com.sunyard.woopay.exchange.dto.order.query.QueryByAppReqDto;
 import com.sunyard.woopay.exchange.dto.order.repay.*;
 import com.sunyard.woopay.exchange.dto.payment.PaymentWXReqDto;
 import com.sunyard.woopay.exchange.dto.payment.RepaymentWXReqDto;
@@ -210,19 +209,7 @@ public class OrderApiController {
 		return payingQueryManager.payingQuery(dto.getContent());
 	}
 
-	/**
-	 * 支付订单查询—小程序
-	 *
-	 * @param dto
-	 * @return
-	 */
-	@NewApiSign
-	@Inner(value = false)
-	@PostMapping("/order/pay/queryByApp")
-	public NewApiRespDto<QueryByAppRespDto> queryByApp(@RequestBody NewApiReqDto<QueryByAppReqDto> dto) {
-		log.info("支付订单查询—小程序:{}", JSON.toJSON(dto));
-		return payingQueryManager.queryOrderByApp(dto);
-	}
+
 
 	/**
 	 * 合同列表查询
@@ -488,4 +475,13 @@ public class OrderApiController {
 		log.info("商家订单关闭请求参数：{}",JSON.toJSON(reqDto));
 		return closeOrderManager.merchantOrderClose(reqDto);
 	}
+
+
+    @NewApiSign
+    @Inner(value = false)
+    @PostMapping(value = "order/pay/callOff")
+    public NewApiRespDto orderPayCallOff(@RequestBody NewApiReqDto<OrderCallOffReqDto> reqDto) {
+        log.info("用户支付取消请求参数：{}", JSON.toJSON(reqDto));
+        return closeOrderManager.orderPayCallOff(reqDto);
+    }
 }
