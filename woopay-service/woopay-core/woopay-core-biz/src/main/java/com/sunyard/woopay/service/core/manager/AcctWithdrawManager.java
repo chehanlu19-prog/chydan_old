@@ -343,7 +343,7 @@ public class AcctWithdrawManager {
             }else {//2. 当日的收入-支出小于不可提现余额，可提现余额=余额-不可提现余额
                 canWithdrawAmt=usableAmt.subtract(nonWithdrawAmt);
             }
-            if(actionAmt.compareTo(usableAmt.subtract(canWithdrawAmt))==1){
+            if(actionAmt.compareTo(canWithdrawAmt)==1){
                 //提现余额大于可提现余额
                 return Rresult.failed("USABLE_AMT_NOT_ENOUGH", "可提现金额不足");
             }
